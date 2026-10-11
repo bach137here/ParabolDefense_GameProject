@@ -1,6 +1,7 @@
 package game;
 
 import entity.Player;
+import tile.TileManager;
 
 import java.awt.Color;
 import java.awt.Dimension;
@@ -30,6 +31,7 @@ public class GamePanel extends JPanel implements Runnable{
     int FPS = 60;
 
     Player player = new Player(this, keyH);
+    TileManager tileM = new TileManager(this);
 
     public GamePanel() {
 
@@ -42,9 +44,9 @@ public class GamePanel extends JPanel implements Runnable{
 
     public void startGameThread(){
 
+        player.setDefaultValue();
         gameThread = new Thread(this);
         gameThread.start();
-        player.setDefaultValue();
         //System.out.println("started");
     }
 
@@ -89,6 +91,7 @@ public class GamePanel extends JPanel implements Runnable{
 
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D)g; //Graphics2D: extends Graphics but offers more methods to use for 2D Game
+        tileM.draw(g2);
         player.paintComponent(g2);
         g2.dispose();
     }
