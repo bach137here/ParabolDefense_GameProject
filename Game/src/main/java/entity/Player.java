@@ -63,15 +63,17 @@ public class Player extends Entity{
             x += speed;
         }
         // animation rate
-        spriteCounter ++;
-        if(spriteCounter > ANIMATION_RATE){
-            if(spriteNum == 1){
-                spriteNum = 2;
+        if(keyH.downPressed || keyH.leftPressed || keyH.rightPressed || keyH.upPressed){
+            spriteCounter ++;
+            if(spriteCounter > ANIMATION_RATE){
+                if(spriteNum == 1){
+                    spriteNum = 2;
+                }
+                else if(spriteNum == 2){
+                    spriteNum = 1;
+                }
+                spriteCounter = 0;
             }
-            else if(spriteNum == 2){
-                spriteNum = 1;
-            }
-            spriteCounter = 0;
         }
     }
     public void paintComponent(Graphics g2){
@@ -85,7 +87,7 @@ public class Player extends Entity{
                 image = spriteNum == 1 ? down1 : down2;
                 break;
             case "left":
-                image = spriteNum == 1 ? left1 : down2;
+                image = spriteNum == 1 ? left1 : left2;
                 break;
             case "right":
                 image = spriteNum == 1 ? right1 : right2;
