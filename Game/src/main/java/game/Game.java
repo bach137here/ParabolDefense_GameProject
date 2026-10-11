@@ -21,12 +21,12 @@ public class Game {
 
         //tao va them do hoa game vao,
         GamePanel gamePanel = new GamePanel();
-        //window.add(gamePanel);
-        window.pack();
-
-        //can giua man hinh
-        window.setLocationRelativeTo(null);
-        //hien thi
+        window.add(gamePanel);
         window.setVisible(true);
+        window.pack();
+        window.setLocationRelativeTo(null);
+
+        //bat dau game thread
+        gamePanel.startGameThread();
     }
 }
