@@ -14,24 +14,24 @@ import javax.swing.JPanel;
 public class GamePanel extends JPanel implements Runnable{
     
     // Setting screen
-    final int originalTileSize = 16;
-    final int scale = 3;  //phong to len 3 lan
+    public final int originalTileSize = 16;
+    public final int scale = 3;  //phong to len 3 lan
     public final int tileSize = originalTileSize * scale;
 
     // so o vuong moi chieu
-    final int maxScreenCol = 16;
-    final int maxScreenRow = 12;
-    final int screenWidth = tileSize * maxScreenCol;
-    final int screenHeight = tileSize * maxScreenRow;
+    public int maxScreenCol = 16;
+    public int maxScreenRow = 12;
+    public int screenWidth = tileSize * maxScreenCol;
+    public int screenHeight = tileSize * maxScreenRow;
 
-    KeyHandler keyH = new KeyHandler();
-    Thread gameThread;
+    public KeyHandler keyH = new KeyHandler();
+    public Thread gameThread;
 
     // FPS Setting
-    int FPS = 60;
+    public int FPS = 60;
 
-    Player player = new Player(this, keyH);
-    TileManager tileM = new TileManager(this);
+    public Player player = new Player(this, keyH);
+    public TileManager tileM = new TileManager(this);
 
     public GamePanel() {
 

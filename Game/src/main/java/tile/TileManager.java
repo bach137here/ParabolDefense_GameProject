@@ -18,7 +18,6 @@ public class TileManager {
         this.gp = gp;
         tiles = new Tile[10]; // so loai tile
         getTileImages();
-
     }
     public void getTileImages(){
 
@@ -36,6 +35,15 @@ public class TileManager {
     }
     public void draw(Graphics2D g2){
 
-        g2.drawImage(tiles[0].image, 0, 0, gp.tileSize, gp.tileSize, null);
+        int col = 0;
+        int row = 0;
+        while(row < gp.maxScreenRow){
+            while(col < gp.maxScreenCol){
+                    g2.drawImage(tiles[1].image, col*gp.tileSize, row*gp.tileSize, gp.tileSize, gp.tileSize, null);
+                col++;
+            }
+            col=0;
+            row++;
+        }
     }
 }
