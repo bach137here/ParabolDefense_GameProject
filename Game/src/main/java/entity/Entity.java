@@ -1,5 +1,7 @@
 package entity;
 
+import animation.Animation;
+
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
@@ -18,6 +20,8 @@ public class Entity {
     public int speed;
 
     public BufferedImage up1, up2, down1, down2, left1, left2, right1, right2;
+    public Animation walkDown, walkLeft, walkUp, walkRight;
+    public Animation currentAnimation;
 
     // Mac dinh la "down" de neu lop con quen set thi van khong bi null
     public String direction = "down";
@@ -96,12 +100,41 @@ public class Entity {
     //     (goi y: chi animate khi moving == true, hoac de lop con tu quyet dinh)
     public void animate(){
         // TODO 1.2
-        spriteCounter++;
-        if(spriteCounter>animationRate){
+        if (walkDown != null) {
+            switch (direction) {
+                case "up":
+                    currentAnimation = walkUp;
+                    break;
+                case "down":
+                    currentAnimation = walkDown;
+                    break;
+                case "left":
+                    currentAnimation = walkLeft;
+                    break;
+                case "right":
+                    currentAnimation = walkRight;
+                    break;
+            }
+            if (currentAnimation != null) {
+                if (moving) {
+                    currentAnimation.update();
+                } else {
+                    currentAnimation.reset();
+                }
+            }
+            return;
+        }
 
-            if(spriteNum < maxStaticImage) spriteNum ++;
-            else spriteNum --;
-            spriteCounter -= animationRate;
+        if (!moving) {
+            spriteNum = 1;
+            spriteCounter = 0;
+            return;
+        }
+        spriteCounter++;
+        if(spriteCounter > animationRate){
+            if(spriteNum < maxStaticImage) spriteNum++;
+            else spriteNum = 1;
+            spriteCounter = 0;
         }
     }
 

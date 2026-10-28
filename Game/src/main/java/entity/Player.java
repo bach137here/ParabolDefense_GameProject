@@ -1,12 +1,12 @@
 package entity;
 
+import animation.Animation;
+import animation.SpriteSheet;
 import game.GamePanel;
 import game.KeyHandler;
 
-import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
 
 public class Player extends Entity{
 
@@ -30,7 +30,7 @@ public class Player extends Entity{
         //   - alive = true;
         //   - Cau hoi: vi sao nen viet hp = maxHp thay vi hp = 10?
 
-        maxStaticImage = 2;//Chinh so luong anh tinh tao animation cho nhan vat
+        maxStaticImage = 4;//Chinh so luong anh tinh tao animation cho nhan vat
         maxHp = 10;
         hp = maxHp;
         attackPower = 1;
@@ -38,19 +38,14 @@ public class Player extends Entity{
         getPlayerImage();
     }
     public void getPlayerImage(){
+        SpriteSheet sheet = new SpriteSheet("/player/player_walk.png");
+        int frameSize = 48;
 
-        try{
-            down1 = ImageIO.read(getClass().getResourceAsStream("/player/player_down_1.png"));
-            down2 = ImageIO.read(getClass().getResourceAsStream("/player/player_down_2.png"));
-            up1 = ImageIO.read(getClass().getResourceAsStream("/player/player_up_1.png"));
-            up2 = ImageIO.read(getClass().getResourceAsStream("/player/player_up_2.png"));
-            left1 = ImageIO.read(getClass().getResourceAsStream("/player/player_left_1.png"));
-            left2 = ImageIO.read(getClass().getResourceAsStream("/player/player_left_2.png"));
-            right1 = ImageIO.read(getClass().getResourceAsStream("/player/player_right_1.png"));
-            right2 = ImageIO.read(getClass().getResourceAsStream("/player/player_right_2.png"));
-        }catch(IOException e){
-            e.printStackTrace();
-        }
+        walkDown  = new Animation(sheet.getRow(0, maxStaticImage, frameSize, frameSize), animationRate);
+        walkLeft  = new Animation(sheet.getRow(1, maxStaticImage, frameSize, frameSize), animationRate);
+        walkUp    = new Animation(sheet.getRow(2, maxStaticImage, frameSize, frameSize), animationRate);
+        walkRight = new Animation(sheet.getRow(3, maxStaticImage, frameSize, frameSize), animationRate);
+        currentAnimation = walkDown;
     }
     // =================================================================================
     // BAI 1: Player khong con tu code phan "dich chuyen + animation" nua.
@@ -100,6 +95,10 @@ public class Player extends Entity{
         super.update();
     }
     public void paintComponent(Graphics g2){
+        if (currentAnimation != null) {
+            g2.drawImage(currentAnimation.getCurrentFrame(), x, y, gp.tileSize, gp.tileSize, null);
+            return;
+        }
 
         BufferedImage image = null;
         switch (direction) {
