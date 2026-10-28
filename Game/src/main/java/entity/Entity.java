@@ -1,15 +1,13 @@
 package entity;
 
-import java.awt.image.BufferedImage;
+import animation.Animation;
 
 public class Entity {
 
-    public int x,y;
+    public int x, y;
     public int speed;
 
-    public BufferedImage up1, up2, down1, down2, left1, left2, right1, right2;
+    public Animation walkDown, walkLeft, walkUp, walkRight;
+    public Animation currentAnimation;
     public String direction;
-
-    public int spriteCounter = 0; //use this to create animation
-    public int spriteNum = 1;
 }
