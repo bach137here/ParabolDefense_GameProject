@@ -30,6 +30,10 @@ public class GamePanel extends JPanel implements Runnable{
     // FPS Setting
     public int FPS = 60;
 
+    // BAI 1: bat/tat che do debug -> ve hitbox do + HP len man hinh cho de test.
+    // Khi nop bai (hoac quay video demo) thi doi thanh false cho "sach".
+    public boolean debugMode = true;
+
     public Player player = new Player(this, keyH);
     public TileManager tileM = new TileManager(this);
 
@@ -86,6 +90,12 @@ public class GamePanel extends JPanel implements Runnable{
     public void update() {
         //Goc toa do o goc tren ben trai
         player.update();
+
+        // TODO 1.8 - reset cac phim "nhan 1 lan" sau khi da su dung xong trong frame nay
+        //   - keyH.resetOneShotKeys();
+        //   - Thu xoa/comment dong nay roi giu phim H vai giay -> ban se thay HP tut lien tuc
+        //     (vi debugDamagePressed ket o true). Do la ly do phai reset o cuoi frame.
+        keyH.resetOneShotKeys();
     }
     public void paintComponent(Graphics g) {
 
@@ -93,6 +103,22 @@ public class GamePanel extends JPanel implements Runnable{
         Graphics2D g2 = (Graphics2D)g; //Graphics2D: extends Graphics but offers more methods to use for 2D Game
         tileM.draw(g2);
         player.paintComponent(g2);
+
+        // TODO 1.9 - ve thong tin debug SAU KHI ve nhan vat (ve sau thi nam tren cung)
+        //   - if(debugMode){ player.drawDebugHitbox(g2); }
+        //   - Ve HP goc tren trai:
+        //     g2.setColor(Color.white);
+        //     g2.setFont(g2.getFont().deriveFont(20f));   // khong can import Font
+        //     g2.drawString("HP: " + player.hp + "/" + player.maxHp, 10, 25);
+        //   - Cau hoi: neu ve HP TRUOC tileM.draw(g2) thi se xay ra chuyen gi? Vi sao?
+        if(debugMode){
+            // TODO 1.9
+            player.drawDebugHitbox(g2);
+            g2.setColor(Color.white);
+            g2.setFont(g2.getFont().deriveFont(20f));
+            g2.drawString("HP: " + player.hp + "/" + player.maxHp, 10, 25);
+        }
+
         g2.dispose();
     }
 }
