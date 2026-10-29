@@ -13,6 +13,9 @@ public class KeyHandler implements KeyListener{
     // o cuoi moi frame, neu khong giu phim se kich hoat lien tuc (HP tut lien tuc!).
     public boolean debugDamagePressed;   // ban phim H: tru 1 HP de test (Bai 1)
 
+    // ===== BAI 2: phim bat/tat che do debug (F1) =====
+    public boolean debugTogglePressed;
+
     // Bai 6 se them tiep: attackPressed (SPACE), switchWeaponPressed (Q)
 
     @Override
@@ -35,6 +38,10 @@ public class KeyHandler implements KeyListener{
         }
         if (code == KeyEvent.VK_H){
             debugDamagePressed = true;
+        }
+        // BAI 2: F1 bat/tat che do debug (de quay video demo khong bi hitbox do che mat nhan vat)
+        if (code == KeyEvent.VK_F1){
+            debugTogglePressed = true;
         }
     }
 
@@ -62,6 +69,7 @@ public class KeyHandler implements KeyListener{
     // tra tat ca phim one-shot ve false de lan sau bam moi tinh tiep
     public void resetOneShotKeys(){
         debugDamagePressed = false;
+        debugTogglePressed = false;   // BAI 2
     }
 
     @Override
