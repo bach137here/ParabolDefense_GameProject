@@ -1,12 +1,12 @@
 package entity;
 
-import animation.Animation;
-import animation.SpriteSheet;
 import game.GamePanel;
 import game.KeyHandler;
 
-import java.awt.*;
+import javax.imageio.ImageIO;
+import java.awt.Graphics;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
 
 public class Player extends Entity{
 
@@ -25,28 +25,30 @@ public class Player extends Entity{
         y=100;
         speed=4;
         direction="down";
-        // TODO 1.5 - khoi tao chi so chien dau cho nhan vat
-        //   - maxHp = 10;  hp = maxHp;      (hp phai bang maxHp, dung viet hp = 10 cung luc)
-        //   - attackPower = 1;
-        //   - alive = true;
-        //   - Cau hoi: vi sao nen viet hp = maxHp thay vi hp = 10?
 
-        maxStaticImage = 4;//Chinh so luong anh tinh tao animation cho nhan vat
+        // TODO 1.5 (DA SUA): khoi tao chi so chien dau cho nhan vat
         maxHp = 10;
-        hp = maxHp;
+        hp = maxHp;        // viet hp = maxHp chu khong hp = 10 -> doi maxHp 1 cho la du
         attackPower = 1;
         alive = true;
         getPlayerImage();
     }
     public void getPlayerImage(){
-        SpriteSheet sheet = new SpriteSheet("/player/player_walk.png");
-        int frameSize = 48;
 
-        walkDown  = new Animation(sheet.getRow(0, maxStaticImage, frameSize, frameSize), animationRate);
-        walkLeft  = new Animation(sheet.getRow(1, maxStaticImage, frameSize, frameSize), animationRate);
-        walkUp    = new Animation(sheet.getRow(2, maxStaticImage, frameSize, frameSize), animationRate);
-        walkRight = new Animation(sheet.getRow(3, maxStaticImage, frameSize, frameSize), animationRate);
-        currentAnimation = walkDown;
+        try{
+            // 8 anh PNG co san trong resources/player (16x16, scale len 48 khi ve)
+            up1    = ImageIO.read(getClass().getResourceAsStream("/player/player_up_1.png"));
+            up2    = ImageIO.read(getClass().getResourceAsStream("/player/player_up_2.png"));
+            down1  = ImageIO.read(getClass().getResourceAsStream("/player/player_down_1.png"));
+            down2  = ImageIO.read(getClass().getResourceAsStream("/player/player_down_2.png"));
+            left1  = ImageIO.read(getClass().getResourceAsStream("/player/player_left_1.png"));
+            left2  = ImageIO.read(getClass().getResourceAsStream("/player/player_left_2.png"));
+            right1 = ImageIO.read(getClass().getResourceAsStream("/player/player_right_1.png"));
+            right2 = ImageIO.read(getClass().getResourceAsStream("/player/player_right_2.png"));
+
+        }catch(IOException e){
+            e.printStackTrace();
+        }
     }
     // =================================================================================
     // BAI 1: Player khong con tu code phan "dich chuyen + animation" nua.
@@ -56,28 +58,10 @@ public class Player extends Entity{
     //    Monster chi can viet setAction() khac di (duoi theo nguoi choi thay vi doc ban phim).
     // =================================================================================
 
-    // =================================================================================
-    // BAI 2 - setAction() nang cap: tu "1 huong" -> "vector nhieu huong"
-    //   Code Bai 1 cua ban con o duoi (van chay, nhung chi di duoc 1 huong, khong cheo).
-    //   Day chinh la nguyen nhan loi "khong di cheo" ban gap.
-    //
-    // TODO 2.8 - viet lai setAction() theo VECTOR:
-    //   1. Doi ban phim thanh 2 so nguyen:
-    //        mx = (right ? 1 : 0) - (left ? 1 : 0)     // am = trai, duong = phai
-    //        my = (down  ? 1 : 0) - (up   ? 1 : 0)     // am = len,  duong = xuong
-    //   2. moving = (mx != 0 || my != 0)
-    //   3. Truc don (chi 1 trong 2 khac 0): dx = mx, dy = my   -> KHONG chia
-    //      Di cheo (ca 2 khac 0):  PHAI CHUAN HOA (xem docs muc 2.3)
-    //      *** Khong chuan hoa thi di cheo nhanh bang 1.41 lan -> bug kinh dien
-    //   4. direction de chon anh: uu tien truc NGANG (mx != 0 -> theo mx, nguoc lai theo my)
-    //      Khi dung im (mx == 0 && my == 0) thi GIU NGUYEN direction cu (dung reset ve "down"!)
-    //
-    //   Cau hoi: neu bo het cac dong if(keyH...){ direction = ...; } cu di, ban bam A + D cung luc
-    //            thi direction se la gi? (goi y: 2 lan gan lien tiep -> phu thuoc THU TU if)
-    // =================================================================================
     @Override
     public void setAction(){
         // TODO 2.8 - DAP AN THAM KHAO
+        //   (Phan tren chi la goi y; day la code chay that)
 
         // 1. Ban phim -> 2 so nguyen: -1 (am) / 0 / +1 (duong)
         //    Viet kieu nay thay cho 4 khoi if(direction = "...") vi no cho ra VECTOR.
@@ -141,10 +125,6 @@ public class Player extends Entity{
         super.update();
     }
     public void paintComponent(Graphics g2){
-        if (currentAnimation != null) {
-            g2.drawImage(currentAnimation.getCurrentFrame(), x, y, gp.tileSize, gp.tileSize, null);
-            return;
-        }
 
         BufferedImage image = null;
         switch (direction) {
@@ -161,6 +141,7 @@ public class Player extends Entity{
                 image = spriteNum == 1 ? right1 : right2;
                 break;
         }
+        // Anh goc 16x16 -> ve phong to len gp.tileSize (48) tai vi tri (x, y)
         g2.drawImage(image, x, y, gp.tileSize, gp.tileSize, null);
     }
 }
