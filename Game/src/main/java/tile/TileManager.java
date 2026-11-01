@@ -62,7 +62,12 @@ public class TileManager {
             for (int row = 0; row < rows; row++) {
                 String rowLine = lines.get(row);
                 for (int col = 0; col < cols && col < rowLine.length(); col++) {
-                    map[row][col] = rowLine.charAt(col) - '0';
+                    int tileNum = rowLine.charAt(col) - '0';
+                    if (tileNum < 0 || tileNum >= tiles.length || tiles[tileNum] == null) {
+                        System.out.println("Tile không hợp lệ '" + rowLine.charAt(col) + "' ở hàng " + row + ", cột " + col + " -> dùng cỏ");
+                        tileNum = 0;
+                    }
+                    map[row][col] = tileNum;
                 }
             }
         } catch (Exception e) {
