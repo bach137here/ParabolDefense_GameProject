@@ -1,11 +1,20 @@
-# ProjectOOP_
+# Cổng Parabol
 
-Doc Java: dev.java
-Git tutorial: https://www.youtube.com/watch?v=y-an0v208A0
-Dùng maven: https://maven.apache.org/run.html
+Game phòng thủ top-down theo wave (bài tập nhóm OOP, Java Swing + Maven).
 
-Cài maven: winget install Apache.Maven
-Nếu không được thì cài binary ở: https://maven.apache.org/download.cgi rồi ghi địa chỉ folder bin vào PATH
+Kế hoạch, phân công và roadmap: [docs/KE-HOACH.md](docs/KE-HOACH.md)
 
-Mới pull source code mới về thì chạy: mvn clean compile exec:java
+## Chạy game
 
+Từ thư mục `Game`:
+
+```
+mvn clean compile exec:java
+```
+
+## Cài đặt
+
+- Doc Java: dev.java
+- Git tutorial: https://www.youtube.com/watch?v=y-an0v208A0
+- Maven: https://maven.apache.org/run.html
+- Cài Maven: `winget install Apache.Maven`. Nếu không được thì tải binary ở https://maven.apache.org/download.cgi rồi thêm thư mục `bin` vào PATH.
