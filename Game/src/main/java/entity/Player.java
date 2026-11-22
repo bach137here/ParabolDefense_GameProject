@@ -7,21 +7,34 @@ import javax.imageio.ImageIO;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class Player extends Entity {
+    private static final int DRAW_SIZE = 64;
+    private static final int WALK_FRAME_COUNT = 4;
+    private static final List<String> DIRECTIONS = List.of(
+            "up", "up_right", "right", "down_right", "down", "down_left", "left", "up_left");
+
+    private Map<String, BufferedImage[]> walkFrames = Map.of();
 
     KeyHandler keyH;
 
     public Player(GamePanel gp, KeyHandler keyH) {
-        super(gp);
+        super(gp, WALK_FRAME_COUNT);
         this.keyH = keyH;
     }
 
     public void setDefaultValue() {
-        x = 100;
-        y = 100;
+        x = 352;
+        y = 256;
         speed = 4;
         direction = "down";
+        spriteCounter = 0;
+        spriteNum = 1;
 
         maxHp = 10;
         hp = maxHp;
@@ -31,17 +44,28 @@ public class Player extends Entity {
     }
 
     public void getPlayerImage() {
+        Map<String, BufferedImage[]> framesByDirection = new HashMap<>();
         try {
-            up1    = ImageIO.read(getClass().getResourceAsStream("/player/player_up_1.png"));
-            up2    = ImageIO.read(getClass().getResourceAsStream("/player/player_up_2.png"));
-            down1  = ImageIO.read(getClass().getResourceAsStream("/player/player_down_1.png"));
-            down2  = ImageIO.read(getClass().getResourceAsStream("/player/player_down_2.png"));
-            left1  = ImageIO.read(getClass().getResourceAsStream("/player/player_left_1.png"));
-            left2  = ImageIO.read(getClass().getResourceAsStream("/player/player_left_2.png"));
-            right1 = ImageIO.read(getClass().getResourceAsStream("/player/player_right_1.png"));
-            right2 = ImageIO.read(getClass().getResourceAsStream("/player/player_right_2.png"));
+            for (String facing : DIRECTIONS) {
+                BufferedImage[] frames = new BufferedImage[WALK_FRAME_COUNT];
+                for (int frame = 0; frame < frames.length; frame++) {
+                    frames[frame] = loadFrame(facing, frame + 1);
+                }
+                framesByDirection.put(facing, frames);
+            }
         } catch (IOException e) {
-            e.printStackTrace();
+            throw new UncheckedIOException("Không thể nạp sprite nhân vật", e);
+        }
+        walkFrames = Map.copyOf(framesByDirection);
+    }
+
+    private BufferedImage loadFrame(String facing, int frame) throws IOException {
+        String path = "/player/player_" + facing + "_" + frame + ".png";
+        try (InputStream input = getClass().getResourceAsStream(path)) {
+            if (input == null) throw new IOException("Không tìm thấy " + path);
+            BufferedImage image = ImageIO.read(input);
+            if (image == null) throw new IOException("Ảnh không hợp lệ: " + path);
+            return image;
         }
     }
 
@@ -56,11 +80,13 @@ public class Player extends Entity {
         if (mx != 0 && my != 0) {
             dx = mx / Math.sqrt(2);
             dy = my / Math.sqrt(2);
-        } else {
-            dx = mx;
-            dy = my;
+            String vertical = my < 0 ? "up" : "down";
+            direction = vertical + (mx < 0 ? "_left" : "_right");
+            return;
         }
 
+        dx = mx;
+        dy = my;
         if (mx != 0) {
             direction = (mx > 0) ? "right" : "left";
         } else if (my != 0) {
@@ -75,13 +101,11 @@ public class Player extends Entity {
     }
 
     public void paintComponent(Graphics g2) {
-        BufferedImage image = null;
-        switch (direction) {
-            case "up":    image = spriteNum == 1 ? up1 : up2; break;
-            case "down":  image = spriteNum == 1 ? down1 : down2; break;
-            case "left":  image = spriteNum == 1 ? left1 : left2; break;
-            case "right": image = spriteNum == 1 ? right1 : right2; break;
-        }
-        g2.drawImage(image, x, y, gp.tileSize, gp.tileSize, null);
+        BufferedImage[] frames = walkFrames.get(direction);
+        if (frames == null) return;
+
+        int drawX = x + (gp.tileSize - DRAW_SIZE) / 2;
+        int drawY = y + gp.tileSize - DRAW_SIZE;
+        g2.drawImage(frames[spriteNum - 1], drawX, drawY, DRAW_SIZE, DRAW_SIZE, null);
     }
 }
