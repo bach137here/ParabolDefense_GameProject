@@ -5,7 +5,6 @@ import game.GamePanel;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
-import java.awt.image.BufferedImage;
 
 /** Lớp cha của mọi thứ di chuyển được trong game (Player, Monster, Projectile...). */
 public class Entity {
@@ -16,7 +15,6 @@ public class Entity {
     public double dx, dy;   // hướng đi đã chuẩn hoá
     public int speed;
 
-    public BufferedImage up1, up2, down1, down2, left1, left2, right1, right2;
 
     public String direction = "down";   // chỉ dùng để chọn sprite
 
@@ -38,9 +36,15 @@ public class Entity {
     public int solidAreaDefaultY = 16;
 
     public boolean collisionOn = false;
+    private final int walkFrameCount;
 
     public Entity(GamePanel gp) {
+        this(gp, 2);
+    }
+
+    protected Entity(GamePanel gp, int walkFrameCount) {
         this.gp = gp;
+        this.walkFrameCount = walkFrameCount;
     }
 
     /** Lớp con override: Player đọc bàn phím, Monster tự tìm đường. */
@@ -68,7 +72,7 @@ public class Entity {
         }
     }
 
-    /** Đổi sprite 1 <-> 2 khi đang di chuyển. */
+    /** Chạy tuần tự các khung bước và về khung đầu khi đứng yên. */
     public void animate() {
         if (!moving) {
             spriteNum = 1;
@@ -77,7 +81,7 @@ public class Entity {
         }
         spriteCounter++;
         if (spriteCounter > animationRate) {
-            spriteNum = (spriteNum == 1) ? 2 : 1;
+            spriteNum = spriteNum % walkFrameCount + 1;
             spriteCounter = 0;
         }
     }

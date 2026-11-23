@@ -1,14 +1,11 @@
 package game;
 
 import entity.Player;
-import tile.TileManager;
 
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.Point;
-import java.util.List;
 
 import javax.swing.JPanel;
 
@@ -18,10 +15,8 @@ public class GamePanel extends JPanel implements Runnable {
     public final int scale = 3;
     public final int tileSize = originalTileSize * scale;
 
-    public int maxScreenCol = 16;
-    public int maxScreenRow = 12;
-    public int screenWidth = tileSize * maxScreenCol;
-    public int screenHeight = tileSize * maxScreenRow;
+    public final int screenWidth = CampusMap.WIDTH;
+    public final int screenHeight = CampusMap.HEIGHT;
 
     public KeyHandler keyH = new KeyHandler();
     public Thread gameThread;
@@ -29,10 +24,10 @@ public class GamePanel extends JPanel implements Runnable {
     public int FPS = 60;
 
     /** Bật để vẽ hitbox và HP lên màn hình (F1 để bật/tắt). */
-    public boolean debugMode = true;
+    public boolean debugMode;
 
     public Player player = new Player(this, keyH);
-    public TileManager tileM = new TileManager(this);
+    final CampusMap campus = new CampusMap();
     public CollisionChecker cChecker = new CollisionChecker(this);
 
     public GamePanel() {
@@ -89,8 +84,8 @@ public class GamePanel extends JPanel implements Runnable {
     @Override
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
-        Graphics2D g2 = (Graphics2D) g;
-        tileM.draw(g2);
+        Graphics2D g2 = (Graphics2D) g.create();
+        campus.draw(g2);
         player.paintComponent(g2);
 
         if (debugMode) {
@@ -107,12 +102,8 @@ public class GamePanel extends JPanel implements Runnable {
                         player.y + stepY + player.solidArea.y,
                         player.solidArea.width, player.solidArea.height);
 
-            // Tô đỏ các ô tile đang chặn người chơi
-            List<Point> blocked = cChecker.collidedTiles(player, player.dx * player.speed, player.dy * player.speed);
-            g2.setColor(new Color(255, 0, 0, 90));
-            for (Point center : blocked) {
-                g2.fillRect(center.x - tileSize / 2, center.y - tileSize / 2, tileSize, tileSize);
-            }
+            g2.setColor(Color.cyan);
+            campus.drawPavementBoundary(g2);
         }
 
         g2.dispose();
