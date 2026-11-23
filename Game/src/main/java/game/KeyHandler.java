@@ -6,10 +6,12 @@ import java.awt.event.KeyListener;
 public class KeyHandler implements KeyListener {
 
     public boolean upPressed, downPressed, leftPressed, rightPressed;
+    public boolean shootPressed;         // SPACE: giữ phím là bắn liên tục (true khi đang giữ)
 
     // Phím "nhấn 1 lần": GamePanel reset về false ở cuối mỗi frame
     public boolean debugDamagePressed;   // H: trừ 1 HP để thử
     public boolean debugTogglePressed;   // F1: bật/tắt debug
+    public boolean pausePressed;         // ESC: pause / tiếp tục
 
     @Override
     public void keyPressed(KeyEvent e) {
@@ -19,8 +21,10 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_A) leftPressed = true;
         if (code == KeyEvent.VK_S) downPressed = true;
         if (code == KeyEvent.VK_D) rightPressed = true;
+        if (code == KeyEvent.VK_SPACE) shootPressed = true;
         if (code == KeyEvent.VK_H) debugDamagePressed = true;
         if (code == KeyEvent.VK_F1) debugTogglePressed = true;
+        if (code == KeyEvent.VK_ESCAPE) pausePressed = true;
     }
 
     @Override
@@ -31,11 +35,13 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_A) leftPressed = false;
         if (code == KeyEvent.VK_S) downPressed = false;
         if (code == KeyEvent.VK_D) rightPressed = false;
+        if (code == KeyEvent.VK_SPACE) shootPressed = false;
     }
 
     public void resetOneShotKeys() {
         debugDamagePressed = false;
         debugTogglePressed = false;
+        pausePressed = false;
     }
 
     @Override

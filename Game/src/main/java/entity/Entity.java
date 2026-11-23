@@ -7,7 +7,7 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 
 /** Lớp cha của mọi thứ di chuyển được trong game (Player, Monster, Projectile...). */
-public class Entity {
+public abstract class Entity {
 
     public GamePanel gp;
 
@@ -29,6 +29,8 @@ public class Entity {
     public int invincibleCounter = 0;
 
     public boolean moving = false;
+
+    public int shootCooldown = 0;
 
     /** Hitbox, toạ độ tương đối so với (x, y) của entity. */
     public Rectangle solidArea = new Rectangle(8, 16, 32, 32);
@@ -92,6 +94,9 @@ public class Entity {
         move();
         animate();
     }
+
+    /** Mỗi lớp con tự vẽ mình. */
+    public abstract void draw(Graphics2D g2);
 
     public void takeDamage(int amount) {
         if (invincibleCounter > 0 || !alive) return;
