@@ -1,6 +1,8 @@
 package item;
 
 import game.GamePanel;
+import game.GameState;
+import ui.InventoryScreen;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.util.List;
@@ -12,11 +14,13 @@ public class ItemManager {
 
     private final GamePanel gp;
     private final CopyOnWriteArrayList<DroppedItem> droppedItems = new CopyOnWriteArrayList<>();
+    private final InventoryScreen inventoryScreen;
 
     /** Tạo bộ quản lý vật phẩm cho màn chơi. */
     public ItemManager(GamePanel gp) {
         if (gp == null) throw new IllegalArgumentException("GamePanel không được null");
         this.gp = gp;
+        inventoryScreen = new InventoryScreen(gp);
     }
 
     /** Tạo một vật phẩm tại tọa độ thế giới. */
@@ -40,6 +44,7 @@ public class ItemManager {
 
     /** Cập nhật tuổi vật phẩm và tự nhặt món chạm vùng người chơi. */
     public void update() {
+        if (gp.gameState == GameState.GAME_OVER) inventoryScreen.close();
         Rectangle playerHitbox = new Rectangle(
                 gp.player.x + gp.player.solidArea.x,
                 gp.player.y + gp.player.solidArea.y,
@@ -58,6 +63,21 @@ public class ItemManager {
     /** Vẽ các vật phẩm đang nằm trên bản đồ. */
     public void drawDrops(Graphics2D g2) {
         for (DroppedItem item : droppedItems) item.draw(g2);
+    }
+
+    /** Vẽ lớp phủ túi đồ nếu túi đang mở. */
+    public void drawOverlay(Graphics2D g2) {
+        inventoryScreen.draw(g2);
+    }
+
+    /** Trả về trạng thái mở của túi đồ. */
+    public boolean isInventoryOpen() {
+        return inventoryScreen.isOpen();
+    }
+
+    /** Mở hoặc đóng túi đồ. */
+    public void toggleInventory() {
+        inventoryScreen.toggle();
     }
 
     /** Trả về ảnh chụp danh sách vật phẩm đang rơi. */
