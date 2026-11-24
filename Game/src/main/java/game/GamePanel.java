@@ -60,6 +60,7 @@ public class GamePanel extends JPanel implements Runnable {
         this.setDoubleBuffered(true);
         this.addKeyListener(keyH);
         this.setFocusable(true);
+        setFocusTraversalKeysEnabled(false);
     }
 
     // Khởi động game
@@ -337,6 +338,7 @@ public class GamePanel extends JPanel implements Runnable {
 
         // Vẽ giao diện
         hud.draw(g2);
+        items.drawOverlay(g2);
 
         if (debugMode) {
             drawDebug(g2);
