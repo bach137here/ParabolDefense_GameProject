@@ -3,11 +3,11 @@ package ui;
 import game.GamePanel;
 import game.GameState;
 import item.ItemType;
-import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
+import java.util.List;
 
 /** Màn hình hiển thị số lượng vật phẩm trong túi. */
 public class InventoryScreen {
@@ -69,6 +69,7 @@ public class InventoryScreen {
         int gridWidth = GRID_COLUMNS * SLOT_SIZE;
         int gridX = panelX + (PANEL_WIDTH - gridWidth) / 2;
         int gridY = panelY + GRID_TOP;
+        List<ItemType> itemOrder = gp.player.inventory.orderedTypes();
         for (int index = 0; index < GRID_COLUMNS * GRID_ROWS; index++) {
             int column = index % GRID_COLUMNS;
             int row = index / GRID_COLUMNS;
@@ -77,14 +78,14 @@ public class InventoryScreen {
             String slotAsset = index % 2 == 0 ? "ui/slot" : "ui/slot_selected";
             g2.drawImage(gp.assets.getImage(slotAsset), slotX, slotY, SLOT_SIZE, SLOT_SIZE, null);
 
-            if (index >= ItemType.values().length) continue;
-            ItemType type = ItemType.values()[index];
+            if (index >= itemOrder.size()) continue;
+            ItemType type = itemOrder.get(index);
             int count = gp.player.inventory.count(type);
+            if (count == 0) continue;
+
             int iconX = slotX + (SLOT_SIZE - ICON_SIZE) / 2;
             int iconY = slotY + (SLOT_SIZE - ICON_SIZE) / 2;
-            if (count == 0) g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.35f));
             g2.drawImage(gp.assets.getImage(type.iconName()), iconX, iconY, ICON_SIZE, ICON_SIZE, null);
-            g2.setComposite(AlphaComposite.SrcOver);
             drawCount(g2, "x" + count, slotX + SLOT_SIZE - COUNT_RIGHT_INSET,
                     slotY + SLOT_SIZE - COUNT_BOTTOM_INSET);
         }
