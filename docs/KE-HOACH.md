@@ -166,9 +166,9 @@ classDiagram
 - **Xong khi:** giết được quái, qua được wave 1 và wave 2.
 
 ### M4: Vật phẩm (Dev C, Asset 2)
-- [ ] `ItemType`, `DroppedItem`, `Inventory`.
-- [ ] `Monster.dropLoot()` rơi đồ theo xác suất.
-- [ ] Đi tới gần là nhặt, TAB mở túi đồ.
+- [x] `ItemType`, `DroppedItem`, `Inventory`.
+- [x] `Monster.dropLoot()` rơi đồ theo xác suất.
+- [x] Đi tới gần là nhặt, TAB mở túi đồ.
 - **Xong khi:** giết quái, nhặt đồ và thấy số lượng trong túi.
 
 ### M5: Xưởng và craft (Dev C, Dev A, Asset 2)
