@@ -12,6 +12,8 @@ public class KeyHandler implements KeyListener {
     public boolean debugDamagePressed;   // H: trừ 1 HP để thử
     public boolean debugTogglePressed;   // F1: bật/tắt debug
     public boolean pausePressed;         // ESC: pause / tiếp tục
+    public boolean inventoryPressed;     // TAB: mở/đóng túi đồ một lần
+    private boolean tabDown;
 
     @Override
     public void keyPressed(KeyEvent e) {
@@ -25,6 +27,10 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_H) debugDamagePressed = true;
         if (code == KeyEvent.VK_F1) debugTogglePressed = true;
         if (code == KeyEvent.VK_ESCAPE) pausePressed = true;
+        if (code == KeyEvent.VK_TAB && !tabDown) {
+            inventoryPressed = true;
+            tabDown = true;
+        }
     }
 
     @Override
@@ -36,12 +42,14 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_S) downPressed = false;
         if (code == KeyEvent.VK_D) rightPressed = false;
         if (code == KeyEvent.VK_SPACE) shootPressed = false;
+        if (code == KeyEvent.VK_TAB) tabDown = false;
     }
 
     public void resetOneShotKeys() {
         debugDamagePressed = false;
         debugTogglePressed = false;
         pausePressed = false;
+        inventoryPressed = false;
     }
 
     @Override
