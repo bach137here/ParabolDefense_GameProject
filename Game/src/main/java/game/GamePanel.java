@@ -26,8 +26,8 @@ public class GamePanel extends JPanel implements Runnable {
     public final int scale = 3;
     public final int tileSize = originalTileSize * scale;
 
-    public final int screenWidth = CampusMap.WIDTH;
-    public final int screenHeight = CampusMap.HEIGHT;
+    public final int screenWidth = GameMap.WIDTH;
+    public final int screenHeight = GameMap.HEIGHT;
 
     public KeyHandler keyH = new KeyHandler();
     public Thread gameThread;
@@ -39,7 +39,9 @@ public class GamePanel extends JPanel implements Runnable {
 
     // Khởi tạo các thành phần của game
     public AssetManager assets = new AssetManager();
-    final CampusMap campus = new CampusMap();
+    private final GameMap courtyard = GameMap.courtyard();
+    private final GameMap workshop = GameMap.workshop();
+    private GameMap activeMap = courtyard;
     public CollisionChecker cChecker = new CollisionChecker(this);
 
     public Player player = new Player(this, keyH);
@@ -114,23 +116,29 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     // Cập nhật trạng thái game
-    public void update() {
+    public synchronized void update() {
 
         // Xử lý phím Pause
         if (keyH.pausePressed) {
 
-            if (gameState == GameState.PLAYING) {
+            if (gameState == GameState.PLAYING || gameState == GameState.WORKSHOP) {
                 gameState = GameState.PAUSED;
 
             } else if (gameState == GameState.PAUSED) {
-                gameState = GameState.PLAYING;
+                gameState = isInCourtyard() ? GameState.PLAYING : GameState.WORKSHOP;
             }
         }
 
         if (isWorldRunning()) {
 
-            // Cập nhật người chơi
+            // Cập nhật người chơi và kiểm tra chuyển khu vực (Sân <-> Xưởng)
+            Rectangle startingHitbox = new Rectangle(player.solidArea);
+            startingHitbox.translate(player.x, player.y);
             player.update();
+            int horizontalStep = (int) Math.round(player.dx * player.speed);
+            if (activeMap.reachesExit(startingHitbox, horizontalStep)) {
+                changeArea();
+            }
 
             // Cập nhật cổng
             gate.update();
@@ -139,7 +147,7 @@ public class GamePanel extends JPanel implements Runnable {
             waveManager.update();
             items.update();
 
-            //Cập nhật các công trình phòng thủ
+            // Cập nhật các công trình phòng thủ
             updateDefenses();
 
             // Cập nhật đạn và kiểm tra va chạm
@@ -173,7 +181,7 @@ public class GamePanel extends JPanel implements Runnable {
     public boolean placeDefense(Defense defense) {
         Rectangle hitbox = defense.getHitbox();
 
-        if(!campus.contains(hitbox)){
+        if (!isInCourtyard() || !courtyard.contains(hitbox)) {
             return false;
         }
         if(gate.collidesWithPillars(hitbox)){
@@ -266,24 +274,21 @@ public class GamePanel extends JPanel implements Runnable {
     private void drawDebug(Graphics2D g2) {
 
         player.drawDebugHitbox(g2);
-        gate.drawDebugHitbox(g2);
 
-        for (Monster monster : waveManager.getMonsters()) {
-            if (monster.alive) {
-                monster.drawDebugHitbox(g2);
-            }
-        }
-        
-        //Vẽ hitbox của các công trình phòng thủ
-        for(Defense defense : defenses){
-            if(defense.alive){
-                defense.drawDebugHitbox(g2);
-            }
-        }
+        if (isInCourtyard()) {
+            gate.drawDebugHitbox(g2);
 
-        for(Defense defense : defenses){
-            if(defense.alive){
-                defense.drawDebugHitbox(g2);
+            for (Monster monster : waveManager.getMonsters()) {
+                if (monster.alive) {
+                    monster.drawDebugHitbox(g2);
+                }
+            }
+
+            // Vẽ hitbox của các công trình phòng thủ
+            for (Defense defense : defenses) {
+                if (defense.alive) {
+                    defense.drawDebugHitbox(g2);
+                }
             }
         }
 
@@ -315,35 +320,62 @@ public class GamePanel extends JPanel implements Runnable {
         );
 
         g2.setColor(Color.CYAN);
-        campus.drawPavementBoundary(g2);
+        activeMap.drawWalkableBoundary(g2);
+    }
+
+    GameMap activeMap() {
+        return activeMap;
+    }
+
+    boolean isInCourtyard() {
+        return activeMap == courtyard;
+    }
+
+    private void changeArea() {
+        if (activeMap == courtyard) {
+            activeMap = workshop;
+            gameState = GameState.WORKSHOP;
+            player.x = 867;
+            player.y = 291;
+        } else {
+            activeMap = courtyard;
+            gameState = GameState.PLAYING;
+            player.x = 128;
+            player.y = 255;
+        }
+        player.collisionOn = false;
     }
 
     // Vẽ toàn bộ màn hình game
     @Override
-    public void paintComponent(Graphics g) {
-
+    public synchronized void paintComponent(Graphics g) {
         super.paintComponent(g);
 
         Graphics2D g2 = (Graphics2D) g.create();
 
-        // Vẽ bản đồ
-        campus.draw(g2);
+        // Vẽ bản đồ hiện tại (Sân hoặc Xưởng)
+        activeMap.draw(g2);
 
-        // Vẽ cổng Parabol
-        gate.draw(g2);
-        items.drawDrops(g2);
+        if (isInCourtyard()) {
+            // Vẽ cổng Parabol và vật phẩm rơi
+            gate.draw(g2);
+            items.drawDrops(g2);
 
-        // Vẽ người chơi
-        player.draw(g2);
+            // Vẽ người chơi
+            player.draw(g2);
 
-        // Vẽ toàn bộ quái vật
-        waveManager.draw(g2);
+            // Vẽ toàn bộ quái vật
+            waveManager.draw(g2);
 
-        // Vẽ đạn
-        for (Projectile p : projectiles) {
-            if (p.alive) {
-                p.draw(g2);
+            // Vẽ đạn
+            for (Projectile p : projectiles) {
+                if (p.alive) {
+                    p.draw(g2);
+                }
             }
+        } else {
+            // Trong xưởng chỉ vẽ người chơi trên nền xưởng
+            player.draw(g2);
         }
 
         // Vẽ giao diện

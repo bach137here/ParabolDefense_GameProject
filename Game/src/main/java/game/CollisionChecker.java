@@ -5,7 +5,7 @@ import entity.Entity;
 
 import java.awt.Rectangle;
 
-/** Kiểm tra va chạm với sân lát đá và giữa các thực thể. */
+/** Kiểm tra va chạm với vùng đi được của bản đồ hiện tại và giữa các thực thể. */
 public class CollisionChecker {
     private final GamePanel gp;
 
@@ -19,10 +19,10 @@ public class CollisionChecker {
         }
         Rectangle hitbox = new Rectangle(entity.solidArea);
         hitbox.translate(entity.x + (int) Math.round(moveX), entity.y + (int) Math.round(moveY));
-        if (!gp.campus.contains(hitbox)) {
+        if (!gp.activeMap().contains(hitbox)) {
             return true;
         }
-        if (entity instanceof entity.Player && gp.gate != null && gp.gate.collidesWithPillars(hitbox)) {
+        if (gp.isInCourtyard() && entity instanceof entity.Player && gp.gate != null && gp.gate.collidesWithPillars(hitbox)) {
             return true;
         }
         return false;
