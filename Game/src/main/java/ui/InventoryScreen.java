@@ -1,6 +1,7 @@
 package ui;
 
 import game.GamePanel;
+import game.GameState;
 import item.ItemType;
 import java.awt.AlphaComposite;
 import java.awt.Color;
@@ -42,12 +43,12 @@ public class InventoryScreen {
 
     /** Cho biết túi đồ đang mở hay không. */
     public boolean isOpen() {
-        return open;
+        return open && gp.gameState != GameState.GAME_OVER;
     }
 
     /** Vẽ túi đồ nếu đang mở. */
     public void draw(Graphics2D graphics) {
-        if (!open) return;
+        if (!isOpen()) return;
         Graphics2D g2 = (Graphics2D) graphics.create();
         Object oldInterpolation = g2.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
