@@ -16,6 +16,15 @@ public abstract class Monster extends Entity {
 
     private boolean enteredMap = false;
 
+    @Override
+    public void takeDamage(int amount) {
+        boolean wasAlive = alive;
+        super.takeDamage(amount);
+        if (wasAlive && !alive) dropLoot();
+    }
+
+    protected void dropLoot() { }
+
     public Monster(GamePanel gp, int x, int y) {
         super(gp);
 
