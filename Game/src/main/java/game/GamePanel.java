@@ -1,5 +1,7 @@
 package game;
 
+import entity.Entity;
+import entity.ParabolGate;
 import entity.Player;
 import entity.Projectile;
 import entity.ParabolGate;
@@ -124,6 +126,7 @@ public class GamePanel extends JPanel implements Runnable {
 
             // Cập nhật người chơi
             player.update();
+            updateMonsterSpawner();
 
             // Cập nhật cổng
             gate.update();
@@ -339,7 +342,9 @@ public class GamePanel extends JPanel implements Runnable {
         }
 
         if (gameState == GameState.PAUSED) {
-            drawPauseScreen(g2);
+            drawOverlayScreen(g2, "PAUSED");
+        } else if (gameState == GameState.GAME_OVER) {
+            drawOverlayScreen(g2, "GAME OVER");
         }
 
         if (gameState == GameState.GAME_OVER) {

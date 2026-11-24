@@ -1,10 +1,11 @@
 package game;
 
+import entity.Damageable;
 import entity.Entity;
 
 import java.awt.Rectangle;
 
-/** Giữ toàn bộ hitbox của entity trong phần sân lát đá. */
+/** Kiểm tra va chạm với sân lát đá và giữa các thực thể. */
 public class CollisionChecker {
     private final GamePanel gp;
 
@@ -13,8 +14,24 @@ public class CollisionChecker {
     }
 
     public boolean willCollide(Entity entity, double moveX, double moveY) {
+        if (!entity.boundToPavement) {
+            return false;
+        }
         Rectangle hitbox = new Rectangle(entity.solidArea);
         hitbox.translate(entity.x + (int) Math.round(moveX), entity.y + (int) Math.round(moveY));
-        return !gp.campus.contains(hitbox);
+        if (!gp.campus.contains(hitbox)) {
+            return true;
+        }
+        if (entity instanceof entity.Player && gp.gate != null && gp.gate.collidesWithPillars(hitbox)) {
+            return true;
+        }
+        return false;
+    }
+
+    public boolean isColliding(Damageable a, Damageable b) {
+        if (!a.isAlive() || !b.isAlive()) {
+            return false;
+        }
+        return a.getHitbox().intersects(b.getHitbox());
     }
 }
