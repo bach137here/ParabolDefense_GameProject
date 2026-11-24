@@ -6,6 +6,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 
 import javax.swing.JPanel;
 
@@ -15,8 +16,8 @@ public class GamePanel extends JPanel implements Runnable {
     public final int scale = 3;
     public final int tileSize = originalTileSize * scale;
 
-    public final int screenWidth = CampusMap.WIDTH;
-    public final int screenHeight = CampusMap.HEIGHT;
+    public final int screenWidth = GameMap.WIDTH;
+    public final int screenHeight = GameMap.HEIGHT;
 
     public KeyHandler keyH = new KeyHandler();
     public Thread gameThread;
@@ -27,7 +28,9 @@ public class GamePanel extends JPanel implements Runnable {
     public boolean debugMode;
 
     public Player player = new Player(this, keyH);
-    final CampusMap campus = new CampusMap();
+    private final GameMap courtyard = GameMap.courtyard();
+    private final GameMap workshop = GameMap.workshop();
+    private GameMap activeMap = courtyard;
     public CollisionChecker cChecker = new CollisionChecker(this);
 
     public GamePanel() {
@@ -70,8 +73,14 @@ public class GamePanel extends JPanel implements Runnable {
         }
     }
 
-    public void update() {
+    public synchronized void update() {
+        Rectangle startingHitbox = new Rectangle(player.solidArea);
+        startingHitbox.translate(player.x, player.y);
         player.update();
+        int horizontalStep = (int) Math.round(player.dx * player.speed);
+        if (activeMap.reachesExit(startingHitbox, horizontalStep)) {
+            changeArea();
+        }
 
         if (keyH.debugTogglePressed) {
             debugMode = !debugMode;
@@ -81,11 +90,28 @@ public class GamePanel extends JPanel implements Runnable {
         keyH.resetOneShotKeys();
     }
 
+    GameMap activeMap() {
+        return activeMap;
+    }
+
+    private void changeArea() {
+        if (activeMap == courtyard) {
+            activeMap = workshop;
+            player.x = 867;
+            player.y = 291;
+        } else {
+            activeMap = courtyard;
+            player.x = 128;
+            player.y = 255;
+        }
+        player.collisionOn = false;
+    }
+
     @Override
-    public void paintComponent(Graphics g) {
+    public synchronized void paintComponent(Graphics g) {
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D) g.create();
-        campus.draw(g2);
+        activeMap.draw(g2);
         player.paintComponent(g2);
 
         if (debugMode) {
@@ -103,7 +129,7 @@ public class GamePanel extends JPanel implements Runnable {
                         player.solidArea.width, player.solidArea.height);
 
             g2.setColor(Color.cyan);
-            campus.drawPavementBoundary(g2);
+            activeMap.drawWalkableBoundary(g2);
         }
 
         g2.dispose();

@@ -4,7 +4,7 @@ import entity.Entity;
 
 import java.awt.Rectangle;
 
-/** Giữ toàn bộ hitbox của entity trong phần sân lát đá. */
+/** Giữ toàn bộ hitbox của entity trong vùng đi được của bản đồ hiện tại. */
 public class CollisionChecker {
     private final GamePanel gp;
 
@@ -15,6 +15,6 @@ public class CollisionChecker {
     public boolean willCollide(Entity entity, double moveX, double moveY) {
         Rectangle hitbox = new Rectangle(entity.solidArea);
         hitbox.translate(entity.x + (int) Math.round(moveX), entity.y + (int) Math.round(moveY));
-        return !gp.campus.contains(hitbox);
+        return !gp.activeMap().contains(hitbox);
     }
 }
