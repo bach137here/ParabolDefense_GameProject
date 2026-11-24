@@ -1,0 +1,88 @@
+package item;
+
+import game.GamePanel;
+import game.GameState;
+import ui.InventoryScreen;
+import java.awt.Graphics2D;
+import java.awt.Rectangle;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+/** Quản lý vật phẩm trên bản đồ và việc người chơi nhặt chúng. */
+public class ItemManager {
+    private static final int SCATTER_RADIUS = 14;
+
+    private final GamePanel gp;
+    private final CopyOnWriteArrayList<DroppedItem> droppedItems = new CopyOnWriteArrayList<>();
+    private final InventoryScreen inventoryScreen;
+
+    /** Tạo bộ quản lý vật phẩm cho màn chơi. */
+    public ItemManager(GamePanel gp) {
+        if (gp == null) throw new IllegalArgumentException("GamePanel không được null");
+        this.gp = gp;
+        inventoryScreen = new InventoryScreen(gp);
+    }
+
+    /** Tạo một vật phẩm tại tọa độ thế giới. */
+    public void spawn(ItemType type, int x, int y) {
+        droppedItems.add(new DroppedItem(gp, type, x, y));
+    }
+
+    /** Rải vật phẩm theo vị trí cố định quanh điểm rơi. */
+    public void spawnAll(List<ItemType> types, int x, int y) {
+        if (types == null) throw new IllegalArgumentException("Danh sách vật phẩm không được null");
+        if (types.isEmpty()) return;
+        spawn(types.get(0), x, y);
+        int outerCount = types.size() - 1;
+        for (int i = 0; i < outerCount; i++) {
+            double angle = 2.0 * Math.PI * i / outerCount;
+            int itemX = x + (int) Math.round(SCATTER_RADIUS * Math.cos(angle));
+            int itemY = y + (int) Math.round(SCATTER_RADIUS * Math.sin(angle));
+            spawn(types.get(i + 1), itemX, itemY);
+        }
+    }
+
+    /** Cập nhật tuổi vật phẩm và tự nhặt món chạm vùng người chơi. */
+    public void update() {
+        if (gp.gameState == GameState.GAME_OVER) inventoryScreen.close();
+        if (gp.keyH.inventoryPressed) inventoryScreen.toggle();
+        Rectangle playerHitbox = new Rectangle(
+                gp.player.x + gp.player.solidArea.x,
+                gp.player.y + gp.player.solidArea.y,
+                gp.player.solidArea.width,
+                gp.player.solidArea.height);
+        for (DroppedItem item : droppedItems) {
+            item.update();
+            if (item.alive && playerHitbox.intersects(item.pickupArea())) {
+                gp.player.inventory.add(item.getType(), 1);
+                item.alive = false;
+            }
+        }
+        droppedItems.removeIf(item -> !item.alive);
+    }
+
+    /** Vẽ các vật phẩm đang nằm trên bản đồ. */
+    public void drawDrops(Graphics2D g2) {
+        for (DroppedItem item : droppedItems) item.draw(g2);
+    }
+
+    /** Vẽ lớp phủ túi đồ nếu túi đang mở. */
+    public void drawOverlay(Graphics2D g2) {
+        inventoryScreen.draw(g2);
+    }
+
+    /** Trả về trạng thái mở của túi đồ. */
+    public boolean isInventoryOpen() {
+        return inventoryScreen.isOpen();
+    }
+
+    /** Mở hoặc đóng túi đồ. */
+    public void toggleInventory() {
+        inventoryScreen.toggle();
+    }
+
+    /** Trả về ảnh chụp danh sách vật phẩm đang rơi. */
+    public List<DroppedItem> getDroppedItems() {
+        return List.copyOf(droppedItems);
+    }
+}

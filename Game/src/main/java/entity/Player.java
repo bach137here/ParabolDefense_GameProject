@@ -2,6 +2,7 @@ package entity;
 
 import game.GamePanel;
 import game.KeyHandler;
+import item.Inventory;
 import java.awt.AlphaComposite;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -10,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 
 public class Player extends Entity {
+
+    public final Inventory inventory = new Inventory();
 
     private static final int DRAW_SIZE = 64;
     private static final int WALK_FRAME_COUNT = 4;

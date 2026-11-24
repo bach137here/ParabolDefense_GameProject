@@ -7,6 +7,7 @@ import entity.defense.Defense;
 import entity.monster.Monster;
 import wave.WaveManager;
 import ui.HUD;
+import item.ItemManager;
 
 import java.awt.Rectangle;
 import java.awt.Color;
@@ -44,6 +45,7 @@ public class GamePanel extends JPanel implements Runnable {
     public Player player = new Player(this, keyH);
     public ParabolGate gate = new ParabolGate(this);
     public WaveManager waveManager = new WaveManager(this);
+    public ItemManager items = new ItemManager(this);
 
     public List<Projectile> projectiles =
             new CopyOnWriteArrayList<>();
@@ -62,6 +64,7 @@ public class GamePanel extends JPanel implements Runnable {
         this.setDoubleBuffered(true);
         this.addKeyListener(keyH);
         this.setFocusable(true);
+        setFocusTraversalKeysEnabled(false);
     }
 
     // Khởi động game
@@ -134,6 +137,7 @@ public class GamePanel extends JPanel implements Runnable {
 
             // Cập nhật hệ thống quái và wave
             waveManager.update();
+            items.update();
 
             //Cập nhật các công trình phòng thủ
             updateDefenses();
@@ -327,6 +331,7 @@ public class GamePanel extends JPanel implements Runnable {
 
         // Vẽ cổng Parabol
         gate.draw(g2);
+        items.drawDrops(g2);
 
         // Vẽ người chơi
         player.draw(g2);
@@ -343,6 +348,7 @@ public class GamePanel extends JPanel implements Runnable {
 
         // Vẽ giao diện
         hud.draw(g2);
+        items.drawOverlay(g2);
 
         if (debugMode) {
             drawDebug(g2);
