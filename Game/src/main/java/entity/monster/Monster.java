@@ -1,5 +1,6 @@
 package entity.monster;
 
+import entity.Damageable;
 import entity.Entity;
 import game.GamePanel;
 import java.awt.Color;
@@ -30,6 +31,15 @@ public abstract class Monster extends Entity {
         direction = "left";
     }
 
+    protected Monster(GamePanel gp, MonsterType type, int x, int y) {
+        this(gp, x, y);
+        this.spriteName = type.getSpritePrefix();
+        this.maxHp = type.getMaxHp();
+        this.hp = maxHp;
+        this.speed = type.getSpeed();
+        this.attackPower = type.getAttackPower();
+    }
+
     @Override
     public void move() {
 
@@ -48,10 +58,16 @@ public abstract class Monster extends Entity {
         super.move();
     }
 
+    public void attack(Damageable target) {
+        if (target != null && target.isAlive()) {
+            target.takeDamage(attackPower);
+        }
+    }
+
     public void attack() {
         if (attackCooldown <= 0 && gp.gate.alive) {
 
-            gp.gate.takeDamage(attackPower);
+            attack(gp.gate);
 
             attackCooldown = attackInterval;
             attackAnimation = 12;

@@ -2,7 +2,6 @@ package entity;
 
 import entity.monster.Monster;
 import game.GamePanel;
-
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
@@ -78,7 +77,7 @@ public class Projectile extends Entity {
 
     private void checkHitTargets() {
         if (team == Team.PLAYER_SIDE) {
-            for (Monster monster : gp.monsters) {
+            for (Monster monster : gp.waveManager.getMonsters()) {
                 if (gp.cChecker.isColliding(this, monster)) {
                     monster.takeDamage(attackPower);
                     alive = false;

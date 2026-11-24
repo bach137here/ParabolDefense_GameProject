@@ -1,19 +1,18 @@
 package game;
 
-import entity.Entity;
 import entity.ParabolGate;
 import entity.Player;
 import entity.Projectile;
-import entity.ParabolGate;
+import entity.defense.Defense;
 import entity.monster.Monster;
 import wave.WaveManager;
 import ui.HUD;
 
+import java.awt.Rectangle;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.Rectangle;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -47,6 +46,9 @@ public class GamePanel extends JPanel implements Runnable {
     public WaveManager waveManager = new WaveManager(this);
 
     public List<Projectile> projectiles =
+            new CopyOnWriteArrayList<>();
+
+    public List<Defense> defenses =
             new CopyOnWriteArrayList<>();
 
     private final HUD hud = new HUD(this);
@@ -126,13 +128,15 @@ public class GamePanel extends JPanel implements Runnable {
 
             // Cập nhật người chơi
             player.update();
-            updateMonsterSpawner();
 
             // Cập nhật cổng
             gate.update();
 
             // Cập nhật hệ thống quái và wave
             waveManager.update();
+
+            //Cập nhật các công trình phòng thủ
+            updateDefenses();
 
             // Cập nhật đạn và kiểm tra va chạm
             updateProjectiles();
@@ -155,47 +159,37 @@ public class GamePanel extends JPanel implements Runnable {
     private void updateProjectiles() {
 
         for (Projectile p : projectiles) {
-
             p.update();
-
-            if (!p.alive) {
-                continue;
-            }
-
-            Rectangle bulletHitbox = new Rectangle(
-                p.x + p.solidArea.x,
-                p.y + p.solidArea.y,
-                p.solidArea.width,
-                p.solidArea.height
-            );
-
-            for (Monster monster : waveManager.getMonsters()) {
-
-                if (!monster.alive) {
-                    continue;
-                }
-
-                Rectangle monsterHitbox = new Rectangle(
-                    monster.x + monster.solidArea.x,
-                    monster.y + monster.solidArea.y,
-                    monster.solidArea.width,
-                    monster.solidArea.height
-                );
-
-                // Đạn chạm vào quái
-                if (bulletHitbox.intersects(monsterHitbox)) {
-
-                    monster.takeDamage(p.attackPower);
-
-                    p.alive = false;
-
-                    break;
-                }
-            }
         }
 
         // Xóa những viên đạn không còn tồn tại
         projectiles.removeIf(p -> !p.alive);
+    }
+
+    public boolean placeDefense(Defense defense) {
+        Rectangle hitbox = defense.getHitbox();
+
+        if(!campus.contains(hitbox)){
+            return false;
+        }
+        if(gate.collidesWithPillars(hitbox)){
+            return false;
+        }
+        for(Defense existing : defenses){
+            if(cChecker.isColliding(defense, existing)){
+               return false;
+            }
+        }
+        defenses.add(defense);
+        return true;
+    }
+
+    private void updateDefenses() {
+        for (Defense defense : defenses) {
+            defense.update();
+        }
+
+        defenses.removeIf(d -> !d.alive);
     }
 
     // Hiển thị màn hình Pause
@@ -275,6 +269,19 @@ public class GamePanel extends JPanel implements Runnable {
                 monster.drawDebugHitbox(g2);
             }
         }
+        
+        //Vẽ hitbox của các công trình phòng thủ
+        for(Defense defense : defenses){
+            if(defense.alive){
+                defense.drawDebugHitbox(g2);
+            }
+        }
+
+        for(Defense defense : defenses){
+            if(defense.alive){
+                defense.drawDebugHitbox(g2);
+            }
+        }
 
         g2.setColor(Color.WHITE);
         g2.setFont(g2.getFont().deriveFont(20f));
@@ -342,12 +349,8 @@ public class GamePanel extends JPanel implements Runnable {
         }
 
         if (gameState == GameState.PAUSED) {
-            drawOverlayScreen(g2, "PAUSED");
+            drawPauseScreen(g2);
         } else if (gameState == GameState.GAME_OVER) {
-            drawOverlayScreen(g2, "GAME OVER");
-        }
-
-        if (gameState == GameState.GAME_OVER) {
             drawGameOverScreen(g2);
         }
 
