@@ -6,6 +6,7 @@ import entity.ParabolGate;
 import entity.monster.Monster;
 import wave.WaveManager;
 import ui.HUD;
+import item.ItemManager;
 
 import java.awt.Color;
 import java.awt.Dimension;
@@ -43,6 +44,7 @@ public class GamePanel extends JPanel implements Runnable {
     public Player player = new Player(this, keyH);
     public ParabolGate gate = new ParabolGate(this);
     public WaveManager waveManager = new WaveManager(this);
+    public ItemManager items = new ItemManager(this);
 
     public List<Projectile> projectiles =
             new CopyOnWriteArrayList<>();
@@ -130,6 +132,7 @@ public class GamePanel extends JPanel implements Runnable {
 
             // Cập nhật hệ thống quái và wave
             waveManager.update();
+            items.update();
 
             // Cập nhật đạn và kiểm tra va chạm
             updateProjectiles();
@@ -317,6 +320,7 @@ public class GamePanel extends JPanel implements Runnable {
 
         // Vẽ cổng Parabol
         gate.draw(g2);
+        items.drawDrops(g2);
 
         // Vẽ người chơi
         player.draw(g2);
