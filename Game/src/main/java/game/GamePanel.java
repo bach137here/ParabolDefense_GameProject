@@ -2,15 +2,19 @@ package game;
 
 import entity.Player;
 import entity.Projectile;
+import entity.ParabolGate;
+import entity.monster.Monster;
+import wave.WaveManager;
 import ui.HUD;
 
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import javax.swing.JPanel;
 
@@ -27,45 +31,63 @@ public class GamePanel extends JPanel implements Runnable {
     public Thread gameThread;
 
     public int FPS = 60;
-
-    /** Bật để vẽ hitbox và HP lên màn hình (F1 để bật/tắt). */
     public boolean debugMode;
 
     public GameState gameState = GameState.PLAYING;
 
+    // Khởi tạo các thành phần của game
     public AssetManager assets = new AssetManager();
-    public Player player = new Player(this, keyH);
-    public List<Projectile> projectiles = new ArrayList<>();
-    private final HUD hud = new HUD(this);
     final CampusMap campus = new CampusMap();
     public CollisionChecker cChecker = new CollisionChecker(this);
 
+    public Player player = new Player(this, keyH);
+    public ParabolGate gate = new ParabolGate(this);
+    public WaveManager waveManager = new WaveManager(this);
+
+    public List<Projectile> projectiles =
+            new CopyOnWriteArrayList<>();
+
+    private final HUD hud = new HUD(this);
+
     public GamePanel() {
-        this.setPreferredSize(new Dimension(screenWidth, screenHeight));
-        this.setBackground(Color.black);
+        this.setPreferredSize(
+            new Dimension(screenWidth, screenHeight)
+        );
+
+        this.setBackground(Color.BLACK);
         this.setDoubleBuffered(true);
         this.addKeyListener(keyH);
         this.setFocusable(true);
     }
 
+    // Khởi động game
     public void startGameThread() {
         player.setDefaultValue();
+
         gameThread = new Thread(this);
         gameThread.start();
     }
 
-    private boolean isWorldRunning(){
-        return gameState == GameState.PLAYING || gameState == GameState.WORKSHOP;
+    // Kiểm tra thế giới game có đang hoạt động không
+    private boolean isWorldRunning() {
+        return gameState == GameState.PLAYING
+                || gameState == GameState.WORKSHOP;
     }
+
+    // Vòng lặp chính của game
     @Override
     public void run() {
-        double paintInterval = 1000000000 / FPS;
+
+        double paintInterval = 1000000000.0 / FPS;
         double delta = 0;
+
         long lastTime = System.nanoTime();
         long currentTime;
 
         while (gameThread != null) {
+
             currentTime = System.nanoTime();
+
             delta += (currentTime - lastTime) / paintInterval;
             lastTime = currentTime;
 
@@ -78,80 +100,250 @@ public class GamePanel extends JPanel implements Runnable {
             try {
                 Thread.sleep(1000 / FPS);
             } catch (InterruptedException e) {
-                e.printStackTrace();
+                Thread.currentThread().interrupt();
+                break;
             }
         }
     }
 
+    // Cập nhật trạng thái game
     public void update() {
-        if(keyH.pausePressed){
-            if(gameState == GameState.PLAYING){
+
+        // Xử lý phím Pause
+        if (keyH.pausePressed) {
+
+            if (gameState == GameState.PLAYING) {
                 gameState = GameState.PAUSED;
-            }else if(gameState == GameState.PAUSED){
+
+            } else if (gameState == GameState.PAUSED) {
                 gameState = GameState.PLAYING;
             }
-            System.out.println(gameState);
         }
-        if(isWorldRunning()){
+
+        if (isWorldRunning()) {
+
+            // Cập nhật người chơi
             player.update();
 
-            for(Projectile p: projectiles){
-                p.update();
+            // Cập nhật cổng
+            gate.update();
+
+            // Cập nhật hệ thống quái và wave
+            waveManager.update();
+
+            // Cập nhật đạn và kiểm tra va chạm
+            updateProjectiles();
+
+            // Kiểm tra điều kiện kết thúc
+            if (!gate.alive || waveManager.isCompleted()) {
+                gameState = GameState.GAME_OVER;
             }
-            projectiles.removeIf(p -> !p.alive);
         }
 
-
+        // Bật hoặc tắt chế độ Debug
         if (keyH.debugTogglePressed) {
             debugMode = !debugMode;
         }
 
-        // Phải đặt cuối frame, sau khi mọi nơi đã đọc phím one-shot
         keyH.resetOneShotKeys();
     }
 
-    /** Màn hình pause: lớp đen mờ phủ toàn màn hình + chữ PAUSED căn giữa. */
-    private void drawPauseScreen(Graphics2D g2) {
-        g2.setColor(new Color(0, 0, 0, 150));   // alpha 150/255: đen bán trong suốt
-        g2.fillRect(0, 0, screenWidth, screenHeight);
+    // Quản lý đạn và va chạm với quái
+    private void updateProjectiles() {
 
-        g2.setColor(Color.white);
-        g2.setFont(g2.getFont().deriveFont(48f));
-        String text = "PAUSED";
-        int width = g2.getFontMetrics().stringWidth(text);   // đo SAU khi setFont
-        g2.drawString(text, (screenWidth - width) / 2, screenHeight / 2);
+        for (Projectile p : projectiles) {
+
+            p.update();
+
+            if (!p.alive) {
+                continue;
+            }
+
+            Rectangle bulletHitbox = new Rectangle(
+                p.x + p.solidArea.x,
+                p.y + p.solidArea.y,
+                p.solidArea.width,
+                p.solidArea.height
+            );
+
+            for (Monster monster : waveManager.getMonsters()) {
+
+                if (!monster.alive) {
+                    continue;
+                }
+
+                Rectangle monsterHitbox = new Rectangle(
+                    monster.x + monster.solidArea.x,
+                    monster.y + monster.solidArea.y,
+                    monster.solidArea.width,
+                    monster.solidArea.height
+                );
+
+                // Đạn chạm vào quái
+                if (bulletHitbox.intersects(monsterHitbox)) {
+
+                    monster.takeDamage(p.attackPower);
+
+                    p.alive = false;
+
+                    break;
+                }
+            }
+        }
+
+        // Xóa những viên đạn không còn tồn tại
+        projectiles.removeIf(p -> !p.alive);
     }
 
+    // Hiển thị màn hình Pause
+    private void drawPauseScreen(Graphics2D g2) {
+
+        g2.setColor(new Color(0, 0, 0, 150));
+        g2.fillRect(0, 0, screenWidth, screenHeight);
+
+        g2.setColor(Color.WHITE);
+        g2.setFont(g2.getFont().deriveFont(48f));
+
+        String text = "PAUSED";
+
+        int width = g2.getFontMetrics().stringWidth(text);
+
+        g2.drawString(
+            text,
+            (screenWidth - width) / 2,
+            screenHeight / 2
+        );
+    }
+
+    // Hiển thị màn hình kết thúc
+    private void drawGameOverScreen(Graphics2D g2) {
+
+        g2.setColor(new Color(0, 0, 0, 180));
+        g2.fillRect(0, 0, screenWidth, screenHeight);
+
+        String text;
+
+        if (waveManager.isCompleted() && gate.alive) {
+
+            text = "VICTORY!";
+            g2.setColor(Color.GREEN);
+
+        } else {
+
+            text = "GAME OVER";
+            g2.setColor(Color.RED);
+        }
+
+        g2.setFont(g2.getFont().deriveFont(48f));
+
+        int width = g2.getFontMetrics().stringWidth(text);
+
+        g2.drawString(
+            text,
+            (screenWidth - width) / 2,
+            screenHeight / 2
+        );
+
+        // Hiển thị điểm cuối cùng
+        g2.setColor(Color.WHITE);
+        g2.setFont(g2.getFont().deriveFont(20f));
+
+        String scoreText =
+                "FINAL SCORE: " + waveManager.getScore();
+
+        int scoreWidth =
+                g2.getFontMetrics().stringWidth(scoreText);
+
+        g2.drawString(
+            scoreText,
+            (screenWidth - scoreWidth) / 2,
+            screenHeight / 2 + 40
+        );
+    }
+
+    // Hiển thị các vùng va chạm để kiểm tra lỗi
+    private void drawDebug(Graphics2D g2) {
+
+        player.drawDebugHitbox(g2);
+        gate.drawDebugHitbox(g2);
+
+        for (Monster monster : waveManager.getMonsters()) {
+            if (monster.alive) {
+                monster.drawDebugHitbox(g2);
+            }
+        }
+
+        g2.setColor(Color.WHITE);
+        g2.setFont(g2.getFont().deriveFont(20f));
+
+        g2.drawString(
+            "HP: " + player.hp + "/" + player.maxHp,
+            10, 25
+        );
+
+        int stepX = (int) Math.round(
+            player.dx * player.speed
+        );
+
+        int stepY = (int) Math.round(
+            player.dy * player.speed
+        );
+
+        g2.setColor(
+            player.collisionOn ? Color.YELLOW : Color.CYAN
+        );
+
+        g2.drawRect(
+            player.x + stepX + player.solidArea.x,
+            player.y + stepY + player.solidArea.y,
+            player.solidArea.width,
+            player.solidArea.height
+        );
+
+        g2.setColor(Color.CYAN);
+        campus.drawPavementBoundary(g2);
+    }
+
+    // Vẽ toàn bộ màn hình game
     @Override
     public void paintComponent(Graphics g) {
+
         super.paintComponent(g);
+
         Graphics2D g2 = (Graphics2D) g.create();
+
+        // Vẽ bản đồ
         campus.draw(g2);
+
+        // Vẽ cổng Parabol
+        gate.draw(g2);
+
+        // Vẽ người chơi
         player.draw(g2);
+
+        // Vẽ toàn bộ quái vật
+        waveManager.draw(g2);
+
+        // Vẽ đạn
         for (Projectile p : projectiles) {
-            p.draw(g2);
+            if (p.alive) {
+                p.draw(g2);
+            }
         }
+
+        // Vẽ giao diện
         hud.draw(g2);
+
+        if (debugMode) {
+            drawDebug(g2);
+        }
 
         if (gameState == GameState.PAUSED) {
             drawPauseScreen(g2);
         }
-        if (debugMode) {
-            player.drawDebugHitbox(g2);
-            g2.setColor(Color.white);
-            g2.setFont(g2.getFont().deriveFont(20f));
-            g2.drawString("HP: " + player.hp + "/" + player.maxHp, 10, 25);
 
-            // Hitbox "bóng": vị trí hitbox ở frame sau. Vàng = bị chặn, cyan = đi được
-            int stepX = (int) Math.round(player.dx * player.speed);
-            int stepY = (int) Math.round(player.dy * player.speed);
-            g2.setColor(player.collisionOn ? Color.yellow : Color.cyan);
-            g2.drawRect(player.x + stepX + player.solidArea.x,
-                        player.y + stepY + player.solidArea.y,
-                        player.solidArea.width, player.solidArea.height);
-
-            g2.setColor(Color.cyan);
-            campus.drawPavementBoundary(g2);
+        if (gameState == GameState.GAME_OVER) {
+            drawGameOverScreen(g2);
         }
 
         g2.dispose();
