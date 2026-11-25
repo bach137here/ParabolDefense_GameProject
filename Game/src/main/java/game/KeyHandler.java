@@ -15,6 +15,12 @@ public class KeyHandler implements KeyListener {
     public boolean inventoryPressed;     // TAB: mở/đóng túi đồ một lần
     private boolean tabDown;
 
+    public boolean navLeftPressed;  // A: di chuyển con trỏ sang trái trong menu
+    public boolean navRightPressed; // D: di chuyển con trỏ sang phải trong menu
+    public boolean navUpPressed;   // W: di chuyển con trỏ lên trên trong menu
+    public boolean navDownPressed; // S: di chuyển con trỏ xuống dưới trong menu
+    public boolean interactPressed;      // E hoặc ENTER: đặt công trình / tương tác
+
     @Override
     public void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
@@ -31,6 +37,12 @@ public class KeyHandler implements KeyListener {
             inventoryPressed = true;
             tabDown = true;
         }
+
+        if (code == KeyEvent.VK_E || code == KeyEvent.VK_ENTER) interactPressed = true;
+        if (code == KeyEvent.VK_W) navUpPressed = true;
+        if (code == KeyEvent.VK_A) navLeftPressed = true;
+        if (code == KeyEvent.VK_S) navDownPressed = true;
+        if (code == KeyEvent.VK_D) navRightPressed = true;
     }
 
     @Override
@@ -49,7 +61,12 @@ public class KeyHandler implements KeyListener {
         debugDamagePressed = false;
         debugTogglePressed = false;
         pausePressed = false;
-        inventoryPressed = false;
+        inventoryPressed = false;   
+        navLeftPressed = false;
+        navRightPressed = false;
+        navUpPressed = false;
+        navDownPressed = false;
+        interactPressed = false;
     }
 
     @Override
