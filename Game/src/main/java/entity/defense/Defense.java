@@ -3,13 +3,40 @@ package entity.defense;
 import entity.Entity;
 import game.GamePanel;
 
+import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 
+/**
+ * Lớp cha trừu tượng cho mọi công trình phòng thủ đặt trên sân trường
+ * (Sandbag, Autoturret, và các tháp mở rộng như SlowTower, TeslaTower, SniperTower, Barricade).
+ *
+ * <p>Thiết kế theo mẫu <b>Template Method</b>:
+ * <ul>
+ *     <li>{@link #upgrade()} kiểm tra cấp tối đa, tăng {@code level}, gọi {@link #onUpgrade()} để lớp con tự nâng chỉ số riêng.</li>
+ *     <li>{@link #repair(int)} hồi máu an toàn không vượt {@code maxHp}.</li>
+ *     <li>{@link #drawHpBar(Graphics2D)} và {@link #drawRange(Graphics2D, Color, Color)} dùng chung cho mọi công trình.</li>
+ * </ul>
+ *
+ * <p>TODO (Mở rộng): Để thêm tháp mới (ví dụ {@code SlowTower}, {@code TeslaTower}, {@code SniperTower}, {@code Barricade}):
+ * <ol>
+ *     <li>Kế thừa {@code Defense}, khai báo hằng số {@code MAX_HP}, {@code COST} và vùng va chạm {@code solidArea}.</li>
+ *     <li>Override {@link #setAction()} (nếu tháp có cơ chế bắn/hào quang), {@link #onUpgrade()}, {@link #getRange()}, {@link #getDisplayName()}.</li>
+ *     <li>Override {@link #draw(Graphics2D)} dùng các asset mới đã vẽ trong {@code resources/defense/...} và gọi {@link #drawHpBar(Graphics2D)}.</li>
+ *     <li>Đăng ký thêm enum tương ứng trong {@code item.ItemType}.</li>
+ * </ol>
+ */
 public abstract class Defense extends Entity {
 
     private final int cost;
+
+    /** Cấp độ hiện tại của công trình (1 .. maxLevel). */
+    protected int level = 1;
+    protected int maxLevel = 3;
+    /** Chi phí tham chiếu (theo coin hoặc đơn vị nâng cấp) để lên cấp kế tiếp. */
+    protected int upgradeCost;
 
     protected Defense(GamePanel gp, int x, int y, int maxHp, int cost) {
         this(gp, x, y, maxHp, cost, new Rectangle(4, 8, 40, 36));
@@ -22,26 +49,154 @@ public abstract class Defense extends Entity {
         this.maxHp = maxHp;
         this.hp = maxHp;
         this.cost = cost;
+        this.upgradeCost = Math.max(10, cost);
         this.solidArea = solidArea;
+        // Công trình đứng cố định nên không cần kiểm tra biên đi bộ mỗi frame
+        this.boundToPavement = false;
     }
 
     public int getCost() {
         return cost;
     }
 
-    //Vẽ thanh máu cho công trình phòng thủ
+    public int getLevel() {
+        return level;
+    }
+
+    public int getMaxLevel() {
+        return maxLevel;
+    }
+
+    public int getUpgradeCost() {
+        return upgradeCost;
+    }
+
+    /** Kiểm tra công trình có còn nâng cấp được nữa hay không. */
+    public boolean canUpgrade() {
+        return alive && level < maxLevel;
+    }
+
+    /**
+     * Nâng cấp công trình lên 1 cấp (Template Method).
+     * Lớp con override {@link #onUpgrade()} để tăng sát thương, tầm bắn, giáp, tốc độ bắn...
+     *
+     * @return true nếu nâng cấp thành công, false nếu đã đạt cấp tối đa hoặc đã bị phá
+     */
+    public boolean upgrade() {
+        if (!canUpgrade()) {
+            return false;
+        }
+        level++;
+        onUpgrade();
+        // Hồi đầy HP sau khi gia cố lên cấp mới
+        hp = maxHp;
+        upgradeCost = (int) Math.round(upgradeCost * 1.5);
+        return true;
+    }
+
+    /** Hook cho lớp con tự tăng chỉ số khi lên cấp. */
+    protected void onUpgrade() {
+        maxHp += 10;
+    }
+
+    /**
+     * Sửa chữa công trình thêm tối đa {@code amount} HP.
+     *
+     * @return lượng HP thực sự đã hồi phục (0 nếu công trình đã đầy máu hoặc đã vỡ)
+     */
+    public int repair(int amount) {
+        if (!alive || amount <= 0 || hp >= maxHp) {
+            return 0;
+        }
+        int before = hp;
+        hp = Math.min(maxHp, hp + amount);
+        return hp - before;
+    }
+
+    /** Số coin hoàn lại (50%) khi tháo dỡ công trình. */
+    public int getRefundCost() {
+        return Math.max(1, cost / 2);
+    }
+
+    /**
+     * Tầm hoạt động tính theo pixel (0 nếu là công trình chắn đường thuần túy như Sandbag).
+     * Dùng để vẽ vòng tròn tầm bắn khi preview hoặc debug.
+     */
+    public int getRange() {
+        return 0;
+    }
+
+    /**
+     * Công trình có chặn bước đi của quái hay không.
+     * Mặc định true; các bẫy đặt sàn (như mìn/bẫy keo mở rộng sau này) có thể override trả về false.
+     */
+    public boolean blocksMonsters() {
+        return true;
+    }
+
+    /** Tên hiển thị tiếng Việt trên gợi ý tương tác và UI. */
+    public String getDisplayName() {
+        return getClass().getSimpleName();
+    }
+
+    /** Chuỗi thông số tóm tắt hiển thị khi người chơi đứng gần công trình. */
+    public String getStatusText() {
+        return getDisplayName() + " Lv." + level + " (" + hp + "/" + maxHp + " HP)";
+    }
+
+    /** Vẽ thanh máu căn giữa ngay phía trên đỉnh sprite công trình và huy hiệu cấp độ. */
     protected void drawHpBar(Graphics2D g2) {
-        if(hp >= maxHp) return;
         int barWidth = 40;
-        int barHeight = 4;
-        int barX = x - barWidth / 2 + solidArea.width / 2;
-        int barY = y - solidArea.height / 2 - barHeight - 2;
+        int barHeight = 5;
+        int barX = x + (gp.tileSize - barWidth) / 2;
+        int barY = y - barHeight - 4;
 
-        g2.setColor(Color.RED);
-        g2.fillRect(barX, barY, barWidth, barHeight);
+        if (hp < maxHp) {
+            double ratio = Math.max(0.0, (double) hp / maxHp);
 
-        g2.setColor(Color.GREEN);
-        int hpWidth = (int) ((double) hp / maxHp * barWidth);
-        g2.fillRect(barX, barY, hpWidth, barHeight);
+            g2.setColor(new Color(20, 20, 28, 200));
+            g2.fillRect(barX - 1, barY - 1, barWidth + 2, barHeight + 2);
+
+            g2.setColor(new Color(90, 25, 25));
+            g2.fillRect(barX, barY, barWidth, barHeight);
+
+            Color fillColor = ratio > 0.5
+                    ? new Color(65, 205, 95)
+                    : (ratio > 0.25 ? new Color(240, 180, 45) : new Color(225, 65, 65));
+            g2.setColor(fillColor);
+            g2.fillRect(barX, barY, (int) Math.round(ratio * barWidth), barHeight);
+        }
+
+        // Huy hiệu cấp độ nhỏ khi đã nâng cấp từ Lv.2 trở lên
+        if (level > 1) {
+            Graphics2D badgeG = (Graphics2D) g2.create();
+            badgeG.setFont(new Font("SansSerif", Font.BOLD, 10));
+            String tag = "Lv" + level;
+            int badgeY = (hp < maxHp) ? (barY - 3) : (y - 3);
+            badgeG.setColor(new Color(18, 18, 31, 210));
+            badgeG.drawString(tag, x + 3, badgeY + 1);
+            badgeG.setColor(new Color(255, 220, 90));
+            badgeG.drawString(tag, x + 2, badgeY);
+            badgeG.dispose();
+        }
+    }
+
+    /** Vẽ vòng tròn thể hiện tầm bắn quanh tâm công trình (nếu getRange() > 0). */
+    public void drawRange(Graphics2D g2, Color fillColor, Color borderColor) {
+        int range = getRange();
+        if (range <= 0) {
+            return;
+        }
+        int cx = (int) Math.round(getCenterX());
+        int cy = (int) Math.round(getCenterY());
+        int diameter = range * 2;
+
+        Graphics2D rangeG = (Graphics2D) g2.create();
+        rangeG.setColor(fillColor);
+        rangeG.fillOval(cx - range, cy - range, diameter, diameter);
+        rangeG.setColor(borderColor);
+        rangeG.setStroke(new BasicStroke(1.5f));
+        rangeG.drawOval(cx - range, cy - range, diameter, diameter);
+        rangeG.dispose();
     }
 }

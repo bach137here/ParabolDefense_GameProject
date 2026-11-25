@@ -1,23 +1,28 @@
 package wave;
 
-import game.GamePanel;
-import entity.monster.Monster;
-import entity.monster.DeadlineGhost;
-import entity.monster.PointFMonster;
 import entity.monster.BulletHellBoss;
+import entity.monster.DeadlineGhost;
+import entity.monster.Monster;
+import entity.monster.MonsterType;
+import entity.monster.PointFMonster;
+import entity.monster.StandardMonster;
+import game.GamePanel;
 
 import java.awt.Graphics2D;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+/**
+ * Điều phối toàn bộ vòng đời các đợt quái: sinh quái theo đội hình {@link Wave},
+ * loại bỏ quái đã chết, cộng điểm và chuyển wave.
+ *
+ * <p>Sửa lỗi spawn sau lưng cổng: chỉ chọn điểm xuất hiện từ cạnh phải, hành lang trên và hành lang dưới.
+ */
 public class WaveManager {
 
     private final GamePanel gp;
-
-    private final List<Monster> monsters =
-            new CopyOnWriteArrayList<>();
-
+    private final List<Monster> monsters = new CopyOnWriteArrayList<>();
     private final Random random = new Random();
 
     private Wave currentWave = new Wave(1);
@@ -30,7 +35,6 @@ public class WaveManager {
     private boolean bossSpawned = false;
     private boolean completed = false;
 
-    private static final int SPAWN_INTERVAL = 120;
     private static final int MAX_WAVES = 10;
 
     public WaveManager(GamePanel gp) {
@@ -38,60 +42,50 @@ public class WaveManager {
     }
 
     public void update() {
-
         if (completed) {
             return;
         }
 
-        // Cập nhật các quái đang tồn tại.
+        // Cập nhật các quái đang tồn tại
         for (Monster monster : monsters) {
             monster.update();
         }
 
-        // Loại bỏ quái đã chết và cộng điểm.
+        // Loại bỏ quái đã chết và cộng điểm theo độ khó của loại quái
         for (Monster monster : monsters) {
             if (!monster.alive) {
-                score += 100;
+                score += monster.getCoinReward() * 10;
                 monsters.remove(monster);
             }
         }
 
         spawnTimer++;
+        int interval = currentWave.getSpawnInterval();
 
-        // Tạo quái mới.
+        // Tạo quái thường theo nhịp độ của wave hiện tại
         if (spawnedCount < currentWave.getMonsterCount()) {
-
-            if (spawnTimer >= SPAWN_INTERVAL) {
-
+            if (spawnTimer >= interval) {
                 spawnMonster();
-
                 spawnedCount++;
                 spawnTimer = 0;
             }
-
             return;
         }
 
-        // Wave 5 và Wave 10 có thêm Boss.
+        // Wave 5 và Wave 10 có thêm Boss Cuối Kỳ
         if (currentWave.hasBoss() && !bossSpawned) {
-
-            if (spawnTimer >= SPAWN_INTERVAL) {
-
+            if (spawnTimer >= interval) {
                 spawnBoss();
                 bossSpawned = true;
                 spawnTimer = 0;
             }
-
             return;
         }
 
-        // Chỉ chuyển wave khi đã tiêu diệt hết quái.
+        // Chỉ chuyển wave khi đã tiêu diệt hết quái trên sân
         if (monsters.isEmpty()) {
-
             waveDelay++;
-
             if (waveDelay >= 180) {
-
                 if (currentWave.getWaveNumber() >= MAX_WAVES) {
                     completed = true;
                 } else {
@@ -102,66 +96,57 @@ public class WaveManager {
     }
 
     private SpawnPoint randomSpawnPoint() {
+        // 3 hướng tiếp cận phía trước cổng (loại bỏ cạnh trái sau lưng ParabolGate)
+        int rightY = 210 + random.nextInt(130);
+        int topBottomX = 530 + random.nextInt(110);
 
-        // Các lối vào tương đối thông thoáng trên map.
         SpawnPoint[] points = {
-
-            // Cạnh phải
-            new SpawnPoint(gp.screenWidth + 48, 280),
-
-            // Cạnh trên
-            new SpawnPoint(580, -48),
-
-            // Cạnh dưới
-            new SpawnPoint(580, gp.screenHeight + 48),
-
-            // Cạnh trái
-            new SpawnPoint(-48, 280)
+                new SpawnPoint(gp.screenWidth + 48, rightY),      // Cạnh phải (chủ đạo)
+                new SpawnPoint(gp.screenWidth + 48, rightY),      // Tăng tỉ lệ xuất hiện từ bên phải
+                new SpawnPoint(topBottomX, -48),                  // Hành lang trên
+                new SpawnPoint(topBottomX, gp.screenHeight + 48)  // Hành lang dưới
         };
 
         return points[random.nextInt(points.length)];
     }
 
     private void spawnMonster() {
-
         SpawnPoint point = randomSpawnPoint();
+        List<MonsterType> pool = currentWave.getAvailableTypes();
+        MonsterType chosen = pool.get(random.nextInt(pool.size()));
 
-        Monster monster;
-
-        if (currentWave.getWaveNumber() >= 3
-                && random.nextBoolean()) {
-
-            monster = new PointFMonster(
-                gp, point.getX(), point.getY()
-            );
-
-        } else {
-
-            monster = new DeadlineGhost(
-                gp, point.getX(), point.getY()
-            );
+        Monster monster = createMonster(chosen, point.getX(), point.getY());
+        double hpScale = currentWave.getHpScale();
+        if (hpScale > 1.0) {
+            monster.maxHp = (int) Math.round(monster.maxHp * hpScale);
+            monster.hp = monster.maxHp;
         }
-
         monsters.add(monster);
     }
 
-    private void spawnBoss() {
+    /** Factory tạo thể hiện Monster cụ thể dựa trên MonsterType. */
+    private Monster createMonster(MonsterType type, int x, int y) {
+        return switch (type) {
+            case DEADLINE_GHOST -> new DeadlineGhost(gp, x, y);
+            case POINT_F -> new PointFMonster(gp, x, y);
+            case BOSS -> new BulletHellBoss(gp, x, y);
+            default -> new StandardMonster(gp, type, x, y);
+        };
+    }
 
-        monsters.add(
-            new BulletHellBoss(
-                gp,
-                gp.screenWidth + 48,
-                280
-            )
-        );
+    private void spawnBoss() {
+        monsters.add(new BulletHellBoss(gp, gp.screenWidth + 48, 250));
+    }
+
+    /** Cho phép Boss hoặc quái đặc biệt triệu hồi thêm quái phụ vào trận đấu. */
+    public void spawnMinion(Monster minion) {
+        if (minion != null) {
+            monsters.add(minion);
+        }
     }
 
     private void nextWave() {
-
-        currentWave = new Wave(
-            currentWave.getWaveNumber() + 1
-        );
-
+        currentWave = new Wave(currentWave.getWaveNumber() + 1);
         spawnedCount = 0;
         spawnTimer = 0;
         waveDelay = 0;
@@ -169,7 +154,6 @@ public class WaveManager {
     }
 
     public void draw(Graphics2D g2) {
-
         for (Monster monster : monsters) {
             monster.draw(g2);
         }

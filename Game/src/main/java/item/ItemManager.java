@@ -46,6 +46,10 @@ public class ItemManager {
     public void update() {
         if (gp.gameState == GameState.GAME_OVER) inventoryScreen.close();
         if (gp.keyH.inventoryPressed) inventoryScreen.toggle();
+        
+        // Chạy các phím khi mở inventory*/
+        inventoryScreen.update();
+        
         Rectangle playerHitbox = new Rectangle(
                 gp.player.x + gp.player.solidArea.x,
                 gp.player.y + gp.player.solidArea.y,

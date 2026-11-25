@@ -35,12 +35,12 @@ public class ParabolGate extends Entity {
         this.speed = 0;
 
         // Vùng cổng dọc theo mép đường bên trái để quái tiếp cận và tấn công.
-        this.solidArea = new Rectangle(4, 87, 74, 273);
+        this.solidArea = new Rectangle(32, 87, 98, 273);
         this.boundToPavement = false;
 
         this.pillarHitboxes = List.of(
-                new Rectangle(x + 4, y + 87, 60, 65),   // Chân trụ sau (trên đường bên trái)
-                new Rectangle(x + 4, y + 295, 60, 65)   // Chân trụ trước (cùng tọa độ x với trụ sau)
+                new Rectangle(x + 32, y + 87, 98, 65),   // Chân trụ sau (trên đường bên trái)
+                new Rectangle(x + 32, y + 295, 98, 65)   // Chân trụ trước (cùng tọa độ x với trụ sau)
         );
 
         // Vùng đứng trên sân lát đá ngay cạnh lối cổng để tương tác (E).

@@ -32,9 +32,10 @@ public enum ItemType {
         return displayName;
     }
 
-    /** Trả về tên ảnh biểu tượng theo quy ước của AssetManager. */
+    /** Trả về tên ảnh biểu tượng theo quy ước của AssetManager.*/
     public String iconName() {
-        return "items/" + name().toLowerCase();
+        String file = (iconFile != null) ? iconFile : name().toLowerCase();
+        return "items/" + file;
     }
 
     public boolean isDefense() {

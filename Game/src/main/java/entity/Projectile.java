@@ -1,14 +1,22 @@
 package entity;
 
+import entity.defense.Defense;
 import entity.monster.Monster;
 import game.GamePanel;
+
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
 /**
- * Đạn bay thẳng theo một hướng cố định, phân biệt phe bắn để dùng chung đa hình
- * cho đạn của Player, AutoTurret và BulletHellBoss.
+ * Đạn bay thẳng theo một hướng cố định, phân biệt phe bắn ({@link Team}) để dùng chung đa hình
+ * cho đạn của Player, AutoTurret, PointFMonster và BulletHellBoss.
+ *
+ * <p>Cải tiến:
+ * <ul>
+ *     <li>Đạn phe {@code ENEMY_SIDE} kiểm tra va chạm với {@code gp.defenses} trước, giúp bao cát và công trình thực sự che chắn cho cổng.</li>
+ *     <li>Hỗ trợ gắn thêm hiệu ứng làm chậm ({@code slowFactor}, {@code slowDuration}) cho các tháp mở rộng như {@code SlowTower}.</li>
+ * </ul>
  */
 public class Projectile extends Entity {
 
@@ -22,6 +30,8 @@ public class Projectile extends Entity {
     private final Team team;
     private final String spriteKey;
     private final boolean animated;
+    private final double slowFactor;
+    private final int slowDuration;
     private int life = 0;
 
     /**
@@ -46,6 +56,24 @@ public class Projectile extends Entity {
             int speed,
             int damage
     ) {
+        this(gp, x, y, dirX, dirY, team, spriteKey, animated, speed, damage, 1.0, 0);
+    }
+
+    /** Constructor đầy đủ có hỗ trợ hiệu ứng làm chậm khi trúng mục tiêu. */
+    public Projectile(
+            GamePanel gp,
+            int x,
+            int y,
+            double dirX,
+            double dirY,
+            Team team,
+            String spriteKey,
+            boolean animated,
+            int speed,
+            int damage,
+            double slowFactor,
+            int slowDuration
+    ) {
         super(gp, animated ? 2 : 1);
         this.x = x;
         this.y = y;
@@ -56,6 +84,8 @@ public class Projectile extends Entity {
         this.animated = animated;
         this.speed = speed;
         this.attackPower = damage;
+        this.slowFactor = slowFactor;
+        this.slowDuration = slowDuration;
         this.moving = animated;
         this.boundToPavement = false;
         this.solidArea = new Rectangle(16, 16, 16, 16);
@@ -80,6 +110,9 @@ public class Projectile extends Entity {
             for (Monster monster : gp.waveManager.getMonsters()) {
                 if (gp.cChecker.isColliding(this, monster)) {
                     monster.takeDamage(attackPower);
+                    if (slowDuration > 0 && monster.isAlive()) {
+                        monster.applySlow(slowFactor, slowDuration);
+                    }
                     alive = false;
                     return;
                 }
@@ -87,6 +120,14 @@ public class Projectile extends Entity {
             return;
         }
 
+        // Đạn địch ưu tiên bị chặn bởi công trình phòng thủ trước khi chạm người chơi/cổng
+        for (Defense defense : gp.defenses) {
+            if (gp.cChecker.isColliding(this, defense)) {
+                defense.takeDamage(attackPower);
+                alive = false;
+                return;
+            }
+        }
         if (gp.cChecker.isColliding(this, gp.player)) {
             gp.player.takeDamage(attackPower);
             alive = false;

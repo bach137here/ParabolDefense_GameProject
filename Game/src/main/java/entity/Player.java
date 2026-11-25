@@ -3,6 +3,7 @@ package entity;
 import game.GamePanel;
 import game.KeyHandler;
 import item.Inventory;
+import item.ItemType;
 import java.awt.AlphaComposite;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -54,6 +55,12 @@ public class Player extends Entity {
         facingX = 1;
         facingY = 0;
         shootCooldown = SHOOT_COOLDOWN;
+
+        // TODO (Shop M6): Bỏ hoặc điều chỉnh đồ khởi đầu sau khi hoàn thiện ShopScreen
+        inventory.add(ItemType.SANDBAG, 2);
+        inventory.add(ItemType.AUTOTURRET, 1);
+        inventory.add(ItemType.PAPER, 5);
+        inventory.add(ItemType.CONCRETE, 4);
     }
 
     public void getPlayerImage() {

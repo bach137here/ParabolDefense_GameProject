@@ -3,19 +3,20 @@ package ui;
 import game.GamePanel;
 import game.GameState;
 import item.ItemType;
+
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
-/** Màn hình hiển thị số lượng vật phẩm trong túi. */
+/** Màn hình hiển thị vật phẩm trong túi và kích hoạt chế độ đặt công trình phòng thủ. */
 public class InventoryScreen {
-    private static final int PANEL_WIDTH = 288;
+    private static final int PANEL_WIDTH = 340;
     private static final int PANEL_HEIGHT = 288;
     private static final int SLOT_SIZE = 72;
     private static final int ICON_SIZE = 48;
-    private static final int GRID_COLUMNS = 3;
+    private static final int GRID_COLUMNS = 4;
     private static final int GRID_ROWS = 2;
     private static final int TITLE_BASELINE = 48;
     private static final int GRID_TOP = 64;
@@ -25,6 +26,7 @@ public class InventoryScreen {
 
     private final GamePanel gp;
     private boolean open;
+    private int selectedIndex = 0;
 
     /** Tạo màn hình túi đồ cho game panel. */
     public InventoryScreen(GamePanel gp) {
@@ -44,6 +46,35 @@ public class InventoryScreen {
     /** Cho biết túi đồ đang mở hay không. */
     public boolean isOpen() {
         return open && gp.gameState != GameState.GAME_OVER;
+    }
+
+    /** Cập nhật điều hướng ô túi đồ và kích hoạt chế độ đặt công trình khi nhấn E / ENTER. */
+    public void update() {
+        if (!isOpen()) return;
+        int totalSlots = GRID_COLUMNS * GRID_ROWS;
+        if (gp.keyH.navLeftPressed) {
+            selectedIndex = (selectedIndex - 1 + totalSlots) % totalSlots;
+        } else if (gp.keyH.navRightPressed) {
+            selectedIndex = (selectedIndex + 1) % totalSlots;
+        } else if (gp.keyH.navUpPressed) {
+            selectedIndex = (selectedIndex - GRID_COLUMNS + totalSlots) % totalSlots;
+        } else if (gp.keyH.navDownPressed) {
+            selectedIndex = (selectedIndex + GRID_COLUMNS) % totalSlots;
+        }
+        if (gp.keyH.interactPressed) {
+            placeSelectedDefense();
+        }
+    }
+
+    /** Chuyển sang chế độ preview đặt công trình nếu ô đang chọn là công trình phòng thủ. */
+    public void placeSelectedDefense() {
+        List<ItemType> itemOrder = gp.player.inventory.orderedTypes();
+        if (selectedIndex >= itemOrder.size()) return;
+        ItemType selectedType = itemOrder.get(selectedIndex);
+        if (!selectedType.isDefense() || gp.player.inventory.count(selectedType) <= 0) return;
+
+        gp.startDefensePlacement(selectedType);
+        close();
     }
 
     /** Vẽ túi đồ nếu đang mở. */
@@ -75,7 +106,7 @@ public class InventoryScreen {
             int row = index / GRID_COLUMNS;
             int slotX = gridX + column * SLOT_SIZE;
             int slotY = gridY + row * SLOT_SIZE;
-            String slotAsset = index % 2 == 0 ? "ui/slot" : "ui/slot_selected";
+            String slotAsset = (index == selectedIndex) ? "ui/slot_selected" : "ui/slot";
             g2.drawImage(gp.assets.getImage(slotAsset), slotX, slotY, SLOT_SIZE, SLOT_SIZE, null);
 
             if (index >= itemOrder.size()) continue;
@@ -90,12 +121,25 @@ public class InventoryScreen {
                     slotY + SLOT_SIZE - COUNT_BOTTOM_INSET);
         }
 
+        // Hiển thị tên vật phẩm đang chọn + hướng dẫn đặt nếu là công trình phòng thủ
         int footerY = panelY + FOOTER_TOP;
-        int keyX = panelX + (PANEL_WIDTH - 48 - 54) / 2;
-        g2.drawImage(gp.assets.getImage("ui/key_tab"), keyX, footerY, 48, 48, null);
-        g2.setColor(Color.WHITE);
-        g2.setFont(g2.getFont().deriveFont(16f));
-        g2.drawString("đóng", keyX + 54, footerY + 30);
+        ItemType selectedType = (selectedIndex < itemOrder.size()) ? itemOrder.get(selectedIndex) : null;
+        if (selectedType != null && gp.player.inventory.count(selectedType) > 0) {
+            g2.setFont(g2.getFont().deriveFont(13f));
+            String hint = selectedType.isDefense()
+                    ? selectedType.getDisplayName() + " — [E] Đặt công trình | [TAB] Đóng"
+                    : selectedType.getDisplayName() + " | [TAB] Đóng";
+            int hintW = g2.getFontMetrics().stringWidth(hint);
+            g2.setColor(selectedType.isDefense() ? new Color(150, 245, 165) : Color.WHITE);
+            g2.drawString(hint, panelX + (PANEL_WIDTH - hintW) / 2, footerY + 26);
+        } else {
+            int keyX = panelX + (PANEL_WIDTH - 48 - 54) / 2;
+            g2.drawImage(gp.assets.getImage("ui/key_tab"), keyX, footerY, 48, 48, null);
+            g2.setColor(Color.WHITE);
+            g2.setFont(g2.getFont().deriveFont(16f));
+            g2.drawString("đóng", keyX + 54, footerY + 30);
+        }
+
         if (oldInterpolation != null) {
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, oldInterpolation);
         }

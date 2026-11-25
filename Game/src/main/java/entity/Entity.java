@@ -6,7 +6,16 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 
-/** Lớp cha của mọi thứ di chuyển được trong game (Player, Monster, Projectile...). */
+/**
+ * Lớp cha trừu tượng của mọi thực thể trong thế giới game
+ * (Player, Monster, Defense, ParabolGate, Projectile).
+ *
+ * <p>Cung cấp bộ khung vòng đời chuẩn mỗi frame thông qua {@link #update()}:
+ * giảm bộ đếm miễn nhiễm/hiệu ứng -> {@link #setAction()} -> {@link #move()} -> {@link #animate()}.
+ *
+ * <p>TODO (Mở rộng): Có thể bổ sung thêm trạng thái đốt cháy (burnTimer),
+ * choáng (stunTimer) tại đây để mọi lớp con dùng chung.
+ */
 public abstract class Entity implements Damageable {
 
     public GamePanel gp;
@@ -15,6 +24,10 @@ public abstract class Entity implements Damageable {
     public double dx, dy;   // hướng đi đã chuẩn hoá
     public int speed;
 
+    /** Hệ số tốc độ hiện tại (< 1.0 khi đang bị làm chậm), tự hồi về 1.0 khi hết slowTimer. */
+    protected double speedMultiplier = 1.0;
+    /** Số frame còn lại của hiệu ứng làm chậm. */
+    protected int slowTimer = 0;
 
     public String direction = "down";   // chỉ dùng để chọn sprite
 
@@ -50,24 +63,53 @@ public abstract class Entity implements Damageable {
         this.walkFrameCount = walkFrameCount;
     }
 
-    /** Lớp con override: Player đọc bàn phím, Monster tự tìm đường. */
+    /** Lớp con override: Player đọc bàn phím, Monster tự tìm đường, Defense tìm mục tiêu. */
     public void setAction() {
     }
 
-    /** Di chuyển theo vector (dx, dy), kiểm tra va chạm riêng từng trục để trượt dọc tường. */
+    /**
+     * Áp dụng hiệu ứng làm chậm lên thực thể (ví dụ từ đạn băng SlowTower).
+     *
+     * @param factor         hệ số nhân tốc độ (0.2 .. 1.0), ví dụ 0.5 là giảm 50% tốc độ
+     * @param durationFrames thời gian hiệu lực tính theo frame (60 frame = 1 giây)
+     */
+    public void applySlow(double factor, int durationFrames) {
+        if (durationFrames <= 0) {
+            return;
+        }
+        double clampedFactor = Math.max(0.2, Math.min(1.0, factor));
+        // Giữ mức làm chậm mạnh hơn nếu đang có sẵn hiệu ứng khác
+        if (!isSlowed() || clampedFactor < speedMultiplier) {
+            speedMultiplier = clampedFactor;
+        }
+        slowTimer = Math.max(slowTimer, durationFrames);
+    }
+
+    /** Trả về true nếu thực thể đang chịu hiệu ứng làm chậm. */
+    public boolean isSlowed() {
+        return slowTimer > 0;
+    }
+
+    /** Di chuyển theo vector (dx, dy), kiểm tra va chạm riêng từng trục để trượt dọc vật cản. */
     public void move() {
         collisionOn = false;
 
         if (dx == 0 && dy == 0) return;
 
-        double stepX = dx * speed;
+        double effectiveSpeed = speed * speedMultiplier;
+        // Bảo đảm thực thể có tốc độ > 0 không bị đứng yên hoàn toàn khi làm chậm
+        if (speed > 0 && effectiveSpeed < 1.0) {
+            effectiveSpeed = 1.0;
+        }
+
+        double stepX = dx * effectiveSpeed;
         if (gp.cChecker.willCollide(this, stepX, 0)) {
             collisionOn = true;
         } else {
             x += (int) Math.round(stepX);
         }
 
-        double stepY = dy * speed;
+        double stepY = dy * effectiveSpeed;
         if (gp.cChecker.willCollide(this, 0, stepY)) {
             collisionOn = true;
         } else {
@@ -89,10 +131,16 @@ public abstract class Entity implements Damageable {
         }
     }
 
-    /** Khung cập nhật mỗi frame: giảm miễn nhiễm -> hành động -> di chuyển -> animation. */
+    /** Khung cập nhật mỗi frame: giảm miễn nhiễm & hiệu ứng -> hành động -> di chuyển -> animation. */
     public void update() {
         if (invincibleCounter > 0) {
             invincibleCounter--;
+        }
+        if (slowTimer > 0) {
+            slowTimer--;
+            if (slowTimer == 0) {
+                speedMultiplier = 1.0;
+            }
         }
         setAction();
         move();
@@ -102,8 +150,9 @@ public abstract class Entity implements Damageable {
     /** Mỗi lớp con tự vẽ mình. */
     public abstract void draw(Graphics2D g2);
 
+    @Override
     public void takeDamage(int amount) {
-        if (invincibleCounter > 0 || !alive) return;
+        if (invincibleCounter > 0 || !alive || amount <= 0) return;
         hp -= amount;
         if (hp <= 0) {
             hp = 0;
@@ -115,6 +164,16 @@ public abstract class Entity implements Damageable {
     @Override
     public Rectangle getHitbox() {
         return new Rectangle(x + solidArea.x, y + solidArea.y, solidArea.width, solidArea.height);
+    }
+
+    /** Tọa độ tâm X của hitbox (dùng để ngắm bắn và tính khoảng cách chính xác). */
+    public double getCenterX() {
+        return x + solidArea.x + solidArea.width / 2.0;
+    }
+
+    /** Tọa độ tâm Y của hitbox (dùng để ngắm bắn và tính khoảng cách chính xác). */
+    public double getCenterY() {
+        return y + solidArea.y + solidArea.height / 2.0;
     }
 
     @Override
