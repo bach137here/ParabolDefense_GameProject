@@ -20,6 +20,7 @@ public class Projectile extends Entity {
     private static final int MAX_LIFE = 90;
 
     private int life = 0;
+    public final boolean inWorkshop;
 
     /**
      * @param x    toạ độ x (góc trên trái) nơi đạn xuất hiện
@@ -29,6 +30,7 @@ public class Projectile extends Entity {
      */
     public Projectile(GamePanel gp, int x, int y, double dirX, double dirY) {
         super(gp, 2);
+        inWorkshop = gp.gameState == game.GameState.WORKSHOP;
         this.x = x;
         this.y = y;
         this.dx = dirX;

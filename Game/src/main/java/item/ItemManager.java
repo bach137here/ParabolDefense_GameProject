@@ -53,7 +53,8 @@ public class ItemManager {
                 gp.player.solidArea.height);
         for (DroppedItem item : droppedItems) {
             item.update();
-            if (item.alive && playerHitbox.intersects(item.pickupArea())) {
+            if (gp.gameState == GameState.PLAYING
+                    && item.alive && playerHitbox.intersects(item.pickupArea())) {
                 gp.player.inventory.add(item.getType(), 1);
                 item.alive = false;
             }

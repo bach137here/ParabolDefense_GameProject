@@ -57,14 +57,17 @@ public abstract class Monster extends Entity {
         super.move();
     }
 
-    public void attack() {
-        if (attackCooldown <= 0 && gp.gate.alive) {
-
-            gp.gate.takeDamage(attackPower);
+    private void attack(Entity target) {
+        if (attackCooldown <= 0 && target.alive) {
+            target.takeDamage(attackPower);
 
             attackCooldown = attackInterval;
             attackAnimation = 12;
         }
+    }
+
+    protected boolean prefersPlayer(){
+        return false;
     }
 
     @Override
@@ -86,13 +89,16 @@ public abstract class Monster extends Entity {
 
     @Override
     public void setAction() {
+        boolean chasingPlayer = prefersPlayer();
+        Entity target = chasingPlayer ? gp.player : gp.gate;
+        double targetX = chasingPlayer
+                ? target.x + target.solidArea.getCenterX() - solidArea.getCenterX()
+                : gp.gate.getInteractZone().x + 18;
+        double targetY = target.y + target.solidArea.getCenterY() - solidArea.getCenterY();
 
-        double targetX = 120;
-        double targetY = 280;
-
-        // Quái phía trên và dưới đi vào hành lang giữa sân
-        // trước khi tiến về cổng.
-        if (x > 480 && (y < 200 || y > 360)) {
+        // Chỉ đi qua hành lang khi đang tiến về cổng.
+        boolean headingToCorridor = !chasingPlayer && x > 480 && (y < 200 || y > 360);
+        if (headingToCorridor) {
             targetX = x;
             targetY = 280;
         }
@@ -102,13 +108,21 @@ public abstract class Monster extends Entity {
 
         double distance = Math.hypot(diffX, diffY);
 
-        if (distance <= 5) {
+        if (distance > 0) {
+            if (Math.abs(diffX) > Math.abs(diffY)) {
+                direction = diffX > 0 ? "right" : "left";
+            } else {
+                direction = diffY > 0 ? "down" : "up";
+            }
+        }
+
+        if (distance <= (chasingPlayer ? 32 : 5)) {
             dx = 0;
             dy = 0;
             moving = false;
-            direction = "left";
-
-            attack();
+            if (!headingToCorridor) {
+                attack(target);
+            }
             return;
         }
 
@@ -116,12 +130,6 @@ public abstract class Monster extends Entity {
         dy = diffY / distance;
 
         moving = true;
-
-        if (Math.abs(diffX) > Math.abs(diffY)) {
-            direction = diffX > 0 ? "right" : "left";
-        } else {
-            direction = diffY > 0 ? "down" : "up";
-        }
     }
 
     @Override

@@ -3,6 +3,8 @@ package game;
 import entity.Player;
 import entity.Projectile;
 import entity.ParabolGate;
+
+import entity.workshop_items.UpgradeBench;
 import entity.monster.Monster;
 import wave.WaveManager;
 import ui.HUD;
@@ -25,8 +27,8 @@ public class GamePanel extends JPanel implements Runnable {
     public final int scale = 3;
     public final int tileSize = originalTileSize * scale;
 
-    public final int screenWidth = CampusMap.WIDTH;
-    public final int screenHeight = CampusMap.HEIGHT;
+    public final int screenWidth = GameMap.WIDTH;
+    public final int screenHeight = GameMap.HEIGHT;
 
     public KeyHandler keyH = new KeyHandler();
     public Thread gameThread;
@@ -38,7 +40,25 @@ public class GamePanel extends JPanel implements Runnable {
 
     // Khởi tạo các thành phần của game
     public AssetManager assets = new AssetManager();
-    final CampusMap campus = new CampusMap();
+    private final GameMap courtyard = GameMap.courtyard();
+    private final GameMap workshop = GameMap.workshop();
+
+    private final UpgradeBench bench = new UpgradeBench(this);
+    private GameState stateBeforePause = GameState.PLAYING;
+
+    GameMap activeMap() {
+        return gameState == GameState.WORKSHOP
+                || (gameState == GameState.PAUSED && stateBeforePause == GameState.WORKSHOP)
+                ? workshop : courtyard;
+    }
+
+    GameMap workshopMap() {
+        return workshop;
+    }
+
+    GameMap courtyardMap() {
+        return courtyard;
+    }
     public CollisionChecker cChecker = new CollisionChecker(this);
 
     public Player player = new Player(this, keyH);
@@ -109,24 +129,75 @@ public class GamePanel extends JPanel implements Runnable {
         }
     }
 
+    private void restartGame() {
+        player.setDefaultValue();
+        player.dx=0;
+        player.dy=0;
+        player.moving=false;
+        player.invincibleCounter=0;
+        gate.hp = gate.maxHp;
+        gate.alive = true;
+        projectiles.clear();
+        waveManager = new WaveManager(this);
+        player.inventory.clear();
+        items = new ItemManager(this);
+        keyH.upPressed = false;
+        keyH.downPressed = false;
+        keyH.leftPressed = false;
+        keyH.rightPressed = false;
+        keyH.shootPressed = false;
+        keyH.resetOneShotKeys();
+        gameState = GameState.PLAYING;
+    }
+
+    private void enterWorkshop(){
+        gameState = GameState.WORKSHOP;
+        player.x = 867;
+        player.y = 291;
+    }
+    private void leaveWorkshop(){
+        gameState = GameState.PLAYING;
+        player.x = 128;
+        player.y = 255;
+    }
     // Cập nhật trạng thái game
     public void update() {
+        if (keyH.interactPressed && gameState == GameState.WORKSHOP
+                && cChecker.isNear(player, bench, 5)) {
+            System.out.println("Mo ban nang cap");
+        }
+        if (keyH.restartPressed && gameState == GameState.GAME_OVER) {
+            restartGame();
+        }
 
         // Xử lý phím Pause
         if (keyH.pausePressed) {
 
-            if (gameState == GameState.PLAYING) {
+            if (gameState == GameState.PLAYING || gameState == GameState.WORKSHOP) {
+                stateBeforePause = gameState;
                 gameState = GameState.PAUSED;
 
             } else if (gameState == GameState.PAUSED) {
-                gameState = GameState.PLAYING;
+                gameState = stateBeforePause;
             }
         }
 
         if (isWorldRunning()) {
 
             // Cập nhật người chơi
+            GameMap map = activeMap();
+            Rectangle startingHitbox = new Rectangle(player.solidArea);
+            startingHitbox.translate(player.x, player.y);
             player.update();
+            int horizontalStep = (int) Math.round(player.dx * player.speed);
+            if (map.reachesExit(startingHitbox, horizontalStep)) {
+                if (map == courtyard) {
+                    enterWorkshop();
+                } else {
+                    leaveWorkshop();
+                }
+                player.collisionOn = false;
+            }
 
             // Cập nhật cổng
             gate.update();
@@ -139,11 +210,10 @@ public class GamePanel extends JPanel implements Runnable {
             updateProjectiles();
 
             // Kiểm tra điều kiện kết thúc
-            if (!gate.alive || waveManager.isCompleted()) {
+            if (!gate.alive || !player.alive || waveManager.isCompleted()) {
                 gameState = GameState.GAME_OVER;
             }
         }
-
         // Bật hoặc tắt chế độ Debug
         if (keyH.debugTogglePressed) {
             debugMode = !debugMode;
@@ -159,7 +229,7 @@ public class GamePanel extends JPanel implements Runnable {
 
             p.update();
 
-            if (!p.alive) {
+            if (!p.alive || p.inWorkshop) {
                 continue;
             }
 
@@ -263,6 +333,11 @@ public class GamePanel extends JPanel implements Runnable {
             (screenWidth - scoreWidth) / 2,
             screenHeight / 2 + 40
         );
+
+        String restartText = "Press ENTER to play again";
+        int restartWidth = g2.getFontMetrics().stringWidth(restartText);
+        g2.drawString(restartText, (screenWidth - restartWidth) / 2,
+                screenHeight / 2 + 75);
     }
 
     // Hiển thị các vùng va chạm để kiểm tra lỗi
@@ -305,7 +380,7 @@ public class GamePanel extends JPanel implements Runnable {
         );
 
         g2.setColor(Color.CYAN);
-        campus.drawPavementBoundary(g2);
+        activeMap().drawWalkableBoundary(g2);
     }
 
     // Vẽ toàn bộ màn hình game
@@ -317,28 +392,42 @@ public class GamePanel extends JPanel implements Runnable {
         Graphics2D g2 = (Graphics2D) g.create();
 
         // Vẽ bản đồ
-        campus.draw(g2);
+        activeMap().draw(g2);
 
-        // Vẽ cổng Parabol
-        gate.draw(g2);
-        items.drawDrops(g2);
+        boolean inWorkshop = activeMap() == workshop;
+        if (!inWorkshop) {
+            items.drawDrops(g2);
+        }
 
-        // Vẽ người chơi
+        boolean gateBehindPlayer = !inWorkshop
+                && player.y + player.solidArea.y + player.solidArea.height >= gate.getRenderBaselineY();
+        if (gateBehindPlayer) {
+            gate.draw(g2);
+        }
         player.draw(g2);
 
         // Vẽ toàn bộ quái vật
-        waveManager.draw(g2);
-
-        // Vẽ đạn
+        if (!inWorkshop) {
+            waveManager.draw(g2);
+        }
         for (Projectile p : projectiles) {
-            if (p.alive) {
+            if (p.alive && p.inWorkshop == inWorkshop) {
                 p.draw(g2);
             }
+        }
+
+        if (!inWorkshop && !gateBehindPlayer) {
+            gate.draw(g2);
         }
 
         // Vẽ giao diện
         hud.draw(g2);
         items.drawOverlay(g2);
+        if (inWorkshop) {
+            g2.setColor(Color.WHITE);
+            g2.setFont(g2.getFont().deriveFont(18f));
+            g2.drawString("WORKSHOP - Walk through the right exit to return", 16, screenHeight - 18);
+        }
 
         if (debugMode) {
             drawDebug(g2);

@@ -59,6 +59,12 @@ public class Inventory {
         return count(type) >= amount;
     }
 
+    /** Xóa toàn bộ vật phẩm khi bắt đầu phiên chơi mới. */
+    public synchronized void clear() {
+        items.clear();
+        itemOrder.clear();
+    }
+
     /** Trả về bản sao chỉ đọc của số lượng các vật phẩm. */
     public synchronized Map<ItemType, Integer> asMap() {
         return Collections.unmodifiableMap(new EnumMap<>(items));

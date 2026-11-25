@@ -29,7 +29,7 @@ public class Player extends Entity {
         "left",
         "up_left"
     );
-    private static final int SHOOT_COOLDOWN = 20;
+    private static final int SHOOT_COOLDOWN = 1;
     private Map<String, BufferedImage[]> walkFrames = Map.of();
 
     public double facingX, facingY;
@@ -52,7 +52,9 @@ public class Player extends Entity {
         hp = maxHp;
         attackPower = 1;
         alive = true;
-        getPlayerImage();
+        if (walkFrames.isEmpty()) {
+            getPlayerImage();
+        }
 
         facingX = -1;
         facingY = 0;
