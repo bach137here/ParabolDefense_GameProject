@@ -5,6 +5,7 @@ import entity.monster.Monster;
 import entity.monster.DeadlineGhost;
 import entity.monster.PointFMonster;
 import entity.monster.BulletHellBoss;
+import entity.monster.IceBearBoss;
 
 import java.awt.Graphics2D;
 import java.util.List;
@@ -25,7 +26,7 @@ public class WaveManager {
     private int spawnedCount = 0;
     private int spawnTimer = 0;
     private int waveDelay = 0;
-    private int score = 0;
+    private int score = 99999;
 
     private boolean bossSpawned = false;
     private boolean completed = false;
@@ -64,6 +65,7 @@ public class WaveManager {
             if (spawnTimer >= SPAWN_INTERVAL) {
 
                 spawnMonster();
+                spawnBoss();
 
                 spawnedCount++;
                 spawnTimer = 0;
@@ -146,14 +148,11 @@ public class WaveManager {
     }
 
     private void spawnBoss() {
-
-        monsters.add(
-            new BulletHellBoss(
-                gp,
-                gp.screenWidth + 48,
-                280
-            )
-        );
+        int x = gp.screenWidth + 48;
+        //monsters.add(currentWave.getWaveNumber() == 5
+        //        ? new IceBearBoss(gp, x, 280)
+        //        : new BulletHellBoss(gp, x, 280));
+        monsters.add(new IceBearBoss(gp, x, 280));
     }
 
     private void nextWave() {
