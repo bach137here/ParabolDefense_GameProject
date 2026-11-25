@@ -2,6 +2,7 @@ package game;
 
 import entity.Damageable;
 import entity.Entity;
+import entity.Projectile;
 import entity.defense.Defense;
 import entity.monster.Monster;
 
@@ -21,15 +22,19 @@ public class CollisionChecker {
         }
         Rectangle hitbox = new Rectangle(entity.solidArea);
         hitbox.translate(entity.x + (int) Math.round(moveX), entity.y + (int) Math.round(moveY));
-        if (!gp.activeMap().contains(hitbox)) {
+        GameMap map = entity == gp.player ? gp.activeMap()
+                : entity instanceof Projectile p && p.inWorkshop ? gp.workshopMap() : gp.courtyardMap();
+        if (!map.contains(hitbox)) {
             return true;
         }
-        if (gp.isInCourtyard() && entity instanceof entity.Player && gp.gate != null && gp.gate.collidesWithPillars(hitbox)) {
-            return true;
-        }
-        // Chặn quái không cho đi xuyên qua các công trình phòng thủ đang sống
-        if (gp.isInCourtyard() && entity instanceof Monster && collidesWithDefense(hitbox)) {
-            return true;
+        if (map == gp.courtyardMap()) {
+            if (entity instanceof entity.Player && gp.gate != null && gp.gate.collidesWithPillars(hitbox)) {
+                return true;
+            }
+            // Chặn quái không cho đi xuyên qua các công trình phòng thủ đang sống
+            if (entity instanceof Monster && collidesWithDefense(hitbox)) {
+                return true;
+            }
         }
         return false;
     }
@@ -49,5 +54,24 @@ public class CollisionChecker {
             return false;
         }
         return a.getHitbox().intersects(b.getHitbox());
+    }
+
+    public boolean isNear(Entity source, Entity target, int range) {
+        Rectangle targetHitbox = new Rectangle(
+                target.x + target.solidArea.x,
+                target.y + target.solidArea.y,
+                target.solidArea.width,
+                target.solidArea.height
+        );
+
+        targetHitbox.grow(range, range);
+
+        Rectangle sourceHitbox = new Rectangle(
+                source.x + source.solidArea.x,
+                source.y + source.solidArea.y,
+                source.solidArea.width,
+                source.solidArea.height
+        );
+        return targetHitbox.intersects(sourceHitbox);
     }
 }

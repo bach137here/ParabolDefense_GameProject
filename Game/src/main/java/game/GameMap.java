@@ -86,8 +86,6 @@ final class GameMap {
         if (exitOnLeft ? stepX >= 0 || stepX > gap : stepX <= 0 || stepX < gap) {
             return false;
         }
-
-        // Cả hitbox phải lọt qua lối ra ở đúng tọa độ va chạm.
         Rectangle atExit = new Rectangle(hitbox);
         atExit.translate(gap, 0);
         return contains(atExit);

@@ -15,12 +15,15 @@ public class KeyHandler implements KeyListener {
     public boolean pausePressed;         // ESC: pause / hủy chế độ đặt công trình
     public boolean inventoryPressed;     // TAB: mở/đóng túi đồ một lần
     private boolean tabDown;
+    public boolean restartPressed;
+    private boolean enterHeld;
+    public boolean interactPressed;      // E hoặc ENTER: đặt công trình / tương tác
+    private boolean interactHeld;
 
     public boolean navLeftPressed;
     public boolean navRightPressed;
     public boolean navUpPressed;
     public boolean navDownPressed;
-    public boolean interactPressed;      // E hoặc ENTER: đặt công trình / tương tác
 
     // Phím quản lý công trình phòng thủ khi đứng cạnh công trình
     public boolean repairPressed;        // R: sửa công trình (tốn Giấy nháp)
@@ -31,7 +34,6 @@ public class KeyHandler implements KeyListener {
     @Override
     public void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
-
         if (code == KeyEvent.VK_W) upPressed = true;
         if (code == KeyEvent.VK_A) leftPressed = true;
         if (code == KeyEvent.VK_S) downPressed = true;
@@ -40,12 +42,14 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_H) debugDamagePressed = true;
         if (code == KeyEvent.VK_F1) debugTogglePressed = true;
         if (code == KeyEvent.VK_ESCAPE) pausePressed = true;
+        if (code == KeyEvent.VK_E && !interactHeld) {
+            interactPressed = true;
+            interactHeld = true;
+        }
         if (code == KeyEvent.VK_TAB && !tabDown) {
             inventoryPressed = true;
             tabDown = true;
         }
-
-        if (code == KeyEvent.VK_E || code == KeyEvent.VK_ENTER) interactPressed = true;
         if (code == KeyEvent.VK_UP) navUpPressed = true;
         if (code == KeyEvent.VK_LEFT) navLeftPressed = true;
         if (code == KeyEvent.VK_DOWN) navDownPressed = true;
@@ -55,18 +59,24 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_U) upgradePressed = true;
         if (code == KeyEvent.VK_X) dismantlePressed = true;
         if (code == KeyEvent.VK_T) cycleTargetPressed = true;
+        if (code == KeyEvent.VK_ENTER && !enterHeld) {
+            restartPressed = true;
+            interactPressed = true;
+            enterHeld = true;
+        }
     }
 
     @Override
     public void keyReleased(KeyEvent e) {
         int code = e.getKeyCode();
-
         if (code == KeyEvent.VK_W) upPressed = false;
         if (code == KeyEvent.VK_A) leftPressed = false;
         if (code == KeyEvent.VK_S) downPressed = false;
         if (code == KeyEvent.VK_D) rightPressed = false;
         if (code == KeyEvent.VK_SPACE) shootPressed = false;
+        if (code == KeyEvent.VK_E) interactHeld = false;
         if (code == KeyEvent.VK_TAB) tabDown = false;
+        if (code == KeyEvent.VK_ENTER) enterHeld = false;
     }
 
     public void resetOneShotKeys() {
@@ -78,6 +88,7 @@ public class KeyHandler implements KeyListener {
         navRightPressed = false;
         navUpPressed = false;
         navDownPressed = false;
+        restartPressed = false;
         interactPressed = false;
         repairPressed = false;
         upgradePressed = false;

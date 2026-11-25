@@ -50,10 +50,9 @@ Kế hoạch, phân công và roadmap: [docs/KE-HOACH.md](docs/KE-HOACH.md)
 
 ## Chạy game
 
-Từ thư mục `Game`:
 
 ```
-mvn clean compile exec:java
+cd game; mvn clean compile exec:java
 ```
 
 ## Cài đặt

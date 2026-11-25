@@ -96,7 +96,7 @@ public class PointFMonster extends Monster {
             }
         }
 
-        if (gp.player != null && gp.player.isAlive()) {
+        if (gp.isInCourtyard() && gp.player != null && gp.player.isAlive()) {
             double playerDist = Math.hypot(gp.player.getCenterX() - myX, gp.player.getCenterY() - myY);
             if (playerDist <= RANGED_ATTACK_RANGE) {
                 return gp.player;

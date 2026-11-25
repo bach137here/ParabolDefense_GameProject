@@ -33,6 +33,7 @@ public class Projectile extends Entity {
     private final double slowFactor;
     private final int slowDuration;
     private int life = 0;
+    public final boolean inWorkshop;
 
     /**
      * @param x    toạ độ x (góc trên trái) nơi đạn xuất hiện
@@ -75,6 +76,7 @@ public class Projectile extends Entity {
             int slowDuration
     ) {
         super(gp, animated ? 2 : 1);
+        this.inWorkshop = gp.gameState == game.GameState.WORKSHOP;
         this.x = x;
         this.y = y;
         this.dx = dirX;
@@ -106,6 +108,9 @@ public class Projectile extends Entity {
     }
 
     private void checkHitTargets() {
+        if (inWorkshop) {
+            return;
+        }
         if (team == Team.PLAYER_SIDE) {
             for (Monster monster : gp.waveManager.getMonsters()) {
                 if (gp.cChecker.isColliding(this, monster)) {
@@ -128,7 +133,7 @@ public class Projectile extends Entity {
                 return;
             }
         }
-        if (gp.cChecker.isColliding(this, gp.player)) {
+        if (gp.isInCourtyard() && gp.cChecker.isColliding(this, gp.player)) {
             gp.player.takeDamage(attackPower);
             alive = false;
             return;

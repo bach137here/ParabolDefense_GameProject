@@ -46,7 +46,6 @@ public class ParabolGate extends Entity {
         // Vùng đứng trên sân lát đá ngay cạnh lối cổng để tương tác (E).
         this.interactZone = new Rectangle(102, y + 120, 96, 220);
     }
-
     public boolean collidesWithPillars(Rectangle hitbox) {
         for (Rectangle pillar : pillarHitboxes) {
             if (pillar.intersects(hitbox)) {

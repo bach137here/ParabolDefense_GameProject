@@ -164,6 +164,10 @@ public abstract class Monster extends Entity {
         return true;
     }
 
+    protected boolean prefersPlayer() {
+        return false;
+    }
+
     @Override
     public void update() {
         if (!alive) {
@@ -191,22 +195,29 @@ public abstract class Monster extends Entity {
             return;
         }
 
+        boolean chasingPlayer = prefersPlayer() && gp.isInCourtyard()
+                && gp.player != null && gp.player.isAlive();
+
         // 3. Nếu đã áp sát Cổng Parabol -> dừng lại và đánh cổng
-        if (isInGateAttackRange()) {
+        if (!chasingPlayer && isInGateAttackRange()) {
             Rectangle gateBox = gp.gate.getHitbox();
             stopAndFace(gateBox.getCenterX(), gateBox.getCenterY());
             performAttack(gp.gate, 1.0);
             return;
         }
 
-        // 4. Tiến về cổng theo điểm mục tiêu động + tách đàn
-        Point target = chooseTargetPoint();
-        moveTowards(target.x, target.y);
+        // 4. Tiến về người chơi hoặc cổng theo điểm mục tiêu động + tách đàn
+        if (chasingPlayer) {
+            moveTowards(gp.player.getCenterX(), gp.player.getCenterY());
+        } else {
+            Point target = chooseTargetPoint();
+            moveTowards(target.x, target.y);
+        }
     }
 
     /** Kiểm tra va chạm với Player để tạo áp lực né tránh cho người chơi. */
     protected void checkPlayerContact() {
-        if (gp.player != null && gp.player.isAlive() && gp.cChecker.isColliding(this, gp.player)) {
+        if (gp.isInCourtyard() && gp.player != null && gp.player.isAlive() && gp.cChecker.isColliding(this, gp.player)) {
             gp.player.takeDamage(Math.max(1, attackPower));
         }
     }
