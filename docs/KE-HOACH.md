@@ -139,7 +139,7 @@ classDiagram
 Đánh dấu `[x]` khi xong. Chạy game để kiểm tra phần "Xong khi".
 
 ### M0: Chuẩn bị (cả nhóm)
-- [ ] Mỗi người clone repo, chạy được `mvn clean compile exec:java`.
+- [x] Mỗi người clone repo, chạy được `mvn clean compile exec:java`.
 - [ ] Tạo package trống theo mục 3 và chia branch.
 - [ ] Chốt quy ước tên file asset và `AssetManager` (Dev A).
 - **Xong khi:** cả 5 người chạy được game và thấy nhân vật đi trên map.

@@ -128,7 +128,7 @@ public class WaveManager {
 
         Monster monster;
 
-        if (currentWave.getWaveNumber() >= 3
+        if (currentWave.getWaveNumber() >= 1
                 && random.nextBoolean()) {
 
             monster = new PointFMonster(
