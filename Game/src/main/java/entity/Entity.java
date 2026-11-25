@@ -7,7 +7,7 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 
 /** Lớp cha của mọi thứ di chuyển được trong game (Player, Monster, Projectile...). */
-public class Entity {
+public abstract class Entity implements Damageable {
 
     public GamePanel gp;
 
@@ -93,6 +93,7 @@ public class Entity {
         animate();
     }
 
+    @Override
     public void takeDamage(int amount) {
         if (invincibleCounter > 0 || !alive) return;
         hp -= amount;
@@ -102,6 +103,18 @@ public class Entity {
         }
         System.out.println(getClass().getSimpleName() + " HP: " + hp);
     }
+
+    @Override
+    public Rectangle getHitbox() {
+        return new Rectangle(x + solidArea.x, y + solidArea.y, solidArea.width, solidArea.height);
+    }
+
+    @Override
+    public boolean isAlive() {
+        return alive;
+    }
+
+    public abstract void draw(Graphics2D g2);
 
     public void drawDebugHitbox(Graphics2D g2) {
         g2.setColor(new Color(255, 0, 0, 128));

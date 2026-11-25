@@ -4,7 +4,7 @@ import game.GamePanel;
 import game.KeyHandler;
 
 import javax.imageio.ImageIO;
-import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -100,7 +100,8 @@ public class Player extends Entity {
         super.update();
     }
 
-    public void paintComponent(Graphics g2) {
+    @Override
+    public void draw(Graphics2D g2) {
         BufferedImage[] frames = walkFrames.get(direction);
         if (frames == null) return;
 

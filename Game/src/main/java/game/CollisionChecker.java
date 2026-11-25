@@ -1,6 +1,7 @@
 package game;
 
 import entity.Entity;
+import entity.Player;
 
 import java.awt.Rectangle;
 
@@ -15,23 +16,9 @@ public class CollisionChecker {
     public boolean willCollide(Entity entity, double moveX, double moveY) {
         Rectangle hitbox = new Rectangle(entity.solidArea);
         hitbox.translate(entity.x + (int) Math.round(moveX), entity.y + (int) Math.round(moveY));
-<<<<<<< Updated upstream
-        return !gp.activeMap().contains(hitbox);
-=======
         if (!gp.activeMap().contains(hitbox)) {
             return true;
         }
-        if (gp.isInCourtyard() && entity instanceof entity.Player && gp.gate != null && gp.gate.collidesWithStructure(hitbox)) {
-            return true;
-        }
-        return false;
-    }
-
-    public boolean isColliding(Damageable a, Damageable b) {
-        if (!a.isAlive() || !b.isAlive()) {
-            return false;
-        }
-        return a.getHitbox().intersects(b.getHitbox());
->>>>>>> Stashed changes
+        return gp.isInCourtyard() && entity instanceof Player && gp.gate.collidesWithStructure(hitbox);
     }
 }

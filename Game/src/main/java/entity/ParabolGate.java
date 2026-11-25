@@ -35,7 +35,6 @@ public class ParabolGate extends Entity {
         // Vùng vòm cổng có thể nhận sát thương.
         this.solidArea = spriteBounds(110, 640, 433, 1482);
         this.solidArea.translate(-x, -y);
-        this.boundToPavement = false;
 
         // Tọa độ chân trụ và hàng rào trên ảnh gốc Gate_1.png.
         Rectangle rearPillar = spriteBounds(260, 893, 433, 1012);
