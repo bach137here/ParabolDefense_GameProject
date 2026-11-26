@@ -120,8 +120,6 @@ public class WaveManager {
             // Cạnh dưới
             new SpawnPoint(580, gp.screenHeight + 48),
 
-            // Cạnh trái
-            new SpawnPoint(-48, 280)
         };
 
         return points[random.nextInt(points.length)];
