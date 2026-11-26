@@ -19,7 +19,7 @@ public class CollisionChecker {
         GameMap map = entity == gp.player ? gp.activeMap()
                 : entity instanceof Projectile p && p.inWorkshop ? gp.workshopMap() : gp.courtyardMap();
         return !map.contains(hitbox)
-                || (map == gp.courtyardMap() && gp.gate.collidesWithPillars(hitbox));
+                || (map == gp.courtyardMap() && gp.gate.collidesWithStructure(hitbox));
     }
 
     public boolean isColliding(entity.Damageable a, entity.Damageable b) {

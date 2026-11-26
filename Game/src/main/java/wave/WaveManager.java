@@ -82,6 +82,7 @@ public class WaveManager {
             if (spawnTimer >= SPAWN_INTERVAL) {
 
                 spawnBoss();
+                monsters.add(new BulletHellBoss(gp, gp.screenWidth + 48, 280));
                 bossSpawned = true;
                 spawnTimer = 0;
             }
@@ -146,9 +147,6 @@ public class WaveManager {
 
     private void spawnBoss() {
         int x = gp.screenWidth + 48;
-        //monsters.add(currentWave.getWaveNumber() == 5
-        //        ? new IceBearBoss(gp, x, 280)
-        //        : new BulletHellBoss(gp, x, 280));
         monsters.add(new IceBearBoss(gp, x, 280));
     }
 

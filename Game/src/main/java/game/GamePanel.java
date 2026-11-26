@@ -2,7 +2,6 @@ package game;
 
 import entity.Player;
 import entity.defense.Defense;
-import item.ItemType;
 import entity.Projectile;
 import entity.ParabolGate;
 
@@ -42,7 +41,8 @@ public class GamePanel extends JPanel implements Runnable {
 
     // Khởi tạo các thành phần của game
     public AssetManager assets = new AssetManager();
-    private final GameMap courtyard = GameMap.courtyard();
+    public final ParabolGate gate = new ParabolGate(this);
+    private final GameMap courtyard = GameMap.courtyard(gate.getInteractZone());
     private final GameMap workshop = GameMap.workshop();
 
     private final UpgradeBench bench = new UpgradeBench(this);
@@ -64,7 +64,7 @@ public class GamePanel extends JPanel implements Runnable {
     public CollisionChecker cChecker = new CollisionChecker(this);
 
     public Player player = new Player(this, keyH);
-    public ParabolGate gate = new ParabolGate(this);
+
     public WaveManager waveManager = new WaveManager(this);
     public ItemManager items = new ItemManager(this);
 
@@ -162,8 +162,9 @@ public class GamePanel extends JPanel implements Runnable {
     }
     private void leaveWorkshop(){
         gameState = GameState.PLAYING;
-        player.x = 128;
-        player.y = 255;
+        Rectangle opening = gate.getInteractZone();
+        player.x = opening.x + player.solidArea.width - player.solidArea.x;
+        player.y = opening.y + (opening.height - player.solidArea.height) / 2 - player.solidArea.y;
     }
     // Cập nhật trạng thái game
     public void update() {
@@ -212,15 +213,13 @@ public class GamePanel extends JPanel implements Runnable {
             items.update();
 
             // Cập nhật đạn và kiểm tra va chạm
-            if (gameState == GameState.PLAYING) {
-                if (keyH.buildType != null) {
+            if (gameState == GameState.PLAYING && keyH.buildType != null && !items.isInventoryOpen()) {
                     Defense d = keyH.buildType.createDefense(this,
                             player.x + (int)Math.round(player.facingX * tileSize),
                             player.y + (int)Math.round(player.facingY * tileSize));
-                    if (courtyard.contains(d.getHitbox()) && !gate.collidesWithPillars(d.getHitbox())
+                    if (courtyard.contains(d.getHitbox()) && !gate.collidesWithStructure(d.getHitbox())
                             && defenses.stream().noneMatch(e -> cChecker.isColliding(d, e))
                             && waveManager.spendScore(d.getCost())) defenses.add(d);
-                }
             }
             for (Defense d : defenses) if (d.alive) d.update();
             defenses.removeIf(d -> !d.alive);

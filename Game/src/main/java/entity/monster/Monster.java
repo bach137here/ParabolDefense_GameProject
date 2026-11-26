@@ -54,6 +54,17 @@ public abstract class Monster extends Entity {
             }
         }
 
+        if (moving) {
+            java.awt.Rectangle next = getHitbox();
+            next.translate((int)Math.round(dx * speed), (int)Math.round(dy * speed));
+            for (var defense : gp.defenses) {
+                if (defense.alive && next.intersects(defense.getHitbox())) {
+                    collisionOn = true;
+                    tryAttack(defense);
+                    return;
+                }
+            }
+        }
         super.move();
     }
 
@@ -68,9 +79,9 @@ public abstract class Monster extends Entity {
 
     public void attack(entity.Damageable target) { target.takeDamage(attackPower); }
 
-    private void attack(Entity target) {
+    private void tryAttack(Entity target) {
         if (attackCooldown <= 0 && target.alive) {
-            attack((entity.Damageable) target);
+            attack(target);
 
             attackCooldown = attackInterval;
             attackAnimation = 12;
@@ -132,7 +143,7 @@ public abstract class Monster extends Entity {
             dy = 0;
             moving = false;
             if (!headingToCorridor) {
-                attack(target);
+                tryAttack(target);
             }
             return;
         }
