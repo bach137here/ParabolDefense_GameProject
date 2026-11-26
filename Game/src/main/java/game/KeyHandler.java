@@ -5,6 +5,8 @@ import java.awt.event.KeyListener;
 
 public class KeyHandler implements KeyListener {
 
+    public item.ItemType buildType;
+    private boolean sandbagHeld, turretHeld;
     public boolean upPressed, downPressed, leftPressed, rightPressed;
     public boolean shootPressed;
     public boolean debugDamagePressed;
@@ -20,6 +22,8 @@ public class KeyHandler implements KeyListener {
     @Override
     public void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
+        if (code == KeyEvent.VK_1 && !sandbagHeld) { buildType = item.ItemType.SANDBAG; sandbagHeld = true; }
+        if (code == KeyEvent.VK_2 && !turretHeld) { buildType = item.ItemType.AUTOTURRET; turretHeld = true; }
         if (code == KeyEvent.VK_W) upPressed = true;
         if (code == KeyEvent.VK_A) leftPressed = true;
         if (code == KeyEvent.VK_S) downPressed = true;
@@ -45,6 +49,8 @@ public class KeyHandler implements KeyListener {
     @Override
     public void keyReleased(KeyEvent e) {
         int code = e.getKeyCode();
+        if (code == KeyEvent.VK_1) sandbagHeld = false;
+        if (code == KeyEvent.VK_2) turretHeld = false;
         if (code == KeyEvent.VK_W) upPressed = false;
         if (code == KeyEvent.VK_A) leftPressed = false;
         if (code == KeyEvent.VK_S) downPressed = false;
@@ -56,6 +62,7 @@ public class KeyHandler implements KeyListener {
     }
 
     public void resetOneShotKeys() {
+        buildType = null;
         debugDamagePressed = false;
         debugTogglePressed = false;
         pausePressed = false;

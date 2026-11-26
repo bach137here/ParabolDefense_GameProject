@@ -2,6 +2,8 @@ package wave;
 
 import game.GamePanel;
 import entity.monster.Monster;
+import entity.monster.MonsterType;
+import entity.monster.StandardMonster;
 import entity.monster.DeadlineGhost;
 import entity.monster.PointFMonster;
 import entity.monster.BulletHellBoss;
@@ -130,19 +132,14 @@ public class WaveManager {
 
         Monster monster;
 
-        if (currentWave.getWaveNumber() >= 1
-                && random.nextBoolean()) {
-
-            monster = new PointFMonster(
-                gp, point.getX(), point.getY()
-            );
-
-        } else {
-
-            monster = new DeadlineGhost(
-                gp, point.getX(), point.getY()
-            );
-        }
+        MonsterType[] roster = {MonsterType.DEADLINE_GHOST, MonsterType.POINT_F, MonsterType.GIAI_TICH_1,
+                MonsterType.DAI_SO, MonsterType.GIAI_TICH_2, MonsterType.MIDTERM, MonsterType.GIAI_TICH_3, MonsterType.BTL};
+        MonsterType type = roster[random.nextInt(Math.min(roster.length, currentWave.getWaveNumber() + 2))];
+        monster = switch (type) {
+            case DEADLINE_GHOST -> new DeadlineGhost(gp, point.getX(), point.getY());
+            case POINT_F -> new PointFMonster(gp, point.getX(), point.getY());
+            default -> new StandardMonster(gp, type, point.getX(), point.getY());
+        };
 
         monsters.add(monster);
     }
@@ -180,6 +177,12 @@ public class WaveManager {
 
     public int getWaveNumber() {
         return currentWave.getWaveNumber();
+    }
+
+    public boolean spendScore(int cost) {
+        if (cost < 0 || score < cost) return false;
+        score -= cost;
+        return true;
     }
 
     public int getScore() {

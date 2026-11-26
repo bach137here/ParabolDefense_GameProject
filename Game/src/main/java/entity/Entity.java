@@ -7,7 +7,7 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 
 /** Lớp cha của mọi thứ di chuyển được trong game (Player, Monster, Projectile...). */
-public abstract class Entity {
+public abstract class Entity implements Damageable {
 
     public GamePanel gp;
 
@@ -38,6 +38,7 @@ public abstract class Entity {
     public int solidAreaDefaultY = 16;
 
     public boolean collisionOn = false;
+    public boolean boundToPavement = true;
     private final int walkFrameCount;
 
     public Entity(GamePanel gp) {
@@ -88,8 +89,11 @@ public abstract class Entity {
         }
     }
 
-    /** Khung cập nhật mỗi frame: hành động -> di chuyển -> animation. */
+    /** Khung cập nhật mỗi frame: giảm miễn nhiễm -> hành động -> di chuyển -> animation. */
     public void update() {
+        if (invincibleCounter > 0) {
+            invincibleCounter--;
+        }
         setAction();
         move();
         animate();
@@ -106,6 +110,24 @@ public abstract class Entity {
             alive = false;
         }
         System.out.println(getClass().getSimpleName() + " HP: " + hp);
+    }
+
+    @Override
+    public Rectangle getHitbox() {
+        return new Rectangle(x + solidArea.x, y + solidArea.y, solidArea.width, solidArea.height);
+    }
+
+    @Override
+    public boolean isAlive() {
+        return alive;
+    }
+
+    /**
+     * Tọa độ Y của chân đế dùng để sắp xếp thứ tự vẽ top-down (Y-sorting).
+     * Thực thể đứng thấp hơn trên màn hình sẽ được vẽ sau (nằm phía trước).
+     */
+    public int getRenderBaselineY() {
+        return y + solidArea.y + solidArea.height;
     }
 
     public void drawDebugHitbox(Graphics2D g2) {

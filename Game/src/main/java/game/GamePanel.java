@@ -1,6 +1,8 @@
 package game;
 
 import entity.Player;
+import entity.defense.Defense;
+import item.ItemType;
 import entity.Projectile;
 import entity.ParabolGate;
 
@@ -65,6 +67,8 @@ public class GamePanel extends JPanel implements Runnable {
     public ParabolGate gate = new ParabolGate(this);
     public WaveManager waveManager = new WaveManager(this);
     public ItemManager items = new ItemManager(this);
+
+    public final List<Defense> defenses = new CopyOnWriteArrayList<>();
 
     public List<Projectile> projectiles =
             new CopyOnWriteArrayList<>();
@@ -138,6 +142,7 @@ public class GamePanel extends JPanel implements Runnable {
         gate.hp = gate.maxHp;
         gate.alive = true;
         projectiles.clear();
+        defenses.clear();
         waveManager = new WaveManager(this);
         player.inventory.clear();
         items = new ItemManager(this);
@@ -207,6 +212,18 @@ public class GamePanel extends JPanel implements Runnable {
             items.update();
 
             // Cập nhật đạn và kiểm tra va chạm
+            if (gameState == GameState.PLAYING) {
+                if (keyH.buildType != null) {
+                    Defense d = keyH.buildType.createDefense(this,
+                            player.x + (int)Math.round(player.facingX * tileSize),
+                            player.y + (int)Math.round(player.facingY * tileSize));
+                    if (courtyard.contains(d.getHitbox()) && !gate.collidesWithPillars(d.getHitbox())
+                            && defenses.stream().noneMatch(e -> cChecker.isColliding(d, e))
+                            && waveManager.spendScore(d.getCost())) defenses.add(d);
+                }
+            }
+            for (Defense d : defenses) if (d.alive) d.update();
+            defenses.removeIf(d -> !d.alive);
             updateProjectiles();
 
             // Kiểm tra điều kiện kết thúc
@@ -225,47 +242,7 @@ public class GamePanel extends JPanel implements Runnable {
     // Quản lý đạn và va chạm với quái
     private void updateProjectiles() {
 
-        for (Projectile p : projectiles) {
-
-            p.update();
-
-            if (!p.alive || p.inWorkshop) {
-                continue;
-            }
-
-            Rectangle bulletHitbox = new Rectangle(
-                p.x + p.solidArea.x,
-                p.y + p.solidArea.y,
-                p.solidArea.width,
-                p.solidArea.height
-            );
-
-            for (Monster monster : waveManager.getMonsters()) {
-
-                if (!monster.alive) {
-                    continue;
-                }
-
-                Rectangle monsterHitbox = new Rectangle(
-                    monster.x + monster.solidArea.x,
-                    monster.y + monster.solidArea.y,
-                    monster.solidArea.width,
-                    monster.solidArea.height
-                );
-
-                // Đạn chạm vào quái
-                if (bulletHitbox.intersects(monsterHitbox)) {
-
-                    monster.takeDamage(p.attackPower);
-
-                    p.alive = false;
-
-                    break;
-                }
-            }
-        }
-
-        // Xóa những viên đạn không còn tồn tại
+        for (Projectile p : projectiles) p.update();
         projectiles.removeIf(p -> !p.alive);
     }
 
@@ -408,6 +385,7 @@ public class GamePanel extends JPanel implements Runnable {
 
         // Vẽ toàn bộ quái vật
         if (!inWorkshop) {
+            for (Defense d : defenses) d.draw(g2);
             waveManager.draw(g2);
         }
         for (Projectile p : projectiles) {

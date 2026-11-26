@@ -17,8 +17,8 @@ import java.util.List;
  */
 public class ParabolGate extends Entity {
 
-    public static final int DRAW_WIDTH = 90;
-    public static final int DRAW_HEIGHT = 250;
+    public static final int DRAW_WIDTH = 138;
+    public static final int DRAW_HEIGHT = 368;
 
     /** Hai chân đế đá thẳng hàng dọc (cùng tọa độ x). */
     private final List<Rectangle> pillarHitboxes;
@@ -28,7 +28,7 @@ public class ParabolGate extends Entity {
 
     public ParabolGate(GamePanel gp) {
         super(gp);
-        this.x = 40;
+        this.x = 14;
         this.y = (gp.screenHeight - DRAW_HEIGHT) / 2;
         this.maxHp = 100;
         this.hp = maxHp;
@@ -36,7 +36,7 @@ public class ParabolGate extends Entity {
 
         // Vùng cổng dọc theo mép đường bên trái để quái tiếp cận và tấn công.
         this.solidArea = new Rectangle(4, 87, 74, 273);
-
+        this.boundToPavement = false;
 
         this.pillarHitboxes = List.of(
                 new Rectangle(x + 4, y + 87, 60, 65),   // Chân trụ sau (trên đường bên trái)
@@ -61,11 +61,10 @@ public class ParabolGate extends Entity {
     }
 
     public boolean isPlayerNear(Player player) {
-        Rectangle hitbox = new Rectangle(player.solidArea);
-        hitbox.translate(player.x, player.y);
-        return interactZone.intersects(hitbox);
+        return player != null && interactZone.intersects(player.getHitbox());
     }
 
+    @Override
     public int getRenderBaselineY() {
         // Mép dưới chân trụ trước làm mốc Y-sorting để vòm cổng che đúng chiều sâu top-down.
         return y + DRAW_HEIGHT - 8;

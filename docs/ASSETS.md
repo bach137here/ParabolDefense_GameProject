@@ -1,6 +1,6 @@
 # Danh sách Asset dự án Cổng Parabol
 
-Tài liệu mô tả toàn bộ tài nguyên đồ hoạ pixel-art và âm thanh retro trong `Game/src/main/resources/`, xuất ở độ phân giải chuẩn `tileSize = 48` (`48x48` px — đồng bộ với `player/*.png`, scale x3 nearest-neighbor từ pixel-art gốc `16x16` theo [docs/KE-HOACH.md](KE-HOACH.md)).
+Tài liệu mô tả toàn bộ tài nguyên đồ hoạ pixel-art và âm thanh retro trong `Game/src/main/resources/`, xuất ở độ phân giải chuẩn `tileSize = 48` (`48x48` px theo [docs/KE-HOACH.md](KE-HOACH.md)). Bộ **Asset 1** (`monster/`, `projectile/`, `defense/`, `effects/`) đã được nâng cấp lên pixel-art chi tiết lưới `24x24` scale ×2 (`48x48`) và Boss lưới `48x48` scale ×2 (`96x96`), đồng bộ mật độ pixel với `player/` và `gate/`.
 
 ## 1. Quy ước kích thước và tỉ lệ vẽ
 

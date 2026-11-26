@@ -22,6 +22,10 @@ public class CollisionChecker {
                 || (map == gp.courtyardMap() && gp.gate.collidesWithPillars(hitbox));
     }
 
+    public boolean isColliding(entity.Damageable a, entity.Damageable b) {
+        return a.isAlive() && b.isAlive() && a.getHitbox().intersects(b.getHitbox());
+    }
+
     public boolean isNear(Entity source, Entity target, int range){
         Rectangle targetHitbox = new Rectangle(
             target.x + target.solidArea.x,

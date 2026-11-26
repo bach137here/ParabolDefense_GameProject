@@ -57,9 +57,20 @@ public abstract class Monster extends Entity {
         super.move();
     }
 
+    protected Monster(GamePanel gp, MonsterType type, int x, int y) {
+        this(gp, x, y);
+        this.spriteName = type.getSpritePrefix();
+        this.maxHp = type.getMaxHp();
+        this.hp = maxHp;
+        this.speed = type.getSpeed();
+        this.attackPower = type.getAttackPower();
+    }
+
+    public void attack(entity.Damageable target) { target.takeDamage(attackPower); }
+
     private void attack(Entity target) {
         if (attackCooldown <= 0 && target.alive) {
-            target.takeDamage(attackPower);
+            attack((entity.Damageable) target);
 
             attackCooldown = attackInterval;
             attackAnimation = 12;

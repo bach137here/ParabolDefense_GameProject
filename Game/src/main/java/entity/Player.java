@@ -3,15 +3,12 @@ package entity;
 import game.GamePanel;
 import game.KeyHandler;
 import item.Inventory;
+import java.awt.AlphaComposite;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import javax.imageio.ImageIO;
 
 public class Player extends Entity {
 
@@ -56,40 +53,25 @@ public class Player extends Entity {
             getPlayerImage();
         }
 
-        facingX = -1;
+        facingX = 1;
         facingY = 0;
         shootCooldown = SHOOT_COOLDOWN;
     }
 
     public void getPlayerImage() {
         Map<String, BufferedImage[]> framesByDirection = new HashMap<>();
-        try {
-            for (String facing : DIRECTIONS) {
-                BufferedImage[] frames = new BufferedImage[WALK_FRAME_COUNT];
-                for (int frame = 0; frame < frames.length; frame++) {
-                    frames[frame] = loadFrame(facing, frame + 1);
-                }
-                framesByDirection.put(facing, frames);
+        for (String facing : DIRECTIONS) {
+            BufferedImage[] frames = new BufferedImage[WALK_FRAME_COUNT];
+            for (int frame = 0; frame < frames.length; frame++) {
+                frames[frame] = loadFrame(facing, frame + 1);
             }
-        } catch (IOException e) {
-            throw new UncheckedIOException("Không thể nạp sprite nhân vật", e);
+            framesByDirection.put(facing, frames);
         }
         walkFrames = Map.copyOf(framesByDirection);
     }
 
-    private BufferedImage loadFrame(
-        String facing,
-        int frame
-    ) throws IOException {
-        String path = "/player/player_" + facing + "_" + frame + ".png";
-        try (InputStream input = getClass().getResourceAsStream(path)) {
-            if (input == null) throw new IOException("Không tìm thấy " + path);
-            BufferedImage image = ImageIO.read(input);
-            if (image == null) throw new IOException(
-                "Ảnh không hợp lệ: " + path
-            );
-            return image;
-        }
+    private BufferedImage loadFrame(String facing, int frame) {
+        return gp.assets.getImage("player/player_" + facing + "_" + frame);
     }
 
     /** Đọc bàn phím thành vector hướng đi (đi chéo được chuẩn hoá). */
@@ -127,6 +109,15 @@ public class Player extends Entity {
     }
 
     @Override
+    public void takeDamage(int amount) {
+        if (invincibleCounter > 0 || !alive) {
+            return;
+        }
+        super.takeDamage(amount);
+        invincibleCounter = 45;
+    }
+
+    @Override
     public void update() {
         if (keyH.debugDamagePressed) takeDamage(1);
         super.update();
@@ -138,7 +129,18 @@ public class Player extends Entity {
             shootCooldown -= 1;
         }
         if (keyH.shootPressed && shootCooldown == 0) {
-            Projectile projectile = new Projectile(gp, x, y, facingX, facingY);
+            Projectile projectile = new Projectile(
+                    gp,
+                    x,
+                    y,
+                    facingX,
+                    facingY,
+                    Projectile.Team.PLAYER_SIDE,
+                    "projectile/player_bullet_",
+                    true,
+                    8,
+                    attackPower
+            );
             gp.projectiles.addLast(projectile);
             shootCooldown = SHOOT_COOLDOWN;
         }
@@ -151,7 +153,12 @@ public class Player extends Entity {
 
         int drawX = x + (gp.tileSize - DRAW_SIZE) / 2;
         int drawY = y + gp.tileSize - DRAW_SIZE;
-        g2.drawImage(
+
+        Graphics2D playerG = (Graphics2D) g2.create();
+        if (invincibleCounter > 0 && (invincibleCounter / 5) % 2 == 0) {
+            playerG.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.45f));
+        }
+        playerG.drawImage(
             frames[spriteNum - 1],
             drawX,
             drawY,
@@ -159,5 +166,6 @@ public class Player extends Entity {
             DRAW_SIZE,
             null
         );
+        playerG.dispose();
     }
 }
