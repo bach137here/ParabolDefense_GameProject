@@ -72,10 +72,10 @@ public final class CraftingManager {
     public void update() { screen.update(); }
 
     /** Vẽ giao diện đang mở hoặc gợi ý tương tác khi người chơi ở gần bàn. */
-    public void drawOverlay(Graphics2D g2) {
+    public void drawOverlay(Graphics2D g2, boolean nearBench) {
         if (isOpen()) {
             screen.draw(g2);
-        } else if (gp.gameState == GameState.WORKSHOP && gp.isNearUpgradeBench(20)) {
+        } else if (gp.gameState == GameState.WORKSHOP && nearBench) {
             int x = gp.screenWidth - 176;
             int y = gp.screenHeight - 44;
             g2.drawImage(gp.assets.getImage("ui/key_e"), x, y - 24, 24, 24, null);

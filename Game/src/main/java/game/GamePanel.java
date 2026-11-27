@@ -410,7 +410,7 @@ public class GamePanel extends JPanel implements Runnable {
         // Vẽ giao diện
         hud.draw(g2);
         items.drawOverlay(g2);
-        crafting.drawOverlay(g2);
+        crafting.drawOverlay(g2, cChecker.isNear(player, bench, 20));
         if (inWorkshop) {
             g2.setColor(Color.WHITE);
             g2.setFont(g2.getFont().deriveFont(18f));
@@ -432,8 +432,4 @@ public class GamePanel extends JPanel implements Runnable {
         g2.dispose();
     }
 
-    /** Kiểm tra người chơi có đứng trong khoảng tương tác với bàn Xưởng không. */
-    public boolean isNearUpgradeBench(int range) {
-        return cChecker.isNear(player, bench, range);
-    }
 }
