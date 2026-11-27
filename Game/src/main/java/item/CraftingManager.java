@@ -66,6 +66,9 @@ public final class CraftingManager {
     /** Trả về giao diện Xưởng gắn với quản lý chế tạo này. */
     public WorkshopScreen screen() { return screen; }
 
+    /** Chuyển cập nhật điều khiển giao diện cho thread game. */
+    public void update() { screen.update(); }
+
     /** Cho biết màn Xưởng đang mở hay không. */
     public boolean isOpen() { return open && gp.gameState != GameState.GAME_OVER; }
 
