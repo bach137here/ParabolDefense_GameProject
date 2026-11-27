@@ -58,7 +58,7 @@ public class Projectile extends Entity {
         this.speed = speed;
         this.attackPower = damage;
         this.moving = animated;
-        this.inWorkshop = gp.gameState == game.GameState.WORKSHOP && spriteKey.startsWith("projectile/player_bullet");
+        this.inWorkshop = gp.gameState == game.GameState.WORKSHOP && (spriteKey.startsWith("projectile/player_bullet") || spriteKey.startsWith("projectile/paper_shot") || spriteKey.startsWith("projectile/electric_bullet"));
         this.solidArea = new Rectangle(16, 16, 16, 16);
     }
 

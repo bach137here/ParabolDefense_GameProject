@@ -10,6 +10,7 @@ import entity.monster.Monster;
 import wave.WaveManager;
 import ui.HUD;
 import item.ItemManager;
+import item.CraftingManager;
 
 import java.awt.Color;
 import java.awt.Dimension;
@@ -67,6 +68,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     public WaveManager waveManager = new WaveManager(this);
     public ItemManager items = new ItemManager(this);
+    public CraftingManager crafting = new CraftingManager(this);
 
     public final List<Defense> defenses = new CopyOnWriteArrayList<>();
 
@@ -134,6 +136,7 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     private void restartGame() {
+        crafting.reset();
         player.setDefaultValue();
         player.dx=0;
         player.dy=0;

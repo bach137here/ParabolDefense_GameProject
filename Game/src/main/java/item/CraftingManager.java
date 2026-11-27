@@ -1,0 +1,78 @@
+package item;
+
+import game.GamePanel;
+import game.GameState;
+import java.util.List;
+
+/** Quản lý mở Xưởng và chế tạo trang bị bằng nguyên liệu trong túi. */
+public final class CraftingManager {
+    /** Kết quả của một lần thử chế tạo. */
+    public enum Result { OK, MISSING_ITEMS, MAXED, NOT_IN_WORKSHOP }
+
+    private final GamePanel gp;
+    private final List<Recipe> recipes = RecipeBook.defaults();
+    private final int baseGateMaxHp;
+    private volatile boolean open;
+
+    /** Tạo quản lý Xưởng và ghi nhớ HP tối đa ban đầu của cổng. */
+    public CraftingManager(GamePanel gp) {
+        if (gp == null) throw new IllegalArgumentException("GamePanel không được null");
+        this.gp = gp;
+        this.baseGateMaxHp = gp.gate.maxHp;
+    }
+
+    /** Chế tạo công thức nếu người chơi đang ở Xưởng và đủ nguyên liệu. */
+    public synchronized Result craft(Recipe recipe) {
+        if (gp.gameState != GameState.WORKSHOP) return Result.NOT_IN_WORKSHOP;
+        if (recipe == null || !recipes.contains(recipe)) throw new IllegalArgumentException("Công thức không hợp lệ");
+        if (recipe.isMaxed(gp.player.equipment)) return Result.MAXED;
+        if (!recipe.canAfford(gp.player.inventory)) return Result.MISSING_ITEMS;
+        for (var ingredient : recipe.getIngredients().entrySet()) {
+            if (!gp.player.inventory.remove(ingredient.getKey(), ingredient.getValue())) {
+                throw new IllegalStateException("Túi đồ thay đổi trong lúc chế tạo");
+            }
+        }
+        EquipmentType result = recipe.getResult();
+        gp.player.equipment.add(result);
+        switch (result.getKind()) {
+            case MAX_HP -> {
+                int increase = Equipment.hpIncreasePerCraft(result);
+                gp.player.maxHp += increase;
+                gp.player.hp = Math.min(gp.player.maxHp, gp.player.hp + increase);
+            }
+            case GATE_HP -> {
+                int increase = Equipment.hpIncreasePerCraft(result);
+                gp.gate.maxHp += increase;
+                gp.gate.hp = Math.min(gp.gate.maxHp, gp.gate.hp + increase);
+            }
+            case WEAPON, FIRE_RATE -> { }
+        }
+        return Result.OK;
+    }
+
+    /** Đóng Xưởng, xóa trang bị và khôi phục HP tối đa ban đầu của cổng. */
+    public synchronized void reset() {
+        close();
+        gp.player.equipment.clear();
+        gp.gate.maxHp = baseGateMaxHp;
+    }
+
+    /** Trả về danh sách công thức bất biến. */
+    public List<Recipe> getRecipes() { return recipes; }
+
+    /** Cho biết màn Xưởng đang mở hay không. */
+    public boolean isOpen() { return open && gp.gameState != GameState.GAME_OVER; }
+
+    /** Mở màn Xưởng khi đang ở trạng thái WORKSHOP. */
+    public void open() { if (gp.gameState == GameState.WORKSHOP) open = true; }
+
+    /** Đóng màn Xưởng. */
+    public void close() { open = false; }
+
+    /** Đảo trạng thái màn; GAME_OVER luôn buộc màn phải đóng. */
+    public void toggle() {
+        if (gp.gameState == GameState.GAME_OVER) { close(); return; }
+        if (gp.gameState != GameState.WORKSHOP) return;
+        open = !open;
+    }
+}
