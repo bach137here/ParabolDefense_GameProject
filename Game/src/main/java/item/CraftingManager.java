@@ -2,6 +2,7 @@ package item;
 
 import game.GamePanel;
 import game.GameState;
+import ui.WorkshopScreen;
 import java.util.List;
 
 /** Quản lý mở Xưởng và chế tạo trang bị bằng nguyên liệu trong túi. */
@@ -12,6 +13,7 @@ public final class CraftingManager {
     private final GamePanel gp;
     private final List<Recipe> recipes = RecipeBook.defaults();
     private final int baseGateMaxHp;
+    private final WorkshopScreen screen;
     private volatile boolean open;
 
     /** Tạo quản lý Xưởng và ghi nhớ HP tối đa ban đầu của cổng. */
@@ -19,6 +21,7 @@ public final class CraftingManager {
         if (gp == null) throw new IllegalArgumentException("GamePanel không được null");
         this.gp = gp;
         this.baseGateMaxHp = gp.gate.maxHp;
+        this.screen = new WorkshopScreen(gp);
     }
 
     /** Chế tạo công thức nếu người chơi đang ở Xưởng và đủ nguyên liệu. */
@@ -59,6 +62,9 @@ public final class CraftingManager {
 
     /** Trả về danh sách công thức bất biến. */
     public List<Recipe> getRecipes() { return recipes; }
+
+    /** Trả về giao diện Xưởng gắn với quản lý chế tạo này. */
+    public WorkshopScreen screen() { return screen; }
 
     /** Cho biết màn Xưởng đang mở hay không. */
     public boolean isOpen() { return open && gp.gameState != GameState.GAME_OVER; }
