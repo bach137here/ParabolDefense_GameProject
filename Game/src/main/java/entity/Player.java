@@ -47,7 +47,7 @@ public class Player extends Entity {
         spriteCounter = 0;
         spriteNum = 1;
 
-        maxHp = 10;
+        maxHp = 20;
         hp = maxHp;
         attackPower = 1;
         alive = true;

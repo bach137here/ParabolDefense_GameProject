@@ -26,14 +26,16 @@ public class WaveManager {
     private Wave currentWave = new Wave(1);
 
     private int spawnedCount = 0;
+    private int iceBearSpawnedCount = 0;
     private int spawnTimer = 0;
     private int waveDelay = 0;
     private int score = 99999;
 
-    private boolean bossSpawned = false;
+    private boolean bulletHellBossSpawned = false;
     private boolean completed = false;
 
     private static final int SPAWN_INTERVAL = 120;
+    private static final int WAVE_DELAY_SECONDS = 30;
     private static final int MAX_WAVES = 10;
 
     public WaveManager(GamePanel gp) {
@@ -67,7 +69,6 @@ public class WaveManager {
             if (spawnTimer >= SPAWN_INTERVAL) {
 
                 spawnMonster();
-                spawnBoss();
 
                 spawnedCount++;
                 spawnTimer = 0;
@@ -76,14 +77,25 @@ public class WaveManager {
             return;
         }
 
-        // Wave 5 và Wave 10 có thêm Boss.
-        if (currentWave.hasBoss() && !bossSpawned) {
+        // Số IceBearBoss trong mỗi wave bằng số thứ tự của wave.
+        if (iceBearSpawnedCount < currentWave.getWaveNumber()) {
 
             if (spawnTimer >= SPAWN_INTERVAL) {
 
                 spawnBoss();
+                iceBearSpawnedCount++;
+                spawnTimer = 0;
+            }
+
+            return;
+        }
+
+        // Wave 5 và Wave 10 có thêm BulletHellBoss.
+        if (currentWave.hasBoss() && !bulletHellBossSpawned) {
+
+            if (spawnTimer >= SPAWN_INTERVAL) {
                 monsters.add(new BulletHellBoss(gp, gp.screenWidth + 48, 280));
-                bossSpawned = true;
+                bulletHellBossSpawned = true;
                 spawnTimer = 0;
             }
 
@@ -95,7 +107,7 @@ public class WaveManager {
 
             waveDelay++;
 
-            if (waveDelay >= 180) {
+            if (waveDelay >= gp.FPS * WAVE_DELAY_SECONDS) {
 
                 if (currentWave.getWaveNumber() >= MAX_WAVES) {
                     completed = true;
@@ -155,9 +167,10 @@ public class WaveManager {
         );
 
         spawnedCount = 0;
+        iceBearSpawnedCount = 0;
         spawnTimer = 0;
         waveDelay = 0;
-        bossSpawned = false;
+        bulletHellBossSpawned = false;
     }
 
     public void draw(Graphics2D g2) {

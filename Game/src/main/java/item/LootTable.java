@@ -20,7 +20,7 @@ public final class LootTable {
     ));
     /** Giá trị khởi điểm, chỉnh ở M7. */
     public static final LootTable BOSS = new LootTable(List.of(
-        new Drop(ItemType.CIRCUIT, 1.0, 2, 3)
+        new Drop(ItemType.CIRCUIT, 0.2, 2, 3)
     ));
 
     private final List<Drop> drops;
