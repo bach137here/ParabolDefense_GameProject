@@ -172,10 +172,10 @@ classDiagram
 - **Xong khi:** giết quái, nhặt đồ và thấy số lượng trong túi.
 
 ### M5: Xưởng và craft (Dev C, Dev A, Asset 2)
-- [ ] Đứng gần cổng bấm E để sang `WORKSHOP`.
-- [ ] `Recipe` và `WorkshopScreen`: chọn công thức, đủ nguyên liệu thì craft.
-- [ ] `Equipment` tăng chỉ số người chơi (sát thương, HP, tốc độ bắn).
-- [ ] Đảm bảo world vẫn update khi ở Xưởng.
+- [x] Đứng gần cổng bấm E để sang `WORKSHOP`.
+- [x] `Recipe` và `WorkshopScreen`: chọn công thức, đủ nguyên liệu thì craft.
+- [x] `Equipment` tăng chỉ số người chơi (sát thương, HP, tốc độ bắn).
+- [x] Đảm bảo world vẫn update khi ở Xưởng.
 - **Xong khi:** craft được vũ khí và quái vẫn đánh cổng trong lúc craft.
 
 ### M6: Shop và phòng thủ (Dev C, Dev B)
