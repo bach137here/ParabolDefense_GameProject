@@ -149,6 +149,11 @@ public abstract class Monster extends Entity {
         int finalDamage = Math.max(1, (int) Math.round(attackPower * damageMultiplier));
         attack(target, finalDamage);
 
+        // Nếu target là công trình phòng thủ, gọi onDamageBy để cho phép phản dame hoặc giảm sát thương
+        if(target instanceof Defense) {
+            ((Defense) target).onDamageBy(this, finalDamage);
+        }
+
         Rectangle targetBox = target.getHitbox();
         double vx = targetBox.getCenterX() - getCenterX();
         double vy = targetBox.getCenterY() - getCenterY();

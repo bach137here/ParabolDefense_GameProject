@@ -1,6 +1,7 @@
 package entity.defense;
 
 import game.GamePanel;
+import item.ItemType;
 
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
@@ -71,5 +72,10 @@ public class Sandbag extends Defense {
         // Vẽ từ góc trên-trái (x, y) để hình trùng khít với solidArea
         g2.drawImage(image, x, y, gp.tileSize, gp.tileSize, null);
         drawHpBar(g2);
+    }
+
+    @Override
+    public ItemType getItemType() {
+        return ItemType.SANDBAG;
     }
 }

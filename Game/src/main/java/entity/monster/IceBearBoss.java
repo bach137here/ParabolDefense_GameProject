@@ -4,6 +4,7 @@ import entity.Entity;
 import game.GamePanel;
 import game.GameState;
 import item.LootTable;
+import entity.defense.Defense;
 import java.awt.*;
 import java.awt.geom.*;
 import java.awt.image.BufferedImage;
@@ -22,7 +23,7 @@ public final class IceBearBoss extends Monster {
     private int age, actionTick, axeCooldown, rollCooldown = 210;
     private Entity axeTarget;
     private double rollX, rollY, facing = -1;
-    private boolean hitPlayer, hitGate;
+    private boolean hitPlayer, hitGate, hitDefense;
     private record Puff(double x, double y, int born) { }
     // Updates run on the game thread while Swing paints on the EDT.
     private final List<Puff> snow = new CopyOnWriteArrayList<>();
@@ -83,6 +84,11 @@ public final class IceBearBoss extends Monster {
     private boolean axeInRange(Entity target) {
         if (target == null || !target.alive) return false;
         if (target == gp.player) return playerAvailable() && distanceTo(target) <= 65;
+        if (target instanceof Defense) {
+            Defense defense = (Defense) target;
+            return defense.alive && distanceTo(defense) <= 65;
+        }
+
         return Math.hypot(x - (gp.gate.getInteractZone().x + 18),
                 y - (gp.gate.y + gp.gate.solidArea.getCenterY() - solidArea.getCenterY())) <= 48;
     }
@@ -94,7 +100,14 @@ public final class IceBearBoss extends Monster {
                 if (actionTick >= 30) changeAction(Action.AXE_SWING);
             }
             case AXE_SWING -> {
-                if (actionTick == 8 && axeInRange(axeTarget)) axeTarget.takeDamage(attackPower);
+                if (actionTick == 8 && axeInRange(axeTarget)) {
+                    axeTarget.takeDamage(attackPower);
+
+                    //Phản dame hoặc giảm sát thương nếu target là công trình phòng thủ
+                    if(axeTarget instanceof Defense) {
+                        ((Defense) axeTarget).onDamageBy(this, attackPower);
+                    }
+                }
                 if (actionTick >= 22) {
                     axeCooldown = 65;
                     changeAction(Action.RECOVER);
@@ -102,7 +115,7 @@ public final class IceBearBoss extends Monster {
             }
             case ROLL_WINDUP -> {
                 if (actionTick >= 36) {
-                    hitPlayer = hitGate = false;
+                    hitPlayer = hitGate = hitDefense = false;
                     changeAction(Action.ROLL);
                     dx = rollX;
                     dy = rollY;
@@ -118,7 +131,21 @@ public final class IceBearBoss extends Monster {
                 if (actionTick >= 30) changeAction(Action.WALK);
             }
             case ICE_CAST -> updateSpell();
-            case WALK -> walkAndChooseAttack();
+            case WALK -> {
+                Defense blockingDefense = findBlockingDefense();
+                if (blockingDefense != null) {
+                    double diffX = blockingDefense.getCenterX() - getCenterX();
+                    if (Math.abs(diffX) > 1) facing = Math.signum(diffX);
+                    dx = dy = 0;
+                    moving = false;
+                    if (axeCooldown == 0) {
+                        axeTarget = blockingDefense;
+                        changeAction(Action.AXE_WINDUP);
+                    }
+                    return;
+                }
+                walkAndChooseAttack();
+            }
         }
     }
 
@@ -260,6 +287,18 @@ public final class IceBearBoss extends Monster {
             hitGate = true;
             rollCooldown = 270;
             changeAction(Action.RECOVER);
+        }
+
+        if (!hitDefense) {
+            for (Defense defense : gp.defenses) {
+                if (defense.alive && axeInRange(defense)) {
+                    defense.takeDamage(4);
+                    hitDefense = true;
+                    rollCooldown = 270;
+                    changeAction(Action.RECOVER);
+                    break;
+                }
+            }
         }
     }
 

@@ -233,12 +233,13 @@ public class GamePanel extends JPanel implements Runnable {
             gate.update();
 
             // Cập nhật hệ thống quái, vật phẩm và túi đồ
+            boolean inventoryWasOpen = items.isInventoryOpen();
             waveManager.update();
             items.update();
 
             // Cập nhật các công trình phòng thủ và xử lý đặt/sửa/nâng cấp
             updateDefenses();
-            if (isInCourtyard() && !items.isInventoryOpen()) {
+            if (isInCourtyard() && !items.isInventoryOpen() && !inventoryWasOpen) {
                 handlePlacementInput();
                 handleDefenseInteraction();
             }
@@ -270,7 +271,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     /** Bắt đầu chế độ đặt công trình với bóng mờ preview (gọi từ InventoryScreen hoặc phím tắt). */
     public void startDefensePlacement(ItemType type) {
-        if (type != null && type.isDefense()) {
+        if (type != null && type.isDefense() && isInCourtyard() && player.inventory.count(type) > 0) {
             this.pendingDefenseType = type;
         }
     }
@@ -414,7 +415,7 @@ public class GamePanel extends JPanel implements Runnable {
         // [X] Tháo dỡ công trình: hoàn lại đồ nếu còn > 50% HP, ngược lại hoàn 1 Mảnh bê tông
         if (keyH.dismantlePressed) {
             ItemType refundItem = (target.hp * 2 >= target.maxHp)
-                    ? itemTypeForDefense(target)
+                    ? target.getItemType()
                     : ItemType.CONCRETE;
             if (refundItem != null) {
                 player.inventory.add(refundItem, 1);
@@ -424,12 +425,6 @@ public class GamePanel extends JPanel implements Runnable {
         }
     }
 
-    private ItemType itemTypeForDefense(Defense defense) {
-        if (defense instanceof Autoturret) {
-            return ItemType.AUTOTURRET;
-        }
-        return ItemType.SANDBAG;
-    }
     // Hiển thị màn hình Pause
     private void drawPauseScreen(Graphics2D g2) {
         g2.setColor(new Color(0, 0, 0, 150));

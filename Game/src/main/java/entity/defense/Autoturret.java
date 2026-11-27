@@ -3,6 +3,7 @@ package entity.defense;
 import entity.Projectile;
 import entity.monster.Monster;
 import game.GamePanel;
+import item.ItemType;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -194,5 +195,10 @@ public class Autoturret extends Defense {
         BufferedImage image = gp.assets.getImage("defense/turret_" + direction + "_" + frame);
         g2.drawImage(image, x, y, gp.tileSize, gp.tileSize, null);
         drawHpBar(g2);
+    }
+
+    @Override
+    public ItemType getItemType() {
+        return ItemType.AUTOTURRET;
     }
 }

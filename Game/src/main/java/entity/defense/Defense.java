@@ -2,6 +2,8 @@ package entity.defense;
 
 import entity.Entity;
 import game.GamePanel;
+import item.ItemType;
+import entity.monster.Monster;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -59,6 +61,9 @@ public abstract class Defense extends Entity {
         return cost;
     }
 
+    // Lớp con override để trả về loại vật phẩm tương ứng (ItemType) của công trình phòng thủ này
+    public abstract ItemType getItemType();
+
     public int getLevel() {
         return level;
     }
@@ -111,6 +116,10 @@ public abstract class Defense extends Entity {
         int before = hp;
         hp = Math.min(maxHp, hp + amount);
         return hp - before;
+    }
+
+    public void onDamageBy(Monster monster, int damage) {
+        // Lớp con override để phản dame hoặc giảm sát thương
     }
 
     /** Số coin hoàn lại (50%) khi tháo dỡ công trình. */

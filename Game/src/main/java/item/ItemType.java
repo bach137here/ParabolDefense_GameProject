@@ -3,6 +3,7 @@ package item;
 import entity.defense.Autoturret;
 import entity.defense.Defense;
 import entity.defense.Sandbag;
+import entity.defense.SpikeBarricade;
 import game.GamePanel;
 
 /** Các loại vật phẩm có thể rơi và được cất trong túi đồ. */
@@ -13,7 +14,8 @@ public enum ItemType {
     CONCRETE("Mảnh bê tông"),
     CIRCUIT("Linh kiện điện tử"),
     SANDBAG("Bao cát", "sandbag_icon"),
-    AUTOTURRET("Tháp pháo tự động", "turret_icon");
+    AUTOTURRET("Tháp pháo tự động", "turret_icon"),
+    SPIKE_BARRICADE("Hàng rào gai", "barricade_icon");
 
     private final String displayName;
     private final String iconFile;
@@ -39,7 +41,7 @@ public enum ItemType {
     }
 
     public boolean isDefense() {
-        return this == SANDBAG || this == AUTOTURRET;
+        return this == SANDBAG || this == AUTOTURRET || this == SPIKE_BARRICADE;
     }
 
     /** Tạo đối tượng Defense tương ứng tại tọa độ (x, y). */
@@ -47,6 +49,7 @@ public enum ItemType {
         return switch (this) {
             case SANDBAG -> new Sandbag(gamePanel, x, y);
             case AUTOTURRET -> new Autoturret(gamePanel, x, y);
+            case SPIKE_BARRICADE -> new SpikeBarricade(gamePanel, x, y);
             default -> null;
         };
     }

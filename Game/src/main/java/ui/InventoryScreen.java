@@ -69,12 +69,14 @@ public class InventoryScreen {
     /** Chuyển sang chế độ preview đặt công trình nếu ô đang chọn là công trình phòng thủ. */
     public void placeSelectedDefense() {
         List<ItemType> itemOrder = gp.player.inventory.orderedTypes();
+        if(!gp.isInCourtyard()) return; // Chỉ cho đặt công trình trong sân
         if (selectedIndex >= itemOrder.size()) return;
         ItemType selectedType = itemOrder.get(selectedIndex);
         if (!selectedType.isDefense() || gp.player.inventory.count(selectedType) <= 0) return;
 
         gp.startDefensePlacement(selectedType);
         close();
+        gp.keyH.interactPressed = false; // Ngăn nhấn E liên tục
     }
 
     /** Vẽ túi đồ nếu đang mở. */
@@ -126,9 +128,18 @@ public class InventoryScreen {
         ItemType selectedType = (selectedIndex < itemOrder.size()) ? itemOrder.get(selectedIndex) : null;
         if (selectedType != null && gp.player.inventory.count(selectedType) > 0) {
             g2.setFont(g2.getFont().deriveFont(13f));
-            String hint = selectedType.isDefense()
-                    ? selectedType.getDisplayName() + " — [E] Đặt công trình | [TAB] Đóng"
-                    : selectedType.getDisplayName() + " | [TAB] Đóng";
+            String hint;
+
+            // Chỉ cho công trình được đặt trên sân
+            if(gp.isInCourtyard()) {
+                hint = selectedType.isDefense()
+                        ? selectedType.getDisplayName() + " — [E] Đặt công trình | [TAB] Đóng"
+                        : selectedType.getDisplayName() + " | [TAB] Đóng";
+            }
+            else {
+                hint = selectedType.getDisplayName() + " | [TAB] Đóng";
+            }
+
             int hintW = g2.getFontMetrics().stringWidth(hint);
             g2.setColor(selectedType.isDefense() ? new Color(150, 245, 165) : Color.WHITE);
             g2.drawString(hint, panelX + (PANEL_WIDTH - hintW) / 2, footerY + 26);
