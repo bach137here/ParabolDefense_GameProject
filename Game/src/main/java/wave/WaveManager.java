@@ -2,6 +2,7 @@ package wave;
 
 import entity.monster.BulletHellBoss;
 import entity.monster.DeadlineGhost;
+import entity.monster.IceBearBoss;
 import entity.monster.Monster;
 import entity.monster.MonsterType;
 import entity.monster.PointFMonster;
@@ -135,6 +136,7 @@ public class WaveManager {
     }
 
     private void spawnBoss() {
+        monsters.add(new IceBearBoss(gp, gp.screenWidth + 48, 280));
         monsters.add(new BulletHellBoss(gp, gp.screenWidth + 48, 250));
     }
 
@@ -165,6 +167,12 @@ public class WaveManager {
 
     public int getWaveNumber() {
         return currentWave.getWaveNumber();
+    }
+
+    public boolean spendScore(int cost) {
+        if (cost < 0 || score < cost) return false;
+        score -= cost;
+        return true;
     }
 
     public int getScore() {

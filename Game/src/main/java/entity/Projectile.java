@@ -27,13 +27,13 @@ public class Projectile extends Entity {
     /** Đạn tự biến mất sau bấy nhiêu frame (60 frame = 1 giây) để không bay mãi. */
     private static final int MAX_LIFE = 120;
 
+    public final boolean inWorkshop;
     private final Team team;
     private final String spriteKey;
     private final boolean animated;
     private final double slowFactor;
     private final int slowDuration;
     private int life = 0;
-    public final boolean inWorkshop;
 
     /**
      * @param x    toạ độ x (góc trên trái) nơi đạn xuất hiện
@@ -76,7 +76,6 @@ public class Projectile extends Entity {
             int slowDuration
     ) {
         super(gp, animated ? 2 : 1);
-        this.inWorkshop = gp.gameState == game.GameState.WORKSHOP;
         this.x = x;
         this.y = y;
         this.dx = dirX;
@@ -90,6 +89,9 @@ public class Projectile extends Entity {
         this.slowDuration = slowDuration;
         this.moving = animated;
         this.boundToPavement = false;
+        this.inWorkshop = gp.gameState == game.GameState.WORKSHOP
+                && team == Team.PLAYER_SIDE
+                && spriteKey.startsWith("projectile/player_bullet");
         this.solidArea = new Rectangle(16, 16, 16, 16);
     }
 
@@ -98,13 +100,13 @@ public class Projectile extends Entity {
     public void update() {
         super.update();
         life++;
-        if (life >= MAX_LIFE
+        if (collisionOn || life >= MAX_LIFE
                 || x < -gp.tileSize || x > gp.screenWidth
                 || y < -gp.tileSize || y > gp.screenHeight) {
             alive = false;
             return;
         }
-        checkHitTargets();
+        if (!inWorkshop) checkHitTargets();
     }
 
     private void checkHitTargets() {

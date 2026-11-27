@@ -28,7 +28,7 @@ public class CollisionChecker {
             return true;
         }
         if (map == gp.courtyardMap()) {
-            if (entity instanceof entity.Player && gp.gate != null && gp.gate.collidesWithPillars(hitbox)) {
+            if (gp.gate != null && gp.gate.collidesWithStructure(hitbox)) {
                 return true;
             }
             // Chặn quái không cho đi xuyên qua các công trình phòng thủ đang sống

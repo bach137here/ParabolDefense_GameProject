@@ -51,7 +51,8 @@ public class GamePanel extends JPanel implements Runnable {
 
     // Khởi tạo các thành phần của game
     public AssetManager assets = new AssetManager();
-    private final GameMap courtyard = GameMap.courtyard();
+    public final ParabolGate gate = new ParabolGate(this);
+    private final GameMap courtyard = GameMap.courtyard(gate.getInteractZone());
     private final GameMap workshop = GameMap.workshop();
     private final UpgradeBench bench = new UpgradeBench(this);
     private GameState stateBeforePause = GameState.PLAYING;
@@ -76,14 +77,13 @@ public class GamePanel extends JPanel implements Runnable {
     public CollisionChecker cChecker = new CollisionChecker(this);
 
     public Player player = new Player(this, keyH);
-    public ParabolGate gate = new ParabolGate(this);
+
     public WaveManager waveManager = new WaveManager(this);
     public ItemManager items = new ItemManager(this);
 
-    public List<Projectile> projectiles =
-            new CopyOnWriteArrayList<>();
+    public final List<Defense> defenses = new CopyOnWriteArrayList<>();
 
-    public List<Defense> defenses =
+    public List<Projectile> projectiles =
             new CopyOnWriteArrayList<>();
 
     private final HUD hud = new HUD(this);
@@ -185,8 +185,9 @@ public class GamePanel extends JPanel implements Runnable {
 
     private void leaveWorkshop() {
         gameState = GameState.PLAYING;
-        player.x = 128;
-        player.y = 255;
+        Rectangle opening = gate.getInteractZone();
+        player.x = opening.x + player.solidArea.width - player.solidArea.x;
+        player.y = opening.y + (opening.height - player.solidArea.height) / 2 - player.solidArea.y;
     }
 
     // Cập nhật trạng thái game
@@ -312,7 +313,7 @@ public class GamePanel extends JPanel implements Runnable {
         }
     }
 
-    /** Kiểm tra công trình có đặt hợp lệ trên sân mà không đè trụ cổng, công trình khác hay quái sống. */
+    /** Kiểm tra công trình có đặt hợp lệ trên sân mà không đè cấu trúc cổng, công trình khác hay quái sống. */
     public boolean canPlaceDefense(Defense defense) {
         if (defense == null) {
             return false;
@@ -322,7 +323,7 @@ public class GamePanel extends JPanel implements Runnable {
         if (!isInCourtyard() || !courtyard.contains(hitbox)) {
             return false;
         }
-        if (gate.collidesWithPillars(hitbox)) {
+        if (gate.collidesWithStructure(hitbox)) {
             return false;
         }
         for (Defense existing : defenses) {
@@ -429,7 +430,6 @@ public class GamePanel extends JPanel implements Runnable {
         }
         return ItemType.SANDBAG;
     }
-
     // Hiển thị màn hình Pause
     private void drawPauseScreen(Graphics2D g2) {
         g2.setColor(new Color(0, 0, 0, 150));
