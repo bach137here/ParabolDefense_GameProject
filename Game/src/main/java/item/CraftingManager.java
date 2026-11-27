@@ -3,6 +3,8 @@ package item;
 import game.GamePanel;
 import game.GameState;
 import ui.WorkshopScreen;
+import java.awt.Color;
+import java.awt.Graphics2D;
 import java.util.List;
 
 /** Quản lý mở Xưởng và chế tạo trang bị bằng nguyên liệu trong túi. */
@@ -68,6 +70,20 @@ public final class CraftingManager {
 
     /** Chuyển cập nhật điều khiển giao diện cho thread game. */
     public void update() { screen.update(); }
+
+    /** Vẽ giao diện đang mở hoặc gợi ý tương tác khi người chơi ở gần bàn. */
+    public void drawOverlay(Graphics2D g2) {
+        if (isOpen()) {
+            screen.draw(g2);
+        } else if (gp.gameState == GameState.WORKSHOP && gp.isNearUpgradeBench(20)) {
+            int x = gp.screenWidth - 176;
+            int y = gp.screenHeight - 44;
+            g2.drawImage(gp.assets.getImage("ui/key_e"), x, y - 24, 24, 24, null);
+            g2.setColor(new Color(0xFF, 0xFF, 0xFF));
+            g2.setFont(g2.getFont().deriveFont(15f));
+            g2.drawString("E: Bàn chế tạo", x + 28, y - 7);
+        }
+    }
 
     /** Cho biết màn Xưởng đang mở hay không. */
     public boolean isOpen() { return open && gp.gameState != GameState.GAME_OVER; }

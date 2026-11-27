@@ -45,7 +45,7 @@ public class ItemManager {
     /** Cập nhật tuổi vật phẩm và tự nhặt món chạm vùng người chơi. */
     public void update() {
         if (gp.gameState == GameState.GAME_OVER) inventoryScreen.close();
-        if (gp.keyH.inventoryPressed) inventoryScreen.toggle();
+        if (gp.keyH.inventoryPressed && !gp.crafting.isOpen()) inventoryScreen.toggle();
         Rectangle playerHitbox = new Rectangle(
                 gp.player.x + gp.player.solidArea.x,
                 gp.player.y + gp.player.solidArea.y,

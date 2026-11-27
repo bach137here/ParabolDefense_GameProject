@@ -17,6 +17,7 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.event.MouseAdapter;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -85,6 +86,10 @@ public class GamePanel extends JPanel implements Runnable {
         this.setBackground(Color.BLACK);
         this.setDoubleBuffered(true);
         this.addKeyListener(keyH);
+        MouseAdapter mouse = crafting.screen().mouse();
+        addMouseListener(mouse);
+        addMouseMotionListener(mouse);
+        addMouseWheelListener(mouse);
         this.setFocusable(true);
         setFocusTraversalKeysEnabled(false);
     }
@@ -172,8 +177,8 @@ public class GamePanel extends JPanel implements Runnable {
     // Cập nhật trạng thái game
     public void update() {
         if (keyH.interactPressed && gameState == GameState.WORKSHOP
-                && cChecker.isNear(player, bench, 5)) {
-            System.out.println("Mo ban nang cap");
+                && (crafting.isOpen() || cChecker.isNear(player, bench, 20))) {
+            crafting.toggle();
         }
         if (keyH.restartPressed && gameState == GameState.GAME_OVER) {
             restartGame();
@@ -214,9 +219,11 @@ public class GamePanel extends JPanel implements Runnable {
             // Cập nhật hệ thống quái và wave
             waveManager.update();
             items.update();
+            if (gameState == GameState.WORKSHOP) crafting.update();
 
             // Cập nhật đạn và kiểm tra va chạm
-            if (gameState == GameState.PLAYING && keyH.buildType != null && !items.isInventoryOpen()) {
+            if (gameState == GameState.PLAYING && keyH.buildType != null && !items.isInventoryOpen()
+                    && !crafting.isOpen()) {
                     Defense d = keyH.buildType.createDefense(this,
                             player.x + (int)Math.round(player.facingX * tileSize),
                             player.y + (int)Math.round(player.facingY * tileSize));
@@ -403,6 +410,7 @@ public class GamePanel extends JPanel implements Runnable {
         // Vẽ giao diện
         hud.draw(g2);
         items.drawOverlay(g2);
+        crafting.drawOverlay(g2);
         if (inWorkshop) {
             g2.setColor(Color.WHITE);
             g2.setFont(g2.getFont().deriveFont(18f));
@@ -422,5 +430,10 @@ public class GamePanel extends JPanel implements Runnable {
         }
 
         g2.dispose();
+    }
+
+    /** Kiểm tra người chơi có đứng trong khoảng tương tác với bàn Xưởng không. */
+    public boolean isNearUpgradeBench(int range) {
+        return cChecker.isNear(player, bench, range);
     }
 }
