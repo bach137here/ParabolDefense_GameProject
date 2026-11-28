@@ -45,7 +45,7 @@ public class ItemManager {
     /** Cập nhật tuổi vật phẩm và tự nhặt món chạm vùng người chơi. */
     public void update() {
         if (gp.gameState == GameState.GAME_OVER) inventoryScreen.close();
-        if (gp.keyH.inventoryPressed && !gp.crafting.isOpen()) inventoryScreen.toggle();
+        if (gp.keyH.inventoryPressed && !gp.crafting.isOpen() && !gp.stations.isOpen()) inventoryScreen.toggle();
         inventoryScreen.update();
         Rectangle playerHitbox = new Rectangle(
                 gp.player.x + gp.player.solidArea.x,
@@ -56,8 +56,7 @@ public class ItemManager {
             item.update();
             if (gp.gameState == GameState.PLAYING
                     && item.alive && playerHitbox.intersects(item.pickupArea())) {
-                gp.player.inventory.add(item.getType(), 1);
-                item.alive = false;
+                if (gp.player.inventory.add(item.getType(), 1)) item.alive = false;
             }
         }
         droppedItems.removeIf(item -> !item.alive);

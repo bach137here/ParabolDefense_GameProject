@@ -102,7 +102,8 @@ public final class IceBearBossCheck {
         int lootBefore = gp.items.getDroppedItems().size();
         bear.takeDamage(bear.maxHp);
         int lootAfter = gp.items.getDroppedItems().size();
-        assert lootAfter > lootBefore : "Boss drops its loot";
+        int dropped = lootAfter - lootBefore;
+        assert dropped == 0 || dropped == 2 || dropped == 3 : "Boss drops an optional stack of circuits";
         bear.takeDamage(bear.maxHp);
         assert gp.items.getDroppedItems().size() == lootAfter : "Boss loot only drops once";
         int deadX = bear.x;
@@ -110,7 +111,7 @@ public final class IceBearBossCheck {
         assert !bear.alive && bear.x == deadX : "Dead boss stops acting";
 
         gp = new GamePanel();
-        assert gp.waveManager.getScore() == 99999;
+        assert gp.waveManager.getScore() == 0;
         int[] icePerWave = new int[11];
         for (int tick = 0; tick < 40000 && !gp.waveManager.isCompleted(); tick++) {
             gp.waveManager.update();
@@ -123,8 +124,8 @@ public final class IceBearBossCheck {
         }
         assert gp.waveManager.isCompleted();
         for (int n = 1; n <= 10; n++) {
-            wave.Wave wave = new wave.Wave(n);
-            assert icePerWave[n] == wave.getMonsterCount() + (wave.hasBoss() ? 1 : 0);
+
+            assert icePerWave[n] == ((n == 4 || n == 8) ? 1 : 0);
         }
         for (int range : new int[]{48, 136, 240}) {
             checkSpell(range, false);

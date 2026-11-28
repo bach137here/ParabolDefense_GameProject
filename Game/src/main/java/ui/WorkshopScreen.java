@@ -33,8 +33,8 @@ public final class WorkshopScreen {
     private static final int LIST_WIDTH = 270;
     private static final int ITEM_SLOT = 40;
     private static final int CRAFT_SLOT = 56;
-    private static final int INVENTORY_COLUMNS = 9;
-    private static final int INVENTORY_ROWS = 3;
+    private static final int INVENTORY_COLUMNS = item.Inventory.SLOTS;
+    private static final int INVENTORY_ROWS = 1;
     private static final int INVENTORY_SLOT = 44;
     private static final int INVENTORY_GAP = 4;
     private static final Color DIM_COLOR = new Color(0, 0, 0, 150);
@@ -43,8 +43,7 @@ public final class WorkshopScreen {
     private static final Color SLOT_COLOR = new Color(0x8B, 0x8B, 0x8B);
     private static final Color GOOD_COLOR = new Color(0x55, 0xCC, 0x55);
     private static final Color MISSING_COLOR = new Color(0xFF, 0x55, 0x55);
-    private static final List<ItemType> MATERIAL_TYPES = List.of(
-            ItemType.PAPER, ItemType.RED_PEN, ItemType.ENERGY_CAN, ItemType.CONCRETE, ItemType.CIRCUIT);
+
 
     private final GamePanel gp;
     private final ConcurrentLinkedQueue<Click> pendingClicks = new ConcurrentLinkedQueue<>();
@@ -337,14 +336,15 @@ public final class WorkshopScreen {
     private void drawInventory(Graphics2D g2) {
         int x = PANEL_X + 310;
         drawLabel(g2, "Túi đồ", x, PANEL_Y + 270, 15, new Color(0x40, 0x40, 0x40));
+        var carried = gp.player.inventory.orderedTypes();
         for (int i = 0; i < INVENTORY_COLUMNS * INVENTORY_ROWS; i++) {
             int column = i % INVENTORY_COLUMNS;
             int row = i / INVENTORY_COLUMNS;
             int slotX = x + column * (INVENTORY_SLOT + INVENTORY_GAP);
             int slotY = PANEL_Y + 280 + row * (INVENTORY_SLOT + INVENTORY_GAP);
             drawEmptySlot(g2, slotX, slotY, INVENTORY_SLOT);
-            if (i < MATERIAL_TYPES.size()) {
-                ItemType type = MATERIAL_TYPES.get(i);
+            if (i < carried.size()) {
+                ItemType type = carried.get(i);
                 int count = gp.player.inventory.count(type);
                 if (count > 0) drawItemSlotContents(g2, slotX, slotY, INVENTORY_SLOT,
                         type.iconName(), "x" + count, Color.WHITE, 32);

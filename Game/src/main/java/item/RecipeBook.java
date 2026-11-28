@@ -20,7 +20,10 @@ public final class RecipeBook {
                 new Recipe(EquipmentType.GATE_UPGRADE,
                         ingredients(ItemType.CONCRETE, 10)),
                 new Recipe(EquipmentType.ELECTRIC_GUN,
-                        ingredients(ItemType.CIRCUIT, 3, ItemType.RED_PEN, 5)));
+                        ingredients(ItemType.CIRCUIT, 3, ItemType.RED_PEN, 5)),
+                new Recipe(EquipmentType.AUTO_CARD, ingredients(ItemType.CIRCUIT, 2, ItemType.PAPER, 3)),
+                new Recipe(EquipmentType.FAST_AMMO, ingredients(ItemType.CONCRETE, 2, ItemType.RED_PEN, 1)),
+                new Recipe(EquipmentType.MEDICAL_KIT, ingredients(ItemType.PAPER, 3, ItemType.ENERGY_CAN, 1)));
     }
 
     private static Map<ItemType, Integer> ingredients(ItemType first, int firstCount) {

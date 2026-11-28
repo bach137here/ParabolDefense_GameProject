@@ -32,7 +32,7 @@ public class WaveManager {
     private Wave currentWave = new Wave(1);
 
     private int spawnedCount = 0;
-    private int iceBearSpawnedCount = 0;
+    private boolean iceBearSpawned = false;
     private int spawnTimer = 0;
     private int waveDelay = 0;
     private int score = 0;
@@ -79,13 +79,13 @@ public class WaveManager {
             return;
         }
 
-        // Số IceBearBoss trong mỗi wave bằng số thứ tự của wave.
-        if (iceBearSpawnedCount < currentWave.getWaveNumber()) {
+        // Ice Bear vào sân sau đội hình thường ở đợt 4 và 8.
+        if (!iceBearSpawned && (currentWave.getWaveNumber() == 4 || currentWave.getWaveNumber() == 8)) {
 
             if (spawnTimer >= interval) {
 
                 spawnBoss();
-                iceBearSpawnedCount++;
+                iceBearSpawned = true;
                 spawnTimer = 0;
             }
 
@@ -179,7 +179,7 @@ public class WaveManager {
     private void nextWave() {
         currentWave = new Wave(currentWave.getWaveNumber() + 1);
         spawnedCount = 0;
-        iceBearSpawnedCount = 0;
+        iceBearSpawned = false;
         spawnTimer = 0;
         waveDelay = 0;
         bulletHellBossSpawned = false;

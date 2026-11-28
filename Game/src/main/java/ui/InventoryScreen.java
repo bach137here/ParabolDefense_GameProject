@@ -11,11 +11,11 @@ import java.util.List;
 
 /** Màn hình hiển thị vật phẩm trong túi và kích hoạt chế độ đặt công trình phòng thủ. */
 public class InventoryScreen {
-    private static final int GRID_COLUMNS = 9;
-    private static final int GRID_ROWS = 3;
+    private static final int GRID_COLUMNS = item.Inventory.SLOTS;
+    private static final int GRID_ROWS = 1;
     private static final int SLOT_SIZE = 48;
-    private static final int PANEL_WIDTH = GRID_COLUMNS * SLOT_SIZE + 32;
-    private static final int PANEL_HEIGHT = 300;
+    private static final int PANEL_WIDTH = 368;
+    private static final int PANEL_HEIGHT = 230;
 
     private final GamePanel gp;
     private boolean open;
@@ -53,6 +53,10 @@ public class InventoryScreen {
             selectedIndex = (selectedIndex - GRID_COLUMNS + totalSlots) % totalSlots;
         } else if (gp.keyH.navDownPressed) {
             selectedIndex = (selectedIndex + GRID_COLUMNS) % totalSlots;
+        }
+        if (gp.keyH.discardPressed) {
+            var types = gp.player.inventory.orderedTypes();
+            if (selectedIndex < types.size()) gp.player.inventory.remove(types.get(selectedIndex), 1);
         }
         if (gp.keyH.interactPressed) {
             placeSelectedDefense();
@@ -95,7 +99,7 @@ public class InventoryScreen {
 
         List<ItemType> items = gp.player.inventory.orderedTypes();
         for (int i = 0; i < GRID_COLUMNS * GRID_ROWS; i++) {
-            int sx = gx + i % GRID_COLUMNS * SLOT_SIZE;
+            int sx = x + (PANEL_WIDTH - GRID_COLUMNS * SLOT_SIZE) / 2 + i % GRID_COLUMNS * SLOT_SIZE;
             int sy = y + 92 + i / GRID_COLUMNS * SLOT_SIZE;
             bevel(g2, sx, sy, SLOT_SIZE, SLOT_SIZE, true);
             if (i == selectedIndex) {
@@ -113,11 +117,11 @@ public class InventoryScreen {
         ItemType selected = selectedIndex < items.size() ? items.get(selectedIndex) : null;
         g2.setColor(Color.DARK_GRAY);
         g2.setFont(g2.getFont().deriveFont(java.awt.Font.BOLD, 16f));
-        g2.drawString(selected == null ? "Ô trống" : selected.getDisplayName(), gx, y + 260);
+        g2.drawString(selected == null ? "Ô trống" : selected.getDisplayName(), gx, y + 167);
         g2.setFont(g2.getFont().deriveFont(java.awt.Font.PLAIN, 15f));
-        String hint = "↑ ↓ ← →  Chọn ô     Tab  Đóng";
-        if (selected != null && selected.isDefense() && gp.isInCourtyard()) hint += "     E  Đặt công trình";
-        g2.drawString(hint, gx, y + 283);
+        String hint = "← →  Chọn     Q  Bỏ 1 món     Tab  Đóng";
+        if (selected != null && selected.isDefense() && gp.isInCourtyard()) g2.drawString("E  Đặt công trình", gx, y + 214);
+        g2.drawString(hint, gx, y + 191);
         g2.dispose();
     }
 

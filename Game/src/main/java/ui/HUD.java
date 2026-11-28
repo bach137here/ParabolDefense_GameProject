@@ -36,7 +36,7 @@ public class HUD {
         g.setColor(Color.WHITE);
         g.drawString(score, 22, 32);
 
-        if (!gp.items.isInventoryOpen() && !gp.crafting.isOpen() && !gp.isPlacingDefense()) {
+        if (!gp.items.isInventoryOpen() && !gp.crafting.isOpen() && !gp.isPlacingDefense() && !gp.stations.isOpen()) {
             int x = key(g, 12, "Tab", "Túi đồ");
             x = key(g, x, "WASD", "Di chuyển");
             key(g, x, "Space", "Bắn");

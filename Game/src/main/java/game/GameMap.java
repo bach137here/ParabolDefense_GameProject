@@ -59,6 +59,7 @@ final class GameMap {
         Area area = new Area(new Rectangle(61, 144, 893, 394));
         Rectangle exitOpening = new Rectangle(940, 247, WORKSHOP_EXIT_EDGE - 940, 139);
         area.add(new Area(exitOpening));
+        area.subtract(new Area(BaseStations.weaponBench()));
         area.subtract(new Area(new Rectangle(642, 144, 28, 8)));
         area.subtract(new Area(new Rectangle(392, 530, 27, 8)));
         area.subtract(new Area(new Rectangle(641, 529, 29, 9)));

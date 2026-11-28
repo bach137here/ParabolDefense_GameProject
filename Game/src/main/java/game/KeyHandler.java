@@ -15,6 +15,8 @@ public class KeyHandler implements KeyListener {
     public boolean pausePressed;         // ESC: pause / hủy chế độ đặt công trình
     public boolean inventoryPressed;     // TAB: mở/đóng túi đồ một lần
     private boolean tabDown;
+    private boolean discardHeld;
+    public boolean discardPressed;
     public boolean restartPressed;
     private boolean enterHeld;
     public boolean interactPressed;      // E hoặc ENTER: đặt công trình / tương tác
@@ -34,6 +36,7 @@ public class KeyHandler implements KeyListener {
     @Override
     public void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
+        if (code == KeyEvent.VK_Q && !discardHeld) { discardPressed = true; discardHeld = true; }
         if (code == KeyEvent.VK_W) upPressed = true;
         if (code == KeyEvent.VK_A) leftPressed = true;
         if (code == KeyEvent.VK_S) downPressed = true;
@@ -69,6 +72,7 @@ public class KeyHandler implements KeyListener {
     @Override
     public void keyReleased(KeyEvent e) {
         int code = e.getKeyCode();
+        if (code == KeyEvent.VK_Q) discardHeld = false;
         if (code == KeyEvent.VK_W) upPressed = false;
         if (code == KeyEvent.VK_A) leftPressed = false;
         if (code == KeyEvent.VK_S) downPressed = false;
@@ -84,6 +88,7 @@ public class KeyHandler implements KeyListener {
         debugTogglePressed = false;
         pausePressed = false;
         inventoryPressed = false;
+        discardPressed = false;
         navLeftPressed = false;
         navRightPressed = false;
         navUpPressed = false;

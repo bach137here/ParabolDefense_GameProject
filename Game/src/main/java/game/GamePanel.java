@@ -90,6 +90,7 @@ public class GamePanel extends JPanel implements Runnable {
     public List<Projectile> projectiles =
             new CopyOnWriteArrayList<>();
 
+    public final BaseStations stations = new BaseStations(this);
     private final HUD hud = new HUD(this);
 
     /** Công trình đang được chọn để đặt theo chế độ preview trên sân (null nếu không ở chế độ đặt). */
@@ -163,6 +164,7 @@ public class GamePanel extends JPanel implements Runnable {
     private void restartGame() {
         player.inventory.clear();
         crafting.reset();
+        stations.reset();
         player.setDefaultValue();
         player.dx = 0;
         player.dy = 0;
@@ -201,6 +203,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     // Cập nhật trạng thái game
     public synchronized void update() {
+        if (gameState == GameState.WORKSHOP) stations.handleInput();
         if (keyH.interactPressed && !items.isInventoryOpen() && gameState == GameState.WORKSHOP
                 && (crafting.isOpen() || cChecker.isNear(player, bench, 20))) {
             crafting.toggle();
@@ -227,9 +230,9 @@ public class GamePanel extends JPanel implements Runnable {
             GameMap map = activeMap();
             Rectangle startingHitbox = new Rectangle(player.solidArea);
             startingHitbox.translate(player.x, player.y);
-            player.update();
+            if (!stations.isOpen()) player.update();
             int horizontalStep = (int) Math.round(player.dx * player.speed);
-            if (map.reachesExit(startingHitbox, horizontalStep)) {
+            if (!stations.isOpen() && map.reachesExit(startingHitbox, horizontalStep)) {
                 if (map == courtyard) {
                     enterWorkshop();
                 } else {
@@ -240,6 +243,7 @@ public class GamePanel extends JPanel implements Runnable {
 
             // Cập nhật cổng
             gate.update();
+            stations.updateHealing();
 
             // Cập nhật hệ thống quái, vật phẩm và túi đồ
             boolean inventoryWasOpen = items.isInventoryOpen();
@@ -428,7 +432,7 @@ public class GamePanel extends JPanel implements Runnable {
                     ? target.getItemType()
                     : ItemType.CONCRETE;
             if (refundItem != null) {
-                player.inventory.add(refundItem, 1);
+                if (!player.inventory.add(refundItem, 1)) items.spawn(refundItem, target.x, target.y);
             }
             target.alive = false;
             defenses.remove(target);
@@ -684,6 +688,7 @@ public class GamePanel extends JPanel implements Runnable {
             drawNearbyDefensePrompt(g2);
         } else {
             // Trong xưởng chỉ vẽ người chơi và đạn trong xưởng trên nền xưởng
+            stations.drawFloor(g2);
             player.draw(g2);
             for (Projectile p : projectiles) {
                 if (p.alive && p.inWorkshop) {
@@ -696,12 +701,13 @@ public class GamePanel extends JPanel implements Runnable {
         hud.draw(g2);
         items.drawOverlay(g2);
         crafting.drawOverlay(g2, cChecker.isNear(player, bench, 20));
-        if (inWorkshop && !items.isInventoryOpen() && !crafting.isOpen()) {
+        if (inWorkshop && !stations.isOpen() && !items.isInventoryOpen() && !crafting.isOpen()) {
             g2.setColor(Color.WHITE);
             g2.setFont(g2.getFont().deriveFont(18f));
             g2.drawString("Lối ra sân →", screenWidth - 138, screenHeight - 18);
         }
 
+        if (gameState == GameState.WORKSHOP) stations.drawShop(g2);
         if (debugMode) {
             drawDebug(g2);
         }
