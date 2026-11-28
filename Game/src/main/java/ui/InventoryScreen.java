@@ -7,22 +7,15 @@ import item.ItemType;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import java.awt.image.BufferedImage;
 import java.util.List;
 
 /** Màn hình hiển thị vật phẩm trong túi và kích hoạt chế độ đặt công trình phòng thủ. */
 public class InventoryScreen {
-    private static final int PANEL_WIDTH = 340;
-    private static final int PANEL_HEIGHT = 288;
-    private static final int SLOT_SIZE = 72;
-    private static final int ICON_SIZE = 48;
-    private static final int GRID_COLUMNS = 4;
-    private static final int GRID_ROWS = 2;
-    private static final int TITLE_BASELINE = 48;
-    private static final int GRID_TOP = 64;
-    private static final int FOOTER_TOP = 224;
-    private static final int COUNT_RIGHT_INSET = 6;
-    private static final int COUNT_BOTTOM_INSET = 6;
+    private static final int GRID_COLUMNS = 9;
+    private static final int GRID_ROWS = 3;
+    private static final int SLOT_SIZE = 48;
+    private static final int PANEL_WIDTH = GRID_COLUMNS * SLOT_SIZE + 32;
+    private static final int PANEL_HEIGHT = 300;
 
     private final GamePanel gp;
     private boolean open;
@@ -83,78 +76,59 @@ public class InventoryScreen {
     public void draw(Graphics2D graphics) {
         if (!isOpen()) return;
         Graphics2D g2 = (Graphics2D) graphics.create();
-        Object oldInterpolation = g2.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
-        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
-                RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+        int x = (gp.screenWidth - PANEL_WIDTH) / 2;
+        int y = (gp.screenHeight - PANEL_HEIGHT) / 2;
+        g2.setColor(new Color(0, 0, 0, 145));
+        g2.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+        g2.setColor(new Color(28, 28, 28));
+        g2.fillRect(x - 3, y - 3, PANEL_WIDTH + 6, PANEL_HEIGHT + 6);
+        bevel(g2, x, y, PANEL_WIDTH, PANEL_HEIGHT, false);
+        int gx = x + 16;
+        bevel(g2, gx, y + 14, 64, 64, true);
+        g2.drawImage(gp.assets.getImage("player/player_down_1"), gx + 4, y + 18, 56, 56, null);
+        g2.setColor(Color.DARK_GRAY);
+        g2.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 22));
+        g2.drawString("Túi đồ", gx + 78, y + 43);
+        g2.setFont(g2.getFont().deriveFont(15f));
+        g2.drawString("HP   " + gp.player.hp + " / " + gp.player.maxHp, gx + 78, y + 65);
 
-        int panelX = (gp.screenWidth - PANEL_WIDTH) / 2;
-        int panelY = (gp.screenHeight - PANEL_HEIGHT) / 2;
-        BufferedImage panel = gp.assets.getImage("ui/panel_bg");
-        g2.drawImage(panel, panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT, null);
-
-        g2.setColor(Color.WHITE);
-        g2.setFont(g2.getFont().deriveFont(22f));
-        String title = "TÚI ĐỒ";
-        int titleWidth = g2.getFontMetrics().stringWidth(title);
-        g2.drawString(title, panelX + (PANEL_WIDTH - titleWidth) / 2,
-                panelY + TITLE_BASELINE);
-
-        int gridWidth = GRID_COLUMNS * SLOT_SIZE;
-        int gridX = panelX + (PANEL_WIDTH - gridWidth) / 2;
-        int gridY = panelY + GRID_TOP;
-        List<ItemType> itemOrder = gp.player.inventory.orderedTypes();
-        for (int index = 0; index < GRID_COLUMNS * GRID_ROWS; index++) {
-            int column = index % GRID_COLUMNS;
-            int row = index / GRID_COLUMNS;
-            int slotX = gridX + column * SLOT_SIZE;
-            int slotY = gridY + row * SLOT_SIZE;
-            String slotAsset = (index == selectedIndex) ? "ui/slot_selected" : "ui/slot";
-            g2.drawImage(gp.assets.getImage(slotAsset), slotX, slotY, SLOT_SIZE, SLOT_SIZE, null);
-
-            if (index >= itemOrder.size()) continue;
-            ItemType type = itemOrder.get(index);
-            int count = gp.player.inventory.count(type);
-            if (count == 0) continue;
-
-            int iconX = slotX + (SLOT_SIZE - ICON_SIZE) / 2;
-            int iconY = slotY + (SLOT_SIZE - ICON_SIZE) / 2;
-            g2.drawImage(gp.assets.getImage(type.iconName()), iconX, iconY, ICON_SIZE, ICON_SIZE, null);
-            drawCount(g2, "x" + count, slotX + SLOT_SIZE - COUNT_RIGHT_INSET,
-                    slotY + SLOT_SIZE - COUNT_BOTTOM_INSET);
-        }
-
-        // Hiển thị tên vật phẩm đang chọn + hướng dẫn đặt nếu là công trình phòng thủ
-        int footerY = panelY + FOOTER_TOP;
-        ItemType selectedType = (selectedIndex < itemOrder.size()) ? itemOrder.get(selectedIndex) : null;
-        if (selectedType != null && gp.player.inventory.count(selectedType) > 0) {
-            g2.setFont(g2.getFont().deriveFont(13f));
-            String hint;
-
-            // Chỉ cho công trình được đặt trên sân
-            if(gp.isInCourtyard()) {
-                hint = selectedType.isDefense()
-                        ? selectedType.getDisplayName() + " — [E] Đặt công trình | [TAB] Đóng"
-                        : selectedType.getDisplayName() + " | [TAB] Đóng";
+        List<ItemType> items = gp.player.inventory.orderedTypes();
+        for (int i = 0; i < GRID_COLUMNS * GRID_ROWS; i++) {
+            int sx = gx + i % GRID_COLUMNS * SLOT_SIZE;
+            int sy = y + 92 + i / GRID_COLUMNS * SLOT_SIZE;
+            bevel(g2, sx, sy, SLOT_SIZE, SLOT_SIZE, true);
+            if (i == selectedIndex) {
+                g2.setColor(new Color(255, 255, 255, 75));
+                g2.fillRect(sx + 2, sy + 2, SLOT_SIZE - 4, SLOT_SIZE - 4);
+                g2.setColor(Color.WHITE);
+                g2.drawRect(sx + 1, sy + 1, SLOT_SIZE - 3, SLOT_SIZE - 3);
             }
-            else {
-                hint = selectedType.getDisplayName() + " | [TAB] Đóng";
+            if (i < items.size()) {
+                ItemType type = items.get(i);
+                g2.drawImage(gp.assets.getImage(type.iconName()), sx + 6, sy + 6, 36, 36, null);
+                drawCount(g2, Integer.toString(gp.player.inventory.count(type)), sx + 44, sy + 43);
             }
-
-            int hintW = g2.getFontMetrics().stringWidth(hint);
-            g2.setColor(selectedType.isDefense() ? new Color(150, 245, 165) : Color.WHITE);
-            g2.drawString(hint, panelX + (PANEL_WIDTH - hintW) / 2, footerY + 26);
-        } else {
-            int keyX = panelX + (PANEL_WIDTH - 48 - 54) / 2;
-            g2.drawImage(gp.assets.getImage("ui/key_tab"), keyX, footerY, 48, 48, null);
-            g2.setColor(Color.WHITE);
-            g2.setFont(g2.getFont().deriveFont(16f));
-            g2.drawString("đóng", keyX + 54, footerY + 30);
         }
-
-        if (oldInterpolation != null) {
-            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, oldInterpolation);
-        }
+        ItemType selected = selectedIndex < items.size() ? items.get(selectedIndex) : null;
+        g2.setColor(Color.DARK_GRAY);
+        g2.setFont(g2.getFont().deriveFont(java.awt.Font.BOLD, 16f));
+        g2.drawString(selected == null ? "Ô trống" : selected.getDisplayName(), gx, y + 260);
+        g2.setFont(g2.getFont().deriveFont(java.awt.Font.PLAIN, 15f));
+        String hint = "↑ ↓ ← →  Chọn ô     Tab  Đóng";
+        if (selected != null && selected.isDefense() && gp.isInCourtyard()) hint += "     E  Đặt công trình";
+        g2.drawString(hint, gx, y + 283);
         g2.dispose();
+    }
+
+    private void bevel(Graphics2D g, int x, int y, int w, int h, boolean inset) {
+        g.setColor(inset ? new Color(82, 82, 82) : Color.WHITE);
+        g.fillRect(x, y, w, h);
+        int edge = inset ? 2 : 4;
+        g.setColor(inset ? Color.WHITE : new Color(82, 82, 82));
+        g.fillRect(x + edge, y + edge, w - edge, h - edge);
+        g.setColor(inset ? new Color(139, 139, 139) : new Color(198, 198, 198));
+        g.fillRect(x + edge, y + edge, w - 2 * edge, h - 2 * edge);
     }
 
     private void drawCount(Graphics2D g2, String text, int rightX, int baseline) {

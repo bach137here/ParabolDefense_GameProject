@@ -27,6 +27,8 @@ public class WaveManager {
     private final List<Monster> monsters = new CopyOnWriteArrayList<>();
     private final Random random = new Random();
 
+    private final MonsterDialogue dialogue = new MonsterDialogue();
+
     private Wave currentWave = new Wave(1);
 
     private int spawnedCount = 0;
@@ -95,7 +97,7 @@ public class WaveManager {
 
             if (spawnTimer >= interval) {
                 int spawnX = gp.screenWidth + 48;
-                monsters.add(currentWave.getWaveNumber() == MAX_WAVES
+                addMonster(currentWave.getWaveNumber() == MAX_WAVES
                         ? new CalculusBookBoss(gp, spawnX, 230)
                         : new BulletHellBoss(gp, spawnX, 280));
                 bulletHellBossSpawned = true;
@@ -145,7 +147,7 @@ public class WaveManager {
             monster.maxHp = (int) Math.round(monster.maxHp * hpScale);
             monster.hp = monster.maxHp;
         }
-        monsters.add(monster);
+        addMonster(monster);
     }
 
     /** Factory tạo thể hiện Monster cụ thể dựa trên MonsterType. */
@@ -159,14 +161,19 @@ public class WaveManager {
     }
 
     private void spawnBoss() {
-        monsters.add(new IceBearBoss(gp, gp.screenWidth + 48, 280));
+        addMonster(new IceBearBoss(gp, gp.screenWidth + 48, 280));
     }
 
     /** Cho phép Boss hoặc quái đặc biệt triệu hồi thêm quái phụ vào trận đấu. */
     public void spawnMinion(Monster minion) {
         if (minion != null) {
-            monsters.add(minion);
+            addMonster(minion);
         }
+    }
+
+    private void addMonster(Monster monster) {
+        monster.setDialogue(dialogue.nextLine());
+        monsters.add(monster);
     }
 
     private void nextWave() {

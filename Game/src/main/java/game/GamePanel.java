@@ -201,7 +201,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     // Cập nhật trạng thái game
     public synchronized void update() {
-        if (keyH.interactPressed && gameState == GameState.WORKSHOP
+        if (keyH.interactPressed && !items.isInventoryOpen() && gameState == GameState.WORKSHOP
                 && (crafting.isOpen() || cChecker.isNear(player, bench, 20))) {
             crafting.toggle();
         }
@@ -678,6 +678,9 @@ public class GamePanel extends JPanel implements Runnable {
                 }
             }
 
+            for (Monster monster : waveManager.getMonsters()) {
+                monster.drawDialogue(g2);
+            }
             drawNearbyDefensePrompt(g2);
         } else {
             // Trong xưởng chỉ vẽ người chơi và đạn trong xưởng trên nền xưởng
@@ -693,10 +696,10 @@ public class GamePanel extends JPanel implements Runnable {
         hud.draw(g2);
         items.drawOverlay(g2);
         crafting.drawOverlay(g2, cChecker.isNear(player, bench, 20));
-        if (inWorkshop) {
+        if (inWorkshop && !items.isInventoryOpen() && !crafting.isOpen()) {
             g2.setColor(Color.WHITE);
             g2.setFont(g2.getFont().deriveFont(18f));
-            g2.drawString("WORKSHOP - Walk through the right exit to return", 16, screenHeight - 18);
+            g2.drawString("Lối ra sân →", screenWidth - 138, screenHeight - 18);
         }
 
         if (debugMode) {

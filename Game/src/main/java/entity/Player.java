@@ -183,5 +183,11 @@ public class Player extends Entity {
             null
         );
         playerG.dispose();
+        int barX = drawX + (DRAW_SIZE - 40) / 2;
+        int barY = Math.max(1, drawY - 6);
+        g2.setColor(new java.awt.Color(24, 28, 32));
+        g2.fillRect(barX - 1, barY - 1, 42, 7);
+        g2.setColor(hp * 3 > maxHp ? new java.awt.Color(92, 222, 122) : new java.awt.Color(245, 93, 83));
+        g2.fillRect(barX, barY, (int) (40 * Math.clamp((double) hp / maxHp, 0, 1)), 5);
     }
 }

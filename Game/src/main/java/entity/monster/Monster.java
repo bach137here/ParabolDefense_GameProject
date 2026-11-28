@@ -27,6 +27,8 @@ import java.awt.image.BufferedImage;
  */
 public abstract class Monster extends Entity {
 
+    private String dialogue;
+    private int dialogueTicks;
     protected MonsterType type;
     protected String spriteName;
     protected int drawSize = 48;
@@ -175,6 +177,9 @@ public abstract class Monster extends Entity {
 
     @Override
     public void update() {
+        if (dialogue != null && gp.isInCourtyard() && dialogueVisible() && ++dialogueTicks > 4 * gp.FPS) {
+            dialogue = null;
+        }
         if (!alive) {
             return;
         }
@@ -377,6 +382,52 @@ public abstract class Monster extends Entity {
         }
 
         drawHealthBar(g2);
+    }
+
+    public void setDialogue(String line) {
+        dialogue = line;
+        dialogueTicks = 0;
+    }
+
+    private boolean dialogueVisible() {
+        return getCenterX() >= 0 && getCenterX() < gp.screenWidth
+                && getCenterY() >= 0 && getCenterY() < gp.screenHeight;
+    }
+
+    public void drawDialogue(Graphics2D graphics) {
+        if (!alive || dialogue == null || !dialogueVisible()) return;
+        Graphics2D g = (Graphics2D) graphics.create();
+        try {
+            var font = new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 14);
+            var attributed = new java.text.AttributedString(dialogue);
+            attributed.addAttribute(java.awt.font.TextAttribute.FONT, font);
+            var layout = new java.awt.font.LineBreakMeasurer(attributed.getIterator(), g.getFontRenderContext());
+            var rows = new java.util.ArrayList<java.awt.font.TextLayout>();
+            int width = 0;
+            while (layout.getPosition() < dialogue.length()) {
+                var row = layout.nextLayout(245);
+                rows.add(row);
+                width = Math.max(width, (int) Math.ceil(row.getAdvance()));
+            }
+            width += 20;
+            int height = rows.size() * 18 + 8;
+            int cx = (int) getCenterX();
+            int left = Math.clamp(cx - width / 2, 4, gp.screenWidth - width - 4);
+            int top = Math.clamp(y - height - 22, 47, Math.max(47, gp.screenHeight - height - 8));
+            g.setColor(new Color(26, 31, 43));
+            g.fillRoundRect(left, top, width, height, 10, 10);
+            g.fillPolygon(new int[]{cx - 4, cx + 5, cx}, new int[]{top + height - 1, top + height - 1, top + height + 5}, 3);
+            g.setColor(new Color(255, 249, 222));
+            g.fillRoundRect(left + 2, top + 2, width - 4, height - 4, 8, 8);
+            g.setColor(new Color(37, 34, 38));
+            int baseline = top + 18;
+            for (var row : rows) {
+                row.draw(g, left + 10, baseline);
+                baseline += 18;
+            }
+        } finally {
+            g.dispose();
+        }
     }
 
     protected void drawBody(Graphics2D g2, int drawX, int drawY) {

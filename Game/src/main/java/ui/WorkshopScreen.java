@@ -287,8 +287,8 @@ public final class WorkshopScreen {
     }
 
     private void drawFooter(Graphics2D g2) {
-        drawImage(g2, "ui/key_e", PANEL_X + 690, PANEL_Y + 403, 24, 24);
-        drawLabel(g2, "đóng", PANEL_X + 718, PANEL_Y + 422, 12, new Color(0x40, 0x40, 0x40));
+        drawImage(g2, "ui/key_e", PANEL_X + 674, PANEL_Y + 397, 36, 36);
+        drawLabel(g2, "đóng", PANEL_X + 714, PANEL_Y + 422, 16, new Color(0x40, 0x40, 0x40));
     }
 
     private void drawProgress(Graphics2D g2, int x, int y, int done, int total) {
