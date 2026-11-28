@@ -91,7 +91,9 @@ public class Projectile extends Entity {
         this.boundToPavement = false;
         this.inWorkshop = gp.gameState == game.GameState.WORKSHOP
                 && team == Team.PLAYER_SIDE
-                && spriteKey.startsWith("projectile/player_bullet");
+                && (spriteKey.startsWith("projectile/player_bullet")
+                    || spriteKey.startsWith("projectile/paper_shot")
+                    || spriteKey.startsWith("projectile/electric_bullet"));
         this.solidArea = new Rectangle(16, 16, 16, 16);
     }
 

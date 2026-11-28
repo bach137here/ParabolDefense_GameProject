@@ -2,6 +2,7 @@ package entity;
 
 import game.GamePanel;
 import game.KeyHandler;
+import item.Equipment;
 import item.Inventory;
 import item.ItemType;
 import java.awt.AlphaComposite;
@@ -14,6 +15,7 @@ import java.util.Map;
 public class Player extends Entity {
 
     public final Inventory inventory = new Inventory();
+    public final Equipment equipment = new Equipment();
 
     private static final int DRAW_SIZE = 64;
     private static final int WALK_FRAME_COUNT = 4;
@@ -46,7 +48,7 @@ public class Player extends Entity {
         spriteCounter = 0;
         spriteNum = 1;
 
-        maxHp = 10;
+        maxHp = 20;
         hp = maxHp;
         attackPower = 1;
         alive = true;
@@ -84,6 +86,12 @@ public class Player extends Entity {
     /** Đọc bàn phím thành vector hướng đi (đi chéo được chuẩn hoá). */
     @Override
     public void setAction() {
+        if (gp.crafting.isOpen()) {
+            moving = false;
+            dx = 0;
+            dy = 0;
+            return;
+        }
         int mx = (keyH.rightPressed ? 1 : 0) - (keyH.leftPressed ? 1 : 0);
         int my = (keyH.downPressed ? 1 : 0) - (keyH.upPressed ? 1 : 0);
 
@@ -135,6 +143,7 @@ public class Player extends Entity {
         if (shootCooldown > 0) {
             shootCooldown -= 1;
         }
+        if (gp.crafting.isOpen()) return;
         if (keyH.shootPressed && shootCooldown == 0) {
             Projectile projectile = new Projectile(
                     gp,
@@ -143,13 +152,13 @@ public class Player extends Entity {
                     facingX,
                     facingY,
                     Projectile.Team.PLAYER_SIDE,
-                    "projectile/player_bullet_",
+                    equipment.projectileSprite(),
                     true,
-                    8,
-                    attackPower
+                    equipment.projectileSpeed(),
+                    attackPower + equipment.damageBonus()
             );
             gp.projectiles.addLast(projectile);
-            shootCooldown = SHOOT_COOLDOWN;
+            shootCooldown = equipment.shootInterval(SHOOT_COOLDOWN);
         }
     }
 

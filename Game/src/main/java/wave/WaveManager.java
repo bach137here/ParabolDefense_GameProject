@@ -29,13 +29,15 @@ public class WaveManager {
     private Wave currentWave = new Wave(1);
 
     private int spawnedCount = 0;
+    private int iceBearSpawnedCount = 0;
     private int spawnTimer = 0;
     private int waveDelay = 0;
     private int score = 0;
 
-    private boolean bossSpawned = false;
+    private boolean bulletHellBossSpawned = false;
     private boolean completed = false;
 
+    private static final int WAVE_DELAY_SECONDS = 30;
     private static final int MAX_WAVES = 10;
 
     public WaveManager(GamePanel gp) {
@@ -67,17 +69,32 @@ public class WaveManager {
         if (spawnedCount < currentWave.getMonsterCount()) {
             if (spawnTimer >= interval) {
                 spawnMonster();
+
                 spawnedCount++;
                 spawnTimer = 0;
             }
             return;
         }
 
-        // Wave 5 và Wave 10 có thêm Boss Cuối Kỳ
-        if (currentWave.hasBoss() && !bossSpawned) {
+        // Số IceBearBoss trong mỗi wave bằng số thứ tự của wave.
+        if (iceBearSpawnedCount < currentWave.getWaveNumber()) {
+
             if (spawnTimer >= interval) {
+
                 spawnBoss();
-                bossSpawned = true;
+                iceBearSpawnedCount++;
+                spawnTimer = 0;
+            }
+
+            return;
+        }
+
+        // Wave 5 và Wave 10 có thêm BulletHellBoss.
+        if (currentWave.hasBoss() && !bulletHellBossSpawned) {
+
+            if (spawnTimer >= interval) {
+                monsters.add(new BulletHellBoss(gp, gp.screenWidth + 48, 280));
+                bulletHellBossSpawned = true;
                 spawnTimer = 0;
             }
             return;
@@ -86,7 +103,9 @@ public class WaveManager {
         // Chỉ chuyển wave khi đã tiêu diệt hết quái trên sân
         if (monsters.isEmpty()) {
             waveDelay++;
-            if (waveDelay >= 180) {
+
+            if (waveDelay >= gp.FPS * WAVE_DELAY_SECONDS) {
+
                 if (currentWave.getWaveNumber() >= MAX_WAVES) {
                     completed = true;
                 } else {
@@ -137,7 +156,6 @@ public class WaveManager {
 
     private void spawnBoss() {
         monsters.add(new IceBearBoss(gp, gp.screenWidth + 48, 280));
-        monsters.add(new BulletHellBoss(gp, gp.screenWidth + 48, 250));
     }
 
     /** Cho phép Boss hoặc quái đặc biệt triệu hồi thêm quái phụ vào trận đấu. */
@@ -150,9 +168,10 @@ public class WaveManager {
     private void nextWave() {
         currentWave = new Wave(currentWave.getWaveNumber() + 1);
         spawnedCount = 0;
+        iceBearSpawnedCount = 0;
         spawnTimer = 0;
         waveDelay = 0;
-        bossSpawned = false;
+        bulletHellBossSpawned = false;
     }
 
     public void draw(Graphics2D g2) {

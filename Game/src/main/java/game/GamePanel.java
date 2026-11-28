@@ -12,6 +12,7 @@ import item.ItemManager;
 import item.ItemType;
 import ui.HUD;
 import wave.WaveManager;
+import item.CraftingManager;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
@@ -23,6 +24,8 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.awt.event.MouseAdapter;
+
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -80,6 +83,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     public WaveManager waveManager = new WaveManager(this);
     public ItemManager items = new ItemManager(this);
+    public CraftingManager crafting = new CraftingManager(this);
 
     public final List<Defense> defenses = new CopyOnWriteArrayList<>();
 
@@ -102,6 +106,10 @@ public class GamePanel extends JPanel implements Runnable {
         this.setBackground(Color.BLACK);
         this.setDoubleBuffered(true);
         this.addKeyListener(keyH);
+        MouseAdapter mouse = crafting.screen().mouse();
+        addMouseListener(mouse);
+        addMouseMotionListener(mouse);
+        addMouseWheelListener(mouse);
         this.setFocusable(true);
         setFocusTraversalKeysEnabled(false);
     }
@@ -154,6 +162,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     private void restartGame() {
         player.inventory.clear();
+        crafting.reset();
         player.setDefaultValue();
         player.dx = 0;
         player.dy = 0;
@@ -193,8 +202,8 @@ public class GamePanel extends JPanel implements Runnable {
     // Cập nhật trạng thái game
     public synchronized void update() {
         if (keyH.interactPressed && gameState == GameState.WORKSHOP
-                && cChecker.isNear(player, bench, 5)) {
-            System.out.println("Mo ban nang cap");
+                && (crafting.isOpen() || cChecker.isNear(player, bench, 20))) {
+            crafting.toggle();
         }
         if (keyH.restartPressed && gameState == GameState.GAME_OVER) {
             restartGame();
@@ -236,10 +245,11 @@ public class GamePanel extends JPanel implements Runnable {
             boolean inventoryWasOpen = items.isInventoryOpen();
             waveManager.update();
             items.update();
+            if (gameState == GameState.WORKSHOP) crafting.update();
 
             // Cập nhật các công trình phòng thủ và xử lý đặt/sửa/nâng cấp
             updateDefenses();
-            if (isInCourtyard() && !items.isInventoryOpen() && !inventoryWasOpen) {
+            if (isInCourtyard() && !items.isInventoryOpen() && !inventoryWasOpen && !crafting.isOpen()) {
                 handlePlacementInput();
                 handleDefenseInteraction();
             }
@@ -682,6 +692,7 @@ public class GamePanel extends JPanel implements Runnable {
         // Vẽ giao diện HUD và lớp phủ túi đồ
         hud.draw(g2);
         items.drawOverlay(g2);
+        crafting.drawOverlay(g2, cChecker.isNear(player, bench, 20));
         if (inWorkshop) {
             g2.setColor(Color.WHITE);
             g2.setFont(g2.getFont().deriveFont(18f));
@@ -700,4 +711,5 @@ public class GamePanel extends JPanel implements Runnable {
 
         g2.dispose();
     }
+
 }
