@@ -1,6 +1,7 @@
 package wave;
 
 import entity.monster.BulletHellBoss;
+import entity.monster.CalculusBookBoss;
 import entity.monster.DeadlineGhost;
 import entity.monster.IceBearBoss;
 import entity.monster.Monster;
@@ -93,7 +94,10 @@ public class WaveManager {
         if (currentWave.hasBoss() && !bulletHellBossSpawned) {
 
             if (spawnTimer >= interval) {
-                monsters.add(new BulletHellBoss(gp, gp.screenWidth + 48, 280));
+                int spawnX = gp.screenWidth + 48;
+                monsters.add(currentWave.getWaveNumber() == MAX_WAVES
+                        ? new CalculusBookBoss(gp, spawnX, 230)
+                        : new BulletHellBoss(gp, spawnX, 280));
                 bulletHellBossSpawned = true;
                 spawnTimer = 0;
             }

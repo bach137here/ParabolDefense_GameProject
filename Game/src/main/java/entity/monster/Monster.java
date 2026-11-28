@@ -362,16 +362,13 @@ public abstract class Monster extends Entity {
             return;
         }
 
-        String imageName = "monster/" + spriteName + "_" + direction + "_" + spriteNum;
-
         double lunge = (attackAnimation > 0)
                 ? 10.0 * Math.sin(Math.PI * attackAnimation / 12.0)
                 : 0.0;
         int drawX = x + (int) Math.round(attackDirX * lunge);
         int drawY = y + (int) Math.round(attackDirY * lunge);
 
-        BufferedImage sprite = gp.assets.getImage(imageName);
-        g2.drawImage(sprite, drawX, drawY, drawSize, drawSize, null);
+        drawBody(g2, drawX, drawY);
 
         // Nếu bị làm chậm, vẽ icon bông tuyết nhỏ phía trên góc phải
         if (isSlowed()) {
@@ -380,6 +377,11 @@ public abstract class Monster extends Entity {
         }
 
         drawHealthBar(g2);
+    }
+
+    protected void drawBody(Graphics2D g2, int drawX, int drawY) {
+        String imageName = "monster/" + spriteName + "_" + direction + "_" + spriteNum;
+        g2.drawImage(gp.assets.getImage(imageName), drawX, drawY, drawSize, drawSize, null);
     }
 
     private void drawHealthBar(Graphics2D g2) {
