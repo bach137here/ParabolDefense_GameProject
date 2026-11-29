@@ -11,13 +11,8 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseWheelEvent;
 import java.awt.image.BufferedImage;
 import java.util.List;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /** Giao diện giao dịch chế tạo kiểu Minecraft cho các công thức của Xưởng. */
 public final class WorkshopScreen {
@@ -46,15 +41,8 @@ public final class WorkshopScreen {
 
 
     private final GamePanel gp;
-    private final ConcurrentLinkedQueue<Click> pendingClicks = new ConcurrentLinkedQueue<>();
-    private final AtomicInteger pendingWheel = new AtomicInteger();
-    private volatile int mouseX = -1;
-    private volatile int mouseY = -1;
     private volatile int selectedIndex;
     private volatile int scrollOffset;
-    private boolean previousUp;
-    private boolean previousDown;
-    private boolean previousSpace;
     private volatile String statusMessage = "";
     private volatile Color statusColor = Color.WHITE;
     private volatile int statusFrames;
@@ -95,9 +83,6 @@ public final class WorkshopScreen {
     /** Trả về vùng ô kết quả lớn có thể bấm để chế tạo. */
     public Rectangle outputSlotBounds() { return new Rectangle(PANEL_X + 550, PANEL_Y + 92, 72, 72); }
 
-    /** Trả về vùng nút đóng ở góc phải trên. */
-    public Rectangle closeButtonBounds() { return new Rectangle(PANEL_X + 720, PANEL_Y + 8, 24, 24); }
-
     /** Trả về vùng danh sách công thức. */
     public Rectangle listBounds() { return new Rectangle(PANEL_X + LIST_X, PANEL_Y + LIST_Y,
             LIST_WIDTH, VISIBLE_ROWS * (ROW_HEIGHT + ROW_GAP) - ROW_GAP); }
@@ -108,58 +93,15 @@ public final class WorkshopScreen {
     /** Trả về số dòng đã cuộn khỏi đầu danh sách. */
     public int getScrollOffset() { return scrollOffset; }
 
-    /** Tạo listener chuột chỉ đưa sự kiện vào hàng đợi thread game. */
-    public MouseAdapter mouse() {
-        return new MouseAdapter() {
-            @Override public void mousePressed(MouseEvent event) {
-                mouseX = event.getX(); mouseY = event.getY();
-                if (event.getButton() == MouseEvent.BUTTON1) pendingClicks.add(new Click(event.getX(), event.getY()));
-            }
-            @Override public void mouseMoved(MouseEvent event) { mouseX = event.getX(); mouseY = event.getY(); }
-            @Override public void mouseDragged(MouseEvent event) { mouseX = event.getX(); mouseY = event.getY(); }
-            @Override public void mouseWheelMoved(MouseWheelEvent event) { pendingWheel.addAndGet(event.getWheelRotation()); }
-        };
-    }
-
-    /** Cập nhật chọn công thức, cuộn, chế tạo và click trong thread game. */
     public void update() {
-        if (gp.gameState != GameState.WORKSHOP) return;
-        boolean up = gp.keyH.upPressed;
-        boolean down = gp.keyH.downPressed;
-        boolean space = gp.keyH.shootPressed;
-        if (!gp.crafting.isOpen()) {
-            previousUp = up; previousDown = down; previousSpace = space;
-            pendingClicks.clear(); pendingWheel.set(0);
-            return;
-        }
-        if (statusFrames > 0) statusFrames--;
-        if (up && !previousUp) select(selectedIndex - 1);
-        if (down && !previousDown) select(selectedIndex + 1);
-        int wheel = pendingWheel.getAndSet(0);
-        if (wheel != 0) scrollBy(wheel);
-        Click click;
-        while ((click = pendingClicks.poll()) != null) handleClick(click);
-        if (gp.keyH.restartPressed) craftSelected();
-        else if (space && !previousSpace) craftSelected();
-        previousUp = up; previousDown = down; previousSpace = space;
-    }
-
-    private void handleClick(Click click) {
         if (!gp.crafting.isOpen()) return;
-        if (closeButtonBounds().contains(click.x, click.y)) {
-            gp.crafting.close();
-            return;
-        }
-        if (outputSlotBounds().contains(click.x, click.y)) {
+        if (statusFrames > 0) statusFrames--;
+        if (gp.keyH.navLeftPressed) { gp.crafting.close(); return; }
+        if (gp.keyH.navUpPressed) select(selectedIndex - 1);
+        if (gp.keyH.navDownPressed) select(selectedIndex + 1);
+        if (gp.keyH.interactPressed) {
+            gp.keyH.interactPressed = false;
             craftSelected();
-            return;
-        }
-        for (int row = 0; row < VISIBLE_ROWS; row++) {
-            if (rowBounds(row).contains(click.x, click.y)) {
-                int index = scrollOffset + row;
-                if (index < gp.crafting.getRecipes().size()) selectedIndex = index;
-                return;
-            }
         }
     }
 
@@ -199,7 +141,6 @@ public final class WorkshopScreen {
                 Math.max(0, gp.crafting.getRecipes().size() - VISIBLE_ROWS)));
     }
 
-    private record Click(int x, int y) { }
 
     private void drawFrame(Graphics2D g2) {
         g2.setColor(DARK_COLOR);
@@ -212,16 +153,6 @@ public final class WorkshopScreen {
         g2.setColor(new Color(0x55, 0x55, 0x55));
         g2.fillRect(PANEL_X + 3, PANEL_Y + PANEL_HEIGHT - 5, PANEL_WIDTH - 6, 2);
         g2.fillRect(PANEL_X + PANEL_WIDTH - 5, PANEL_Y + 3, 2, PANEL_HEIGHT - 6);
-        drawCloseButton(g2);
-    }
-
-    private void drawCloseButton(Graphics2D g2) {
-        Rectangle button = closeButtonBounds();
-        g2.setColor(new Color(0xA0, 0xA0, 0xA0)); g2.fillRect(button.x, button.y, button.width, button.height);
-        g2.setColor(DARK_COLOR); g2.drawRect(button.x, button.y, button.width - 1, button.height - 1);
-        g2.setColor(new Color(0x40, 0x40, 0x40));
-        g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 17));
-        g2.drawString("X", button.x + 7, button.y + 18);
     }
 
     private void drawRecipeList(Graphics2D g2) {
@@ -235,9 +166,8 @@ public final class WorkshopScreen {
             Graphics2D rowG = (Graphics2D) g2.create();
             boolean maxed = recipe.isMaxed(gp.player.equipment);
             if (maxed) rowG.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.5f));
-            boolean hovered = bounds.contains(mouseX, mouseY);
             rowG.setColor(recipeIndex == selectedIndex ? new Color(0x6B, 0x6B, 0x6B)
-                    : hovered ? new Color(0x5A, 0x5A, 0x5A) : new Color(0x4A, 0x4A, 0x4A));
+                    : new Color(0x4A, 0x4A, 0x4A));
             rowG.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
             rowG.setColor(recipeIndex == selectedIndex ? Color.WHITE : Color.BLACK);
             rowG.drawRect(bounds.x + 1, bounds.y + 1, bounds.width - 3, bounds.height - 3);
@@ -286,8 +216,7 @@ public final class WorkshopScreen {
     }
 
     private void drawFooter(Graphics2D g2) {
-        drawImage(g2, "ui/key_e", PANEL_X + 674, PANEL_Y + 397, 36, 36);
-        drawLabel(g2, "đóng", PANEL_X + 714, PANEL_Y + 422, 16, new Color(0x40, 0x40, 0x40));
+        drawLabel(g2, "W/S  Chọn     E  Chế tạo     A  Đóng", PANEL_X + 325, PANEL_Y + 422, 15, DARK_COLOR);
     }
 
     private void drawProgress(Graphics2D g2, int x, int y, int done, int total) {

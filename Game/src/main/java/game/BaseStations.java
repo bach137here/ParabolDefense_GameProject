@@ -60,7 +60,7 @@ public final class BaseStations {
             }
             return;
         }
-        if (keys.pausePressed) {
+        if (keys.navDownPressed || keys.pausePressed) {
             open = false;
             keys.pausePressed = false;
             return;
@@ -165,7 +165,7 @@ public final class BaseStations {
         g.setColor(new Color(252,210,132));
         g.drawString(feedback,x+18,y+205);
         g.setColor(new Color(202,216,221));
-        g.drawString("← →  Chọn        1 / 2 / 3  Gán vũ khí vào ô        Esc  Đóng",x+18,y+232);
+        g.drawString("A/D  Chọn       1–3  Gán ô       S  Đóng",x+18,y+232);
     }
 
     private void cost(Graphics2D g,String icon,int needed,int have,int x,int y) {

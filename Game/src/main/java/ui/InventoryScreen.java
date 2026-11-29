@@ -19,6 +19,7 @@ public class InventoryScreen {
 
     private final GamePanel gp;
     private boolean open;
+    private int action; // Close, place (when available), discard one.
     private int selectedIndex = 0;
 
     /** Tạo màn hình túi đồ cho game panel. */
@@ -29,6 +30,7 @@ public class InventoryScreen {
     /** Đảo trạng thái mở/đóng túi đồ. */
     public void toggle() {
         open = !open;
+        action = 0;
     }
 
     /** Đóng túi đồ. */
@@ -44,22 +46,24 @@ public class InventoryScreen {
     /** Cập nhật điều hướng ô túi đồ và kích hoạt chế độ đặt công trình khi nhấn E / ENTER. */
     public void update() {
         if (!isOpen()) return;
-        int totalSlots = GRID_COLUMNS * GRID_ROWS;
-        if (gp.keyH.navLeftPressed) {
-            selectedIndex = (selectedIndex - 1 + totalSlots) % totalSlots;
-        } else if (gp.keyH.navRightPressed) {
-            selectedIndex = (selectedIndex + 1) % totalSlots;
-        } else if (gp.keyH.navUpPressed) {
-            selectedIndex = (selectedIndex - GRID_COLUMNS + totalSlots) % totalSlots;
-        } else if (gp.keyH.navDownPressed) {
-            selectedIndex = (selectedIndex + GRID_COLUMNS) % totalSlots;
+        var items = gp.player.inventory.orderedTypes();
+        if (gp.keyH.navLeftPressed || gp.keyH.navRightPressed) {
+            selectedIndex = Math.floorMod(selectedIndex + (gp.keyH.navLeftPressed ? -1 : 1), GRID_COLUMNS);
+            action = 0;
         }
-        if (gp.keyH.discardPressed) {
-            var types = gp.player.inventory.orderedTypes();
-            if (selectedIndex < types.size()) gp.player.inventory.remove(types.get(selectedIndex), 1);
-        }
-        if (gp.keyH.interactPressed) {
-            placeSelectedDefense();
+        ItemType type = selectedIndex < items.size() ? items.get(selectedIndex) : null;
+        boolean place = type != null && type.isDefense() && gp.isInCourtyard();
+        int choices = type == null ? 1 : place ? 3 : 2;
+        action = Math.min(action, choices - 1);
+        if (gp.keyH.navUpPressed || gp.keyH.navDownPressed)
+            action = Math.floorMod(action + (gp.keyH.navDownPressed ? 1 : -1), choices);
+        if (!gp.keyH.interactPressed) return;
+        gp.keyH.interactPressed = false;
+        if (action == 0) close();
+        else if (place && action == 1) placeSelectedDefense();
+        else {
+            gp.player.inventory.remove(type, 1);
+            action = 0;
         }
     }
 
@@ -119,9 +123,21 @@ public class InventoryScreen {
         g2.setFont(g2.getFont().deriveFont(java.awt.Font.BOLD, 16f));
         g2.drawString(selected == null ? "Ô trống" : selected.getDisplayName(), gx, y + 167);
         g2.setFont(g2.getFont().deriveFont(java.awt.Font.PLAIN, 15f));
-        String hint = "← →  Chọn     Q  Bỏ 1 món     Tab  Đóng";
-        if (selected != null && selected.isDefense() && gp.isInCourtyard()) g2.drawString("E  Đặt công trình", gx, y + 214);
-        g2.drawString(hint, gx, y + 191);
+        String[] actions = selected == null ? new String[]{"Đóng"}
+                : selected.isDefense() && gp.isInCourtyard() ? new String[]{"Đóng", "Đặt", "Bỏ 1 món"}
+                : new String[]{"Đóng", "Bỏ 1 món"};
+        int left = gx;
+        for (int n = 0; n < actions.length; n++) {
+            String label = (n == action ? "[E] " : "") + actions[n];
+            int width = g2.getFontMetrics().stringWidth(label) + 18;
+            g2.setColor(n == action ? new Color(54, 78, 70) : Color.GRAY);
+            g2.fillRect(left, y + 173, width, 25);
+            g2.setColor(Color.WHITE);
+            g2.drawString(label, left + 9, y + 191);
+            left += width + 5;
+        }
+        g2.setColor(Color.DARK_GRAY);
+        g2.drawString("A/D  Chọn ô     W/S  Chọn thao tác", gx, y + 216);
         g2.dispose();
     }
 

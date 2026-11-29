@@ -37,7 +37,7 @@ public class HUD {
         g.drawString(score, 22, 32);
 
         if (!gp.items.isInventoryOpen() && !gp.crafting.isOpen() && !gp.isPlacingDefense() && !gp.stations.isOpen()) {
-            int x = key(g, 12, "Tab", "Túi đồ");
+            int x = key(g, 12, "E", "Tương tác / túi đồ");
             x = key(g, x, "WASD", "Di chuyển");
             key(g, x, "Space", "Đánh");
             for (int i = 0; i < 3; i++) {

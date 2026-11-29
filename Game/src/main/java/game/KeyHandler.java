@@ -13,10 +13,7 @@ public class KeyHandler implements KeyListener {
     public boolean debugDamagePressed;   // H: trừ 1 HP để thử
     public boolean debugTogglePressed;   // F1: bật/tắt debug
     public boolean pausePressed;         // ESC: pause / hủy chế độ đặt công trình
-    public boolean inventoryPressed;     // TAB: mở/đóng túi đồ một lần
-    private boolean tabDown;
-    private boolean discardHeld;
-    public boolean discardPressed;
+    public boolean attackTapped;
     public int slotPressed = -1;
     public boolean restartPressed;
     private boolean enterHeld;
@@ -38,12 +35,11 @@ public class KeyHandler implements KeyListener {
     public void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
         if (code >= KeyEvent.VK_1 && code <= KeyEvent.VK_3) slotPressed = code - KeyEvent.VK_1;
-        if (code == KeyEvent.VK_Q && !discardHeld) { discardPressed = true; discardHeld = true; }
-        if (code == KeyEvent.VK_W) upPressed = true;
-        if (code == KeyEvent.VK_A) leftPressed = true;
-        if (code == KeyEvent.VK_S) downPressed = true;
-        if (code == KeyEvent.VK_D) rightPressed = true;
-        if (code == KeyEvent.VK_SPACE) shootPressed = true;
+        if (code == KeyEvent.VK_W && !upPressed) { upPressed = true; navUpPressed = true; }
+        if (code == KeyEvent.VK_A && !leftPressed) { leftPressed = true; navLeftPressed = true; }
+        if (code == KeyEvent.VK_S && !downPressed) { downPressed = true; navDownPressed = true; }
+        if (code == KeyEvent.VK_D && !rightPressed) { rightPressed = true; navRightPressed = true; }
+        if (code == KeyEvent.VK_SPACE && !shootPressed) { shootPressed = true; attackTapped = true; }
         if (code == KeyEvent.VK_H) debugDamagePressed = true;
         if (code == KeyEvent.VK_F1) debugTogglePressed = true;
         if (code == KeyEvent.VK_ESCAPE) pausePressed = true;
@@ -51,14 +47,6 @@ public class KeyHandler implements KeyListener {
             interactPressed = true;
             interactHeld = true;
         }
-        if (code == KeyEvent.VK_TAB && !tabDown) {
-            inventoryPressed = true;
-            tabDown = true;
-        }
-        if (code == KeyEvent.VK_UP) navUpPressed = true;
-        if (code == KeyEvent.VK_LEFT) navLeftPressed = true;
-        if (code == KeyEvent.VK_DOWN) navDownPressed = true;
-        if (code == KeyEvent.VK_RIGHT) navRightPressed = true;
 
         if (code == KeyEvent.VK_R) repairPressed = true;
         if (code == KeyEvent.VK_U) upgradePressed = true;
@@ -66,7 +54,6 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_T) cycleTargetPressed = true;
         if (code == KeyEvent.VK_ENTER && !enterHeld) {
             restartPressed = true;
-            interactPressed = true;
             enterHeld = true;
         }
     }
@@ -74,14 +61,12 @@ public class KeyHandler implements KeyListener {
     @Override
     public void keyReleased(KeyEvent e) {
         int code = e.getKeyCode();
-        if (code == KeyEvent.VK_Q) discardHeld = false;
         if (code == KeyEvent.VK_W) upPressed = false;
         if (code == KeyEvent.VK_A) leftPressed = false;
         if (code == KeyEvent.VK_S) downPressed = false;
         if (code == KeyEvent.VK_D) rightPressed = false;
         if (code == KeyEvent.VK_SPACE) shootPressed = false;
         if (code == KeyEvent.VK_E) interactHeld = false;
-        if (code == KeyEvent.VK_TAB) tabDown = false;
         if (code == KeyEvent.VK_ENTER) enterHeld = false;
     }
 
@@ -89,9 +74,8 @@ public class KeyHandler implements KeyListener {
         debugDamagePressed = false;
         debugTogglePressed = false;
         pausePressed = false;
-        inventoryPressed = false;
-        discardPressed = false;
         slotPressed = -1;
+        attackTapped = false;
         navLeftPressed = false;
         navRightPressed = false;
         navUpPressed = false;

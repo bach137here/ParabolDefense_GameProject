@@ -30,6 +30,8 @@ public class Player extends Entity {
         "up_left"
     );
     private int swingFrames;
+    private int swordCharge;
+    private boolean menuInput;
     private Map<String, BufferedImage[]> walkFrames = Map.of();
 
     public double facingX, facingY;
@@ -60,6 +62,7 @@ public class Player extends Entity {
         facingY = 0;
         shootCooldown = 0;
         swingFrames = 0;
+        swordCharge = 0;
 
         // TODO (Shop M6): Bỏ hoặc điều chỉnh đồ khởi đầu sau khi hoàn thiện ShopScreen
         inventory.add(ItemType.SANDBAG, 2);
@@ -87,7 +90,7 @@ public class Player extends Entity {
     /** Đọc bàn phím thành vector hướng đi (đi chéo được chuẩn hoá). */
     @Override
     public void setAction() {
-        if (gp.crafting.isOpen()) {
+        if (menuInput || gp.crafting.isOpen()) {
             moving = false;
             dx = 0;
             dy = 0;
@@ -134,21 +137,39 @@ public class Player extends Entity {
     }
 
     @Override
-    public void update() {
+    public void update() { update(false); }
+
+    public void update(boolean inMenu) {
+        menuInput = inMenu;
         if (swingFrames > 0) swingFrames--;
-        if (keyH.slotPressed >= 0 && !gp.crafting.isOpen() && !gp.items.isInventoryOpen()) equipment.select(keyH.slotPressed);
+        if (!inMenu && keyH.slotPressed >= 0 && !gp.crafting.isOpen() && !gp.items.isInventoryOpen()) equipment.select(keyH.slotPressed);
         if (keyH.debugDamagePressed) takeDamage(1);
         super.update();
-        tryShoot();
+        if (inMenu) cancelSwordCharge();
+        else tryShoot();
+        menuInput = false;
     }
+
+    public void cancelSwordCharge() { swordCharge = 0; }
 
     private void tryShoot() {
         if (shootCooldown > 0) {
             shootCooldown -= 1;
         }
         if (gp.crafting.isOpen() || gp.items.isInventoryOpen()) return;
-        if (keyH.shootPressed && shootCooldown == 0) {
-            var weapon = equipment.weapon();
+        var weapon = equipment.weapon();
+        boolean strike;
+        if (weapon == item.Weapon.SABRE) {
+            if (swordCharge == 0) {
+                if (keyH.attackTapped && shootCooldown == 0) swordCharge = 2 * gp.FPS;
+                return;
+            }
+            strike = --swordCharge == 0;
+        } else {
+            cancelSwordCharge();
+            strike = keyH.shootPressed && shootCooldown == 0;
+        }
+        if (strike) {
             shootCooldown = weapon.cooldown;
             if (weapon.melee()) {
                 swingFrames = 10;
@@ -199,6 +220,12 @@ public class Player extends Entity {
             DRAW_SIZE,
             null
         );
+        if (swordCharge > 0) {
+            playerG.setColor(new java.awt.Color(39, 33, 31));
+            playerG.fillRect(drawX + 12, drawY - 15, 40, 5);
+            playerG.setColor(new java.awt.Color(255, 194, 79));
+            playerG.fillRect(drawX + 12, drawY - 15, 40 * (2 * gp.FPS - swordCharge) / (2 * gp.FPS), 5);
+        }
         if (swingFrames > 0 && equipment.weapon().melee()) {
             int r = equipment.weapon().reach;
             int angle = (int) Math.toDegrees(Math.atan2(-facingY, facingX));

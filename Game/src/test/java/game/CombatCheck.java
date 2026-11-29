@@ -42,7 +42,7 @@ public class CombatCheck {
         gp.update(); gp.gameState=GameState.WORKSHOP;
         gp.player.x=505;gp.player.y=213;
         press(gp,69);assert gp.stations.isOpen();
-        press(gp,39);press(gp,69);assert gear.weapon()==Weapon.SABRE && gear.slot(1)==Weapon.SABRE;
+        press(gp,68);press(gp,69);assert gear.weapon()==Weapon.SABRE && gear.slot(1)==Weapon.SABRE;
         int points=gp.waveManager.getScore();
         press(gp,69);assert gear.level(Weapon.SABRE)==1 && gp.waveManager.getScore()==points;
         gp.player.inventory.clear();gp.player.inventory.add(ItemType.CIRCUIT,10);
@@ -56,6 +56,37 @@ public class CombatCheck {
         gp.gameState=GameState.PLAYING;capture(gp,new File(dir,"hotbar.png"));
     }
 
+    static void menuControls() {
+        var gp=game();
+        int x=gp.player.x, y=gp.player.y;
+        press(gp,69);
+        assert gp.items.isInventoryOpen();
+        press(gp,68); press(gp,65); press(gp,83);
+        assert gp.player.x==x && gp.player.y==y;
+        press(gp,69);
+        assert gp.isPlacingDefense() && !gp.items.isInventoryOpen() && gp.defenses.isEmpty();
+        gp.cancelDefensePlacement();
+        press(gp,69); press(gp,69);
+        assert !gp.items.isInventoryOpen();
+        for (var type:new ItemType[]{ItemType.SANDBAG,ItemType.AUTOTURRET}) {
+            var defense=type.createDefense(gp,x+35,y);
+            gp.defenses.add(defense);
+            defense.hp=defense.maxHp-4;
+            int hp=defense.hp, paper=gp.player.inventory.count(ItemType.PAPER);
+            press(gp,82); press(gp,88);
+            assert defense.hp==hp && gp.defenses.contains(defense);
+            assert gp.player.inventory.count(ItemType.PAPER)==paper;
+            gp.defenses.clear();
+        }
+        gp.gameState=GameState.WORKSHOP;
+        gp.player.x=180; gp.player.y=177;
+        gp.player.inventory.clear();gp.player.inventory.add(ItemType.CONCRETE,10);
+        press(gp,69);assert gp.crafting.isOpen() && !gp.items.isInventoryOpen();
+        int gate=gp.gate.maxHp; press(gp,69);
+        assert gp.gate.maxHp>gate;
+        press(gp,65);assert !gp.crafting.isOpen();
+    }
+
     static void shieldAndMelee() {
         var gp=game();var shield=new Specialist(gp,Specialist.Role.SHIELD,560,250);
         gp.waveManager.spawnMinion(shield);
@@ -64,7 +95,11 @@ public class CombatCheck {
         for(int i=0;i<40 && bullet.alive;i++) bullet.update();
         assert gp.player.hp<hp && shield.hp==shield.maxHp;
         gp.player.equipment.acquire(Weapon.SABRE);gp.player.facingX=1;gp.player.facingY=0;
-        gp.keyH.shootPressed=true;gp.player.update();
+        gp.keyH.attackTapped=true;gp.player.update();
+        gp.keyH.attackTapped=false;
+        for(int i=1;i<2*gp.FPS;i++) gp.player.update();
+        assert shield.hp==shield.maxHp : "No damage during the two-second windup";
+        gp.player.update();
         assert shield.hp==shield.maxHp-Weapon.SABRE.damage && gp.projectiles.isEmpty();
         gp.keyH.shootPressed=false;hp=gp.player.hp;
         for(int i=0;i<180;i++) shield.update();
@@ -111,7 +146,7 @@ public class CombatCheck {
     }
     public static void main(String[] args) throws Exception {
         File dir=new File(args.length==0?"target":args[0]);dir.mkdirs();
-        armory(dir);shieldAndMelee();specialAttacks();waves();
+        armory(dir);menuControls();shieldAndMelee();specialAttacks();waves();
         System.out.println("PASS: three slots, per-weapon upgrades, combat roles and ten waves");
     }
 }

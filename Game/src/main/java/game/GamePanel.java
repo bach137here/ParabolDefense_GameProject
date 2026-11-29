@@ -24,7 +24,6 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.awt.event.MouseAdapter;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -107,10 +106,6 @@ public class GamePanel extends JPanel implements Runnable {
         this.setBackground(Color.BLACK);
         this.setDoubleBuffered(true);
         this.addKeyListener(keyH);
-        MouseAdapter mouse = crafting.screen().mouse();
-        addMouseListener(mouse);
-        addMouseMotionListener(mouse);
-        addMouseWheelListener(mouse);
         this.setFocusable(true);
         setFocusTraversalKeysEnabled(false);
     }
@@ -188,6 +183,7 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     private void enterWorkshop() {
+        player.cancelSwordCharge();
         cancelDefensePlacement();
         gameState = GameState.WORKSHOP;
         player.x = 867;
@@ -195,6 +191,7 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     private void leaveWorkshop() {
+        player.cancelSwordCharge();
         gameState = GameState.PLAYING;
         Rectangle opening = gate.getInteractZone();
         player.x = opening.x + player.solidArea.width - player.solidArea.x;
@@ -203,10 +200,12 @@ public class GamePanel extends JPanel implements Runnable {
 
     // Cập nhật trạng thái game
     public synchronized void update() {
+        boolean menuWasOpen = stations.isOpen() || crafting.isOpen() || items.isInventoryOpen();
         if (gameState == GameState.WORKSHOP) stations.handleInput();
-        if (keyH.interactPressed && !items.isInventoryOpen() && gameState == GameState.WORKSHOP
-                && (crafting.isOpen() || cChecker.isNear(player, bench, 20))) {
-            crafting.toggle();
+        if (isWorldRunning() && keyH.interactPressed && !menuWasOpen && !isPlacingDefense()) {
+            if (gameState == GameState.WORKSHOP && cChecker.isNear(player, bench, 20)) crafting.open();
+            else items.toggleInventory();
+            keyH.interactPressed = false;
         }
         if (keyH.restartPressed && gameState == GameState.GAME_OVER) {
             restartGame();
@@ -230,9 +229,10 @@ public class GamePanel extends JPanel implements Runnable {
             GameMap map = activeMap();
             Rectangle startingHitbox = new Rectangle(player.solidArea);
             startingHitbox.translate(player.x, player.y);
-            if (!stations.isOpen()) player.update();
+            boolean inMenu = menuWasOpen || stations.isOpen() || crafting.isOpen() || items.isInventoryOpen();
+            player.update(inMenu);
             int horizontalStep = (int) Math.round(player.dx * player.speed);
-            if (!stations.isOpen() && map.reachesExit(startingHitbox, horizontalStep)) {
+            if (!inMenu && map.reachesExit(startingHitbox, horizontalStep)) {
                 if (map == courtyard) {
                     enterWorkshop();
                 } else {
@@ -370,6 +370,10 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     /** Tìm công trình phòng thủ gần người chơi nhất trong bán kính tương tác. */
+    private boolean allowsRepairAndDismantle(Defense target) {
+        return target.getItemType() != ItemType.SANDBAG && target.getItemType() != ItemType.AUTOTURRET;
+    }
+
     private Defense findNearestInteractableDefense() {
         Defense nearest = null;
         double nearestDist = INTERACT_RADIUS;
@@ -400,7 +404,7 @@ public class GamePanel extends JPanel implements Runnable {
         }
 
         // [R] Sửa chữa: tốn 1 Giấy nháp (PAPER) để hồi tối đa 12 HP
-        if (keyH.repairPressed && target.hp < target.maxHp && player.inventory.has(ItemType.PAPER, 1)) {
+        if (allowsRepairAndDismantle(target) && keyH.repairPressed && target.hp < target.maxHp && player.inventory.has(ItemType.PAPER, 1)) {
             if (target.repair(REPAIR_HEAL_AMOUNT) > 0) {
                 player.inventory.remove(ItemType.PAPER, 1);
             }
@@ -427,7 +431,7 @@ public class GamePanel extends JPanel implements Runnable {
         }
 
         // [X] Tháo dỡ công trình: hoàn lại đồ nếu còn > 50% HP, ngược lại hoàn 1 Mảnh bê tông
-        if (keyH.dismantlePressed) {
+        if (allowsRepairAndDismantle(target) && keyH.dismantlePressed) {
             ItemType refundItem = (target.hp * 2 >= target.maxHp)
                     ? target.getItemType()
                     : ItemType.CONCRETE;
@@ -598,7 +602,7 @@ public class GamePanel extends JPanel implements Runnable {
         }
 
         StringBuilder actions = new StringBuilder();
-        if (target.hp < target.maxHp) {
+        if (allowsRepairAndDismantle(target) && target.hp < target.maxHp) {
             actions.append("[R] Sửa(1 Giấy)  ");
         }
         if (target.canUpgrade()) {
@@ -608,7 +612,7 @@ public class GamePanel extends JPanel implements Runnable {
         if (target instanceof Autoturret) {
             actions.append("[T] Đổi ngắm  ");
         }
-        actions.append("[X] Tháo");
+        if (allowsRepairAndDismantle(target)) actions.append("[X] Tháo");
 
         String line1 = target.getStatusText();
         String line2 = actions.toString().trim();
