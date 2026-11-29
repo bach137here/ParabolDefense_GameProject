@@ -29,6 +29,16 @@ public class HUD {
         g.setColor(Color.WHITE);
         g.drawString(gate, labelX, 33);
         g.setFont(g.getFont().deriveFont(14f));
+        int countdown = gp.waveManager.getNextWaveCountdownSeconds();
+        if (countdown > 0) {
+            String timer = "Thời gian đến wave tiếp theo: " + countdown + " giây";
+            int timerWidth = g.getFontMetrics().stringWidth(timer);
+            int timerX = (gp.screenWidth - timerWidth) / 2;
+            g.setColor(new Color(18, 24, 33, 225));
+            g.fillRoundRect(timerX - 8, 47, timerWidth + 16, 23, 6, 6);
+            g.setColor(Color.WHITE);
+            g.drawString(timer, timerX, 64);
+        }
         String score = "Đợt " + gp.waveManager.getWaveNumber() + "   •   Điểm " + gp.waveManager.getScore();
         int sw = g.getFontMetrics().stringWidth(score);
         g.setColor(new Color(18, 24, 33, 215));
