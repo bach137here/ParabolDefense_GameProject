@@ -19,7 +19,7 @@ public class InventoryScreen {
 
     private final GamePanel gp;
     private boolean open;
-    private int action; // Close, place (when available), discard one.
+    private int action; // The first action is always the default for the selected stack.
     private int selectedIndex = 0;
 
     /** Tạo màn hình túi đồ cho game panel. */
@@ -43,7 +43,7 @@ public class InventoryScreen {
         return open && gp.gameState != GameState.GAME_OVER;
     }
 
-    /** Cập nhật điều hướng ô túi đồ và kích hoạt chế độ đặt công trình khi nhấn E / ENTER. */
+    /** Cập nhật điều hướng ô túi đồ và kích hoạt chế độ đặt công trình khi nhấn S. */
     public void update() {
         if (!isOpen()) return;
         var items = gp.player.inventory.orderedTypes();
@@ -53,18 +53,13 @@ public class InventoryScreen {
         }
         ItemType type = selectedIndex < items.size() ? items.get(selectedIndex) : null;
         boolean place = type != null && type.isDefense() && gp.isInCourtyard();
-        int choices = type == null ? 1 : place ? 3 : 2;
-        action = Math.min(action, choices - 1);
-        if (gp.keyH.navUpPressed || gp.keyH.navDownPressed)
-            action = Math.floorMod(action + (gp.keyH.navDownPressed ? 1 : -1), choices);
-        if (!gp.keyH.interactPressed) return;
+        if (gp.keyH.navUpPressed || gp.keyH.navDownPressed) action = 1 - action;
+        if (!gp.keyH.interactPressed || type == null) return;
         gp.keyH.interactPressed = false;
-        if (action == 0) close();
-        else if (place && action == 1) placeSelectedDefense();
-        else {
+        if (action == 1) {
             gp.player.inventory.remove(type, 1);
             action = 0;
-        }
+        } else if (place) placeSelectedDefense();
     }
 
     /** Chuyển sang chế độ preview đặt công trình nếu ô đang chọn là công trình phòng thủ. */
@@ -77,7 +72,6 @@ public class InventoryScreen {
 
         gp.startDefensePlacement(selectedType);
         close();
-        gp.keyH.interactPressed = false; // Ngăn nhấn E liên tục
     }
 
     /** Vẽ túi đồ nếu đang mở. */
@@ -123,21 +117,10 @@ public class InventoryScreen {
         g2.setFont(g2.getFont().deriveFont(java.awt.Font.BOLD, 16f));
         g2.drawString(selected == null ? "Ô trống" : selected.getDisplayName(), gx, y + 167);
         g2.setFont(g2.getFont().deriveFont(java.awt.Font.PLAIN, 15f));
-        String[] actions = selected == null ? new String[]{"Đóng"}
-                : selected.isDefense() && gp.isInCourtyard() ? new String[]{"Đóng", "Đặt", "Bỏ 1 món"}
-                : new String[]{"Đóng", "Bỏ 1 món"};
-        int left = gx;
-        for (int n = 0; n < actions.length; n++) {
-            String label = (n == action ? "[E] " : "") + actions[n];
-            int width = g2.getFontMetrics().stringWidth(label) + 18;
-            g2.setColor(n == action ? new Color(54, 78, 70) : Color.GRAY);
-            g2.fillRect(left, y + 173, width, 25);
-            g2.setColor(Color.WHITE);
-            g2.drawString(label, left + 9, y + 191);
-            left += width + 5;
-        }
-        g2.setColor(Color.DARK_GRAY);
-        g2.drawString("A/D  Chọn ô     W/S  Chọn thao tác", gx, y + 216);
+        String hint = selected == null ? "" : action == 1 ? "E  Bỏ 1 món"
+                : selected.isDefense() && gp.isInCourtyard() ? "E  Đặt công trình" : "Nguyên liệu";
+        g2.drawString(hint, gx, y + 191);
+        g2.drawString("← → / A D  Chọn ô     W/S  Bỏ đồ     Esc  Đóng", gx, y + 216);
         g2.dispose();
     }
 

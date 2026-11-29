@@ -61,13 +61,12 @@ public class CombatCheck {
         int x=gp.player.x, y=gp.player.y;
         press(gp,69);
         assert gp.items.isInventoryOpen();
-        press(gp,68); press(gp,65); press(gp,83);
+        press(gp,39); press(gp,65); press(gp,69);
         assert gp.player.x==x && gp.player.y==y;
-        press(gp,69);
         assert gp.isPlacingDefense() && !gp.items.isInventoryOpen() && gp.defenses.isEmpty();
         gp.cancelDefensePlacement();
-        press(gp,69); press(gp,69);
-        assert !gp.items.isInventoryOpen();
+        press(gp,69); press(gp,27);
+        assert !gp.items.isInventoryOpen() && gp.gameState==GameState.PLAYING;
         for (var type:new ItemType[]{ItemType.SANDBAG,ItemType.AUTOTURRET}) {
             var defense=type.createDefense(gp,x+35,y);
             gp.defenses.add(defense);
@@ -85,6 +84,22 @@ public class CombatCheck {
         int gate=gp.gate.maxHp; press(gp,69);
         assert gp.gate.maxHp>gate;
         press(gp,65);assert !gp.crafting.isOpen();
+    }
+
+    static void chargedShot() {
+        var gp=game();
+        gp.keyH.attackTapped=true;
+        gp.keyH.shootPressed=true;
+        for (int i=0;i<2*gp.FPS;i++) {
+            gp.player.update();
+            gp.keyH.attackTapped=false;
+        }
+        assert gp.projectiles.isEmpty();
+        gp.keyH.shootPressed=false;
+        gp.player.update();
+        assert gp.projectiles.size()==1;
+        assert gp.projectiles.getFirst().attackPower==2*Weapon.PISTOL.damage;
+        assert gp.projectiles.getFirst().getHitbox().width>16;
     }
 
     static void shieldAndMelee() {
@@ -146,7 +161,7 @@ public class CombatCheck {
     }
     public static void main(String[] args) throws Exception {
         File dir=new File(args.length==0?"target":args[0]);dir.mkdirs();
-        armory(dir);menuControls();shieldAndMelee();specialAttacks();waves();
+        armory(dir);menuControls();chargedShot();shieldAndMelee();specialAttacks();waves();
         System.out.println("PASS: three slots, per-weapon upgrades, combat roles and ten waves");
     }
 }

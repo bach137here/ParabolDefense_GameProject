@@ -213,7 +213,9 @@ public class GamePanel extends JPanel implements Runnable {
 
         // ESC ưu tiên hủy chế độ preview đặt công trình trước khi Pause game
         if (keyH.pausePressed) {
-            if (isPlacingDefense()) {
+            if (items.isInventoryOpen()) items.toggleInventory();
+            else if (crafting.isOpen()) crafting.close();
+            else if (isPlacingDefense()) {
                 cancelDefensePlacement();
             } else if (gameState == GameState.PLAYING || gameState == GameState.WORKSHOP) {
                 stateBeforePause = gameState;

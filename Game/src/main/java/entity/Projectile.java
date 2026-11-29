@@ -34,6 +34,13 @@ public class Projectile extends Entity {
     private final double slowFactor;
     private final int slowDuration;
     private int life = 0;
+    private int extraSize;
+
+    public void setCharge(double fraction) {
+        extraSize = (int)Math.round(gp.tileSize * .65 * fraction);
+        int padding = extraSize / 6;
+        solidArea.grow(padding, padding);
+    }
 
     /**
      * @param x    toạ độ x (góc trên trái) nơi đạn xuất hiện
@@ -173,7 +180,14 @@ public class Projectile extends Entity {
     public void draw(Graphics2D g2) {
         String key = animated ? (spriteKey + spriteNum) : spriteKey;
         BufferedImage image = gp.assets.getImage(key);
-        g2.drawImage(image, x, y, gp.tileSize, gp.tileSize, null);
+        int size = gp.tileSize + extraSize;
+        if (extraSize > 3) {
+            Graphics2D trail = (Graphics2D) g2.create();
+            trail.setComposite(java.awt.AlphaComposite.SrcOver.derive(.28f));
+            trail.drawImage(image, x - extraSize/2 - (int)(dx*12), y - extraSize/2 - (int)(dy*12), size, size, null);
+            trail.dispose();
+        }
+        g2.drawImage(image, x-extraSize/2, y-extraSize/2, size, size, null);
         if (team==Team.ENEMY_SIDE && (spriteKey.startsWith("projectile/player") || spriteKey.contains("electric")
                 || spriteKey.contains("turret"))) {
             g2.setColor(java.awt.Color.ORANGE);

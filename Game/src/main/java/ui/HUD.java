@@ -39,7 +39,7 @@ public class HUD {
         if (!gp.items.isInventoryOpen() && !gp.crafting.isOpen() && !gp.isPlacingDefense() && !gp.stations.isOpen()) {
             int x = key(g, 12, "E", "Tương tác / túi đồ");
             x = key(g, x, "WASD", "Di chuyển");
-            key(g, x, "Space", "Đánh");
+            key(g, x, "Space", "Tích lực");
             for (int i = 0; i < 3; i++) {
                 int sx = gp.screenWidth / 2 - 79 + 54 * i, sy = gp.screenHeight - 56;
                 g.setColor(i == gp.player.equipment.activeSlot() ? new Color(255, 209, 109) : new Color(126, 139, 143));

@@ -39,6 +39,8 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_A && !leftPressed) { leftPressed = true; navLeftPressed = true; }
         if (code == KeyEvent.VK_S && !downPressed) { downPressed = true; navDownPressed = true; }
         if (code == KeyEvent.VK_D && !rightPressed) { rightPressed = true; navRightPressed = true; }
+        if (code == KeyEvent.VK_LEFT) navLeftPressed = true;
+        if (code == KeyEvent.VK_RIGHT) navRightPressed = true;
         if (code == KeyEvent.VK_SPACE && !shootPressed) { shootPressed = true; attackTapped = true; }
         if (code == KeyEvent.VK_H) debugDamagePressed = true;
         if (code == KeyEvent.VK_F1) debugTogglePressed = true;
