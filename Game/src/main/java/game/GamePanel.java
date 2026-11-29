@@ -685,6 +685,7 @@ public class GamePanel extends JPanel implements Runnable {
             for (Monster monster : waveManager.getMonsters()) {
                 monster.drawDialogue(g2);
             }
+            waveManager.drawAttacks(g2);
             drawNearbyDefensePrompt(g2);
         } else {
             // Trong xưởng chỉ vẽ người chơi và đạn trong xưởng trên nền xưởng

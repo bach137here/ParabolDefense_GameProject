@@ -6,6 +6,9 @@ import entity.monster.DeadlineGhost;
 import entity.monster.IceBearBoss;
 import entity.monster.Monster;
 import entity.monster.MonsterType;
+import entity.monster.Specialist;
+import entity.monster.FieldAttack;
+import item.ItemType;
 import entity.monster.PointFMonster;
 import entity.monster.StandardMonster;
 import game.GamePanel;
@@ -25,6 +28,10 @@ public class WaveManager {
 
     private final GamePanel gp;
     private final List<Monster> monsters = new CopyOnWriteArrayList<>();
+    private final List<FieldAttack> attacks = new CopyOnWriteArrayList<>();
+    public void launch(FieldAttack attack) { attacks.add(attack); }
+    public void drawAttacks(Graphics2D g) { for (var attack : attacks) attack.draw(g); }
+
     private final Random random = new Random();
 
     private final MonsterDialogue dialogue = new MonsterDialogue();
@@ -48,6 +55,7 @@ public class WaveManager {
     }
 
     public void update() {
+        attacks.removeIf(attack -> !attack.update(gp));
         if (completed) {
             return;
         }
@@ -60,6 +68,13 @@ public class WaveManager {
         // Loại bỏ quái đã chết và cộng điểm theo độ khó của loại quái
         for (Monster monster : monsters) {
             if (!monster.alive) {
+                if (monster instanceof IceBearBoss || monster instanceof BulletHellBoss) {
+                    // Drops at the last walkable lane if a ranged hit killed a boss at the map edge.
+                    int dropX=Math.clamp(monster.x,175,gp.screenWidth-55);
+                    int dropY=Math.clamp(monster.y,205,350);
+                    gp.items.spawn(ItemType.CORE,dropX,dropY);
+                    gp.items.spawn(ItemType.CIRCUIT,dropX+12,dropY);
+                }
                 score += monster.getCoinReward() * 10;
                 monsters.remove(monster);
             }
@@ -141,7 +156,22 @@ public class WaveManager {
         List<MonsterType> pool = currentWave.getAvailableTypes();
         MonsterType chosen = pool.get(random.nextInt(pool.size()));
 
-        Monster monster = createMonster(chosen, point.getX(), point.getY());
+        Monster monster;
+        int wave=currentWave.getWaveNumber();
+        if (wave>=2 && spawnedCount % 3==1) {
+            Specialist.Role[] roles={Specialist.Role.ROCKET, Specialist.Role.MINER, Specialist.Role.PILOT,
+                    Specialist.Role.SAPPER, Specialist.Role.CORN, Specialist.Role.SHIELD};
+            int unlocked=Math.min(roles.length,wave-1);
+            var role=roles[(spawnedCount/3 + wave - 2) % unlocked];
+            // A shield must always have an obtainable melee counter.
+            if (role==Specialist.Role.SHIELD && !gp.player.equipment.ownsMelee() && score<item.Weapon.SABRE.price)
+                role=Specialist.Role.SAPPER;
+            int x=point.getX(), y=point.getY();
+            if (role==Specialist.Role.PILOT) {
+                x=450+random.nextInt(270); y=205+random.nextInt(130);
+            }
+            monster=new Specialist(gp,role,x,y);
+        } else monster = createMonster(chosen, point.getX(), point.getY());
         double hpScale = currentWave.getHpScale();
         if (hpScale > 1.0) {
             monster.maxHp = (int) Math.round(monster.maxHp * hpScale);
@@ -174,6 +204,11 @@ public class WaveManager {
     private void addMonster(Monster monster) {
         monster.setDialogue(dialogue.nextLine());
         monsters.add(monster);
+        if (monster instanceof BulletHellBoss || monster instanceof IceBearBoss) {
+            var medic=new Specialist(gp,Specialist.Role.MEDIC,monster.x+32,monster.y+36);
+            medic.setDialogue(dialogue.nextLine());
+            monsters.add(medic);
+        }
     }
 
     private void nextWave() {
@@ -197,6 +232,15 @@ public class WaveManager {
 
     public int getWaveNumber() {
         return currentWave.getWaveNumber();
+    }
+
+    public boolean spendAtArmory(int price, boolean buyingMelee) {
+        if (!buyingMelee && !gp.player.equipment.ownsMelee() && score-price<item.Weapon.SABRE.price) {
+            for (Monster monster : monsters) {
+                if (monster.alive && monster instanceof Specialist specialist && specialist.shieldsShots()) return false;
+            }
+        }
+        return spendScore(price);
     }
 
     public boolean spendScore(int cost) {

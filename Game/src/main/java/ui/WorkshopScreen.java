@@ -322,14 +322,6 @@ public final class WorkshopScreen {
         int x = PANEL_X + 310;
         drawLabel(g2, recipe.getResult().getDisplayName(), x, PANEL_Y + 190, 18, new Color(0x30, 0x30, 0x30));
         drawLabel(g2, recipe.getResult().getDescription(), x, PANEL_Y + 214, 14, new Color(0x40, 0x40, 0x40));
-        int baseline = PANEL_Y + 237;
-        for (var entry : recipe.getIngredients().entrySet()) {
-            int have = gp.player.inventory.count(entry.getKey());
-            Color color = have < entry.getValue() ? MISSING_COLOR : new Color(0x40, 0x40, 0x40);
-            drawLabel(g2, entry.getKey().getDisplayName() + ": " + Math.min(have, entry.getValue()) + "/" + entry.getValue(),
-                    x, baseline, 13, color);
-            baseline += 16;
-        }
         if (statusFrames > 0) drawLabel(g2, statusMessage, x, PANEL_Y + 263, 13, statusColor);
     }
 

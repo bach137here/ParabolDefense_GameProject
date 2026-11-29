@@ -39,7 +39,18 @@ public class HUD {
         if (!gp.items.isInventoryOpen() && !gp.crafting.isOpen() && !gp.isPlacingDefense() && !gp.stations.isOpen()) {
             int x = key(g, 12, "Tab", "Túi đồ");
             x = key(g, x, "WASD", "Di chuyển");
-            key(g, x, "Space", "Bắn");
+            key(g, x, "Space", "Đánh");
+            for (int i = 0; i < 3; i++) {
+                int sx = gp.screenWidth / 2 - 79 + 54 * i, sy = gp.screenHeight - 56;
+                g.setColor(i == gp.player.equipment.activeSlot() ? new Color(255, 209, 109) : new Color(126, 139, 143));
+                g.fillRect(sx, sy, 49, 49);
+                g.setColor(new Color(30, 38, 46));
+                g.fillRect(sx + 2, sy + 2, 45, 45);
+                var weapon = gp.player.equipment.slot(i);
+                if (weapon != null) g.drawImage(gp.assets.getImage(weapon.icon), sx+9, sy+7, 34, 34, null);
+                g.setColor(Color.WHITE);
+                g.drawString(String.valueOf(i+1), sx+4, sy+14);
+            }
         }
     }
 

@@ -29,7 +29,7 @@ public class Player extends Entity {
         "left",
         "up_left"
     );
-    private static final int SHOOT_COOLDOWN = 1;
+    private int swingFrames;
     private Map<String, BufferedImage[]> walkFrames = Map.of();
 
     public double facingX, facingY;
@@ -58,7 +58,8 @@ public class Player extends Entity {
 
         facingX = 1;
         facingY = 0;
-        shootCooldown = SHOOT_COOLDOWN;
+        shootCooldown = 0;
+        swingFrames = 0;
 
         // TODO (Shop M6): Bỏ hoặc điều chỉnh đồ khởi đầu sau khi hoàn thiện ShopScreen
         inventory.add(ItemType.SANDBAG, 2);
@@ -134,6 +135,8 @@ public class Player extends Entity {
 
     @Override
     public void update() {
+        if (swingFrames > 0) swingFrames--;
+        if (keyH.slotPressed >= 0 && !gp.crafting.isOpen() && !gp.items.isInventoryOpen()) equipment.select(keyH.slotPressed);
         if (keyH.debugDamagePressed) takeDamage(1);
         super.update();
         tryShoot();
@@ -143,8 +146,22 @@ public class Player extends Entity {
         if (shootCooldown > 0) {
             shootCooldown -= 1;
         }
-        if (gp.crafting.isOpen()) return;
+        if (gp.crafting.isOpen() || gp.items.isInventoryOpen()) return;
         if (keyH.shootPressed && shootCooldown == 0) {
+            var weapon = equipment.weapon();
+            shootCooldown = weapon.cooldown;
+            if (weapon.melee()) {
+                swingFrames = 10;
+                if (!gp.isInCourtyard()) return;
+                for (var monster : gp.waveManager.getMonsters()) {
+                    double vx = monster.getCenterX() - getCenterX(), vy = monster.getCenterY() - getCenterY();
+                    double distance = Math.hypot(vx, vy);
+                    if (monster instanceof entity.monster.Specialist specialist && specialist.airborne()) continue;
+                    if (monster.alive && distance <= weapon.reach && vx * facingX + vy * facingY >= distance * .15)
+                        monster.takeDamage(equipment.damage());
+                }
+                return;
+            }
             Projectile projectile = new Projectile(
                     gp,
                     x,
@@ -155,10 +172,10 @@ public class Player extends Entity {
                     equipment.projectileSprite(),
                     true,
                     equipment.projectileSpeed(),
-                    attackPower + equipment.damageBonus()
+                    equipment.damage()
             );
             gp.projectiles.addLast(projectile);
-            shootCooldown = equipment.shootInterval(SHOOT_COOLDOWN);
+
         }
     }
 
@@ -182,6 +199,14 @@ public class Player extends Entity {
             DRAW_SIZE,
             null
         );
+        if (swingFrames > 0 && equipment.weapon().melee()) {
+            int r = equipment.weapon().reach;
+            int angle = (int) Math.toDegrees(Math.atan2(-facingY, facingX));
+            playerG.setColor(new java.awt.Color(255, 224, 134, 95));
+            playerG.fillArc((int)getCenterX()-r, (int)getCenterY()-r, 2*r, 2*r, angle-80, 160);
+            playerG.drawImage(gp.assets.getImage(equipment.weapon().icon),
+                    (int)(getCenterX()+facingX*32)-14, (int)(getCenterY()+facingY*32)-14, 28, 28, null);
+        }
         playerG.dispose();
         int barX = drawX + (DRAW_SIZE - 40) / 2;
         int barY = Math.max(1, drawY - 6);

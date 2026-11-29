@@ -1,6 +1,8 @@
 package game;
 
 import item.EquipmentType;
+import item.Weapon;
+import item.ItemType;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -10,9 +12,7 @@ import java.awt.Rectangle;
 public final class BaseStations {
     private static final Rectangle HEAL = new Rectangle(740, 305, 64, 64);
     private static final Rectangle BENCH = new Rectangle(484, 170, 102, 46);
-    private static final EquipmentType[] OFFERS = {
-            EquipmentType.ELECTRIC_GUN, EquipmentType.MACHINE_GUN, EquipmentType.WEAPON_TUNING
-    };
+    private static final Weapon[] OFFERS = Weapon.values();
     private final GamePanel gp;
     private boolean open;
     private int selected;
@@ -65,9 +65,13 @@ public final class BaseStations {
             keys.pausePressed = false;
             return;
         }
-        if (keys.navUpPressed || keys.navDownPressed) {
-            selected = Math.floorMod(selected + (keys.navUpPressed ? -1 : 1), OFFERS.length);
+        if (keys.navLeftPressed || keys.navRightPressed || keys.navUpPressed || keys.navDownPressed) {
+            selected = Math.floorMod(selected + (keys.navUpPressed || keys.navLeftPressed ? -1 : 1), OFFERS.length);
             feedback = "";
+        }
+        if (keys.slotPressed >= 0 && gp.player.equipment.level(OFFERS[selected]) > 0) {
+            gp.player.equipment.assign(OFFERS[selected], keys.slotPressed);
+            feedback = "Đã gán ô " + (keys.slotPressed + 1);
         }
         if (keys.interactPressed) {
             keys.interactPressed = false;
@@ -75,31 +79,21 @@ public final class BaseStations {
         }
     }
 
-    private int price(EquipmentType type) {
-        return switch (type) {
-            case ELECTRIC_GUN -> 120;
-            case MACHINE_GUN -> 240;
-            case WEAPON_TUNING -> 80 * (1 + gp.player.equipment.count(type));
-            default -> throw new IllegalArgumentException();
-        };
-    }
-
     private void transact() {
-        var type = OFFERS[selected];
+        Weapon weapon = OFFERS[selected];
         var gear = gp.player.equipment;
-        boolean weapon = type != EquipmentType.WEAPON_TUNING;
-        if (gear.isMaxed(type)) {
-            if (weapon) gear.equip(type);
-            feedback = weapon ? "Đã trang bị: " + type.getDisplayName() : "Đã đạt cấp tối đa";
-            return;
+        if (gear.level(weapon) == 0) {
+            if (!gp.waveManager.spendAtArmory(weapon.price, weapon.melee())) {
+                feedback = gp.waveManager.getScore()<weapon.price ? "Thiếu điểm" : "Giữ điểm mua kiếm để phá khiên";
+                return;
+            }
+            gear.acquire(weapon);
+            feedback = "Đã mua · Ô " + (gear.activeSlot() + 1);
+        } else if (gear.level(weapon) == 4) {
+            feedback = "Đã đạt cấp tối đa";
+        } else {
+            feedback = gear.upgrade(weapon, gp) ? "Đã nâng cấp" : "Thiếu điểm hoặc vật liệu";
         }
-        if (!gp.waveManager.spendScore(price(type))) {
-            feedback = "Chưa đủ điểm";
-            return;
-        }
-        gear.add(type);
-        if (weapon) gear.equip(type);
-        feedback = weapon ? "Đã mua và trang bị" : "Đã nâng sát thương";
     }
 
     void drawFloor(Graphics2D g) {
@@ -132,34 +126,51 @@ public final class BaseStations {
 
     void drawShop(Graphics2D g) {
         if (!isOpen()) return;
-        int x = (gp.screenWidth - 480) / 2, y = (gp.screenHeight - 306) / 2;
-        g.setColor(new Color(0, 0, 0, 155));
+        int x = (gp.screenWidth - 600) / 2, y = (gp.screenHeight - 246) / 2;
+        g.setColor(new Color(9, 15, 22, 170));
         g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
-        g.setColor(new Color(48, 43, 40));
-        g.fillRect(x - 4, y - 4, 488, 314);
-        g.setColor(new Color(219, 210, 190));
-        g.fillRect(x, y, 480, 306);
-        g.setColor(new Color(45, 43, 38));
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 23));
-        g.drawString("Bàn vũ khí", x + 18, y + 34);
+        g.setColor(new Color(32, 44, 53));
+        g.fillRect(x, y, 600, 246);
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 22));
+        g.setColor(Color.WHITE);
+        g.drawString("Kho vũ khí", x+20, y+31);
         g.setFont(g.getFont().deriveFont(15f));
-        g.drawString("Điểm: " + gp.waveManager.getScore(), x + 337, y + 32);
-        for (int i = 0; i < OFFERS.length; i++) {
-            var type = OFFERS[i];
-            int row = y + 47 + i * 57;
-            g.setColor(i == selected ? new Color(63, 91, 84) : new Color(76, 71, 65));
-            g.fillRect(x + 14, row, 452, 52);
-            g.drawImage(gp.assets.getImage(type.iconName()), x + 20, row + 6, 40, 40, null);
+        g.drawImage(gp.assets.getImage("items/coin"), x+470, y+9, 23, 23, null);
+        g.drawString(String.valueOf(gp.waveManager.getScore()), x+500, y+28);
+        var gear = gp.player.equipment;
+        for (int i=0; i<OFFERS.length; i++) {
+            Weapon w = OFFERS[i];
+            int cx=x+17+i*114, cy=y+48;
+            g.setColor(i==selected ? new Color(248,198,101) : new Color(90,107,113));
+            g.fillRect(cx,cy,108,98);
+            g.setColor(new Color(49,64,74));
+            g.fillRect(cx+2,cy+2,104,94);
+            g.drawImage(gp.assets.getImage(w.icon),cx+30,cy+4,49,49,null);
             g.setColor(Color.WHITE);
-            g.drawString(type.getDisplayName(), x + 70, row + 21);
-            g.setColor(new Color(230, 224, 201));
-            g.drawString(type.getDescription(), x + 70, row + 42);
-            String cost = gp.player.equipment.isMaxed(type)
-                    ? (type == EquipmentType.WEAPON_TUNING ? "Tối đa" : "Trang bị") : price(type) + " điểm";
-            g.drawString(cost, x + 376, row + 22);
+            g.drawString(w.label,cx+(108-g.getFontMetrics().stringWidth(w.label))/2,cy+72);
+            for (int n=0;n<4;n++) {
+                g.setColor(n<gear.level(w) ? new Color(246,199,102) : new Color(98,110,117));
+                g.fillRect(cx+19+n*18,cy+81,15,4);
+            }
         }
-        g.setColor(new Color(39, 57, 50));
-        g.drawString(feedback, x + 18, y + 244);
-        g.drawString("↑ ↓  Chọn      E  Mua / trang bị      Esc  Đóng", x + 18, y + 281);
+        var w=OFFERS[selected];
+        int lv=gear.level(w);
+        g.setColor(Color.WHITE);
+        g.drawString(lv==0 ? "E  Mua" : lv==4 ? "Cấp tối đa" : "E  Nâng cấp",x+19,y+178);
+        if (lv<4) {
+            cost(g, "items/coin", lv==0?w.price:gear.upgradePrice(w), gp.waveManager.getScore(), x+144,y+159);
+            if (lv>0) cost(g, ItemType.CIRCUIT.iconName(), gear.chipsRequired(w), gp.player.inventory.count(ItemType.CIRCUIT),x+239,y+159);
+            if (lv>1) cost(g, ItemType.CORE.iconName(), gear.coresRequired(w), gp.player.inventory.count(ItemType.CORE),x+323,y+159);
+        }
+        g.setColor(new Color(252,210,132));
+        g.drawString(feedback,x+18,y+205);
+        g.setColor(new Color(202,216,221));
+        g.drawString("← →  Chọn        1 / 2 / 3  Gán vũ khí vào ô        Esc  Đóng",x+18,y+232);
+    }
+
+    private void cost(Graphics2D g,String icon,int needed,int have,int x,int y) {
+        g.drawImage(gp.assets.getImage(icon),x,y,24,24,null);
+        g.setColor(have>=needed ? Color.WHITE : new Color(255,155,134));
+        g.drawString(String.valueOf(needed),x+29,y+19);
     }
 }

@@ -1,0 +1,117 @@
+package game;
+
+import entity.Projectile;
+import entity.defense.Sandbag;
+import entity.monster.*;
+import item.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import javax.imageio.ImageIO;
+import java.util.EnumSet;
+
+/** Run with assertions enabled. Exercises keyboard actions through the game loop. */
+public class CombatCheck {
+    static GamePanel game() {
+        var gp = new GamePanel();
+        gp.player.setDefaultValue();
+        gp.player.x=500; gp.player.y=250;
+        return gp;
+    }
+
+    static void press(GamePanel gp, int key) {
+        var event = new java.awt.event.KeyEvent(gp, java.awt.event.KeyEvent.KEY_PRESSED, 0, 0, key,
+                java.awt.event.KeyEvent.CHAR_UNDEFINED);
+        gp.keyH.keyPressed(event); gp.update(); gp.keyH.keyReleased(event);
+    }
+
+    static void capture(GamePanel gp, File out) throws Exception {
+        gp.setSize(gp.screenWidth,gp.screenHeight);
+        var frame=new BufferedImage(gp.screenWidth,gp.screenHeight,BufferedImage.TYPE_INT_RGB);
+        var g=frame.createGraphics(); gp.paintComponent(g); g.dispose();
+        ImageIO.write(frame,"png",out);
+    }
+
+    static void armory(File dir) throws Exception {
+        var gp=game();
+        var gear=gp.player.equipment;
+        assert gear.slot(0)==Weapon.PISTOL && gear.slot(1)==null && gear.slot(2)==null;
+        for (int i=0;i<100;i++) {
+            var ghost=new DeadlineGhost(gp,800,300);
+            gp.waveManager.spawnMinion(ghost);ghost.takeDamage(ghost.maxHp);
+        }
+        gp.update(); gp.gameState=GameState.WORKSHOP;
+        gp.player.x=505;gp.player.y=213;
+        press(gp,69);assert gp.stations.isOpen();
+        press(gp,39);press(gp,69);assert gear.weapon()==Weapon.SABRE && gear.slot(1)==Weapon.SABRE;
+        int points=gp.waveManager.getScore();
+        press(gp,69);assert gear.level(Weapon.SABRE)==1 && gp.waveManager.getScore()==points;
+        gp.player.inventory.clear();gp.player.inventory.add(ItemType.CIRCUIT,10);
+        press(gp,69);assert gear.level(Weapon.SABRE)==2 && gp.waveManager.getScore()==points-650;
+        press(gp,69);assert gear.level(Weapon.SABRE)==2 && gp.player.inventory.count(ItemType.CIRCUIT)==8;
+        gp.player.inventory.add(ItemType.CORE,1);press(gp,69);
+        assert gear.level(Weapon.SABRE)==3 && gear.level(Weapon.PISTOL)==1;
+        capture(gp,new File(dir,"armory.png"));
+        press(gp,51);assert gear.slot(2)==Weapon.SABRE && gear.slot(1)==null;
+        press(gp,27);press(gp,49);assert gear.weapon()==Weapon.PISTOL;
+        gp.gameState=GameState.PLAYING;capture(gp,new File(dir,"hotbar.png"));
+    }
+
+    static void shieldAndMelee() {
+        var gp=game();var shield=new Specialist(gp,Specialist.Role.SHIELD,560,250);
+        gp.waveManager.spawnMinion(shield);
+        var bullet=new Projectile(gp,530,250,1,0);
+        int hp=gp.player.hp;
+        for(int i=0;i<40 && bullet.alive;i++) bullet.update();
+        assert gp.player.hp<hp && shield.hp==shield.maxHp;
+        gp.player.equipment.acquire(Weapon.SABRE);gp.player.facingX=1;gp.player.facingY=0;
+        gp.keyH.shootPressed=true;gp.player.update();
+        assert shield.hp==shield.maxHp-Weapon.SABRE.damage && gp.projectiles.isEmpty();
+        gp.keyH.shootPressed=false;hp=gp.player.hp;
+        for(int i=0;i<180;i++) shield.update();
+        assert gp.player.hp==hp;
+    }
+
+    static void specialAttacks() {
+        for(var role:new Specialist.Role[]{Specialist.Role.ROCKET,Specialist.Role.CORN,Specialist.Role.MINER}) {
+            var gp=game();var m=new Specialist(gp,role,580,250);
+            if (role==Specialist.Role.MINER) gp.player.x=850;
+            for(int i=0;i<70;i++) m.update();
+            if(role==Specialist.Role.MINER) {gp.player.x=m.x;gp.player.y=m.y;}
+            int hp=gp.player.hp;
+            for(int i=0;i<90;i++) gp.waveManager.update();
+            assert gp.player.hp<hp : role;
+        }
+        var gp=game();
+        var pilot=new Specialist(gp,Specialist.Role.PILOT,gp.player.x,gp.player.y);
+        int hp=gp.player.hp;
+        for(int i=0;i<71;i++) pilot.update();
+        assert pilot.airborne() && gp.player.hp==hp;
+        pilot.update();assert !pilot.airborne() && gp.player.hp<hp;
+        var bag=new Sandbag(gp,650,260);gp.defenses.add(bag);
+        var sapper=new Specialist(gp,Specialist.Role.SAPPER,610,260);
+        for(int i=0;i<120;i++) sapper.update();
+        assert bag.hp<bag.maxHp;
+        var boss=new IceBearBoss(gp,720,290);gp.waveManager.spawnMinion(boss);
+        boss.hp-=20;int old=boss.hp;
+        var medic=new Specialist(gp,Specialist.Role.MEDIC,755,290);
+        for(int i=0;i<110;i++) medic.update();
+        assert boss.hp>old && boss.hp<=boss.maxHp;
+    }
+
+    static void waves() {
+        var gp=game();var seen=EnumSet.noneOf(Specialist.Role.class);
+        for(int tick=0;tick<90000 && !gp.waveManager.isCompleted();tick++) {
+            gp.waveManager.update();
+            for(var m:gp.waveManager.getMonsters()) {
+                if(m instanceof Specialist s) seen.add(s.role());
+                m.takeDamage(m.maxHp);
+            }
+        }
+        assert gp.waveManager.isCompleted() && seen.size()==Specialist.Role.values().length : seen;
+    }
+    public static void main(String[] args) throws Exception {
+        File dir=new File(args.length==0?"target":args[0]);dir.mkdirs();
+        armory(dir);shieldAndMelee();specialAttacks();waves();
+        System.out.println("PASS: three slots, per-weapon upgrades, combat roles and ten waves");
+    }
+}

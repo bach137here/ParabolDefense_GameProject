@@ -10,6 +10,7 @@ import java.awt.RenderingHints;
 public final class CalculusBookBoss extends BulletHellBoss {
     public CalculusBookBoss(GamePanel gp, int x, int y) {
         super(gp, x, y);
+        maxHp = hp = 230;
         drawSize = 160;
         solidArea = new Rectangle(23, 6, 115, 148);
     }

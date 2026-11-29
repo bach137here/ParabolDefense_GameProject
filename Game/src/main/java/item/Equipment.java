@@ -6,27 +6,53 @@ import java.util.Map;
 
 /** Trang bị đã chế tạo và các chỉ số suy ra từ số lượng đang sở hữu. */
 public final class Equipment {
-    // Các chỉ số khởi điểm của M5; chỉnh ở M7 khi cân bằng game.
-    private static final int DEFAULT_PROJECTILE_SPEED = 8;
-    private static final int NOTEBOOK_DAMAGE = 1;
-    private static final int ELECTRIC_GUN_DAMAGE = 3;
-    private static final int ELECTRIC_BULLET_SPEED = 10;
-    private static final int BACKPACK_MAX_HP = 4;
-    private static final int GATE_UPGRADE_MAX_HP = 50;
-
-    private EquipmentType selectedWeapon;
-
-    public synchronized void equip(EquipmentType type) {
-        if ((type != EquipmentType.MACHINE_GUN && type != EquipmentType.ELECTRIC_GUN) || count(type) == 0)
-            throw new IllegalArgumentException("Vũ khí chưa sở hữu");
-        selectedWeapon = type;
-    }
-
-    private boolean usingMachineGun() {
-        return selectedWeapon != EquipmentType.ELECTRIC_GUN && count(EquipmentType.MACHINE_GUN) > 0;
-    }
-
     private final EnumMap<EquipmentType, Integer> owned = new EnumMap<>(EquipmentType.class);
+    private final EnumMap<Weapon, Integer> levels = new EnumMap<>(Weapon.class);
+    private final Weapon[] slots = new Weapon[3];
+    private int active;
+
+    public Equipment() { clear(); }
+    public int level(Weapon w) { return levels.getOrDefault(w, 0); }
+    public Weapon slot(int index) { return slots[index]; }
+    public int activeSlot() { return active; }
+    public Weapon weapon() { return slots[active]; }
+    public void select(int index) { if (slots[index] != null) active = index; }
+
+    public void assign(Weapon w, int index) {
+        if (level(w) == 0) return;
+        for (int i = 0; i < slots.length; i++) {
+            if (slots[i] == w) { slots[i] = slots[index]; break; }
+        }
+        slots[index] = w;
+        active = index;
+    }
+
+    public void acquire(Weapon w) {
+        if (level(w) > 0) return;
+        levels.put(w, 1);
+        int index = active;
+        for (int i = 0; i < slots.length; i++) if (slots[i] == null) { index = i; break; }
+        assign(w, index);
+    }
+
+    public boolean ownsMelee() { return level(Weapon.SABRE)>0 || level(Weapon.HAMMER)>0; }
+
+    public int upgradePrice(Weapon w) { return level(w) * 650; }
+    public int chipsRequired(Weapon w) { return level(w) * 2; }
+    public int coresRequired(Weapon w) { return Math.max(0, level(w) - 1); }
+
+    public boolean upgrade(Weapon w, game.GamePanel gp) {
+        int level = level(w);
+        if (level == 0 || level >= 4) return false;
+        Inventory bag = gp.player.inventory;
+        int chips = chipsRequired(w), cores = coresRequired(w);
+        if (!bag.has(ItemType.CIRCUIT, chips) || !bag.has(ItemType.CORE, cores)
+                || !gp.waveManager.spendAtArmory(upgradePrice(w), false)) return false;
+        bag.remove(ItemType.CIRCUIT, chips);
+        if (cores > 0) bag.remove(ItemType.CORE, cores);
+        levels.put(w, level + 1);
+        return true;
+    }
 
     /** Trả về số lượng đang sở hữu. */
     public synchronized int count(EquipmentType type) {
@@ -47,51 +73,27 @@ public final class Equipment {
     }
 
     /** Xóa toàn bộ trang bị trong phiên chơi hiện tại. */
-    public synchronized void clear() { owned.clear(); selectedWeapon = null; }
+    public synchronized void clear() {
+        owned.clear();
+        levels.clear();
+        java.util.Arrays.fill(slots, null);
+        active = 0;
+        acquire(Weapon.PISTOL);
+    }
 
     /** Trả về bản sao bất biến số lượng trang bị. */
     public synchronized Map<EquipmentType, Integer> asMap() {
         return Collections.unmodifiableMap(new EnumMap<>(owned));
     }
 
-    /** Trả về tiền tố sprite đạn theo vũ khí mạnh nhất đang có. */
-    public synchronized String projectileSprite() {
-        if (usingMachineGun()) return "projectile/player_bullet_";
-        if (count(EquipmentType.ELECTRIC_GUN) > 0) return "projectile/electric_bullet_";
-        if (count(EquipmentType.MAGIC_NOTEBOOK) > 0) return "projectile/paper_shot_";
-        return "projectile/player_bullet_";
+    public String projectileSprite() {
+        return weapon() == Weapon.ELECTRIC ? "projectile/electric_bullet_" : "projectile/player_bullet_";
     }
-
-    /** Trả về tốc độ đạn theo vũ khí đang dùng. */
-    public synchronized int projectileSpeed() {
-        return (count(EquipmentType.ELECTRIC_GUN) > 0 || count(EquipmentType.MACHINE_GUN) > 0
-                ? ELECTRIC_BULLET_SPEED : DEFAULT_PROJECTILE_SPEED) + 2 * count(EquipmentType.FAST_AMMO);
-    }
-
-    /** Trả về sát thương cộng thêm của vũ khí mạnh nhất. */
-    public synchronized int damageBonus() {
-        int bonus = count(EquipmentType.WEAPON_TUNING);
-        if (usingMachineGun()) return bonus + 4 + count(EquipmentType.AUTO_CARD);
-        if (count(EquipmentType.ELECTRIC_GUN) > 0) return bonus + ELECTRIC_GUN_DAMAGE;
-        if (count(EquipmentType.MAGIC_NOTEBOOK) > 0) return bonus + NOTEBOOK_DAMAGE;
-        return bonus;
-    }
-
-    /** Trả về khoảng cách bắn sau khi tính Nước tăng lực, tối thiểu một frame. */
-    public synchronized int shootInterval(int baseInterval) {
-        if (baseInterval < 1) throw new IllegalArgumentException("Khoảng bắn cơ sở phải từ 1 trở lên");
-        int interval = usingMachineGun() ? baseInterval / 2 : baseInterval;
-        return Math.max(1, interval - count(EquipmentType.ENERGY_DRINK));
-    }
-
-    /** Trả về mức tăng HP cho loại trang bị tương ứng mỗi lần chế. */
-    public static int hpIncreasePerCraft(EquipmentType type) {
-        requireType(type);
-        return switch (type.getKind()) {
-            case MAX_HP -> BACKPACK_MAX_HP;
-            case GATE_HP -> GATE_UPGRADE_MAX_HP;
-            default -> 0;
-        };
+    public int projectileSpeed() { return weapon() == Weapon.ELECTRIC ? 12 : 9; }
+    public int damage() {
+        Weapon w = weapon();
+        return w.damage + (level(w) - 1) * (w == Weapon.MACHINE ? 1 : 2)
+                + (w == Weapon.MACHINE ? count(EquipmentType.AUTO_CARD) : 0);
     }
 
     private static void requireType(EquipmentType type) {

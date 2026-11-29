@@ -17,6 +17,7 @@ public class KeyHandler implements KeyListener {
     private boolean tabDown;
     private boolean discardHeld;
     public boolean discardPressed;
+    public int slotPressed = -1;
     public boolean restartPressed;
     private boolean enterHeld;
     public boolean interactPressed;      // E hoặc ENTER: đặt công trình / tương tác
@@ -36,6 +37,7 @@ public class KeyHandler implements KeyListener {
     @Override
     public void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
+        if (code >= KeyEvent.VK_1 && code <= KeyEvent.VK_3) slotPressed = code - KeyEvent.VK_1;
         if (code == KeyEvent.VK_Q && !discardHeld) { discardPressed = true; discardHeld = true; }
         if (code == KeyEvent.VK_W) upPressed = true;
         if (code == KeyEvent.VK_A) leftPressed = true;
@@ -89,6 +91,7 @@ public class KeyHandler implements KeyListener {
         pausePressed = false;
         inventoryPressed = false;
         discardPressed = false;
+        slotPressed = -1;
         navLeftPressed = false;
         navRightPressed = false;
         navUpPressed = false;

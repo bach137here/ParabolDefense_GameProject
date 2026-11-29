@@ -8,21 +8,12 @@ import java.util.Map;
 public final class RecipeBook {
     private RecipeBook() { }
 
-    /** Trả về năm công thức theo thứ tự hiển thị trong Xưởng. */
+    /** Trả về các công thức theo thứ tự hiển thị trong Xưởng. */
     public static List<Recipe> defaults() {
         return List.of(
-                new Recipe(EquipmentType.MAGIC_NOTEBOOK,
-                        ingredients(ItemType.PAPER, 5, ItemType.RED_PEN, 1)),
-                new Recipe(EquipmentType.REINFORCED_BACKPACK,
-                        ingredients(ItemType.PAPER, 8, ItemType.CONCRETE, 3)),
-                new Recipe(EquipmentType.ENERGY_DRINK,
-                        ingredients(ItemType.ENERGY_CAN, 2)),
                 new Recipe(EquipmentType.GATE_UPGRADE,
                         ingredients(ItemType.CONCRETE, 10)),
-                new Recipe(EquipmentType.ELECTRIC_GUN,
-                        ingredients(ItemType.CIRCUIT, 3, ItemType.RED_PEN, 5)),
                 new Recipe(EquipmentType.AUTO_CARD, ingredients(ItemType.CIRCUIT, 2, ItemType.PAPER, 3)),
-                new Recipe(EquipmentType.FAST_AMMO, ingredients(ItemType.CONCRETE, 2, ItemType.RED_PEN, 1)),
                 new Recipe(EquipmentType.MEDICAL_KIT, ingredients(ItemType.PAPER, 3, ItemType.ENERGY_CAN, 1)));
     }
 

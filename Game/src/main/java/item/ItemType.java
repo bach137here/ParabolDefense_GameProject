@@ -8,6 +8,7 @@ import game.GamePanel;
 
 /** Các loại vật phẩm có thể rơi và được cất trong túi đồ. */
 public enum ItemType {
+    CORE("Lõi boss", "boss_core"),
     PAPER("Giấy nháp"),
     RED_PEN("Bút đỏ"),
     ENERGY_CAN("Lon nước tăng lực"),

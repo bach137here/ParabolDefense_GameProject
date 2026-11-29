@@ -39,18 +39,9 @@ public final class CraftingManager {
         }
         EquipmentType result = recipe.getResult();
         gp.player.equipment.add(result);
-        switch (result.getKind()) {
-            case MAX_HP -> {
-                int increase = Equipment.hpIncreasePerCraft(result);
-                gp.player.maxHp += increase;
-                gp.player.hp = Math.min(gp.player.maxHp, gp.player.hp + increase);
-            }
-            case GATE_HP -> {
-                int increase = Equipment.hpIncreasePerCraft(result);
-                gp.gate.maxHp += increase;
-                gp.gate.hp = Math.min(gp.gate.maxHp, gp.gate.hp + increase);
-            }
-            case WEAPON, FIRE_RATE -> { }
+        if (result == EquipmentType.GATE_UPGRADE) {
+            gp.gate.maxHp += 50;
+            gp.gate.hp = Math.min(gp.gate.maxHp, gp.gate.hp + 50);
         }
         return Result.OK;
     }

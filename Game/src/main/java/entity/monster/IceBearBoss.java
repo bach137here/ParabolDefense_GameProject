@@ -33,7 +33,7 @@ public final class IceBearBoss extends Monster {
 
     public IceBearBoss(GamePanel gp, int x, int y) {
         super(gp, x, y);
-        maxHp = hp = 90;
+        maxHp = hp = 155;
         speed = 1;
         attackPower = 3;
         spriteName = "ice_bear";
