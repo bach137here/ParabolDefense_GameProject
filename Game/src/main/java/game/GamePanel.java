@@ -651,9 +651,10 @@ public class GamePanel extends JPanel implements Runnable {
         activeMap().draw(g2);
 
         boolean inWorkshop = !isInCourtyard();
+        items.drawDrops(g2);
         if (!inWorkshop) {
             // Vẽ vật phẩm rơi trên mặt đất trước
-            items.drawDrops(g2);
+
 
             // Vẽ vòng tầm bắn nếu đang preview hoặc đứng cạnh tháp
             drawPlacementPreview(g2);

@@ -19,7 +19,6 @@ public class InventoryScreen {
 
     private final GamePanel gp;
     private boolean open;
-    private int action; // The first action is always the default for the selected stack.
     private int selectedIndex = 0;
 
     /** Tạo màn hình túi đồ cho game panel. */
@@ -30,7 +29,6 @@ public class InventoryScreen {
     /** Đảo trạng thái mở/đóng túi đồ. */
     public void toggle() {
         open = !open;
-        action = 0;
     }
 
     /** Đóng túi đồ. */
@@ -49,17 +47,12 @@ public class InventoryScreen {
         var items = gp.player.inventory.orderedTypes();
         if (gp.keyH.navLeftPressed || gp.keyH.navRightPressed) {
             selectedIndex = Math.floorMod(selectedIndex + (gp.keyH.navLeftPressed ? -1 : 1), GRID_COLUMNS);
-            action = 0;
         }
         ItemType type = selectedIndex < items.size() ? items.get(selectedIndex) : null;
         boolean place = type != null && type.isDefense() && gp.isInCourtyard();
-        if (gp.keyH.navUpPressed || gp.keyH.navDownPressed) action = 1 - action;
-        if (!gp.keyH.interactPressed || type == null) return;
-        gp.keyH.interactPressed = false;
-        if (action == 1) {
-            gp.player.inventory.remove(type, 1);
-            action = 0;
-        } else if (place) placeSelectedDefense();
+        if (type == null) return;
+        if (gp.keyH.dropPressed) gp.items.dropOne(type);
+        else if (gp.keyH.interactPressed && place) placeSelectedDefense();
     }
 
     /** Chuyển sang chế độ preview đặt công trình nếu ô đang chọn là công trình phòng thủ. */
@@ -117,10 +110,10 @@ public class InventoryScreen {
         g2.setFont(g2.getFont().deriveFont(java.awt.Font.BOLD, 16f));
         g2.drawString(selected == null ? "Ô trống" : selected.getDisplayName(), gx, y + 167);
         g2.setFont(g2.getFont().deriveFont(java.awt.Font.PLAIN, 15f));
-        String hint = selected == null ? "" : action == 1 ? "E  Bỏ 1 món"
+        String hint = selected == null ? ""
                 : selected.isDefense() && gp.isInCourtyard() ? "E  Đặt công trình" : "Nguyên liệu";
         g2.drawString(hint, gx, y + 191);
-        g2.drawString("← → / A D  Chọn ô     W/S  Bỏ đồ     Esc  Đóng", gx, y + 216);
+        g2.drawString("← → / A D  Chọn ô     Q  Thả 1 món     Esc  Đóng", gx, y + 216);
         g2.dispose();
     }
 

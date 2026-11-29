@@ -86,6 +86,25 @@ public class CombatCheck {
         press(gp,65);assert !gp.crafting.isOpen();
     }
 
+    static void droppingItems() {
+        for (var map : new GameState[]{GameState.PLAYING,GameState.WORKSHOP}) {
+            var gp=game(); gp.gameState=map;
+            var type=gp.player.inventory.orderedTypes().getFirst();
+            int count=gp.player.inventory.count(type);
+            press(gp,69); press(gp,81);
+            assert gp.player.inventory.count(type)==count-1;
+            assert gp.items.getDroppedItems().size()==1;
+            for(int i=0;i<1000;i++) gp.items.update();
+            assert gp.items.getDroppedItems().size()==1;
+            press(gp,27);
+            gp.gameState=map==GameState.WORKSHOP?GameState.PLAYING:GameState.WORKSHOP;
+            gp.items.update();
+            assert gp.items.getDroppedItems().size()==1;
+            gp.gameState=map; gp.items.update();
+            assert gp.items.getDroppedItems().isEmpty() && gp.player.inventory.count(type)==count;
+        }
+    }
+
     static void chargedShot() {
         var gp=game();
         gp.keyH.attackTapped=true;
@@ -161,7 +180,7 @@ public class CombatCheck {
     }
     public static void main(String[] args) throws Exception {
         File dir=new File(args.length==0?"target":args[0]);dir.mkdirs();
-        armory(dir);menuControls();chargedShot();shieldAndMelee();specialAttacks();waves();
+        droppingItems();armory(dir);menuControls();chargedShot();shieldAndMelee();specialAttacks();waves();
         System.out.println("PASS: three slots, per-weapon upgrades, combat roles and ten waves");
     }
 }

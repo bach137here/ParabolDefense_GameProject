@@ -13,6 +13,8 @@ public class KeyHandler implements KeyListener {
     public boolean debugDamagePressed;   // H: trừ 1 HP để thử
     public boolean debugTogglePressed;   // F1: bật/tắt debug
     public boolean pausePressed;         // ESC: pause / hủy chế độ đặt công trình
+    private boolean dropHeld;
+    public boolean dropPressed;
     public boolean attackTapped;
     public int slotPressed = -1;
     public boolean restartPressed;
@@ -41,6 +43,7 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_D && !rightPressed) { rightPressed = true; navRightPressed = true; }
         if (code == KeyEvent.VK_LEFT) navLeftPressed = true;
         if (code == KeyEvent.VK_RIGHT) navRightPressed = true;
+        if (code == KeyEvent.VK_Q && !dropHeld) { dropPressed = true; dropHeld = true; }
         if (code == KeyEvent.VK_SPACE && !shootPressed) { shootPressed = true; attackTapped = true; }
         if (code == KeyEvent.VK_H) debugDamagePressed = true;
         if (code == KeyEvent.VK_F1) debugTogglePressed = true;
@@ -67,6 +70,7 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_A) leftPressed = false;
         if (code == KeyEvent.VK_S) downPressed = false;
         if (code == KeyEvent.VK_D) rightPressed = false;
+        if (code == KeyEvent.VK_Q) dropHeld = false;
         if (code == KeyEvent.VK_SPACE) shootPressed = false;
         if (code == KeyEvent.VK_E) interactHeld = false;
         if (code == KeyEvent.VK_ENTER) enterHeld = false;
@@ -78,6 +82,7 @@ public class KeyHandler implements KeyListener {
         pausePressed = false;
         slotPressed = -1;
         attackTapped = false;
+        dropPressed = false;
         navLeftPressed = false;
         navRightPressed = false;
         navUpPressed = false;
