@@ -129,51 +129,6 @@ public final class BaseStations {
 
     void drawShop(Graphics2D g) {
         if (!isOpen()) return;
-        int x = (gp.screenWidth - 600) / 2, y = (gp.screenHeight - 246) / 2;
-        g.setColor(new Color(9, 15, 22, 170));
-        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
-        g.setColor(new Color(32, 44, 53));
-        g.fillRect(x, y, 600, 246);
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 22));
-        g.setColor(Color.WHITE);
-        g.drawString("Kho vũ khí", x+20, y+31);
-        g.setFont(g.getFont().deriveFont(15f));
-        g.drawImage(gp.assets.getImage("items/coin"), x+470, y+9, 23, 23, null);
-        g.drawString(String.valueOf(gp.waveManager.getScore()), x+500, y+28);
-        var gear = gp.player.equipment;
-        for (int i=0; i<OFFERS.size(); i++) {
-            Weapon w = OFFERS.get(i);
-            int cx=x+17+i*114, cy=y+48;
-            g.setColor(i==selected ? new Color(248,198,101) : new Color(90,107,113));
-            g.fillRect(cx,cy,108,98);
-            g.setColor(new Color(49,64,74));
-            g.fillRect(cx+2,cy+2,104,94);
-            g.drawImage(gp.assets.getImage(w.icon),cx+30,cy+4,49,49,null);
-            g.setColor(Color.WHITE);
-            g.drawString(w.label,cx+(108-g.getFontMetrics().stringWidth(w.label))/2,cy+72);
-            for (int n=0;n < Equipment.MAX_WEAPON_LEVEL;n++) {
-                g.setColor(n<gear.level(w) ? new Color(246,199,102) : new Color(98,110,117));
-                g.fillRect(cx+19+n*18,cy+81,15,4);
-            }
-        }
-        var w=OFFERS.get(selected);
-        int lv=gear.level(w);
-        g.setColor(Color.WHITE);
-        g.drawString(lv==0 ? "E  Mua" : lv == Equipment.MAX_WEAPON_LEVEL ? "Cấp tối đa" : "E  Nâng cấp",x+19,y+178);
-        if (lv < Equipment.MAX_WEAPON_LEVEL) {
-            cost(g, "items/coin", lv==0?w.price:gear.upgradePrice(w), gp.waveManager.getScore(), x+144,y+159);
-            if (lv>0) cost(g, ItemType.CIRCUIT.iconName(), gear.chipsRequired(w), gp.player.inventory.count(ItemType.CIRCUIT),x+239,y+159);
-            if (lv>1) cost(g, ItemType.CORE.iconName(), gear.coresRequired(w), gp.player.inventory.count(ItemType.CORE),x+323,y+159);
-        }
-        g.setColor(new Color(252,210,132));
-        g.drawString(feedback,x+18,y+205);
-        g.setColor(new Color(202,216,221));
-        g.drawString("A/D  Chọn       1–3  Gán ô       S  Đóng",x+18,y+232);
-    }
-
-    private void cost(Graphics2D g,String icon,int needed,int have,int x,int y) {
-        g.drawImage(gp.assets.getImage(icon),x,y,24,24,null);
-        g.setColor(have>=needed ? Color.WHITE : new Color(255,155,134));
-        g.drawString(String.valueOf(needed),x+29,y+19);
+        ui.ArmoryScreen.draw(g, gp, OFFERS, selected, feedback);
     }
 }
