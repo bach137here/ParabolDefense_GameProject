@@ -234,6 +234,15 @@ public class WaveManager {
         return currentWave.getWaveNumber();
     }
 
+    public int getNextWaveCountdownSeconds() {
+        if (waveDelay <= 0 || currentWave.getWaveNumber() >= MAX_WAVES || completed) {
+            return 0;
+        }
+
+        int remainingFrames = gp.FPS * WAVE_DELAY_SECONDS - waveDelay;
+        return Math.max(1, (remainingFrames + gp.FPS - 1) / gp.FPS);
+    }
+
     public boolean spendAtArmory(int price, boolean buyingMelee) {
         if (!buyingMelee && !gp.player.equipment.ownsMelee() && score-price<item.weapon.Weapons.SABRE.price) {
             for (Monster monster : monsters) {
