@@ -164,7 +164,7 @@ public class WaveManager {
             int unlocked=Math.min(roles.length,wave-1);
             var role=roles[(spawnedCount/3 + wave - 2) % unlocked];
             // A shield must always have an obtainable melee counter.
-            if (role==Specialist.Role.SHIELD && !gp.player.equipment.ownsMelee() && score<item.Weapon.SABRE.price)
+            if (role==Specialist.Role.SHIELD && !gp.player.equipment.ownsMelee() && score<item.weapon.Weapons.SABRE.price)
                 role=Specialist.Role.SAPPER;
             int x=point.getX(), y=point.getY();
             if (role==Specialist.Role.PILOT) {
@@ -235,7 +235,7 @@ public class WaveManager {
     }
 
     public boolean spendAtArmory(int price, boolean buyingMelee) {
-        if (!buyingMelee && !gp.player.equipment.ownsMelee() && score-price<item.Weapon.SABRE.price) {
+        if (!buyingMelee && !gp.player.equipment.ownsMelee() && score-price<item.weapon.Weapons.SABRE.price) {
             for (Monster monster : monsters) {
                 if (monster.alive && monster instanceof Specialist specialist && specialist.shieldsShots()) return false;
             }

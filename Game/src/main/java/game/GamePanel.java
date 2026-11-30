@@ -183,7 +183,7 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     private void enterWorkshop() {
-        player.cancelSwordCharge();
+        player.cancelAttackCharge();
         cancelDefensePlacement();
         gameState = GameState.WORKSHOP;
         player.x = 867;
@@ -191,7 +191,7 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     private void leaveWorkshop() {
-        player.cancelSwordCharge();
+        player.cancelAttackCharge();
         gameState = GameState.PLAYING;
         Rectangle opening = gate.getInteractZone();
         player.x = opening.x + player.solidArea.width - player.solidArea.x;

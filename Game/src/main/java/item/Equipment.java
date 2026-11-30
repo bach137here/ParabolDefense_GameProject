@@ -1,56 +1,86 @@
 package item;
 
+import game.GamePanel;
+import item.weapon.Weapon;
+import item.weapon.Weapons;
+import java.util.HashMap;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 
 /** Trang bị đã chế tạo và các chỉ số suy ra từ số lượng đang sở hữu. */
 public final class Equipment {
+    public static final int MAX_WEAPON_LEVEL = 4;
+
     private final EnumMap<EquipmentType, Integer> owned = new EnumMap<>(EquipmentType.class);
-    private final EnumMap<Weapon, Integer> levels = new EnumMap<>(Weapon.class);
+    private final Map<Weapon, Integer> levels = new HashMap<>();
     private final Weapon[] slots = new Weapon[3];
     private int active;
 
-    public Equipment() { clear(); }
-    public int level(Weapon w) { return levels.getOrDefault(w, 0); }
+    public Equipment() {
+        clear();
+    }
+
+    public int level(Weapon weapon) {
+        return levels.getOrDefault(weapon, 0);
+    }
+
     public Weapon slot(int index) { return slots[index]; }
     public int activeSlot() { return active; }
     public Weapon weapon() { return slots[active]; }
-    public void select(int index) { if (slots[index] != null) active = index; }
 
-    public void assign(Weapon w, int index) {
-        if (level(w) == 0) return;
+    public void select(int index) {
+        if (slots[index] != null) active = index;
+    }
+
+    public void assign(Weapon weapon, int index) {
+        if (level(weapon) == 0) return;
+
+        // Swap occupied slots so the same weapon never appears twice.
         for (int i = 0; i < slots.length; i++) {
-            if (slots[i] == w) { slots[i] = slots[index]; break; }
+            if (slots[i] == weapon) {
+                slots[i] = slots[index];
+                break;
+            }
         }
-        slots[index] = w;
+        slots[index] = weapon;
         active = index;
     }
 
-    public void acquire(Weapon w) {
-        if (level(w) > 0) return;
-        levels.put(w, 1);
-        int index = active;
-        for (int i = 0; i < slots.length; i++) if (slots[i] == null) { index = i; break; }
-        assign(w, index);
+    public void acquire(Weapon weapon) {
+        if (level(weapon) > 0) return;
+
+        levels.put(weapon, 1);
+        for (int i = 0; i < slots.length; i++) {
+            if (slots[i] == null) {
+                assign(weapon, i);
+                return;
+            }
+        }
+        assign(weapon, active);
     }
 
-    public boolean ownsMelee() { return level(Weapon.SABRE)>0 || level(Weapon.HAMMER)>0; }
+    public boolean ownsMelee() {
+        return levels.keySet().stream().anyMatch(Weapon::melee);
+    }
 
-    public int upgradePrice(Weapon w) { return level(w) * 650; }
-    public int chipsRequired(Weapon w) { return level(w) * 2; }
-    public int coresRequired(Weapon w) { return Math.max(0, level(w) - 1); }
+    public int upgradePrice(Weapon weapon) { return level(weapon) * 650; }
+    public int chipsRequired(Weapon weapon) { return level(weapon) * 2; }
+    public int coresRequired(Weapon weapon) { return Math.max(0, level(weapon) - 1); }
 
-    public boolean upgrade(Weapon w, game.GamePanel gp) {
-        int level = level(w);
-        if (level == 0 || level >= 4) return false;
-        Inventory bag = gp.player.inventory;
-        int chips = chipsRequired(w), cores = coresRequired(w);
-        if (!bag.has(ItemType.CIRCUIT, chips) || !bag.has(ItemType.CORE, cores)
-                || !gp.waveManager.spendAtArmory(upgradePrice(w), false)) return false;
-        bag.remove(ItemType.CIRCUIT, chips);
-        if (cores > 0) bag.remove(ItemType.CORE, cores);
-        levels.put(w, level + 1);
+    public boolean upgrade(Weapon weapon, GamePanel game) {
+        int currentLevel = level(weapon);
+        if (currentLevel == 0 || currentLevel >= MAX_WEAPON_LEVEL) return false;
+
+        Inventory inventory = game.player.inventory;
+        int chips = chipsRequired(weapon);
+        int cores = coresRequired(weapon);
+        if (!inventory.has(ItemType.CIRCUIT, chips) || !inventory.has(ItemType.CORE, cores)) return false;
+        if (!game.waveManager.spendAtArmory(upgradePrice(weapon), false)) return false;
+
+        inventory.remove(ItemType.CIRCUIT, chips);
+        if (cores > 0) inventory.remove(ItemType.CORE, cores);
+        levels.put(weapon, currentLevel + 1);
         return true;
     }
 
@@ -78,7 +108,7 @@ public final class Equipment {
         levels.clear();
         java.util.Arrays.fill(slots, null);
         active = 0;
-        acquire(Weapon.PISTOL);
+        acquire(Weapons.PISTOL);
     }
 
     /** Trả về bản sao bất biến số lượng trang bị. */
@@ -86,14 +116,9 @@ public final class Equipment {
         return Collections.unmodifiableMap(new EnumMap<>(owned));
     }
 
-    public String projectileSprite() {
-        return weapon() == Weapon.ELECTRIC ? "projectile/electric_bullet_" : "projectile/player_bullet_";
-    }
-    public int projectileSpeed() { return weapon() == Weapon.ELECTRIC ? 12 : 9; }
     public int damage() {
-        Weapon w = weapon();
-        return w.damage + (level(w) - 1) * (w == Weapon.MACHINE ? 1 : 2)
-                + (w == Weapon.MACHINE ? count(EquipmentType.AUTO_CARD) : 0);
+        Weapon equipped = weapon();
+        return equipped.damageAtLevel(level(equipped), this);
     }
 
     private static void requireType(EquipmentType type) {

@@ -3,6 +3,9 @@ package entity;
 import game.GamePanel;
 import game.KeyHandler;
 import item.Equipment;
+import item.weapon.Weapon;
+import entity.monster.Monster;
+import entity.monster.Specialist;
 import item.Inventory;
 import item.ItemType;
 import java.awt.AlphaComposite;
@@ -31,7 +34,7 @@ public class Player extends Entity {
     );
     private int swingFrames;
     private int chargeAge, heldTicks, swingReach, recoil;
-    private item.Weapon chargingWeapon;
+    private Weapon chargingWeapon;
     private boolean released;
     private boolean menuInput;
     private Map<String, BufferedImage[]> walkFrames = Map.of();
@@ -64,7 +67,7 @@ public class Player extends Entity {
         facingY = 0;
         shootCooldown = 0;
         swingFrames = 0;
-        cancelSwordCharge();
+        cancelAttackCharge();
 
         // TODO (Shop M6): Bỏ hoặc điều chỉnh đồ khởi đầu sau khi hoàn thiện ShopScreen
         inventory.add(ItemType.SANDBAG, 2);
@@ -148,70 +151,79 @@ public class Player extends Entity {
         if (!inMenu && keyH.slotPressed >= 0 && !gp.crafting.isOpen() && !gp.items.isInventoryOpen()) equipment.select(keyH.slotPressed);
         if (keyH.debugDamagePressed) takeDamage(1);
         super.update();
-        if (inMenu) cancelSwordCharge();
-        else tryShoot();
+        if (inMenu) cancelAttackCharge();
+        else updateAttack();
         menuInput = false;
     }
 
-    public void cancelSwordCharge() {
+    public void cancelAttackCharge() {
         chargingWeapon = null;
         chargeAge = heldTicks = 0;
         released = false;
     }
 
-    private void tryShoot() {
-        if (shootCooldown > 0) {
-            shootCooldown -= 1;
-        }
+    private void updateAttack() {
+        if (shootCooldown > 0) shootCooldown--;
         if (gp.crafting.isOpen() || gp.items.isInventoryOpen()) return;
-        var weapon = equipment.weapon();
-        if (chargingWeapon != null && chargingWeapon != weapon) cancelSwordCharge();
-        if (chargingWeapon == null) {
-            if (shootCooldown > 0 || !(keyH.attackTapped || weapon == item.Weapon.MACHINE && keyH.shootPressed)) return;
-            chargingWeapon = weapon;
-        } else chargeAge++;
-        if (!keyH.shootPressed) released = true;
-        if (!released) heldTicks = Math.min(heldTicks + 1, gp.FPS * 2);
-        boolean fullAuto = weapon == item.Weapon.MACHINE && heldTicks >= gp.FPS * 2;
-        if ((released || fullAuto) && (weapon != item.Weapon.SABRE || chargeAge >= gp.FPS * 2)) {
-            if (shootCooldown > 0) {
-                if (released) cancelSwordCharge();
-                return;
-            }
-            double power = (double) heldTicks / (2 * gp.FPS);
-            int damage = equipment.damage() + (int)Math.round(equipment.damage() * power);
-            if (!fullAuto || released) cancelSwordCharge();
-            shootCooldown = weapon.cooldown;
-            if (weapon.melee()) {
-                swingFrames = 10;
-                swingReach = (int)Math.round(weapon.reach * (1 + .6 * power));
-                if (!gp.isInCourtyard()) return;
-                for (var monster : gp.waveManager.getMonsters()) {
-                    double vx = monster.getCenterX() - getCenterX(), vy = monster.getCenterY() - getCenterY();
-                    double distance = Math.hypot(vx, vy);
-                    if (monster instanceof entity.monster.Specialist specialist && specialist.airborne()) continue;
-                    if (monster.alive && distance <= swingReach && vx * facingX + vy * facingY >= distance * .15)
-                        monster.takeDamage(damage);
-                }
-                return;
-            }
-            Projectile projectile = new Projectile(
-                    gp,
-                    x,
-                    y,
-                    facingX,
-                    facingY,
-                    Projectile.Team.PLAYER_SIDE,
-                    equipment.projectileSprite(),
-                    true,
-                    equipment.projectileSpeed(),
-                    damage
-            );
-            projectile.setCharge(power);
-            recoil = 6;
-            gp.projectiles.addLast(projectile);
 
+        Weapon weapon = equipment.weapon();
+        if (chargingWeapon != null && chargingWeapon != weapon) cancelAttackCharge();
+        if (chargingWeapon == null) {
+            boolean wantsAttack = keyH.attackTapped || (weapon.automatic() && keyH.shootPressed);
+            if (!wantsAttack || shootCooldown > 0) return;
+            chargingWeapon = weapon;
+        } else {
+            chargeAge++;
         }
+
+        if (!keyH.shootPressed) released = true;
+        if (!released) heldTicks = Math.min(heldTicks + 1, fullChargeFrames());
+
+        boolean automaticShot = weapon.automatic() && heldTicks == fullChargeFrames();
+        if (!released && !automaticShot) return;
+        if (chargeAge < weapon.windupFrames(gp.FPS)) return;
+        if (shootCooldown > 0) {
+            if (released) cancelAttackCharge();
+            return;
+        }
+
+        double power = (double) heldTicks / fullChargeFrames();
+        int baseDamage = equipment.damage();
+        int damage = baseDamage + (int) Math.round(baseDamage * power);
+        if (!automaticShot || released) cancelAttackCharge();
+        shootCooldown = weapon.cooldown;
+        if (weapon.melee()) swingWeapon(weapon, power, damage);
+        else fireProjectile(weapon, power, damage);
+    }
+
+    private int fullChargeFrames() {
+        return 2 * gp.FPS;
+    }
+
+    private void swingWeapon(Weapon weapon, double power, int damage) {
+        swingFrames = 10;
+        swingReach = (int) Math.round(weapon.reach * (1 + 0.6 * power));
+        if (!gp.isInCourtyard()) return;
+        for (Monster monster : gp.waveManager.getMonsters()) {
+            if (inSwingArc(monster)) monster.takeDamage(damage);
+        }
+    }
+
+    private boolean inSwingArc(Monster monster) {
+        if (!monster.alive || monster instanceof Specialist specialist && specialist.airborne()) return false;
+        double dx = monster.getCenterX() - getCenterX();
+        double dy = monster.getCenterY() - getCenterY();
+        double distance = Math.hypot(dx, dy);
+        double forwardDistance = dx * facingX + dy * facingY;
+        return distance <= swingReach && forwardDistance >= distance * 0.15;
+    }
+
+    private void fireProjectile(Weapon weapon, double power, int damage) {
+        Projectile shot = new Projectile(gp, x, y, facingX, facingY, Projectile.Team.PLAYER_SIDE,
+                weapon.projectileSprite(), true, weapon.projectileSpeed(), damage);
+        shot.configurePlayerShot(weapon, power);
+        gp.projectiles.addLast(shot);
+        recoil = 6;
     }
 
     @Override
@@ -235,16 +247,31 @@ public class Player extends Entity {
             DRAW_SIZE,
             null
         );
+        drawChargeMeter(playerG, drawX, drawY);
+        drawSwing(playerG);
+        playerG.dispose();
+        int barX = drawX + (DRAW_SIZE - 40) / 2;
+        int barY = Math.max(1, drawY - 6);
+        g2.setColor(new java.awt.Color(24, 28, 32));
+        g2.fillRect(barX - 1, barY - 1, 42, 7);
+        g2.setColor(hp * 3 > maxHp ? new java.awt.Color(92, 222, 122) : new java.awt.Color(245, 93, 83));
+        g2.fillRect(barX, barY, (int) (40 * Math.clamp((double) hp / maxHp, 0, 1)), 5);
+    }
+
+    private void drawChargeMeter(Graphics2D playerG, int drawX, int drawY) {
         if (chargingWeapon != null) {
             playerG.setColor(new java.awt.Color(39, 33, 31));
             playerG.fillRect(drawX + 12, drawY - 15, 40, 5);
             playerG.setColor(new java.awt.Color(255, 194, 79));
-            playerG.fillRect(drawX + 12, drawY - 15, Math.max(1, 40 * heldTicks / (2 * gp.FPS)), 5);
+            playerG.fillRect(drawX + 12, drawY - 15, Math.max(1, 40 * heldTicks / fullChargeFrames()), 5);
         }
-        if (chargingWeapon == item.Weapon.SABRE && released && chargeAge < 2 * gp.FPS) {
+        if (chargingWeapon != null && released && chargeAge < chargingWeapon.windupFrames(gp.FPS)) {
             playerG.setColor(java.awt.Color.WHITE);
-            playerG.fillRect(drawX + 12, drawY - 10, 40 * chargeAge / (2 * gp.FPS), 2);
+            playerG.fillRect(drawX + 12, drawY - 10, 40 * chargeAge / chargingWeapon.windupFrames(gp.FPS), 2);
         }
+    }
+
+    private void drawSwing(Graphics2D playerG) {
         if (swingFrames > 0 && equipment.weapon().melee()) {
             int r = swingReach;
             int angle = (int) Math.toDegrees(Math.atan2(-facingY, facingX));
@@ -253,12 +280,5 @@ public class Player extends Entity {
             playerG.drawImage(gp.assets.getImage(equipment.weapon().icon),
                     (int)(getCenterX()+facingX*32)-14, (int)(getCenterY()+facingY*32)-14, 28, 28, null);
         }
-        playerG.dispose();
-        int barX = drawX + (DRAW_SIZE - 40) / 2;
-        int barY = Math.max(1, drawY - 6);
-        g2.setColor(new java.awt.Color(24, 28, 32));
-        g2.fillRect(barX - 1, barY - 1, 42, 7);
-        g2.setColor(hp * 3 > maxHp ? new java.awt.Color(92, 222, 122) : new java.awt.Color(245, 93, 83));
-        g2.fillRect(barX, barY, (int) (40 * Math.clamp((double) hp / maxHp, 0, 1)), 5);
     }
 }

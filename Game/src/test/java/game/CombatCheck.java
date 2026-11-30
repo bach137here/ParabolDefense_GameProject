@@ -4,6 +4,7 @@ import entity.Projectile;
 import entity.defense.Sandbag;
 import entity.monster.*;
 import item.*;
+import item.weapon.Weapons;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import javax.imageio.ImageIO;
@@ -34,7 +35,7 @@ public class CombatCheck {
     static void armory(File dir) throws Exception {
         var gp=game();
         var gear=gp.player.equipment;
-        assert gear.slot(0)==Weapon.PISTOL && gear.slot(1)==null && gear.slot(2)==null;
+        assert gear.slot(0)==Weapons.PISTOL && gear.slot(1)==null && gear.slot(2)==null;
         for (int i=0;i<100;i++) {
             var ghost=new DeadlineGhost(gp,800,300);
             gp.waveManager.spawnMinion(ghost);ghost.takeDamage(ghost.maxHp);
@@ -42,17 +43,17 @@ public class CombatCheck {
         gp.update(); gp.gameState=GameState.WORKSHOP;
         gp.player.x=505;gp.player.y=213;
         press(gp,69);assert gp.stations.isOpen();
-        press(gp,68);press(gp,69);assert gear.weapon()==Weapon.SABRE && gear.slot(1)==Weapon.SABRE;
+        press(gp,68);press(gp,69);assert gear.weapon()==Weapons.SABRE && gear.slot(1)==Weapons.SABRE;
         int points=gp.waveManager.getScore();
-        press(gp,69);assert gear.level(Weapon.SABRE)==1 && gp.waveManager.getScore()==points;
+        press(gp,69);assert gear.level(Weapons.SABRE)==1 && gp.waveManager.getScore()==points;
         gp.player.inventory.clear();gp.player.inventory.add(ItemType.CIRCUIT,10);
-        press(gp,69);assert gear.level(Weapon.SABRE)==2 && gp.waveManager.getScore()==points-650;
-        press(gp,69);assert gear.level(Weapon.SABRE)==2 && gp.player.inventory.count(ItemType.CIRCUIT)==8;
+        press(gp,69);assert gear.level(Weapons.SABRE)==2 && gp.waveManager.getScore()==points-650;
+        press(gp,69);assert gear.level(Weapons.SABRE)==2 && gp.player.inventory.count(ItemType.CIRCUIT)==8;
         gp.player.inventory.add(ItemType.CORE,1);press(gp,69);
-        assert gear.level(Weapon.SABRE)==3 && gear.level(Weapon.PISTOL)==1;
+        assert gear.level(Weapons.SABRE)==3 && gear.level(Weapons.PISTOL)==1;
         capture(gp,new File(dir,"armory.png"));
-        press(gp,51);assert gear.slot(2)==Weapon.SABRE && gear.slot(1)==null;
-        press(gp,27);press(gp,49);assert gear.weapon()==Weapon.PISTOL;
+        press(gp,51);assert gear.slot(2)==Weapons.SABRE && gear.slot(1)==null;
+        press(gp,27);press(gp,49);assert gear.weapon()==Weapons.PISTOL;
         gp.gameState=GameState.PLAYING;capture(gp,new File(dir,"hotbar.png"));
     }
 
@@ -105,6 +106,28 @@ public class CombatCheck {
         }
     }
 
+    static void electricShotChainsToNearestTarget() {
+        var game = game();
+        game.player.equipment.acquire(Weapons.ELECTRIC);
+        game.player.facingX = 1;
+        game.player.facingY = 0;
+        var first = new Specialist(game, Specialist.Role.SAPPER, game.player.x + 35, game.player.y);
+        var nearby = new Specialist(game, Specialist.Role.SAPPER, first.x + 55, first.y);
+        var distant = new Specialist(game, Specialist.Role.SAPPER, first.x + 180, first.y);
+        game.waveManager.spawnMinion(first);
+        game.waveManager.spawnMinion(nearby);
+        game.waveManager.spawnMinion(distant);
+
+        game.keyH.attackTapped = true;
+        game.player.update();
+        var shot = game.projectiles.getFirst();
+        for (int frame = 0; frame < 10 && shot.alive; frame++) shot.update();
+
+        assert first.hp == first.maxHp - Weapons.ELECTRIC.damage;
+        assert nearby.hp == nearby.maxHp - Weapons.ELECTRIC.damage / 2;
+        assert distant.hp == distant.maxHp;
+    }
+
     static void chargedShot() {
         var gp=game();
         gp.keyH.attackTapped=true;
@@ -117,7 +140,7 @@ public class CombatCheck {
         gp.keyH.shootPressed=false;
         gp.player.update();
         assert gp.projectiles.size()==1;
-        assert gp.projectiles.getFirst().attackPower==2*Weapon.PISTOL.damage;
+        assert gp.projectiles.getFirst().attackPower==2*Weapons.PISTOL.damage;
         assert gp.projectiles.getFirst().getHitbox().width>16;
     }
 
@@ -128,13 +151,13 @@ public class CombatCheck {
         int hp=gp.player.hp;
         for(int i=0;i<40 && bullet.alive;i++) bullet.update();
         assert gp.player.hp<hp && shield.hp==shield.maxHp;
-        gp.player.equipment.acquire(Weapon.SABRE);gp.player.facingX=1;gp.player.facingY=0;
+        gp.player.equipment.acquire(Weapons.SABRE);gp.player.facingX=1;gp.player.facingY=0;
         gp.keyH.attackTapped=true;gp.player.update();
         gp.keyH.attackTapped=false;
         for(int i=1;i<2*gp.FPS;i++) gp.player.update();
         assert shield.hp==shield.maxHp : "No damage during the two-second windup";
         gp.player.update();
-        assert shield.hp==shield.maxHp-Weapon.SABRE.damage && gp.projectiles.isEmpty();
+        assert shield.hp==shield.maxHp-Weapons.SABRE.damage && gp.projectiles.isEmpty();
         gp.keyH.shootPressed=false;hp=gp.player.hp;
         for(int i=0;i<180;i++) shield.update();
         assert gp.player.hp==hp;
@@ -180,7 +203,7 @@ public class CombatCheck {
     }
     public static void main(String[] args) throws Exception {
         File dir=new File(args.length==0?"target":args[0]);dir.mkdirs();
-        droppingItems();armory(dir);menuControls();chargedShot();shieldAndMelee();specialAttacks();waves();
+        electricShotChainsToNearestTarget();droppingItems();armory(dir);menuControls();chargedShot();shieldAndMelee();specialAttacks();waves();
         System.out.println("PASS: three slots, per-weapon upgrades, combat roles and ten waves");
     }
 }

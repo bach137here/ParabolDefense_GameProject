@@ -1,7 +1,10 @@
 package game;
 
+import item.Equipment;
 import item.EquipmentType;
-import item.Weapon;
+import item.weapon.Weapon;
+import item.weapon.Weapons;
+import java.util.List;
 import item.ItemType;
 import java.awt.Color;
 import java.awt.Font;
@@ -12,7 +15,7 @@ import java.awt.Rectangle;
 public final class BaseStations {
     private static final Rectangle HEAL = new Rectangle(740, 305, 64, 64);
     private static final Rectangle BENCH = new Rectangle(484, 170, 102, 46);
-    private static final Weapon[] OFFERS = Weapon.values();
+    private static final List<Weapon> OFFERS = Weapons.CATALOG;
     private final GamePanel gp;
     private boolean open;
     private int selected;
@@ -66,11 +69,11 @@ public final class BaseStations {
             return;
         }
         if (keys.navLeftPressed || keys.navRightPressed || keys.navUpPressed || keys.navDownPressed) {
-            selected = Math.floorMod(selected + (keys.navUpPressed || keys.navLeftPressed ? -1 : 1), OFFERS.length);
+            selected = Math.floorMod(selected + (keys.navUpPressed || keys.navLeftPressed ? -1 : 1), OFFERS.size());
             feedback = "";
         }
-        if (keys.slotPressed >= 0 && gp.player.equipment.level(OFFERS[selected]) > 0) {
-            gp.player.equipment.assign(OFFERS[selected], keys.slotPressed);
+        if (keys.slotPressed >= 0 && gp.player.equipment.level(OFFERS.get(selected)) > 0) {
+            gp.player.equipment.assign(OFFERS.get(selected), keys.slotPressed);
             feedback = "Đã gán ô " + (keys.slotPressed + 1);
         }
         if (keys.interactPressed) {
@@ -80,7 +83,7 @@ public final class BaseStations {
     }
 
     private void transact() {
-        Weapon weapon = OFFERS[selected];
+        Weapon weapon = OFFERS.get(selected);
         var gear = gp.player.equipment;
         if (gear.level(weapon) == 0) {
             if (!gp.waveManager.spendAtArmory(weapon.price, weapon.melee())) {
@@ -89,7 +92,7 @@ public final class BaseStations {
             }
             gear.acquire(weapon);
             feedback = "Đã mua · Ô " + (gear.activeSlot() + 1);
-        } else if (gear.level(weapon) == 4) {
+        } else if (gear.level(weapon) == Equipment.MAX_WEAPON_LEVEL) {
             feedback = "Đã đạt cấp tối đa";
         } else {
             feedback = gear.upgrade(weapon, gp) ? "Đã nâng cấp" : "Thiếu điểm hoặc vật liệu";
@@ -138,8 +141,8 @@ public final class BaseStations {
         g.drawImage(gp.assets.getImage("items/coin"), x+470, y+9, 23, 23, null);
         g.drawString(String.valueOf(gp.waveManager.getScore()), x+500, y+28);
         var gear = gp.player.equipment;
-        for (int i=0; i<OFFERS.length; i++) {
-            Weapon w = OFFERS[i];
+        for (int i=0; i<OFFERS.size(); i++) {
+            Weapon w = OFFERS.get(i);
             int cx=x+17+i*114, cy=y+48;
             g.setColor(i==selected ? new Color(248,198,101) : new Color(90,107,113));
             g.fillRect(cx,cy,108,98);
@@ -148,16 +151,16 @@ public final class BaseStations {
             g.drawImage(gp.assets.getImage(w.icon),cx+30,cy+4,49,49,null);
             g.setColor(Color.WHITE);
             g.drawString(w.label,cx+(108-g.getFontMetrics().stringWidth(w.label))/2,cy+72);
-            for (int n=0;n<4;n++) {
+            for (int n=0;n < Equipment.MAX_WEAPON_LEVEL;n++) {
                 g.setColor(n<gear.level(w) ? new Color(246,199,102) : new Color(98,110,117));
                 g.fillRect(cx+19+n*18,cy+81,15,4);
             }
         }
-        var w=OFFERS[selected];
+        var w=OFFERS.get(selected);
         int lv=gear.level(w);
         g.setColor(Color.WHITE);
-        g.drawString(lv==0 ? "E  Mua" : lv==4 ? "Cấp tối đa" : "E  Nâng cấp",x+19,y+178);
-        if (lv<4) {
+        g.drawString(lv==0 ? "E  Mua" : lv == Equipment.MAX_WEAPON_LEVEL ? "Cấp tối đa" : "E  Nâng cấp",x+19,y+178);
+        if (lv < Equipment.MAX_WEAPON_LEVEL) {
             cost(g, "items/coin", lv==0?w.price:gear.upgradePrice(w), gp.waveManager.getScore(), x+144,y+159);
             if (lv>0) cost(g, ItemType.CIRCUIT.iconName(), gear.chipsRequired(w), gp.player.inventory.count(ItemType.CIRCUIT),x+239,y+159);
             if (lv>1) cost(g, ItemType.CORE.iconName(), gear.coresRequired(w), gp.player.inventory.count(ItemType.CORE),x+323,y+159);

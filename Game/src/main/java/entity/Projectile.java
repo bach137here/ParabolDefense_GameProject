@@ -1,6 +1,8 @@
 package entity;
 
 import entity.defense.Defense;
+import entity.monster.Specialist;
+import item.weapon.Weapon;
 import entity.monster.Monster;
 import game.GamePanel;
 
@@ -36,7 +38,10 @@ public class Projectile extends Entity {
     private int life = 0;
     private int extraSize;
 
-    public void setCharge(double fraction) {
+    private Weapon sourceWeapon;
+
+    public void configurePlayerShot(Weapon weapon, double fraction) {
+        sourceWeapon = weapon;
         extraSize = (int)Math.round(gp.tileSize * .65 * fraction);
         int padding = extraSize / 6;
         solidArea.grow(padding, padding);
@@ -123,37 +128,7 @@ public class Projectile extends Entity {
             return;
         }
         if (team == Team.PLAYER_SIDE) {
-            for (Monster monster : gp.waveManager.getMonsters()) {
-                if (monster instanceof entity.monster.Specialist specialist && specialist.airborne()) continue;
-                if (gp.cChecker.isColliding(this, monster)) {
-                    if (monster instanceof entity.monster.Specialist specialist && specialist.shieldsShots()) {
-                        // The shield absorbs side shots and returns incoming fire from its facing side.
-                        double fx = gp.isInCourtyard() ? gp.player.getCenterX() : gp.gate.getCenterX();
-                        double fy = gp.isInCourtyard() ? gp.player.getCenterY() : gp.gate.getCenterY();
-                        if (dx*(fx-monster.getCenterX())+dy*(fy-monster.getCenterY()) <= 0) {
-                            team=Team.ENEMY_SIDE; dx=-dx; dy=-dy; life=0;
-                        } else alive=false;
-                        return;
-                    }
-                    monster.takeDamage(attackPower);
-                    if (spriteKey.equals("projectile/electric_bullet_")) {
-                        Monster nearest=null;
-                        double range=100;
-                        for (var next : gp.waveManager.getMonsters()) {
-                            if (!next.alive || next==monster || next instanceof entity.monster.Specialist spec
-                                    && (spec.shieldsShots() || spec.airborne())) continue;
-                            double distance=Math.hypot(next.getCenterX()-monster.getCenterX(),next.getCenterY()-monster.getCenterY());
-                            if (distance<range) { nearest=next; range=distance; }
-                        }
-                        if (nearest!=null) nearest.takeDamage(Math.max(1,attackPower/2));
-                    }
-                    if (slowDuration > 0 && monster.isAlive()) {
-                        monster.applySlow(slowFactor, slowDuration);
-                    }
-                    alive = false;
-                    return;
-                }
-            }
+            hitMonster();
             return;
         }
 
@@ -174,6 +149,38 @@ public class Projectile extends Entity {
             gp.gate.takeDamage(attackPower);
             alive = false;
         }
+    }
+
+    private void hitMonster() {
+        for (Monster monster : gp.waveManager.getMonsters()) {
+            if (monster instanceof Specialist specialist && specialist.airborne()) continue;
+            if (!gp.cChecker.isColliding(this, monster)) continue;
+
+            if (monster instanceof Specialist specialist && specialist.shieldsShots()) {
+                hitShield(monster);
+                return;
+            }
+            monster.takeDamage(attackPower);
+            if (sourceWeapon != null) sourceWeapon.onProjectileHit(gp, monster, attackPower);
+            if (slowDuration > 0 && monster.isAlive()) monster.applySlow(slowFactor, slowDuration);
+            alive = false;
+            return;
+        }
+    }
+
+    private void hitShield(Monster monster) {
+        Entity facingTarget = gp.isInCourtyard() ? gp.player : gp.gate;
+        double facingX = facingTarget.getCenterX() - monster.getCenterX();
+        double facingY = facingTarget.getCenterY() - monster.getCenterY();
+        if (dx * facingX + dy * facingY > 0) {
+            alive = false;
+            return;
+        }
+
+        team = Team.ENEMY_SIDE;
+        dx = -dx;
+        dy = -dy;
+        life = 0;
     }
 
     @Override
