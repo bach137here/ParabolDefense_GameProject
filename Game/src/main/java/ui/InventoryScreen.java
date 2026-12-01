@@ -13,14 +13,14 @@ import java.util.List;
 /** Màn hình hiển thị vật phẩm trong túi và kích hoạt chế độ đặt công trình phòng thủ. */
 public class InventoryScreen {
     private static final int PANEL_WIDTH = 340;
-    private static final int PANEL_HEIGHT = 288;
+    private static final int PANEL_HEIGHT = 360;
     private static final int SLOT_SIZE = 72;
     private static final int ICON_SIZE = 48;
     private static final int GRID_COLUMNS = 4;
-    private static final int GRID_ROWS = 2;
+    private static final int GRID_ROWS = 3;
     private static final int TITLE_BASELINE = 48;
     private static final int GRID_TOP = 64;
-    private static final int FOOTER_TOP = 224;
+    private static final int FOOTER_TOP = 296;
     private static final int COUNT_RIGHT_INSET = 6;
     private static final int COUNT_BOTTOM_INSET = 6;
 

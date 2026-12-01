@@ -6,10 +6,7 @@ import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import item.ItemType;
 import entity.monster.Monster;
-import entity.Entity;
 import java.awt.Graphics2D;
-import java.awt.Color;
-import java.awt.BasicStroke;
 
 public class SpikeBarricade extends Defense{
     public static final int MAX_HP = 50;
@@ -59,4 +56,28 @@ public class SpikeBarricade extends Defense{
         return ItemType.SPIKE_BARRICADE;
     }
 
+    @Override
+    protected void onUpgrade() {
+        // Nâng cấp SpikeBarricade: tăng giảm sát thương và sát thương phản lại
+        if(level == 1){
+            maxHp = 60;
+            damageReduction = 1;
+            thornDamage = 1;
+        }
+        if(level == 2){
+            maxHp = 75;
+            damageReduction = 2;
+            thornDamage = 2;
+        }
+        if(level == 3){
+            maxHp = 100;
+            damageReduction = 3;
+            thornDamage = 3;
+        }
+    }
+
+    @Override
+    public String getStatusText() {
+        return super.getStatusText() +"Lv." + level + " | Giảm sát thương: " + damageReduction + " | Sát thương phản lại: " + thornDamage;
+    }
 }
