@@ -8,11 +8,13 @@ import java.util.Map;
 
 /** Túi đồ lưu số lượng của từng loại vật phẩm. */
 public class Inventory {
+    public static final int SLOTS = 4;
     private final Map<ItemType, Integer> items = new EnumMap<>(ItemType.class);
     private final List<ItemType> itemOrder = new ArrayList<>();
+    private int bonusSlots;
 
     /** Thêm số lượng dương của một loại vật phẩm. */
-    public synchronized void add(ItemType type, int amount) {
+    public synchronized boolean add(ItemType type, int amount) {
         if (type == null) {
             throw new IllegalArgumentException("Loại vật phẩm không được null");
         }
@@ -20,9 +22,11 @@ public class Inventory {
             throw new IllegalArgumentException("Số lượng phải lớn hơn 0");
         }
         if (!items.containsKey(type)) {
+            if (itemOrder.size() >= capacity()) return false;
             itemOrder.add(type);
         }
         items.merge(type, amount, Integer::sum);
+        return true;
     }
 
     /** Trừ số lượng; trả về false và giữ nguyên túi nếu không đủ. */
@@ -43,7 +47,18 @@ public class Inventory {
         return true;
     }
 
-    /** Trả về số lượng hiện có của loại vật phẩm. */
+    public synchronized int capacity() { return SLOTS + bonusSlots; }
+
+    public synchronized boolean canAdd(ItemType type) {
+        return type != null && (items.containsKey(type) || itemOrder.size() < capacity());
+    }
+
+    public synchronized void setBonusSlots(int bonusSlots) {
+        if (bonusSlots < 0) throw new IllegalArgumentException("Số ô cộng thêm không được âm");
+        this.bonusSlots = bonusSlots;
+    }
+
+    /** Trả về số lượng hiện có của một loại vật phẩm. */
     public synchronized int count(ItemType type) {
         if (type == null) {
             throw new IllegalArgumentException("Loại vật phẩm không được null");

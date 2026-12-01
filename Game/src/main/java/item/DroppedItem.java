@@ -13,11 +13,21 @@ public class DroppedItem extends Entity {
     private static final int DRAW_SIZE = 32;
 
     private final ItemType type;
+    private final boolean playerDrop;
+    final boolean courtyard;
+    private boolean waitingForDeparture;
     private int age;
 
     /** Tạo vật phẩm rơi tại tọa độ thế giới đã cho. */
     public DroppedItem(GamePanel gp, ItemType type, int x, int y) {
+        this(gp, type, x, y, false);
+    }
+
+    DroppedItem(GamePanel gp, ItemType type, int x, int y, boolean playerDrop) {
         super(gp);
+        this.playerDrop = playerDrop;
+        courtyard = !playerDrop || gp.isInCourtyard();
+        waitingForDeparture = playerDrop;
         if (type == null) {
             throw new IllegalArgumentException("Loại vật phẩm không được null");
         }
@@ -40,11 +50,16 @@ public class DroppedItem extends Entity {
         return hitbox;
     }
 
+    boolean canPickUp(boolean touching) {
+        if (!touching) waitingForDeparture = false;
+        return touching && !waitingForDeparture;
+    }
+
     /** Tăng tuổi vật phẩm và hết hạn sau 900 khung hình. */
     @Override
     public void update() {
         age++;
-        if (age >= LIFETIME_FRAMES) {
+        if (!playerDrop && age >= LIFETIME_FRAMES) {
             alive = false;
         }
     }
@@ -52,7 +67,7 @@ public class DroppedItem extends Entity {
     /** Vẽ biểu tượng nhấp nhô và nhấp nháy ở cuối thời gian tồn tại. */
     @Override
     public void draw(Graphics2D g2) {
-        if (!alive || (age >= LIFETIME_FRAMES - BLINK_FRAMES && age / 8 % 2 == 0)) {
+        if (!alive || (!playerDrop && age >= LIFETIME_FRAMES - BLINK_FRAMES && age / 8 % 2 == 0)) {
             return;
         }
         int bob = (int) Math.round(2.0 * Math.sin(age * 0.12));

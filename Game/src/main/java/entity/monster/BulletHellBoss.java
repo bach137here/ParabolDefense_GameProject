@@ -35,6 +35,7 @@ public class BulletHellBoss extends Monster {
 
     public BulletHellBoss(GamePanel gp, int x, int y) {
         super(gp, MonsterType.BOSS, x, y);
+        maxHp = hp = 140;
     }
 
     public boolean isPhaseTwo() {
@@ -94,7 +95,7 @@ public class BulletHellBoss extends Monster {
     /** Bắn 1 vòng đạn tỏa đều 360 độ xung quanh tâm Boss. */
     private void fireBulletRing() {
         boolean phase2 = isPhaseTwo();
-        int bulletCount = phase2 ? 12 : 8;
+        int bulletCount = phase2 ? 16 : 10;
         int interval = phase2 ? PHASE2_RING_INTERVAL : PHASE1_RING_INTERVAL;
 
         double centerX = getCenterX();

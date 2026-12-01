@@ -1,17 +1,21 @@
 package game;
 
+import entity.Bomb;
 import entity.Entity;
 import entity.ParabolGate;
 import entity.Player;
 import entity.Projectile;
 import entity.defense.Autoturret;
 import entity.defense.Defense;
+import entity.defense.MachineGunEmplacement;
 import entity.workshop_items.UpgradeBench;
 import entity.monster.Monster;
 import item.ItemManager;
 import item.ItemType;
 import ui.HUD;
 import wave.WaveManager;
+import item.CraftingManager;
+import item.weapon.Weapons;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
@@ -23,10 +27,13 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.Comparator;
+
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 /**
  * Bảng điều phối vòng lặp chính của game (60 FPS):
@@ -56,6 +63,7 @@ public class GamePanel extends JPanel implements Runnable {
     private final GameMap workshop = GameMap.workshop();
     private final UpgradeBench bench = new UpgradeBench(this);
     private GameState stateBeforePause = GameState.PLAYING;
+    private JFrame windowedFrame;
 
     public GameMap activeMap() {
         return gameState == GameState.WORKSHOP
@@ -80,12 +88,15 @@ public class GamePanel extends JPanel implements Runnable {
 
     public WaveManager waveManager = new WaveManager(this);
     public ItemManager items = new ItemManager(this);
+    public CraftingManager crafting = new CraftingManager(this);
 
     public final List<Defense> defenses = new CopyOnWriteArrayList<>();
+    public final List<Bomb> bombs = new CopyOnWriteArrayList<>();
 
     public List<Projectile> projectiles =
             new CopyOnWriteArrayList<>();
 
+    public final BaseStations stations = new BaseStations(this);
     private final HUD hud = new HUD(this);
 
     /** Công trình đang được chọn để đặt theo chế độ preview trên sân (null nếu không ở chế độ đặt). */
@@ -104,6 +115,9 @@ public class GamePanel extends JPanel implements Runnable {
         this.addKeyListener(keyH);
         this.setFocusable(true);
         setFocusTraversalKeysEnabled(false);
+        registerKeyboardAction(e -> toggleDisplayMode(),
+                javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F11, 0, true),
+                WHEN_IN_FOCUSED_WINDOW);
     }
 
     // Khởi động game
@@ -154,6 +168,8 @@ public class GamePanel extends JPanel implements Runnable {
 
     private void restartGame() {
         player.inventory.clear();
+        crafting.reset();
+        stations.reset();
         player.setDefaultValue();
         player.dx = 0;
         player.dy = 0;
@@ -162,6 +178,7 @@ public class GamePanel extends JPanel implements Runnable {
         gate.hp = gate.maxHp;
         gate.alive = true;
         projectiles.clear();
+        bombs.clear();
         defenses.clear();
         cancelDefensePlacement();
         waveManager = new WaveManager(this);
@@ -177,40 +194,95 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     private void enterWorkshop() {
+        player.cancelAttackCharge();
         cancelDefensePlacement();
         gameState = GameState.WORKSHOP;
-        player.x = 867;
-        player.y = 291;
+        player.x = 858 - player.solidArea.x;
+        player.y = 303 - player.solidArea.height / 2 - player.solidArea.y;
     }
 
     private void leaveWorkshop() {
+        player.cancelAttackCharge();
         gameState = GameState.PLAYING;
         Rectangle opening = gate.getInteractZone();
         player.x = opening.x + player.solidArea.width - player.solidArea.x;
         player.y = opening.y + (opening.height - player.solidArea.height) / 2 - player.solidArea.y;
     }
 
+    private void toggleDisplayMode() {
+        if (!(SwingUtilities.getWindowAncestor(this) instanceof JFrame frame)) return;
+        if (windowedFrame == null) {
+            var display = frame.getGraphicsConfiguration();
+            JFrame fullscreen = new JFrame(frame.getTitle(), display);
+            fullscreen.setDefaultCloseOperation(frame.getDefaultCloseOperation());
+            fullscreen.setUndecorated(true);
+            fullscreen.setBounds(display.getBounds());
+            windowedFrame = frame;
+            fullscreen.add(this);
+            fullscreen.setVisible(true);
+            frame.setVisible(false);
+        } else {
+            windowedFrame.add(this);
+            windowedFrame.setVisible(true);
+            windowedFrame.validate();
+            frame.dispose();
+            windowedFrame = null;
+        }
+        requestFocusInWindow();
+    }
+
     // Cập nhật trạng thái game
     public synchronized void update() {
-        if (keyH.interactPressed && gameState == GameState.WORKSHOP
-                && cChecker.isNear(player, bench, 5)) {
-            System.out.println("Mo ban nang cap");
+        if (keyH.escapePressed) {
+            if (gameState == GameState.PAUSED) {
+                gameState = stateBeforePause;
+            } else if (isWorldRunning()) {
+                stateBeforePause = gameState;
+                stations.close();
+                crafting.close();
+                items.closeInventory();
+                cancelDefensePlacement();
+                player.cancelAttackCharge();
+                keyH.upPressed = keyH.downPressed = keyH.leftPressed = keyH.rightPressed = false;
+                keyH.shootPressed = false;
+                gameState = GameState.PAUSED;
+            }
+            keyH.resetOneShotKeys();
+            return;
+        }
+        if (gameState == GameState.PAUSED) {
+            if (keyH.restartPressed) gameState = stateBeforePause;
+            keyH.resetOneShotKeys();
+            return;
+        }
+        if (player.mannedMachineGun() != null && keyH.interactPressed) {
+            player.leaveMachineGun();
+            keyH.interactPressed = false;
+        }
+        boolean menuWasOpen = stations.isOpen() || crafting.isOpen() || items.isInventoryOpen();
+        boolean dismissedMenu = menuWasOpen && keyH.anyKeyPressed && !menuConsumesKey();
+        if (dismissedMenu) {
+            if (stations.isOpen()) stations.close();
+            else if (crafting.isOpen()) crafting.close();
+            else items.closeInventory();
+        }
+        if (!dismissedMenu && gameState == GameState.WORKSHOP) stations.handleInput();
+        if (isWorldRunning() && keyH.interactPressed && !menuWasOpen && !isPlacingDefense()) {
+            MachineGunEmplacement nearbyGun = isInCourtyard() ? findNearbyMachineGun() : null;
+            if (nearbyGun != null && player.mannedMachineGun() == null) {
+                player.mountMachineGun(nearbyGun);
+            } else if (gameState == GameState.WORKSHOP && bench.nearPlayer()) {
+                crafting.open();
+            } else {
+                items.toggleInventory();
+            }
+            keyH.interactPressed = false;
         }
         if (keyH.restartPressed && gameState == GameState.GAME_OVER) {
             restartGame();
         }
-
-        // ESC ưu tiên hủy chế độ preview đặt công trình trước khi Pause game
-        if (keyH.pausePressed) {
-            if (isPlacingDefense()) {
-                cancelDefensePlacement();
-            } else if (gameState == GameState.PLAYING || gameState == GameState.WORKSHOP) {
-                stateBeforePause = gameState;
-                gameState = GameState.PAUSED;
-            } else if (gameState == GameState.PAUSED) {
-                gameState = stateBeforePause;
-            }
-        }
+        if (keyH.dismantlePressed && isPlacingDefense()) cancelDefensePlacement();
+        if (isWorldRunning() && !menuWasOpen && keyH.machineDeployPressed) deployMachineGun();
 
         if (isWorldRunning()) {
 
@@ -218,9 +290,10 @@ public class GamePanel extends JPanel implements Runnable {
             GameMap map = activeMap();
             Rectangle startingHitbox = new Rectangle(player.solidArea);
             startingHitbox.translate(player.x, player.y);
-            player.update();
+            boolean inMenu = menuWasOpen || stations.isOpen() || crafting.isOpen() || items.isInventoryOpen();
+            player.update(inMenu);
             int horizontalStep = (int) Math.round(player.dx * player.speed);
-            if (map.reachesExit(startingHitbox, horizontalStep)) {
+            if (!inMenu && map.reachesExit(startingHitbox, horizontalStep)) {
                 if (map == courtyard) {
                     enterWorkshop();
                 } else {
@@ -231,15 +304,18 @@ public class GamePanel extends JPanel implements Runnable {
 
             // Cập nhật cổng
             gate.update();
+            stations.updateFood();
 
             // Cập nhật hệ thống quái, vật phẩm và túi đồ
             boolean inventoryWasOpen = items.isInventoryOpen();
             waveManager.update();
             items.update();
+            if (gameState == GameState.WORKSHOP) crafting.update();
 
             // Cập nhật các công trình phòng thủ và xử lý đặt/sửa/nâng cấp
             updateDefenses();
-            if (isInCourtyard() && !items.isInventoryOpen() && !inventoryWasOpen) {
+            updateBombs();
+            if (isInCourtyard() && !items.isInventoryOpen() && !inventoryWasOpen && !crafting.isOpen()) {
                 handlePlacementInput();
                 handleDefenseInteraction();
             }
@@ -267,6 +343,70 @@ public class GamePanel extends JPanel implements Runnable {
             p.update();
         }
         projectiles.removeIf(p -> !p.alive);
+    }
+
+    private void updateBombs() {
+        for (Bomb bomb : bombs) bomb.update();
+        bombs.removeIf(bomb -> !bomb.alive);
+    }
+
+    private boolean menuConsumesKey() {
+        if (stations.isOpen()) {
+            return keyH.interactPressed || keyH.slotPressed >= 0 || keyH.navLeftPressed
+                    || keyH.navRightPressed || keyH.navUpPressed || keyH.navDownPressed;
+        }
+        if (crafting.isOpen()) return keyH.interactPressed || keyH.navUpPressed || keyH.navDownPressed;
+        if (items.isInventoryOpen()) {
+            return keyH.interactPressed || keyH.dropPressed || keyH.navLeftPressed || keyH.navRightPressed;
+        }
+        return false;
+    }
+
+    private MachineGunEmplacement findNearbyMachineGun() {
+        MachineGunEmplacement nearest = null;
+        double nearestDistance = 82;
+        for (Defense defense : defenses) {
+            if (!(defense instanceof MachineGunEmplacement gun) || !gun.alive) continue;
+            double distance = Math.hypot(gun.getCenterX() - player.getCenterX(),
+                    gun.getCenterY() - player.getCenterY());
+            if (distance <= nearestDistance) {
+                nearest = gun;
+                nearestDistance = distance;
+            }
+        }
+        return nearest;
+    }
+
+    public MachineGunEmplacement controlledMachineGun() {
+        if (!isInCourtyard() || player == null || !player.alive) return null;
+        MachineGunEmplacement gun = player.mannedMachineGun();
+        if (gun == null) return null;
+        if (!gun.alive || !defenses.contains(gun)) {
+            player.leaveMachineGun();
+            return null;
+        }
+        return gun;
+    }
+
+    private void deployMachineGun() {
+        if (gameState != GameState.PLAYING || !isInCourtyard()
+                || player.equipment.weapon() != Weapons.MACHINE || player.moving
+                || keyH.upPressed || keyH.downPressed || keyH.leftPressed || keyH.rightPressed) return;
+        int[] position = computePreviewTileOrigin();
+        MachineGunEmplacement gun = new MachineGunEmplacement(this, position[0], position[1],
+                player.equipment.damage(), player.equipment.level(Weapons.MACHINE));
+        if (placeDefense(gun)) {
+            player.equipment.consume(Weapons.MACHINE);
+            player.mountMachineGun(gun);
+        }
+    }
+
+    public boolean throwBomb() {
+        if (!isInCourtyard() || !player.inventory.remove(ItemType.BOMB, 1)) return false;
+        int x = player.x + (int) Math.round(player.facingX * 20);
+        int y = player.y + (int) Math.round(player.facingY * 20);
+        bombs.add(new Bomb(this, x, y, player.facingX, player.facingY));
+        return true;
     }
 
     /** Bắt đầu chế độ đặt công trình với bóng mờ preview (gọi từ InventoryScreen hoặc phím tắt). */
@@ -356,6 +496,11 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     /** Tìm công trình phòng thủ gần người chơi nhất trong bán kính tương tác. */
+    private boolean allowsRepairAndDismantle(Defense target) {
+        return target.getItemType() != ItemType.SANDBAG && target.getItemType() != ItemType.AUTOTURRET
+                && target.getItemType() != ItemType.MACHINE_GUN;
+    }
+
     private Defense findNearestInteractableDefense() {
         Defense nearest = null;
         double nearestDist = INTERACT_RADIUS;
@@ -386,7 +531,7 @@ public class GamePanel extends JPanel implements Runnable {
         }
 
         // [R] Sửa chữa: tốn 1 Giấy nháp (PAPER) để hồi tối đa 12 HP
-        if (keyH.repairPressed && target.hp < target.maxHp && player.inventory.has(ItemType.PAPER, 1)) {
+        if (allowsRepairAndDismantle(target) && keyH.repairPressed && target.hp < target.maxHp && player.inventory.has(ItemType.PAPER, 1)) {
             if (target.repair(REPAIR_HEAL_AMOUNT) > 0) {
                 player.inventory.remove(ItemType.PAPER, 1);
             }
@@ -413,12 +558,12 @@ public class GamePanel extends JPanel implements Runnable {
         }
 
         // [X] Tháo dỡ công trình: hoàn lại đồ nếu còn > 50% HP, ngược lại hoàn 1 Mảnh bê tông
-        if (keyH.dismantlePressed) {
+        if (allowsRepairAndDismantle(target) && keyH.dismantlePressed) {
             ItemType refundItem = (target.hp * 2 >= target.maxHp)
                     ? target.getItemType()
                     : ItemType.CONCRETE;
             if (refundItem != null) {
-                player.inventory.add(refundItem, 1);
+                if (!player.inventory.add(refundItem, 1)) items.spawn(refundItem, target.x, target.y);
             }
             target.alive = false;
             defenses.remove(target);
@@ -427,20 +572,36 @@ public class GamePanel extends JPanel implements Runnable {
 
     // Hiển thị màn hình Pause
     private void drawPauseScreen(Graphics2D g2) {
-        g2.setColor(new Color(0, 0, 0, 150));
+        g2.setColor(new Color(0, 0, 0, 165));
         g2.fillRect(0, 0, screenWidth, screenHeight);
 
+        int panelX = (screenWidth - 500) / 2;
+        int panelY = (screenHeight - 260) / 2;
+        g2.setColor(new Color(24, 31, 39, 245));
+        g2.fillRoundRect(panelX, panelY, 500, 260, 18, 18);
+        g2.setColor(new Color(110, 170, 207));
+        g2.drawRoundRect(panelX, panelY, 500, 260, 18, 18);
+
         g2.setColor(Color.WHITE);
-        g2.setFont(g2.getFont().deriveFont(48f));
+        g2.setFont(g2.getFont().deriveFont(Font.BOLD, 38f));
+        String title = "TẠM DỪNG";
+        int titleWidth = g2.getFontMetrics().stringWidth(title);
+        g2.drawString(title, (screenWidth - titleWidth) / 2, panelY + 58);
 
-        String text = "PAUSED";
-        int width = g2.getFontMetrics().stringWidth(text);
+        int rowX = panelX + 48;
+        int rowY = panelY + 108;
+        g2.setColor(new Color(59, 103, 123));
+        g2.fillRoundRect(rowX, rowY, 404, 40, 10, 10);
+        g2.setColor(Color.WHITE);
+        g2.setFont(g2.getFont().deriveFont(Font.BOLD, 19f));
+        String resume = "Tiếp tục";
+        g2.drawString(resume, (screenWidth - g2.getFontMetrics().stringWidth(resume)) / 2, rowY + 27);
 
-        g2.drawString(
-            text,
-            (screenWidth - width) / 2,
-            screenHeight / 2
-        );
+        g2.setColor(new Color(204, 211, 218));
+        g2.setFont(g2.getFont().deriveFont(Font.PLAIN, 14f));
+        String controls = "ENTER / ESC Tiếp tục     F11 Bật/tắt toàn màn hình";
+        int controlsWidth = g2.getFontMetrics().stringWidth(controls);
+        g2.drawString(controls, (screenWidth - controlsWidth) / 2, panelY + 235);
     }
 
     // Hiển thị màn hình kết thúc
@@ -561,7 +722,7 @@ public class GamePanel extends JPanel implements Runnable {
         Graphics2D hintG = (Graphics2D) g2.create();
         hintG.setFont(new Font("SansSerif", Font.BOLD, 13));
         String msg = "Đang đặt: " + preview.getDisplayName()
-                + " | [E] Xác nhận  [ESC] Hủy"
+                + " | [E] Xác nhận  [X] Hủy"
                 + (valid ? "" : " (Vị trí không hợp lệ)");
         int msgW = hintG.getFontMetrics().stringWidth(msg);
         int bx = (screenWidth - msgW) / 2 - 10;
@@ -584,7 +745,7 @@ public class GamePanel extends JPanel implements Runnable {
         }
 
         StringBuilder actions = new StringBuilder();
-        if (target.hp < target.maxHp) {
+        if (allowsRepairAndDismantle(target) && target.hp < target.maxHp) {
             actions.append("[R] Sửa(1 Giấy)  ");
         }
         if (target.canUpgrade()) {
@@ -594,7 +755,11 @@ public class GamePanel extends JPanel implements Runnable {
         if (target instanceof Autoturret) {
             actions.append("[T] Đổi ngắm  ");
         }
-        actions.append("[X] Tháo");
+        if (target instanceof MachineGunEmplacement) {
+            actions.append(player.mannedMachineGun() == target
+                    ? "[W/S] Ngắm  [Space] Bắn  [E] Rời" : "[E] Ngồi vào súng");
+        }
+        if (allowsRepairAndDismantle(target)) actions.append("[X] Tháo");
 
         String line1 = target.getStatusText();
         String line2 = actions.toString().trim();
@@ -626,14 +791,20 @@ public class GamePanel extends JPanel implements Runnable {
         super.paintComponent(g);
 
         Graphics2D g2 = (Graphics2D) g.create();
+        double scale = Math.min(getWidth() / (double) screenWidth, getHeight() / (double) screenHeight);
+        double offsetX = (getWidth() - screenWidth * scale) / 2;
+        double offsetY = (getHeight() - screenHeight * scale) / 2;
+        g2.translate(offsetX, offsetY);
+        g2.scale(scale, scale);
 
         // Vẽ bản đồ hiện tại (Sân hoặc Xưởng)
         activeMap().draw(g2);
 
         boolean inWorkshop = !isInCourtyard();
+        items.drawDrops(g2);
         if (!inWorkshop) {
             // Vẽ vật phẩm rơi trên mặt đất trước
-            items.drawDrops(g2);
+
 
             // Vẽ vòng tầm bắn nếu đang preview hoặc đứng cạnh tháp
             drawPlacementPreview(g2);
@@ -648,6 +819,7 @@ public class GamePanel extends JPanel implements Runnable {
                     renderables.add(defense);
                 }
             }
+            renderables.addAll(bombs);
             if (player != null && player.alive) {
                 renderables.add(player);
             }
@@ -656,7 +828,8 @@ public class GamePanel extends JPanel implements Runnable {
                     renderables.add(monster);
                 }
             }
-            renderables.sort(Comparator.comparingInt(Entity::getRenderBaselineY));
+            renderables.sort(Comparator.comparingInt(entity -> entity == player && player.mannedMachineGun() != null
+                    ? player.mannedMachineGun().getRenderBaselineY() - 1 : entity.getRenderBaselineY()));
             for (Entity entity : renderables) {
                 entity.draw(g2);
             }
@@ -668,9 +841,15 @@ public class GamePanel extends JPanel implements Runnable {
                 }
             }
 
+            for (Monster monster : waveManager.getMonsters()) {
+                monster.drawDialogue(g2);
+            }
+            waveManager.drawAttacks(g2);
             drawNearbyDefensePrompt(g2);
         } else {
             // Trong xưởng chỉ vẽ người chơi và đạn trong xưởng trên nền xưởng
+            stations.drawLabels(g2);
+            bench.draw(g2);
             player.draw(g2);
             for (Projectile p : projectiles) {
                 if (p.alive && p.inWorkshop) {
@@ -682,12 +861,9 @@ public class GamePanel extends JPanel implements Runnable {
         // Vẽ giao diện HUD và lớp phủ túi đồ
         hud.draw(g2);
         items.drawOverlay(g2);
-        if (inWorkshop) {
-            g2.setColor(Color.WHITE);
-            g2.setFont(g2.getFont().deriveFont(18f));
-            g2.drawString("WORKSHOP - Walk through the right exit to return", 16, screenHeight - 18);
-        }
+        crafting.drawOverlay(g2);
 
+        if (gameState == GameState.WORKSHOP) stations.drawShop(g2);
         if (debugMode) {
             drawDebug(g2);
         }
@@ -700,4 +876,5 @@ public class GamePanel extends JPanel implements Runnable {
 
         g2.dispose();
     }
+
 }

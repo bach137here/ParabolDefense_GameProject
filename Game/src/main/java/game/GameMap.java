@@ -7,6 +7,7 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.geom.Area;
 import java.awt.image.BufferedImage;
+import entity.workshop_items.UpgradeBench;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -16,7 +17,6 @@ final class GameMap {
     static final int HEIGHT = 572;
 
     private static final int ROAD_EDGE = 102;
-    private static final int WORKSHOP_EXIT_EDGE = 985;
 
     private final BufferedImage ground;
     private final Area walkable;
@@ -51,30 +51,25 @@ final class GameMap {
         area.subtract(new Area(new Rectangle(298, 42, 131, 52)));
         area.subtract(new Area(new Rectangle(747, 42, 130, 52)));
         area.subtract(new Area(new Rectangle(238, 516, 162, 43)));
-        return new GameMap("/maps/parabol-courtyard.png", area, gateOpening, true);
+        return new GameMap("/maps/Yard.png", area, gateOpening, true);
     }
 
     static GameMap workshop() {
-        // Sàn trong xưởng và lối sáng mở ra từ tường bên phải.
-        Area area = new Area(new Rectangle(61, 144, 893, 394));
-        Rectangle exitOpening = new Rectangle(940, 247, WORKSHOP_EXIT_EDGE - 940, 139);
+        // Contour of the paved plaza in logical map coordinates.
+        Area area = new Area(new Polygon(
+                new int[]{274, 652, 652, 725, 725, 884, 884, 915, 915, 856, 856, 744, 744, 274},
+                new int[]{159, 159, 143, 143, 224, 224,   0,   0, 404, 404, 424, 424, 477, 477}, 14));
+        Rectangle exitOpening = new Rectangle(870, 246, 61, 114);
         area.add(new Area(exitOpening));
-        area.subtract(new Area(new Rectangle(642, 144, 28, 8)));
-        area.subtract(new Area(new Rectangle(392, 530, 27, 8)));
-        area.subtract(new Area(new Rectangle(641, 529, 29, 9)));
-
-        // Chậu cây trên trái, bàn nâng cấp, ghế và tủ dụng cụ.
-        area.subtract(new Area(new Rectangle(66, 144, 63, 20)));
-        area.subtract(new Area(new Rectangle(131, 144, 239, 47)));
-        area.subtract(new Area(new Rectangle(211, 171, 39, 32)));
-        area.subtract(new Area(new Rectangle(375, 144, 65, 34)));
-
-        // Tủ đồ, thùng gỗ, kệ bên trái và hai chậu cây cuối phòng.
-        area.subtract(new Area(new Rectangle(682, 144, 132, 33)));
-        area.subtract(new Area(new Rectangle(817, 144, 111, 32)));
-        area.subtract(new Area(new Rectangle(61, 236, 46, 173)));
-        area.subtract(new Area(new Rectangle(61, 463, 57, 75)));
-        area.subtract(new Area(new Rectangle(903, 463, 51, 75)));
+        area.subtract(new Area(BaseStations.weaponBench()));
+        area.subtract(new Area(UpgradeBench.footprint()));
+        area.subtract(new Area(BaseStations.foodCounter()));
+        // Crates, pots and shrubs around the plaza.
+        area.subtract(new Area(new Rectangle(274, 159, 68, 122)));
+        area.subtract(new Area(new Rectangle(652, 153, 72, 43)));
+        area.subtract(new Area(new Rectangle(274, 375, 64, 55)));
+        area.subtract(new Area(new Rectangle(274, 435, 65, 42)));
+        area.subtract(new Area(new Rectangle(687, 459, 57, 18)));
         return new GameMap("/maps/workshop.png", area, exitOpening, false);
     }
 

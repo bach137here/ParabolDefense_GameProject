@@ -27,6 +27,8 @@ import java.awt.image.BufferedImage;
  */
 public abstract class Monster extends Entity {
 
+    private String dialogue;
+    private int dialogueTicks;
     protected MonsterType type;
     protected String spriteName;
     protected int drawSize = 48;
@@ -99,8 +101,46 @@ public abstract class Monster extends Entity {
         return coinReward;
     }
 
+    public void knockbackFrom(double sourceX, double sourceY, int distance) {
+        if (!alive || distance <= 0) return;
+        double dx = getCenterX() - sourceX;
+        double dy = getCenterY() - sourceY;
+        double length = Math.hypot(dx, dy);
+        if (length == 0) {
+            dx = 1;
+            length = 1;
+        }
+        dx /= length;
+        dy /= length;
+        int steps = Math.max(1, (int) Math.ceil(distance / 4.0));
+        double stepDistance = (double) distance / steps;
+        for (int i = 0; i < steps; i++) {
+            int stepX = (int) Math.round(dx * stepDistance);
+            int stepY = (int) Math.round(dy * stepDistance);
+            boolean moved = false;
+            if (stepX != 0 && !gp.cChecker.willCollide(this, stepX, 0)) {
+                x += stepX;
+                moved = true;
+            }
+            if (stepY != 0 && !gp.cChecker.willCollide(this, 0, stepY)) {
+                y += stepY;
+                moved = true;
+            }
+            if (!moved) return;
+        }
+    }
+
     public boolean hasEnteredMap() {
         return enteredMap;
+    }
+
+    @Override
+    protected double movementSpeed() {
+        boolean closeToPlayer = type == MonsterType.GIAI_TICH_2
+                && gp.isInCourtyard() && gp.player != null && gp.player.isAlive()
+                && Math.hypot(gp.player.getCenterX() - getCenterX(),
+                        gp.player.getCenterY() - getCenterY()) <= 180;
+        return speed * speedMultiplier * (closeToPlayer ? 1.6 : 1.0);
     }
 
     @Override
@@ -110,7 +150,7 @@ public abstract class Monster extends Entity {
             if (!gp.cChecker.willCollide(this, 0, 0)) {
                 enteredMap = true;
             } else {
-                double effectiveSpeed = Math.max(1.0, speed * speedMultiplier);
+                double effectiveSpeed = Math.max(1.0, movementSpeed());
                 x += (int) Math.round(dx * effectiveSpeed);
                 y += (int) Math.round(dy * effectiveSpeed);
                 return;
@@ -170,11 +210,14 @@ public abstract class Monster extends Entity {
     }
 
     protected boolean prefersPlayer() {
-        return false;
+        return type == MonsterType.GIAI_TICH_2;
     }
 
     @Override
     public void update() {
+        if (dialogue != null && gp.isInCourtyard() && dialogueVisible() && ++dialogueTicks > 4 * gp.FPS) {
+            dialogue = null;
+        }
         if (!alive) {
             return;
         }
@@ -362,16 +405,13 @@ public abstract class Monster extends Entity {
             return;
         }
 
-        String imageName = "monster/" + spriteName + "_" + direction + "_" + spriteNum;
-
         double lunge = (attackAnimation > 0)
                 ? 10.0 * Math.sin(Math.PI * attackAnimation / 12.0)
                 : 0.0;
         int drawX = x + (int) Math.round(attackDirX * lunge);
         int drawY = y + (int) Math.round(attackDirY * lunge);
 
-        BufferedImage sprite = gp.assets.getImage(imageName);
-        g2.drawImage(sprite, drawX, drawY, drawSize, drawSize, null);
+        drawBody(g2, drawX, drawY);
 
         // Nếu bị làm chậm, vẽ icon bông tuyết nhỏ phía trên góc phải
         if (isSlowed()) {
@@ -380,6 +420,67 @@ public abstract class Monster extends Entity {
         }
 
         drawHealthBar(g2);
+    }
+
+    public void setDialogue(String line) {
+        dialogue = line;
+        dialogueTicks = 0;
+    }
+
+    private boolean dialogueVisible() {
+        return getCenterX() >= 0 && getCenterX() < gp.screenWidth
+                && getCenterY() >= 0 && getCenterY() < gp.screenHeight;
+    }
+
+    public void drawDialogue(Graphics2D graphics) {
+        if (!alive || dialogue == null || !dialogueVisible()) return;
+        Graphics2D g = (Graphics2D) graphics.create();
+        try {
+            var font = new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 14);
+            var attributed = new java.text.AttributedString(dialogue);
+            attributed.addAttribute(java.awt.font.TextAttribute.FONT, font);
+            var layout = new java.awt.font.LineBreakMeasurer(attributed.getIterator(), g.getFontRenderContext());
+            var rows = new java.util.ArrayList<java.awt.font.TextLayout>();
+            int width = 0;
+            while (layout.getPosition() < dialogue.length()) {
+                var row = layout.nextLayout(245);
+                rows.add(row);
+                width = Math.max(width, (int) Math.ceil(row.getAdvance()));
+            }
+            width += 20;
+            int height = rows.size() * 18 + 8;
+            int cx = (int) getCenterX();
+            int left = Math.clamp(cx - width / 2, 4, gp.screenWidth - width - 4);
+            int top = Math.clamp(y - height - 22, 47, Math.max(47, gp.screenHeight - height - 8));
+            g.setColor(new Color(26, 31, 43));
+            g.fillRoundRect(left, top, width, height, 10, 10);
+            g.fillPolygon(new int[]{cx - 4, cx + 5, cx}, new int[]{top + height - 1, top + height - 1, top + height + 5}, 3);
+            g.setColor(new Color(255, 249, 222));
+            g.fillRoundRect(left + 2, top + 2, width - 4, height - 4, 8, 8);
+            g.setColor(new Color(37, 34, 38));
+            int baseline = top + 18;
+            for (var row : rows) {
+                row.draw(g, left + 10, baseline);
+                baseline += 18;
+            }
+        } finally {
+            g.dispose();
+        }
+    }
+
+    protected void drawBody(Graphics2D g2, int drawX, int drawY) {
+        String imageName = "monster/" + spriteName + "_" + direction + "_" + spriteNum;
+        g2.drawImage(gp.assets.getImage(imageName), drawX, drawY, drawSize, drawSize, null);
+        if (type == MonsterType.GIAI_TICH_2 || type == MonsterType.GIAI_TICH_3) {
+            int facingX = direction.equals("left") ? -1 : direction.equals("right") ? 1 : 0;
+            int facingY = direction.equals("up") ? -1 : direction.equals("down") ? 1 : 0;
+            int handX = drawX + drawSize / 2 + facingX * 12;
+            int handY = drawY + drawSize / 2 + facingY * 12;
+            Graphics2D weapon = (Graphics2D) g2.create();
+            weapon.rotate(Math.atan2(facingY, facingX), handX, handY);
+            weapon.drawImage(gp.assets.getImage("items/sabre"), handX - 12, handY - 12, 24, 24, null);
+            weapon.dispose();
+        }
     }
 
     private void drawHealthBar(Graphics2D g2) {

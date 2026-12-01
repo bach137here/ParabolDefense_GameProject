@@ -55,7 +55,7 @@ public class Autoturret extends Defense {
     public static final int COST = 40;
 
     private int range = 240;
-    private int fireInterval = 45;
+    private int fireInterval = 36;
     private int fireFlashTimer = 0;
     private TargetPriority targetPriority = TargetPriority.NEAREST_TO_GATE;
 
@@ -94,7 +94,7 @@ public class Autoturret extends Defense {
 
     @Override
     public String getStatusText() {
-        return "Tháp pháo Lv." + level + " | DMG:" + attackPower + " | Ngắm: " + targetPriority.getLabel();
+        return "Tháp pháo Lv." + level + " | DMG:" + (attackPower + gp.player.equipment.count(item.EquipmentType.AUTO_CARD)) + " | Ngắm: " + targetPriority.getLabel();
     }
 
     @Override
@@ -146,7 +146,7 @@ public class Autoturret extends Defense {
                     "projectile/turret_bullet",
                     false,
                     9,
-                    attackPower
+                    attackPower + gp.player.equipment.count(item.EquipmentType.AUTO_CARD)
             );
             gp.projectiles.add(bullet);
             shootCooldown = fireInterval;

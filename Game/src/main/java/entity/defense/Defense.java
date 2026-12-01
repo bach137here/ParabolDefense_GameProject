@@ -160,7 +160,8 @@ public abstract class Defense extends Entity {
         int barX = x + (gp.tileSize - barWidth) / 2;
         int barY = y - barHeight - 4;
 
-        if (hp < maxHp) {
+        boolean showHealth = hp < maxHp || this instanceof Autoturret;
+        if (showHealth) {
             double ratio = Math.max(0.0, (double) hp / maxHp);
 
             g2.setColor(new Color(20, 20, 28, 200));
@@ -181,7 +182,7 @@ public abstract class Defense extends Entity {
             Graphics2D badgeG = (Graphics2D) g2.create();
             badgeG.setFont(new Font("SansSerif", Font.BOLD, 10));
             String tag = "Lv" + level;
-            int badgeY = (hp < maxHp) ? (barY - 3) : (y - 3);
+            int badgeY = showHealth ? (barY - 3) : (y - 3);
             badgeG.setColor(new Color(18, 18, 31, 210));
             badgeG.drawString(tag, x + 3, badgeY + 1);
             badgeG.setColor(new Color(255, 220, 90));
