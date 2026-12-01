@@ -8,11 +8,12 @@ import java.util.Map;
 
 /** Túi đồ lưu số lượng của từng loại vật phẩm. */
 public class Inventory {
+    public static final int SLOTS = 4;
     private final Map<ItemType, Integer> items = new EnumMap<>(ItemType.class);
     private final List<ItemType> itemOrder = new ArrayList<>();
 
     /** Thêm số lượng dương của một loại vật phẩm. */
-    public synchronized void add(ItemType type, int amount) {
+    public synchronized boolean add(ItemType type, int amount) {
         if (type == null) {
             throw new IllegalArgumentException("Loại vật phẩm không được null");
         }
@@ -20,9 +21,11 @@ public class Inventory {
             throw new IllegalArgumentException("Số lượng phải lớn hơn 0");
         }
         if (!items.containsKey(type)) {
+            if (itemOrder.size() >= SLOTS) return false;
             itemOrder.add(type);
         }
         items.merge(type, amount, Integer::sum);
+        return true;
     }
 
     /** Trừ số lượng; trả về false và giữ nguyên túi nếu không đủ. */

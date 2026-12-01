@@ -1,82 +1,81 @@
 package ui;
 
-import entity.Player;
 import game.GamePanel;
-
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics2D;
 
-/** Vẽ giao diện: thanh HP người chơi. HP cổng, điểm, wave sẽ thêm khi có dữ liệu. */
+/** Screen-space status and keyboard hints. */
 public class HUD {
-    private static final int BAR_X = 16;
-    private static final int BAR_Y = 16;
-    private static final int BAR_WIDTH = 200;
-    private static final int BAR_HEIGHT = 18;
-
     private final GamePanel gp;
+    public HUD(GamePanel gp) { this.gp = gp; }
 
-    public HUD(GamePanel gp) {
-        this.gp = gp;
+    public void draw(Graphics2D g) {
+        int width = gp.screenWidth * 2 / 5;
+        int left = (gp.screenWidth - width) / 2;
+        double hp = Math.clamp((double) gp.gate.hp / gp.gate.maxHp, 0, 1);
+        g.setColor(new Color(18, 24, 33, 235));
+        g.fillRect(left - 3, 9, width + 6, 35);
+        g.setColor(new Color(65, 46, 48));
+        g.fillRect(left, 12, width, 29);
+        g.setColor(hp > .5 ? new Color(36, 132, 86) :
+                hp > .25 ? new Color(176, 110, 36) : new Color(170, 52, 58));
+        g.fillRect(left, 12, (int) (width * hp), 29);
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 17));
+        String gate = "CỔNG PARABOL   " + gp.gate.hp + " / " + gp.gate.maxHp;
+        int labelX = (gp.screenWidth - g.getFontMetrics().stringWidth(gate)) / 2;
+        g.setColor(Color.BLACK);
+        g.drawString(gate, labelX + 1, 34);
+        g.setColor(Color.WHITE);
+        g.drawString(gate, labelX, 33);
+        g.setFont(g.getFont().deriveFont(14f));
+        int countdown = gp.waveManager.getNextWaveCountdownSeconds();
+        if (countdown > 0) {
+            String timer = "Thời gian đến wave tiếp theo: " + countdown + " giây";
+            int timerWidth = g.getFontMetrics().stringWidth(timer);
+            int timerX = (gp.screenWidth - timerWidth) / 2;
+            g.setColor(new Color(18, 24, 33, 225));
+            g.fillRoundRect(timerX - 8, 47, timerWidth + 16, 23, 6, 6);
+            g.setColor(Color.WHITE);
+            g.drawString(timer, timerX, 64);
+        }
+        String score = "Đợt " + gp.waveManager.getWaveNumber() + "   •   Điểm " + gp.waveManager.getScore();
+        int sw = g.getFontMetrics().stringWidth(score);
+        g.setColor(new Color(18, 24, 33, 215));
+        g.fillRect(12, 12, sw + 20, 29);
+        g.setColor(Color.WHITE);
+        g.drawString(score, 22, 32);
+
+        if (!gp.items.isInventoryOpen() && !gp.crafting.isOpen() && !gp.isPlacingDefense() && !gp.stations.isOpen()) {
+            int x = key(g, 12, "E", "Tương tác / túi đồ");
+            x = key(g, x, "WASD", "Di chuyển");
+            key(g, x, "Space", "Tích lực");
+            for (int i = 0; i < 3; i++) {
+                int sx = gp.screenWidth / 2 - 79 + 54 * i, sy = gp.screenHeight - 56;
+                g.setColor(i == gp.player.equipment.activeSlot() ? new Color(255, 209, 109) : new Color(126, 139, 143));
+                g.fillRect(sx, sy, 49, 49);
+                g.setColor(new Color(30, 38, 46));
+                g.fillRect(sx + 2, sy + 2, 45, 45);
+                var weapon = gp.player.equipment.slot(i);
+                if (weapon != null) g.drawImage(gp.assets.getImage(weapon.icon), sx+9, sy+7, 34, 34, null);
+                g.setColor(Color.WHITE);
+                g.drawString(String.valueOf(i+1), sx+4, sy+14);
+            }
+        }
     }
 
-    private void drawWaveInfo(Graphics2D g2) {
-
-    g2.setColor(new Color(0, 0, 0, 180));
-    g2.fillRoundRect(360, 12, 300, 35, 10, 10);
-
-    g2.setColor(Color.WHITE);
-    g2.setFont(g2.getFont().deriveFont(18f));
-
-    String text =
-        "WAVE " + gp.waveManager.getWaveNumber()
-        + " | SCORE: " + gp.waveManager.getScore();
-
-    g2.drawString(text, 380, 35);
-}
-
-    private void drawGateHP(Graphics2D g2) {
-
-    int x = 16;
-    int y = 45;
-    int width = 200;
-    int height = 18;
-
-    double ratio = (double) gp.gate.hp / gp.gate.maxHp;
-
-    // Nền thanh máu
-    g2.setColor(Color.DARK_GRAY);
-    g2.fillRect(x, y, width, height);
-
-    // Lượng máu còn lại
-    g2.setColor(new Color(220, 60, 60));
-    g2.fillRect(x, y, (int) (width * ratio), height);
-
-    // Viền
-    g2.setColor(Color.BLACK);
-    g2.drawRect(x, y, width, height);
-
-    // Hiển thị chỉ số HP
-    g2.setColor(Color.WHITE);
-    g2.drawString(
-        "PARABOL HP: " + gp.gate.hp + "/" + gp.gate.maxHp,
-        x + 6, y + 14
-    );
-}
-
-    public void draw(Graphics2D g2) {
-        Player player = gp.player;
-        double ratio = (double) player.hp / player.maxHp;
-
-        g2.setColor(new Color(0, 0, 0, 160));
-        g2.fillRect(BAR_X - 2, BAR_Y - 2, BAR_WIDTH + 4, BAR_HEIGHT + 4);
-        g2.setColor(ratio > 0.3 ? new Color(60, 200, 90) : new Color(220, 60, 60));
-        g2.fillRect(BAR_X, BAR_Y, (int) (BAR_WIDTH * ratio), BAR_HEIGHT);
-
-        g2.setColor(Color.white);
-        g2.setFont(g2.getFont().deriveFont(14f));
-        g2.drawString("HP " + player.hp + "/" + player.maxHp, BAR_X + 6, BAR_Y + 14);
-
-        drawGateHP(g2);
-        drawWaveInfo(g2);
+    private int key(Graphics2D g, int x, String key, String action) {
+        int y = gp.screenHeight - 38;
+        int cap = g.getFontMetrics().stringWidth(key) + 14;
+        int width = cap + g.getFontMetrics().stringWidth(action) + 16;
+        g.setColor(new Color(20, 25, 33, 225));
+        g.fillRoundRect(x, y, width, 29, 6, 6);
+        g.setColor(new Color(230, 232, 219));
+        g.fillRect(x + 3, y + 3, cap, 22);
+        g.setColor(new Color(27, 33, 40));
+        g.drawString(key, x + 10, y + 19);
+        g.setColor(Color.WHITE);
+        g.drawString(action, x + cap + 9, y + 19);
+        return x + width + 6;
     }
 }

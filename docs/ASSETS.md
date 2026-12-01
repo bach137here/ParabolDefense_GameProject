@@ -1,6 +1,6 @@
 # Danh sách Asset dự án Cổng Parabol
 
-Tài liệu mô tả toàn bộ tài nguyên đồ hoạ pixel-art và âm thanh retro trong `Game/src/main/resources/`, xuất ở độ phân giải chuẩn `tileSize = 48` (`48x48` px — đồng bộ với `player/*.png`, scale x3 nearest-neighbor từ pixel-art gốc `16x16` theo [docs/KE-HOACH.md](KE-HOACH.md)).
+Tài liệu mô tả toàn bộ tài nguyên đồ hoạ pixel-art và âm thanh retro trong `Game/src/main/resources/`, xuất ở độ phân giải chuẩn `tileSize = 48` (`48x48` px theo [docs/KE-HOACH.md](KE-HOACH.md)). Bộ **Asset 1** (`monster/`, `projectile/`, `defense/`, `effects/`) đã được nâng cấp lên pixel-art chi tiết lưới `24x24` scale ×2 (`48x48`) và Boss lưới `48x48` scale ×2 (`96x96`), đồng bộ mật độ pixel với `player/` và `gate/`.
 
 ## 1. Quy ước kích thước và tỉ lệ vẽ
 
@@ -38,24 +38,29 @@ Tài liệu mô tả toàn bộ tài nguyên đồ hoạ pixel-art và âm thanh
 | `parabol_gate_damaged.png` | `96x288` | Nứt vỡ vừa (`25% < HP <= 50%`) |
 | `parabol_gate_critical.png` | `96x288` | Nguy kịch, cháy xém và có tia lửa (`HP <= 25%`) |
 
-### 2.3. Công trình phòng thủ (`defense/`) — 10 file
+### 2.3. Công trình phòng thủ (`defense/`) — 18 file
 
 | Thực thể | File (`resources/defense/...`) | Kích thước | Mô tả |
 |---|---|---:|---|
 | Sandbag | `sandbag_1.png`, `sandbag_2.png` | `48x48` | Chướng ngại vật bao cát kẹp sách giáo trình (`_1` nguyên vẹn, `_2` rách bung cát & giấy) |
 | AutoTurret | `turret_up_1.png`, `turret_up_2.png`, `turret_down_1.png`, `turret_down_2.png`, `turret_left_1.png`, `turret_left_2.png`, `turret_right_1.png`, `turret_right_2.png` | `48x48` | Tháp pháo DIY sinh viên màu xanh-bạc có màn hình radar (`_1` chờ, `_2` bắn lửa) |
+| Barricade (mở rộng) | `barricade_1.png`, `barricade_2.png` | `48x48` | Tường bê tông vạch vàng-đen có gai thép trên đỉnh (`_1` nguyên vẹn, `_2` nứt lộ cốt thép) |
+| SlowTower (mở rộng) | `slow_tower_1.png`, `slow_tower_2.png` | `48x48` | Tháp cà phê đá làm chậm quái bằng tinh thể băng (`_1` chờ, `_2` phát xung băng) |
+| TeslaTower (mở rộng) | `tesla_tower_1.png`, `tesla_tower_2.png` | `48x48` | Tháp cuộn dây đồng phóng điện AOE (`_1` tích điện, `_2` phóng tia sét) |
+| SniperTower (mở rộng) | `sniper_tower_1.png`, `sniper_tower_2.png` | `48x48` | Tháp bắn tỉa Casio nòng dài có ống ngắm laser đỏ (`_1` chờ, `_2` khai hỏa) |
 
-### 2.4. Đạn (`projectile/`) — 9 file
+### 2.4. Đạn (`projectile/`) — 11 file
 
 | Loại đạn | File (`resources/projectile/...`) | Kích thước | Dùng cho |
 |---|---|---:|---|
 | Đạn cơ bản | `player_bullet_1.png`, `player_bullet_2.png` | `48x48` | Đạn năng lượng xanh của người chơi |
-| Máy bay giấy phép thuật | `paper_shot_1.png`, `paper_shot_2.png` | `48x48` | Máy bay giấy phát sáng của **Sổ tay ma thuật** |
-| Đạn điện | `electric_bullet_1.png`, `electric_bullet_2.png` | `48x48` | Đạn tia sét của **Súng điện tử** |
+| Máy bay giấy phép thuật | `paper_shot_1.png`, `paper_shot_2.png` | `48x48` | Máy bay giấy phát sáng của **Sổ tay ma thuật** & **PointFMonster** |
+| Đạn điện | `electric_bullet_1.png`, `electric_bullet_2.png` | `48x48` | Đạn tia sét của **Súng điện tử** & **TeslaTower** |
+| Đạn băng (mở rộng) | `ice_shot_1.png`, `ice_shot_2.png` | `48x48` | Viên đá lạnh làm chậm của **SlowTower** |
 | Đạn tháp pháo | `turret_bullet.png` | `48x48` | Phi tiêu bút bi xanh của **AutoTurret** |
 | Đạn Trùm Cuối Kì | `boss_bullet_1.png`, `boss_bullet_2.png` | `48x48` | Quả cầu lửa chữ `F` của **BulletHellBoss** |
 
-### 2.5. Vật phẩm & Trang bị (`items/`) — 15 file
+### 2.5. Vật phẩm & Trang bị (`items/`) — 19 file
 
 | Nhóm | File (`resources/items/...`) | Kích thước | Ánh xạ trong game |
 |---|---|---:|---|
@@ -71,6 +76,7 @@ Tài liệu mô tả toàn bộ tài nguyên đồ hoạ pixel-art và âm thanh
 | Đồ craft (`Workshop`) | `gate_upgrade.png` | `48x48` | Nâng cấp cổng |
 | Đồ craft (`Workshop`) | `electric_gun.png` | `48x48` | Súng điện tử |
 | Biểu tượng Shop | `sandbag_icon.png`, `turret_icon.png` | `48x48` | Bao cát, Súng máy tự động trong `ShopScreen` |
+| Biểu tượng mở rộng | `barricade_icon.png`, `slow_tower_icon.png`, `tesla_tower_icon.png`, `sniper_tower_icon.png` | `48x48` | 4 công trình phòng thủ mở rộng |
 
 ### 2.6. Hiệu ứng (`effects/`) — 11 file
 
@@ -81,13 +87,14 @@ Tài liệu mô tả toàn bộ tài nguyên đồ hoạ pixel-art và âm thanh
 | Chớp đầu nòng | `muzzle_1.png`, `muzzle_2.png` | `48x48` |
 | Lấp lánh nhặt/craft | `sparkle_1.png`, `sparkle_2.png` | `48x48` |
 
-### 2.7. Giao diện (`ui/`) — 20 file
+### 2.7. Giao diện (`ui/`) — 23 file
 
 | File (`resources/ui/...`) | Kích thước | Công dụng |
 |---|---:|---|
 | `heart_full.png`, `heart_half.png`, `heart_empty.png` | `48x48` | Thanh HP người chơi |
 | `shield.png`, `energy.png`, `coin.png`, `gate_icon.png` | `48x48` | Icon giáp, năng lượng/tốc độ bắn, coin, HP cổng |
 | `gpa_icon.png`, `clock_icon.png` | `48x48` | Icon mũ cử nhân GPA và đồng hồ báo thức Deadline trên HUD |
+| `upgrade_icon.png`, `repair_icon.png`, `slow_status.png` | `48x48` | Icon nâng cấp, sửa chữa công trình và trạng thái làm chậm quái |
 | `pause_btn.png`, `play_btn.png` | `48x48` | Nút tạm dừng / tiếp tục trên HUD |
 | `key_e.png`, `key_tab.png`, `key_esc.png` | `48x48` | Gợi ý phím bấm (`E`, `TAB`, `ESC`) |
 | `arrow_right.png`, `workshop_icon.png`, `shop_icon.png` | `48x48` | Giao diện Xưởng và Shop |

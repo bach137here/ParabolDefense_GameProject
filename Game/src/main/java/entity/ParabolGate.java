@@ -10,46 +10,65 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
-/**
- * Cổng Parabol HUST ở lối vào bên trái bản đồ (góc nhìn top-down 3/4).
- * - Đỉnh vòm hướng thẳng lên trên theo phối cảnh 2.5D khớp với sân trường.
- * - Hai chân đế đá nằm thẳng hàng dọc trên cùng một tọa độ x ở mép đường nhựa.
- */
+/** Cổng Parabol và hàng rào dọc theo mép trái của sân. */
 public class ParabolGate extends Entity {
 
-    public static final int DRAW_WIDTH = 90;
-    public static final int DRAW_HEIGHT = 250;
+    private static final int DRAW_WIDTH = 200;
+    private static final int DRAW_HEIGHT = 630;
+    private static final int SPRITE_WIDTH = 724;
+    private static final int SPRITE_HEIGHT = 2172;
 
-    /** Hai chân đế đá thẳng hàng dọc (cùng tọa độ x). */
-    private final List<Rectangle> pillarHitboxes;
+    private final List<Rectangle> structureHitboxes;
 
-    /** Vùng trên sân lát đá cho phép Player đứng gần để bấm E vào Xưởng. */
+    /** Lối đi giữa hai chân trụ, kéo dài vào sân. */
     private final Rectangle interactZone;
 
     public ParabolGate(GamePanel gp) {
         super(gp);
-        this.x = 40;
-        this.y = (gp.screenHeight - DRAW_HEIGHT) / 2;
+        // Ảnh có lề trong suốt và phần hàng rào kéo dài đến mép trên, dưới của sân.
+        this.x = -5;
+        this.y = -40;
         this.maxHp = 100;
         this.hp = maxHp;
         this.speed = 0;
 
-        // Vùng cổng dọc theo mép đường bên trái để quái tiếp cận và tấn công.
-        this.solidArea = new Rectangle(4, 87, 74, 273);
+        // Vùng vòm cổng có thể nhận sát thương.
+        this.solidArea = spriteBounds(110, 640, 433, 1482);
+        this.solidArea.translate(-x, -y);
 
-
-        this.pillarHitboxes = List.of(
-                new Rectangle(x + 4, y + 87, 60, 65),   // Chân trụ sau (trên đường bên trái)
-                new Rectangle(x + 4, y + 295, 60, 65)   // Chân trụ trước (cùng tọa độ x với trụ sau)
+        // Tọa độ chân trụ và hàng rào trên ảnh gốc Gate_1.png.
+        Rectangle rearPillar = spriteBounds(260, 893, 433, 1012);
+        Rectangle frontPillar = spriteBounds(300, 1338, 433, 1482);
+        int fenceLeft = spriteX(220);
+        int fenceRight = spriteX(363);
+        int openingTop = rearPillar.y + rearPillar.height;
+        int openingBottom = frontPillar.y;
+        this.structureHitboxes = List.of(
+                new Rectangle(fenceLeft, 0, fenceRight - fenceLeft, openingTop),
+                rearPillar,
+                frontPillar,
+                new Rectangle(fenceLeft, openingBottom, fenceRight - fenceLeft, gp.screenHeight - openingBottom)
         );
-
-        // Vùng đứng trên sân lát đá ngay cạnh lối cổng để tương tác (E).
-        this.interactZone = new Rectangle(102, y + 120, 96, 220);
+        this.interactZone = new Rectangle(fenceRight, openingTop, 96, openingBottom - openingTop);
     }
 
-    public boolean collidesWithPillars(Rectangle hitbox) {
-        for (Rectangle pillar : pillarHitboxes) {
-            if (pillar.intersects(hitbox)) {
+    private Rectangle spriteBounds(int left, int top, int right, int bottom) {
+        int worldX = spriteX(left);
+        int worldY = spriteY(top);
+        return new Rectangle(worldX, worldY, spriteX(right) - worldX, spriteY(bottom) - worldY);
+    }
+
+    private int spriteX(int spriteX) {
+        return x + Math.round((float) spriteX * DRAW_WIDTH / SPRITE_WIDTH);
+    }
+
+    private int spriteY(int spriteY) {
+        return y + Math.round((float) spriteY * DRAW_HEIGHT / SPRITE_HEIGHT);
+    }
+
+    public boolean collidesWithStructure(Rectangle hitbox) {
+        for (Rectangle obstacle : structureHitboxes) {
+            if (obstacle.intersects(hitbox)) {
                 return true;
             }
         }
@@ -61,14 +80,7 @@ public class ParabolGate extends Entity {
     }
 
     public boolean isPlayerNear(Player player) {
-        Rectangle hitbox = new Rectangle(player.solidArea);
-        hitbox.translate(player.x, player.y);
-        return interactZone.intersects(hitbox);
-    }
-
-    public int getRenderBaselineY() {
-        // Mép dưới chân trụ trước làm mốc Y-sorting để vòm cổng che đúng chiều sâu top-down.
-        return y + DRAW_HEIGHT - 8;
+        return player != null && interactZone.intersects(player.getHitbox());
     }
 
     @Override
@@ -89,11 +101,11 @@ public class ParabolGate extends Entity {
         double ratio = (double) hp / maxHp;
         String imageKey;
         if (ratio > 0.5) {
-            imageKey = "gate/parabol_gate_hust";
+            imageKey = "gate/Gate_1";
         } else if (ratio > 0.25) {
-            imageKey = "gate/parabol_gate_hust_damaged";
+            imageKey = "gate/Gate_2";
         } else {
-            imageKey = "gate/parabol_gate_hust_critical";
+            imageKey = "gate/Gate_3";
         }
 
         BufferedImage image = gp.assets.getImage(imageKey);
@@ -106,9 +118,12 @@ public class ParabolGate extends Entity {
     @Override
     public void drawDebugHitbox(Graphics2D g2) {
         g2.setColor(new Color(255, 60, 60, 150));
-        for (Rectangle pillar : pillarHitboxes) {
-            g2.fillRect(pillar.x, pillar.y, pillar.width, pillar.height);
+        for (Rectangle obstacle : structureHitboxes) {
+            g2.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
         }
+        Rectangle damageArea = getHitbox();
+        g2.setColor(new Color(255, 190, 50, 200));
+        g2.drawRect(damageArea.x, damageArea.y, damageArea.width, damageArea.height);
         g2.setColor(new Color(80, 220, 120, 180));
         g2.drawRect(interactZone.x, interactZone.y, interactZone.width, interactZone.height);
     }

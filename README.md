@@ -61,3 +61,9 @@ cd game; mvn clean compile exec:java
 - Git tutorial: https://www.youtube.com/watch?v=y-an0v208A0
 - Maven: https://maven.apache.org/run.html
 - Cài Maven: `winget install Apache.Maven`. Nếu không được thì tải binary ở https://maven.apache.org/download.cgi rồi thêm thư mục `bin` vào PATH.
+
+## Bản tích hợp để chơi thử
+
+Trong sân, nhấn **1** để đặt bao cát (10 điểm) hoặc **2** để đặt tháp pháo (40 điểm) trước mặt. Nhấn **Tab** để mở túi đồ. Đi qua khoảng trống giữa hai trụ cổng bên trái để vào xưởng, quay ra bằng lối bên phải xưởng.
+
+Giải tích 1 xuất hiện từ wave 1. Đại số, Giải tích 2, Giữa kỳ, Giải tích 3 và Bài tập lớn lần lượt được thêm vào danh sách quái từ wave 2 đến wave 6. Ice Bear xuất hiện cùng từng lượt quái. Cuối wave 5 và 10 có thêm BulletHellBoss.

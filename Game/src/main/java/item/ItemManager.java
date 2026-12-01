@@ -28,6 +28,14 @@ public class ItemManager {
         droppedItems.add(new DroppedItem(gp, type, x, y));
     }
 
+    public void dropOne(ItemType type) {
+        if (gp.player.inventory.remove(type, 1)) {
+            int x = Math.clamp(gp.player.x + (int)Math.round(22 * gp.player.facingX), 0, gp.screenWidth - gp.tileSize);
+            int y = Math.clamp(gp.player.y + (int)Math.round(22 * gp.player.facingY), 0, gp.screenHeight - gp.tileSize);
+            droppedItems.add(new DroppedItem(gp, type, x, y, true));
+        }
+    }
+
     /** Rải vật phẩm theo vị trí cố định quanh điểm rơi. */
     public void spawnAll(List<ItemType> types, int x, int y) {
         if (types == null) throw new IllegalArgumentException("Danh sách vật phẩm không được null");
@@ -45,7 +53,7 @@ public class ItemManager {
     /** Cập nhật tuổi vật phẩm và tự nhặt món chạm vùng người chơi. */
     public void update() {
         if (gp.gameState == GameState.GAME_OVER) inventoryScreen.close();
-        if (gp.keyH.inventoryPressed) inventoryScreen.toggle();
+        inventoryScreen.update();
         Rectangle playerHitbox = new Rectangle(
                 gp.player.x + gp.player.solidArea.x,
                 gp.player.y + gp.player.solidArea.y,
@@ -53,10 +61,9 @@ public class ItemManager {
                 gp.player.solidArea.height);
         for (DroppedItem item : droppedItems) {
             item.update();
-            if (gp.gameState == GameState.PLAYING
-                    && item.alive && playerHitbox.intersects(item.pickupArea())) {
-                gp.player.inventory.add(item.getType(), 1);
-                item.alive = false;
+            boolean touching = item.courtyard == gp.isInCourtyard() && playerHitbox.intersects(item.pickupArea());
+            if (item.alive && item.canPickUp(touching)) {
+                if (gp.player.inventory.add(item.getType(), 1)) item.alive = false;
             }
         }
         droppedItems.removeIf(item -> !item.alive);
@@ -64,7 +71,9 @@ public class ItemManager {
 
     /** Vẽ các vật phẩm đang nằm trên bản đồ. */
     public void drawDrops(Graphics2D g2) {
-        for (DroppedItem item : droppedItems) item.draw(g2);
+        for (DroppedItem item : droppedItems) {
+            if (item.courtyard == gp.isInCourtyard()) item.draw(g2);
+        }
     }
 
     /** Vẽ lớp phủ túi đồ nếu túi đang mở. */

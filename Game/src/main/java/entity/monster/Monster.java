@@ -1,18 +1,49 @@
 package entity.monster;
 
+import entity.Damageable;
 import entity.Entity;
+import entity.defense.Defense;
 import game.GamePanel;
+
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
 
+/**
+ * Lớp cha trừu tượng của toàn bộ quái vật trong game.
+ *
+ * <p>Kiến trúc AI chuẩn mỗi frame ({@link #setAction()}):
+ * <ol>
+ *     <li>Chạm {@code Player} -> gây sát thương va chạm lên người chơi (tôn trọng bất tử tạm thời).</li>
+ *     <li>Bị {@code Defense} chặn đường -> dừng lại, xoay mặt và đánh theo {@code attackCooldown} (có nhân {@code defenseDamageMultiplier}).</li>
+ *     <li>Tới sát {@code ParabolGate} -> dừng lại và đánh cổng theo {@code attackCooldown}.</li>
+ *     <li>Chưa bị chặn -> di chuyển về điểm mục tiêu động trên mép cổng kèm lực tách đàn nhẹ ({@link #applySeparation(double, double)}) để không chồng khít lên nhau.</li>
+ * </ol>
+ *
+ * <p>Lớp con như {@link PointFMonster} hay {@link BulletHellBoss} override {@link #setAction()} để
+ * bổ sung hành vi đánh xa hoặc bắn đạn vòng theo từng phase.
+ */
 public abstract class Monster extends Entity {
 
+    private String dialogue;
+    private int dialogueTicks;
+    protected MonsterType type;
     protected String spriteName;
+    protected int drawSize = 48;
+    protected int coinReward = 5;
 
-    private int attackCooldown = 0;
+    /** Hệ số sát thương lên công trình phòng thủ (quái Siege như BTL gây x2 sát thương lên Defense). */
+    protected double defenseDamageMultiplier = 1.0;
+
+    protected int attackCooldown = 0;
     protected int attackInterval = 60;
+    protected int attackAnimation = 0;
 
-    private int attackAnimation = 0;
+    /** Hướng giật người khi tung đòn đánh cận chiến (dùng cho animation tấn công). */
+    protected double attackDirX = -1;
+    protected double attackDirY = 0;
 
     private boolean enteredMap = false;
 
@@ -20,163 +51,402 @@ public abstract class Monster extends Entity {
     public void takeDamage(int amount) {
         boolean wasAlive = alive;
         super.takeDamage(amount);
-        if (wasAlive && !alive) dropLoot();
+        if (wasAlive && !alive) {
+            dropLoot();
+        }
     }
 
-    protected void dropLoot() { }
+    protected void dropLoot() {
+    }
 
     public Monster(GamePanel gp, int x, int y) {
         super(gp);
-
         this.x = x;
         this.y = y;
+        this.drawSize = gp.tileSize;
 
         maxHp = 3;
         hp = maxHp;
         speed = 2;
         attackPower = 1;
-
         direction = "left";
+    }
+
+    protected Monster(GamePanel gp, MonsterType type, int x, int y) {
+        this(gp, x, y);
+        this.type = type;
+        this.spriteName = type.getSpritePrefix();
+        this.maxHp = type.getMaxHp();
+        this.hp = maxHp;
+        this.speed = type.getSpeed();
+        this.attackPower = type.getAttackPower();
+        this.attackInterval = type.getAttackInterval();
+        this.defenseDamageMultiplier = type.getDefenseDamageMultiplier();
+        this.coinReward = type.getCoinReward();
+        this.drawSize = type.getDrawSize();
+
+        // Scale hitbox tương xứng nếu quái to hơn 1 tile (ví dụ Boss 96x96)
+        if (drawSize > gp.tileSize) {
+            int padX = drawSize / 6;
+            int padY = drawSize / 4;
+            this.solidArea = new Rectangle(padX, padY, drawSize - padX * 2, drawSize - padY - 8);
+        }
+    }
+
+    public MonsterType getType() {
+        return type;
+    }
+
+    public int getCoinReward() {
+        return coinReward;
+    }
+
+    public boolean hasEnteredMap() {
+        return enteredMap;
     }
 
     @Override
     public void move() {
-
-        // Cho phép quái từ ngoài màn hình đi vào sân.
+        // Cho phép quái đi từ ngoài biên màn hình tiến vào bên trong sân lát đá
         if (!enteredMap) {
-
             if (!gp.cChecker.willCollide(this, 0, 0)) {
                 enteredMap = true;
             } else {
-                x += (int) Math.round(dx * speed);
-                y += (int) Math.round(dy * speed);
+                double effectiveSpeed = Math.max(1.0, speed * speedMultiplier);
+                x += (int) Math.round(dx * effectiveSpeed);
+                y += (int) Math.round(dy * effectiveSpeed);
                 return;
             }
         }
-
         super.move();
     }
 
-    private void attack(Entity target) {
-        if (attackCooldown <= 0 && target.alive) {
-            target.takeDamage(attackPower);
+    /** Gây sát thương trực tiếp (không cooldown - chỉ dùng thông qua {@link #performAttack}). */
+    public void attack(Damageable target) {
+        attack(target, attackPower);
+    }
 
-            attackCooldown = attackInterval;
-            attackAnimation = 12;
+    /** Gây sát thương trực tiếp với lượng sát thương chỉ định. */
+    protected void attack(Damageable target, int damage) {
+        if (target != null && target.isAlive() && damage > 0) {
+            target.takeDamage(damage);
         }
     }
 
-    protected boolean prefersPlayer(){
+    /** Thực hiện đòn đánh lên cổng (giữ lại cho tương thích ngược). */
+    public void attack() {
+        performAttack(gp.gate, 1.0);
+    }
+
+    /**
+     * Thực hiện đòn đánh có kiểm soát {@code attackCooldown} và kích hoạt animation lao tới.
+     *
+     * @param target           mục tiêu nhận sát thương (Defense, ParabolGate, Player)
+     * @param damageMultiplier hệ số sát thương (ví dụ 2.0 khi quái BTL phá công trình)
+     */
+    protected boolean performAttack(Damageable target, double damageMultiplier) {
+        if (attackCooldown > 0 || target == null || !target.isAlive()) {
+            return false;
+        }
+        int finalDamage = Math.max(1, (int) Math.round(attackPower * damageMultiplier));
+        attack(target, finalDamage);
+
+        // Nếu target là công trình phòng thủ, gọi onDamageBy để cho phép phản dame hoặc giảm sát thương
+        if(target instanceof Defense) {
+            ((Defense) target).onDamageBy(this, finalDamage);
+        }
+
+        Rectangle targetBox = target.getHitbox();
+        double vx = targetBox.getCenterX() - getCenterX();
+        double vy = targetBox.getCenterY() - getCenterY();
+        double len = Math.hypot(vx, vy);
+        if (len > 0) {
+            attackDirX = vx / len;
+            attackDirY = vy / len;
+            updateFacingFromVector(attackDirX, attackDirY);
+        }
+
+        attackCooldown = attackInterval;
+        attackAnimation = 12;
+        return true;
+    }
+
+    protected boolean prefersPlayer() {
         return false;
     }
 
     @Override
     public void update() {
+        if (dialogue != null && gp.isInCourtyard() && dialogueVisible() && ++dialogueTicks > 4 * gp.FPS) {
+            dialogue = null;
+        }
         if (!alive) {
             return;
         }
-
         if (attackCooldown > 0) {
             attackCooldown--;
         }
-
         if (attackAnimation > 0) {
             attackAnimation--;
         }
-
         super.update();
     }
 
     @Override
     public void setAction() {
-        boolean chasingPlayer = prefersPlayer();
-        Entity target = chasingPlayer ? gp.player : gp.gate;
-        double targetX = chasingPlayer
-                ? target.x + target.solidArea.getCenterX() - solidArea.getCenterX()
-                : gp.gate.getInteractZone().x + 18;
-        double targetY = target.y + target.solidArea.getCenterY() - solidArea.getCenterY();
+        // 1. Va chạm trực tiếp với người chơi -> gây sát thương tiếp xúc
+        checkPlayerContact();
 
-        // Chỉ đi qua hành lang khi đang tiến về cổng.
-        boolean headingToCorridor = !chasingPlayer && x > 480 && (y < 200 || y > 360);
-        if (headingToCorridor) {
-            targetX = x;
-            targetY = 280;
-        }
-
-        double diffX = targetX - x;
-        double diffY = targetY - y;
-
-        double distance = Math.hypot(diffX, diffY);
-
-        if (distance > 0) {
-            if (Math.abs(diffX) > Math.abs(diffY)) {
-                direction = diffX > 0 ? "right" : "left";
-            } else {
-                direction = diffY > 0 ? "down" : "up";
-            }
-        }
-
-        if (distance <= (chasingPlayer ? 32 : 5)) {
-            dx = 0;
-            dy = 0;
-            moving = false;
-            if (!headingToCorridor) {
-                attack(target);
-            }
+        // 2. Nếu có công trình chặn ngay trước mặt -> dừng lại và đánh công trình theo cooldown
+        Defense blockingDefense = findBlockingDefense();
+        if (blockingDefense != null) {
+            stopAndFace(blockingDefense.getCenterX(), blockingDefense.getCenterY());
+            performAttack(blockingDefense, defenseDamageMultiplier);
             return;
         }
 
-        dx = diffX / distance;
-        dy = diffY / distance;
+        boolean chasingPlayer = prefersPlayer() && gp.isInCourtyard()
+                && gp.player != null && gp.player.isAlive();
 
+        // 3. Nếu đã áp sát Cổng Parabol -> dừng lại và đánh cổng
+        if (!chasingPlayer && isInGateAttackRange()) {
+            Rectangle gateBox = gp.gate.getHitbox();
+            stopAndFace(gateBox.getCenterX(), gateBox.getCenterY());
+            performAttack(gp.gate, 1.0);
+            return;
+        }
+
+        // 4. Tiến về người chơi hoặc cổng theo điểm mục tiêu động + tách đàn
+        if (chasingPlayer) {
+            moveTowards(gp.player.getCenterX(), gp.player.getCenterY());
+        } else {
+            Point target = chooseTargetPoint();
+            moveTowards(target.x, target.y);
+        }
+    }
+
+    /** Kiểm tra va chạm với Player để tạo áp lực né tránh cho người chơi. */
+    protected void checkPlayerContact() {
+        if (gp.isInCourtyard() && gp.player != null && gp.player.isAlive() && gp.cChecker.isColliding(this, gp.player)) {
+            gp.player.takeDamage(Math.max(1, attackPower));
+        }
+    }
+
+    /**
+     * Tìm công trình phòng thủ gần nhất đang tiếp xúc với vùng tấn công cận chiến của quái.
+     * Mở rộng hitbox quái thêm 6px để quái dừng sát mép công trình thay vì đè lên nhau.
+     */
+    protected Defense findBlockingDefense() {
+        Rectangle attackProbe = getHitbox();
+        attackProbe.grow(6, 6);
+
+        Defense closest = null;
+        double closestDist = Double.MAX_VALUE;
+        double myX = getCenterX();
+        double myY = getCenterY();
+
+        for (Defense defense : gp.defenses) {
+            if (!defense.isAlive() || !defense.blocksMonsters()) {
+                continue;
+            }
+            if (attackProbe.intersects(defense.getHitbox())) {
+                double dist = Math.hypot(defense.getCenterX() - myX, defense.getCenterY() - myY);
+                if (dist < closestDist) {
+                    closestDist = dist;
+                    closest = defense;
+                }
+            }
+        }
+        return closest;
+    }
+
+    /** Kiểm tra quái đã áp sát đủ gần hitbox của ParabolGate để đánh cận chiến chưa. */
+    protected boolean isInGateAttackRange() {
+        if (gp.gate == null || !gp.gate.isAlive()) {
+            return false;
+        }
+        Rectangle gateReach = getHitbox();
+        gateReach.grow(12, 8);
+        return gateReach.intersects(gp.gate.getHitbox());
+    }
+
+    /**
+     * Chọn điểm đi tới: quái từ hành lang trên/dưới sẽ nhập làn giữa sân trước,
+     * sau đó bám vào mép phải của Cổng Parabol theo tọa độ Y của chính nó để dàn hàng tự nhiên.
+     */
+    protected Point chooseTargetPoint() {
+        if (x > 480 && (y < 200 || y > 360)) {
+            return new Point(x, 280);
+        }
+        Rectangle gateBox = gp.gate.getHitbox();
+        int targetX = gateBox.x + gateBox.width;
+        int minY = gateBox.y + 18;
+        int maxY = gateBox.y + gateBox.height - 18;
+        int clampedY = (int) Math.max(minY, Math.min(maxY, getCenterY()));
+        return new Point(targetX, clampedY);
+    }
+
+    /** Tính vector di chuyển tới (targetX, targetY) kết hợp lực tách đàn nhẹ. */
+    protected void moveTowards(double targetX, double targetY) {
+        double diffX = targetX - getCenterX();
+        double diffY = targetY - getCenterY();
+        double distance = Math.hypot(diffX, diffY);
+
+        if (distance <= 4) {
+            dx = 0;
+            dy = 0;
+            moving = false;
+            return;
+        }
+
+        double dirX = diffX / distance;
+        double dirY = diffY / distance;
+
+        // Chỉ tách đàn sau khi đã vào trong sân để tránh đẩy ngược ra ngoài biên
+        if (enteredMap) {
+            double[] separated = applySeparation(dirX, dirY);
+            dirX = separated[0];
+            dirY = separated[1];
+        }
+
+        dx = dirX;
+        dy = dirY;
         moving = true;
+        updateFacingFromVector(dx, dy);
+    }
+
+    /** Đẩy nhẹ quái ra khỏi các quái đồng đội ở quá gần (< 28px) để tránh dồn 1 cục. */
+    private double[] applySeparation(double baseDx, double baseDy) {
+        double pushX = 0;
+        double pushY = 0;
+        double myX = getCenterX();
+        double myY = getCenterY();
+        double minSpacing = 28.0;
+
+        for (Monster other : gp.waveManager.getMonsters()) {
+            if (other == this || !other.isAlive()) {
+                continue;
+            }
+            double ox = myX - other.getCenterX();
+            double oy = myY - other.getCenterY();
+            double dist = Math.hypot(ox, oy);
+            if (dist > 0 && dist < minSpacing) {
+                double strength = (minSpacing - dist) / minSpacing;
+                pushX += (ox / dist) * strength * 0.65;
+                pushY += (oy / dist) * strength * 0.65;
+            }
+        }
+
+        double combinedX = baseDx + pushX;
+        double combinedY = baseDy + pushY;
+        double norm = Math.hypot(combinedX, combinedY);
+        if (norm > 0.001) {
+            return new double[]{combinedX / norm, combinedY / norm};
+        }
+        return new double[]{baseDx, baseDy};
+    }
+
+    protected void stopAndFace(double targetX, double targetY) {
+        dx = 0;
+        dy = 0;
+        moving = false;
+        updateFacingFromVector(targetX - getCenterX(), targetY - getCenterY());
+    }
+
+    protected void updateFacingFromVector(double vx, double vy) {
+        if (Math.abs(vx) > Math.abs(vy)) {
+            direction = vx >= 0 ? "right" : "left";
+        } else if (vy != 0) {
+            direction = vy > 0 ? "down" : "up";
+        }
     }
 
     @Override
     public void draw(Graphics2D g2) {
-
         if (!alive) {
             return;
         }
 
-        String imageName = "monster/" + spriteName
-                + "_" + direction + "_" + spriteNum;
+        double lunge = (attackAnimation > 0)
+                ? 10.0 * Math.sin(Math.PI * attackAnimation / 12.0)
+                : 0.0;
+        int drawX = x + (int) Math.round(attackDirX * lunge);
+        int drawY = y + (int) Math.round(attackDirY * lunge);
 
-        int drawX = x;
+        drawBody(g2, drawX, drawY);
 
-        if (attackAnimation > 0) {
-            drawX -= (int) (
-                15 * Math.sin(
-                    Math.PI * attackAnimation / 12.0
-                )
-            );
+        // Nếu bị làm chậm, vẽ icon bông tuyết nhỏ phía trên góc phải
+        if (isSlowed()) {
+            BufferedImage slowIcon = gp.assets.getImage("ui/slow_status");
+            g2.drawImage(slowIcon, drawX + drawSize - 18, drawY - 4, 18, 18, null);
         }
-
-        g2.drawImage(
-            gp.assets.getImage(imageName),
-            drawX, y,
-            gp.tileSize, gp.tileSize,
-            null
-        );
 
         drawHealthBar(g2);
     }
 
+    public void setDialogue(String line) {
+        dialogue = line;
+        dialogueTicks = 0;
+    }
+
+    private boolean dialogueVisible() {
+        return getCenterX() >= 0 && getCenterX() < gp.screenWidth
+                && getCenterY() >= 0 && getCenterY() < gp.screenHeight;
+    }
+
+    public void drawDialogue(Graphics2D graphics) {
+        if (!alive || dialogue == null || !dialogueVisible()) return;
+        Graphics2D g = (Graphics2D) graphics.create();
+        try {
+            var font = new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 14);
+            var attributed = new java.text.AttributedString(dialogue);
+            attributed.addAttribute(java.awt.font.TextAttribute.FONT, font);
+            var layout = new java.awt.font.LineBreakMeasurer(attributed.getIterator(), g.getFontRenderContext());
+            var rows = new java.util.ArrayList<java.awt.font.TextLayout>();
+            int width = 0;
+            while (layout.getPosition() < dialogue.length()) {
+                var row = layout.nextLayout(245);
+                rows.add(row);
+                width = Math.max(width, (int) Math.ceil(row.getAdvance()));
+            }
+            width += 20;
+            int height = rows.size() * 18 + 8;
+            int cx = (int) getCenterX();
+            int left = Math.clamp(cx - width / 2, 4, gp.screenWidth - width - 4);
+            int top = Math.clamp(y - height - 22, 47, Math.max(47, gp.screenHeight - height - 8));
+            g.setColor(new Color(26, 31, 43));
+            g.fillRoundRect(left, top, width, height, 10, 10);
+            g.fillPolygon(new int[]{cx - 4, cx + 5, cx}, new int[]{top + height - 1, top + height - 1, top + height + 5}, 3);
+            g.setColor(new Color(255, 249, 222));
+            g.fillRoundRect(left + 2, top + 2, width - 4, height - 4, 8, 8);
+            g.setColor(new Color(37, 34, 38));
+            int baseline = top + 18;
+            for (var row : rows) {
+                row.draw(g, left + 10, baseline);
+                baseline += 18;
+            }
+        } finally {
+            g.dispose();
+        }
+    }
+
+    protected void drawBody(Graphics2D g2, int drawX, int drawY) {
+        String imageName = "monster/" + spriteName + "_" + direction + "_" + spriteNum;
+        g2.drawImage(gp.assets.getImage(imageName), drawX, drawY, drawSize, drawSize, null);
+    }
+
     private void drawHealthBar(Graphics2D g2) {
+        int width = drawSize;
+        int height = (drawSize > gp.tileSize) ? 7 : 5;
+        double ratio = Math.max(0.0, (double) hp / maxHp);
 
-        int width = gp.tileSize;
-        int height = 5;
-
-        double ratio = (double) hp / maxHp;
+        g2.setColor(new Color(20, 20, 28, 210));
+        g2.fillRect(x - 1, y - 9, width + 2, height + 2);
 
         g2.setColor(Color.DARK_GRAY);
         g2.fillRect(x, y - 8, width, height);
 
         g2.setColor(Color.RED);
-        g2.fillRect(
-            x, y - 8,
-            (int) (width * ratio),
-            height
-        );
+        g2.fillRect(x, y - 8, (int) Math.round(width * ratio), height);
     }
 }

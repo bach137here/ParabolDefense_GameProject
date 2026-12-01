@@ -20,19 +20,20 @@ final class GameMap {
 
     private final BufferedImage ground;
     private final Area walkable;
-    private final int exitEdge;
+    private final Rectangle exitOpening;
     private final boolean exitOnLeft;
 
-    private GameMap(String imagePath, Area walkable, int exitEdge, boolean exitOnLeft) {
+    private GameMap(String imagePath, Area walkable, Rectangle exitOpening, boolean exitOnLeft) {
         this.ground = loadImage(imagePath);
         this.walkable = walkable;
-        this.exitEdge = exitEdge;
+        this.exitOpening = exitOpening;
         this.exitOnLeft = exitOnLeft;
     }
 
-    static GameMap courtyard() {
+    static GameMap courtyard(Rectangle gateOpening) {
         // Giới hạn bên trái của sân nằm ở mép bó vỉa cạnh đường nhựa.
         Area area = new Area(new Rectangle(ROAD_EDGE, 0, WIDTH - ROAD_EDGE, HEIGHT));
+        area.add(new Area(gateOpening));
 
         // Bốn bồn cây, gồm cả bó vỉa ở mép sân.
         area.subtract(new Area(new Polygon(
@@ -50,13 +51,15 @@ final class GameMap {
         area.subtract(new Area(new Rectangle(298, 42, 131, 52)));
         area.subtract(new Area(new Rectangle(747, 42, 130, 52)));
         area.subtract(new Area(new Rectangle(238, 516, 162, 43)));
-        return new GameMap("/maps/parabol-courtyard.png", area, ROAD_EDGE, true);
+        return new GameMap("/maps/parabol-courtyard.png", area, gateOpening, true);
     }
 
     static GameMap workshop() {
         // Sàn trong xưởng và lối sáng mở ra từ tường bên phải.
         Area area = new Area(new Rectangle(61, 144, 893, 394));
-        area.add(new Area(new Rectangle(940, 247, WORKSHOP_EXIT_EDGE - 940, 139)));
+        Rectangle exitOpening = new Rectangle(940, 247, WORKSHOP_EXIT_EDGE - 940, 139);
+        area.add(new Area(exitOpening));
+        area.subtract(new Area(BaseStations.weaponBench()));
         area.subtract(new Area(new Rectangle(642, 144, 28, 8)));
         area.subtract(new Area(new Rectangle(392, 530, 27, 8)));
         area.subtract(new Area(new Rectangle(641, 529, 29, 9)));
@@ -73,7 +76,7 @@ final class GameMap {
         area.subtract(new Area(new Rectangle(61, 236, 46, 173)));
         area.subtract(new Area(new Rectangle(61, 463, 57, 75)));
         area.subtract(new Area(new Rectangle(903, 463, 51, 75)));
-        return new GameMap("/maps/workshop.png", area, WORKSHOP_EXIT_EDGE, false);
+        return new GameMap("/maps/workshop.png", area, exitOpening, false);
     }
 
     boolean contains(Rectangle hitbox) {
@@ -82,13 +85,14 @@ final class GameMap {
 
     boolean reachesExit(Rectangle hitbox, int stepX) {
         int leadingEdge = exitOnLeft ? hitbox.x : hitbox.x + hitbox.width;
+        int exitEdge = exitOnLeft ? exitOpening.x : exitOpening.x + exitOpening.width;
         int gap = exitEdge - leadingEdge;
         if (exitOnLeft ? stepX >= 0 || stepX > gap : stepX <= 0 || stepX < gap) {
             return false;
         }
         Rectangle atExit = new Rectangle(hitbox);
         atExit.translate(gap, 0);
-        return contains(atExit);
+        return exitOpening.contains(atExit) && contains(atExit);
     }
 
     void draw(Graphics2D g2) {

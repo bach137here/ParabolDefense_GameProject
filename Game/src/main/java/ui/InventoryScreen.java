@@ -3,28 +3,17 @@ package ui;
 import game.GamePanel;
 import game.GameState;
 import item.ItemType;
-import java.awt.Color;
+
+import static ui.MenuPanel.*;
 import java.awt.Graphics2D;
-import java.awt.RenderingHints;
-import java.awt.image.BufferedImage;
 import java.util.List;
 
-/** Màn hình hiển thị số lượng vật phẩm trong túi. */
+/** Màn hình hiển thị vật phẩm trong túi và kích hoạt chế độ đặt công trình phòng thủ. */
 public class InventoryScreen {
-    private static final int PANEL_WIDTH = 288;
-    private static final int PANEL_HEIGHT = 288;
-    private static final int SLOT_SIZE = 72;
-    private static final int ICON_SIZE = 48;
-    private static final int GRID_COLUMNS = 3;
-    private static final int GRID_ROWS = 2;
-    private static final int TITLE_BASELINE = 48;
-    private static final int GRID_TOP = 64;
-    private static final int FOOTER_TOP = 224;
-    private static final int COUNT_RIGHT_INSET = 6;
-    private static final int COUNT_BOTTOM_INSET = 6;
-
+    private static final int GRID_COLUMNS = item.Inventory.SLOTS;
     private final GamePanel gp;
     private boolean open;
+    private int selectedIndex = 0;
 
     /** Tạo màn hình túi đồ cho game panel. */
     public InventoryScreen(GamePanel gp) {
@@ -46,72 +35,56 @@ public class InventoryScreen {
         return open && gp.gameState != GameState.GAME_OVER;
     }
 
+    /** Cập nhật điều hướng ô túi đồ và kích hoạt chế độ đặt công trình khi nhấn S. */
+    public void update() {
+        if (!isOpen()) return;
+        var items = gp.player.inventory.orderedTypes();
+        if (gp.keyH.navLeftPressed || gp.keyH.navRightPressed) {
+            selectedIndex = Math.floorMod(selectedIndex + (gp.keyH.navLeftPressed ? -1 : 1), GRID_COLUMNS);
+        }
+        ItemType type = selectedIndex < items.size() ? items.get(selectedIndex) : null;
+        boolean place = type != null && type.isDefense() && gp.isInCourtyard();
+        if (type == null) return;
+        if (gp.keyH.dropPressed) gp.items.dropOne(type);
+        else if (gp.keyH.interactPressed && place) placeSelectedDefense();
+    }
+
+    /** Chuyển sang chế độ preview đặt công trình nếu ô đang chọn là công trình phòng thủ. */
+    public void placeSelectedDefense() {
+        List<ItemType> itemOrder = gp.player.inventory.orderedTypes();
+        if(!gp.isInCourtyard()) return; // Chỉ cho đặt công trình trong sân
+        if (selectedIndex >= itemOrder.size()) return;
+        ItemType selectedType = itemOrder.get(selectedIndex);
+        if (!selectedType.isDefense() || gp.player.inventory.count(selectedType) <= 0) return;
+
+        gp.startDefensePlacement(selectedType);
+        close();
+    }
+
     /** Vẽ túi đồ nếu đang mở. */
     public void draw(Graphics2D graphics) {
         if (!isOpen()) return;
-        Graphics2D g2 = (Graphics2D) graphics.create();
-        Object oldInterpolation = g2.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
-        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
-                RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-
-        int panelX = (gp.screenWidth - PANEL_WIDTH) / 2;
-        int panelY = (gp.screenHeight - PANEL_HEIGHT) / 2;
-        BufferedImage panel = gp.assets.getImage("ui/panel_bg");
-        g2.drawImage(panel, panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT, null);
-
-        g2.setColor(Color.WHITE);
-        g2.setFont(g2.getFont().deriveFont(22f));
-        String title = "TÚI ĐỒ";
-        int titleWidth = g2.getFontMetrics().stringWidth(title);
-        g2.drawString(title, panelX + (PANEL_WIDTH - titleWidth) / 2,
-                panelY + TITLE_BASELINE);
-
-        int gridWidth = GRID_COLUMNS * SLOT_SIZE;
-        int gridX = panelX + (PANEL_WIDTH - gridWidth) / 2;
-        int gridY = panelY + GRID_TOP;
-        List<ItemType> itemOrder = gp.player.inventory.orderedTypes();
-        for (int index = 0; index < GRID_COLUMNS * GRID_ROWS; index++) {
-            int column = index % GRID_COLUMNS;
-            int row = index / GRID_COLUMNS;
-            int slotX = gridX + column * SLOT_SIZE;
-            int slotY = gridY + row * SLOT_SIZE;
-            String slotAsset = index % 2 == 0 ? "ui/slot" : "ui/slot_selected";
-            g2.drawImage(gp.assets.getImage(slotAsset), slotX, slotY, SLOT_SIZE, SLOT_SIZE, null);
-
-            if (index >= itemOrder.size()) continue;
-            ItemType type = itemOrder.get(index);
-            int count = gp.player.inventory.count(type);
-            if (count == 0) continue;
-
-            int iconX = slotX + (SLOT_SIZE - ICON_SIZE) / 2;
-            int iconY = slotY + (SLOT_SIZE - ICON_SIZE) / 2;
-            g2.drawImage(gp.assets.getImage(type.iconName()), iconX, iconY, ICON_SIZE, ICON_SIZE, null);
-            drawCount(g2, "x" + count, slotX + SLOT_SIZE - COUNT_RIGHT_INSET,
-                    slotY + SLOT_SIZE - COUNT_BOTTOM_INSET);
+        Graphics2D g = MenuPanel.open(graphics, gp, 492, 289, "Túi đồ");
+        List<ItemType> items = gp.player.inventory.orderedTypes();
+        text(g, items.size() + " / " + GRID_COLUMNS + " ô", 408, 39, 15, true, MUTED);
+        for (int i = 0; i < GRID_COLUMNS; i++) {
+            int x = 22 + i * 114;
+            slot(g, x, 77, 105, 88, i == selectedIndex);
+            if (i >= items.size()) continue;
+            ItemType item = items.get(i);
+            icon(g, gp, item.iconName(), x + 24, 83, 57);
+            text(g, "×" + gp.player.inventory.count(item), x + 9, 155, 14, true, TEXT);
         }
 
-        int footerY = panelY + FOOTER_TOP;
-        int keyX = panelX + (PANEL_WIDTH - 48 - 54) / 2;
-        g2.drawImage(gp.assets.getImage("ui/key_tab"), keyX, footerY, 48, 48, null);
-        g2.setColor(Color.WHITE);
-        g2.setFont(g2.getFont().deriveFont(16f));
-        g2.drawString("đóng", keyX + 54, footerY + 30);
-        if (oldInterpolation != null) {
-            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, oldInterpolation);
+        ItemType selected = selectedIndex < items.size() ? items.get(selectedIndex) : null;
+        text(g, selected == null ? "Ô trống" : selected.getDisplayName(), 22, 199, 21, true, TEXT);
+        if (selected != null) {
+            text(g, selected.isDefense() ? "Công trình phòng thủ" : "Nguyên liệu chế tạo", 22, 222, 14, false, MUTED);
+            if (selected.isDefense() && gp.isInCourtyard()) key(g, 320, 204, "E", "Đặt công trình");
         }
-        g2.dispose();
-    }
-
-    private void drawCount(Graphics2D g2, String text, int rightX, int baseline) {
-        g2.setFont(g2.getFont().deriveFont(13f));
-        int width = g2.getFontMetrics().stringWidth(text);
-        int x = rightX - width;
-        g2.setColor(Color.BLACK);
-        g2.drawString(text, x - 1, baseline);
-        g2.drawString(text, x + 1, baseline);
-        g2.drawString(text, x, baseline - 1);
-        g2.drawString(text, x, baseline + 1);
-        g2.setColor(Color.WHITE);
-        g2.drawString(text, x, baseline);
+        int x = key(g, 22, 271, "← → / A D", "Chọn ô");
+        if (selected != null) x = key(g, x, 271, "Q", "Thả 1 món");
+        key(g, x, 271, "Esc", "Đóng");
+        g.dispose();
     }
 }

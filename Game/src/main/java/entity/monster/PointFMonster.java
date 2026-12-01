@@ -1,11 +1,30 @@
 package entity.monster;
 
+import entity.Damageable;
+import entity.Projectile;
+import entity.defense.Defense;
 import game.GamePanel;
-import game.GameState;
 import item.LootTable;
 
+import java.awt.Point;
+import java.awt.Rectangle;
+
+/**
+ * Quái Điểm F ({@link MonsterType#POINT_F}) - vai trò {@code RANGED}:
+ * giữ khoảng cách ở tuyến sau và bắn đạn giấy đỏ ({@code projectile/paper_shot_})
+ * về phía công trình phòng thủ gần nhất, người chơi hoặc Cổng Parabol.
+ *
+ * <p>Vì đạn địch bị {@code Defense} chặn lại, việc đặt {@code Sandbag} phía trước
+ * giúp che chắn rất hiệu quả cho tháp pháo và cổng trước hỏa lực của PointFMonster.
+ */
 public class PointFMonster extends Monster {
-    private static final int SPEED_WHEN_CHASE_PLAYER = 4;
+
+    private static final int RANGED_ATTACK_RANGE = 210;
+    private static final int BULLET_SPEED = 5;
+
+    public PointFMonster(GamePanel gp, int x, int y) {
+        super(gp, MonsterType.POINT_F, x, y);
+    }
 
     @Override
     protected void dropLoot() {
@@ -13,26 +32,113 @@ public class PointFMonster extends Monster {
     }
 
     @Override
-    protected boolean prefersPlayer() {
-        double dx = gp.player.x + gp.player.solidArea.getCenterX() - x - solidArea.getCenterX();
-        double dy = gp.player.y + gp.player.solidArea.getCenterY() - y - solidArea.getCenterY();
-        boolean isPreferred = gp.gameState == GameState.PLAYING && gp.player.alive
-                && Math.hypot(dx, dy) <= 170;
-        if(isPreferred){
-            speed = SPEED_WHEN_CHASE_PLAYER;
+    public void setAction() {
+        checkPlayerContact();
+
+        // Nếu bị chặn sát mặt thì vẫn đánh cận chiến bình thường
+        Defense blockingDefense = findBlockingDefense();
+        if (blockingDefense != null) {
+            stopAndFace(blockingDefense.getCenterX(), blockingDefense.getCenterY());
+            performAttack(blockingDefense, defenseDamageMultiplier);
+            return;
         }
-        return isPreferred;
+
+        if (isInGateAttackRange()) {
+            Rectangle gateBox = gp.gate.getHitbox();
+            stopAndFace(gateBox.getCenterX(), gateBox.getCenterY());
+            performAttack(gp.gate, 1.0);
+            return;
+        }
+
+        // Sau khi vào sân, nếu tìm được mục tiêu trong tầm bắn thì đứng lại xả đạn
+        if (hasEnteredMap()) {
+            Damageable rangedTarget = findRangedTarget();
+            if (rangedTarget != null) {
+                Rectangle targetBox = rangedTarget.getHitbox();
+                stopAndFace(targetBox.getCenterX(), targetBox.getCenterY());
+                shootAt(targetBox.getCenterX(), targetBox.getCenterY());
+                return;
+            }
+        }
+
+        Point target = chooseTargetPoint();
+        moveTowards(target.x, target.y);
     }
-    public PointFMonster(GamePanel gp, int x, int y) {
-        super(gp, x, y);
 
-        spriteName = "pointf";
+    /** Ưu tiên bắn công trình chắn phía trước, rồi mới tới cổng hoặc người chơi trong tầm. */
+    private Damageable findRangedTarget() {
+        double myX = getCenterX();
+        double myY = getCenterY();
 
-        maxHp = 8;
-        hp = maxHp;
+        Damageable best = null;
+        double bestDist = RANGED_ATTACK_RANGE;
 
-        speed = 1;
-        attackPower = 2;
-        attackInterval = 60;
+        for (Defense defense : gp.defenses) {
+            if (!defense.isAlive()) {
+                continue;
+            }
+            double dist = Math.hypot(defense.getCenterX() - myX, defense.getCenterY() - myY);
+            if (dist <= bestDist) {
+                bestDist = dist;
+                best = defense;
+            }
+        }
+        if (best != null) {
+            return best;
+        }
+
+        if (gp.gate != null && gp.gate.isAlive()) {
+            Rectangle gateBox = gp.gate.getHitbox();
+            double gateEdgeX = gateBox.x + gateBox.width;
+            double gateCenterY = Math.max(gateBox.y, Math.min(gateBox.y + gateBox.height, myY));
+            if (Math.hypot(gateEdgeX - myX, gateCenterY - myY) <= RANGED_ATTACK_RANGE) {
+                return gp.gate;
+            }
+        }
+
+        if (gp.isInCourtyard() && gp.player != null && gp.player.isAlive()) {
+            double playerDist = Math.hypot(gp.player.getCenterX() - myX, gp.player.getCenterY() - myY);
+            if (playerDist <= RANGED_ATTACK_RANGE) {
+                return gp.player;
+            }
+        }
+        return null;
+    }
+
+    private void shootAt(double targetX, double targetY) {
+        if (attackCooldown > 0) {
+            return;
+        }
+        double myX = getCenterX();
+        double myY = getCenterY();
+        double vx = targetX - myX;
+        double vy = targetY - myY;
+        double dist = Math.hypot(vx, vy);
+        if (dist == 0) {
+            return;
+        }
+
+        double dirX = vx / dist;
+        double dirY = vy / dist;
+        int spawnX = (int) Math.round(myX - gp.tileSize / 2.0);
+        int spawnY = (int) Math.round(myY - gp.tileSize / 2.0);
+
+        gp.projectiles.add(new Projectile(
+                gp,
+                spawnX,
+                spawnY,
+                dirX,
+                dirY,
+                Projectile.Team.ENEMY_SIDE,
+                "projectile/paper_shot_",
+                true,
+                BULLET_SPEED,
+                attackPower
+        ));
+
+        attackCooldown = attackInterval;
+        attackAnimation = 10;
+        attackDirX = dirX;
+        attackDirY = dirY;
     }
 }

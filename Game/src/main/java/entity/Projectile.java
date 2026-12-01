@@ -1,26 +1,51 @@
 package entity;
 
+import entity.defense.Defense;
+import entity.monster.Specialist;
+import item.weapon.Weapon;
+import entity.monster.Monster;
 import game.GamePanel;
-import entity.Player;
 
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
 /**
- * Đạn bay thẳng theo một hướng cố định.
+ * Đạn bay thẳng theo một hướng cố định, phân biệt phe bắn ({@link Team}) để dùng chung đa hình
+ * cho đạn của Player, AutoTurret, PointFMonster và BulletHellBoss.
  *
- * Kế thừa Entity nên đã có sẵn: x, y, dx, dy, speed, alive, solidArea, collisionOn, update()...
- * Entity.update() chạy: setAction() -> move() -> animate().
- * Entity.move() tự di chuyển theo (dx, dy) * speed và đặt collisionOn = true nếu đụng tường.
+ * <p>Cải tiến:
+ * <ul>
+ *     <li>Đạn phe {@code ENEMY_SIDE} kiểm tra va chạm với {@code gp.defenses} trước, giúp bao cát và công trình thực sự che chắn cho cổng.</li>
+ *     <li>Hỗ trợ gắn thêm hiệu ứng làm chậm ({@code slowFactor}, {@code slowDuration}) cho các tháp mở rộng như {@code SlowTower}.</li>
+ * </ul>
  */
 public class Projectile extends Entity {
 
-    /** Đạn tự biến mất sau bấy nhiêu frame (60 frame = 1 giây) để không bay mãi. */
-    private static final int MAX_LIFE = 90;
+    public enum Team {
+        PLAYER_SIDE, ENEMY_SIDE
+    }
 
-    private int life = 0;
+    /** Đạn tự biến mất sau bấy nhiêu frame (60 frame = 1 giây) để không bay mãi. */
+    private static final int MAX_LIFE = 120;
+
     public final boolean inWorkshop;
+    private Team team;
+    private final String spriteKey;
+    private final boolean animated;
+    private final double slowFactor;
+    private final int slowDuration;
+    private int life = 0;
+    private int extraSize;
+
+    private Weapon sourceWeapon;
+
+    public void configurePlayerShot(Weapon weapon, double fraction) {
+        sourceWeapon = weapon;
+        extraSize = (int)Math.round(gp.tileSize * .65 * fraction);
+        int padding = extraSize / 6;
+        solidArea.grow(padding, padding);
+    }
 
     /**
      * @param x    toạ độ x (góc trên trái) nơi đạn xuất hiện
@@ -29,36 +54,151 @@ public class Projectile extends Entity {
      * @param dirY hướng bay theo trục y
      */
     public Projectile(GamePanel gp, int x, int y, double dirX, double dirY) {
-        super(gp, 2);
-        inWorkshop = gp.gameState == game.GameState.WORKSHOP;
+        this(gp, x, y, dirX, dirY, Team.PLAYER_SIDE, "projectile/player_bullet_", true, 8, 1);
+    }
+
+    public Projectile(
+            GamePanel gp,
+            int x,
+            int y,
+            double dirX,
+            double dirY,
+            Team team,
+            String spriteKey,
+            boolean animated,
+            int speed,
+            int damage
+    ) {
+        this(gp, x, y, dirX, dirY, team, spriteKey, animated, speed, damage, 1.0, 0);
+    }
+
+    /** Constructor đầy đủ có hỗ trợ hiệu ứng làm chậm khi trúng mục tiêu. */
+    public Projectile(
+            GamePanel gp,
+            int x,
+            int y,
+            double dirX,
+            double dirY,
+            Team team,
+            String spriteKey,
+            boolean animated,
+            int speed,
+            int damage,
+            double slowFactor,
+            int slowDuration
+    ) {
+        super(gp, animated ? 2 : 1);
         this.x = x;
         this.y = y;
         this.dx = dirX;
         this.dy = dirY;
-        this.speed = 8;
-        this.attackPower = 1;
-        this.moving = true;                          // để animate() đổi giữa 2 khung hình
+        this.team = team;
+        this.spriteKey = spriteKey;
+        this.animated = animated;
+        this.speed = speed;
+        this.attackPower = damage;
+        this.slowFactor = slowFactor;
+        this.slowDuration = slowDuration;
+        this.moving = animated;
+        this.boundToPavement = false;
+        this.inWorkshop = gp.gameState == game.GameState.WORKSHOP
+                && team == Team.PLAYER_SIDE
+                && (spriteKey.startsWith("projectile/player_bullet")
+                    || spriteKey.startsWith("projectile/paper_shot")
+                    || spriteKey.startsWith("projectile/electric_bullet"));
         this.solidArea = new Rectangle(16, 16, 16, 16);
     }
 
-    /** Đạn chết khi đụng tường hoặc hết tuổi thọ. GamePanel sẽ xoá đạn có alive = false. */
+    /** Đạn chết khi chạm mục tiêu, ra ngoài màn hình hoặc hết tuổi thọ. */
     @Override
     public void update() {
         super.update();
-        life += 1;
-        if(life >= MAX_LIFE){
+        life++;
+        if (collisionOn || life >= MAX_LIFE
+                || x < -gp.tileSize || x > gp.screenWidth
+                || y < -gp.tileSize || y > gp.screenHeight) {
             alive = false;
+            return;
         }
-        if(collisionOn == true){
-            moving = false;
-            alive = false;
+        if (!inWorkshop) checkHitTargets();
+    }
+
+    private void checkHitTargets() {
+        if (inWorkshop) {
+            return;
+        }
+        if (team == Team.PLAYER_SIDE) {
+            hitMonster();
+            return;
         }
 
+        // Đạn địch ưu tiên bị chặn bởi công trình phòng thủ trước khi chạm người chơi/cổng
+        for (Defense defense : gp.defenses) {
+            if (gp.cChecker.isColliding(this, defense)) {
+                defense.takeDamage(attackPower);
+                alive = false;
+                return;
+            }
+        }
+        if (gp.isInCourtyard() && gp.cChecker.isColliding(this, gp.player)) {
+            gp.player.takeDamage(attackPower);
+            alive = false;
+            return;
+        }
+        if (gp.cChecker.isColliding(this, gp.gate)) {
+            gp.gate.takeDamage(attackPower);
+            alive = false;
+        }
+    }
+
+    private void hitMonster() {
+        for (Monster monster : gp.waveManager.getMonsters()) {
+            if (monster instanceof Specialist specialist && specialist.airborne()) continue;
+            if (!gp.cChecker.isColliding(this, monster)) continue;
+
+            if (monster instanceof Specialist specialist && specialist.shieldsShots()) {
+                hitShield(monster);
+                return;
+            }
+            monster.takeDamage(attackPower);
+            if (sourceWeapon != null) sourceWeapon.onProjectileHit(gp, monster, attackPower);
+            if (slowDuration > 0 && monster.isAlive()) monster.applySlow(slowFactor, slowDuration);
+            alive = false;
+            return;
+        }
+    }
+
+    private void hitShield(Monster monster) {
+        Entity facingTarget = gp.isInCourtyard() ? gp.player : gp.gate;
+        double facingX = facingTarget.getCenterX() - monster.getCenterX();
+        double facingY = facingTarget.getCenterY() - monster.getCenterY();
+        if (dx * facingX + dy * facingY > 0) {
+            alive = false;
+            return;
+        }
+
+        team = Team.ENEMY_SIDE;
+        dx = -dx;
+        dy = -dy;
+        life = 0;
     }
 
     @Override
     public void draw(Graphics2D g2) {
-        BufferedImage image = gp.assets.getImage("projectile/player_bullet_" + spriteNum);
-        g2.drawImage(image, x, y, gp.tileSize, gp.tileSize, null);
+        String key = animated ? (spriteKey + spriteNum) : spriteKey;
+        BufferedImage image = gp.assets.getImage(key);
+        int size = gp.tileSize + extraSize;
+        if (extraSize > 3) {
+            Graphics2D trail = (Graphics2D) g2.create();
+            trail.setComposite(java.awt.AlphaComposite.SrcOver.derive(.28f));
+            trail.drawImage(image, x - extraSize/2 - (int)(dx*12), y - extraSize/2 - (int)(dy*12), size, size, null);
+            trail.dispose();
+        }
+        g2.drawImage(image, x-extraSize/2, y-extraSize/2, size, size, null);
+        if (team==Team.ENEMY_SIDE && (spriteKey.startsWith("projectile/player") || spriteKey.contains("electric")
+                || spriteKey.contains("turret"))) {
+            g2.setColor(java.awt.Color.ORANGE);
+            g2.drawOval(x+15,y+15,18,18);
+        }
     }
 }
