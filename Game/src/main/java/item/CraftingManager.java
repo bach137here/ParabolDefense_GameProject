@@ -3,7 +3,6 @@ package item;
 import game.GamePanel;
 import game.GameState;
 import ui.WorkshopScreen;
-import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.List;
 
@@ -72,23 +71,10 @@ public final class CraftingManager {
     /** Chuyển cập nhật điều khiển giao diện cho thread game. */
     public void update() { screen.update(); }
 
-    /** Vẽ giao diện đang mở hoặc gợi ý tương tác khi người chơi ở gần bàn. */
-    public void drawOverlay(Graphics2D g2, boolean nearBench) {
+    /** Vẽ menu chế tạo khi đang mở. */
+    public void drawOverlay(Graphics2D g2) {
         if (isOpen()) {
             screen.draw(g2);
-        } else if (gp.gameState == GameState.WORKSHOP && nearBench && !gp.items.isInventoryOpen()) {
-            int x = gp.screenWidth - 216;
-            int y = gp.screenHeight - 97;
-            g2.setColor(new Color(18, 24, 33, 230));
-            g2.fillRoundRect(x, y, 202, 46, 8, 8);
-            g2.setColor(new Color(230, 232, 219));
-            g2.fillRoundRect(x + 5, y + 4, 38, 38, 5, 5);
-            g2.setFont(g2.getFont().deriveFont(java.awt.Font.BOLD, 25f));
-            g2.setColor(new Color(27, 33, 40));
-            g2.drawString("E", x + 15, y + 32);
-            g2.setColor(Color.WHITE);
-            g2.setFont(g2.getFont().deriveFont(java.awt.Font.BOLD, 18f));
-            g2.drawString("Bàn chế tạo", x + 52, y + 30);
         }
     }
 

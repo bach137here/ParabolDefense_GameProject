@@ -40,6 +40,7 @@ public class KeyHandler implements KeyListener {
     @Override
     public void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
+        if (code == KeyEvent.VK_F11) return;
         anyKeyPressed = true;
         if (code >= KeyEvent.VK_1 && code <= KeyEvent.VK_3) slotPressed = code - KeyEvent.VK_1;
         if (code == KeyEvent.VK_W && !upPressed) { upPressed = true; navUpPressed = true; }
