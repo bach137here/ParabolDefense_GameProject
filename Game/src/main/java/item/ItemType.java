@@ -2,6 +2,7 @@ package item;
 
 import entity.defense.Autoturret;
 import entity.defense.Defense;
+import entity.defense.MachineGunEmplacement;
 import entity.defense.Sandbag;
 import entity.defense.SpikeBarricade;
 import game.GamePanel;
@@ -15,8 +16,10 @@ public enum ItemType {
     CONCRETE("Mảnh bê tông"),
     CIRCUIT("Linh kiện điện tử"),
     SANDBAG("Bao cát", "sandbag_icon"),
-    AUTOTURRET("Tháp pháo tự động", "turret_icon"),
-    SPIKE_BARRICADE("Hàng rào gai", "barricade_icon");
+    AUTOTURRET("Súng máy tự động", "turret_icon"),
+    SPIKE_BARRICADE("Hàng rào gai", "barricade_icon"),
+    MACHINE_GUN("Súng máy đặt sàn", "machine"),
+    BOMB("Bom", "bomb");
 
     private final String displayName;
     private final String iconFile;
@@ -42,7 +45,7 @@ public enum ItemType {
     }
 
     public boolean isDefense() {
-        return this == SANDBAG || this == AUTOTURRET || this == SPIKE_BARRICADE;
+        return this == SANDBAG || this == AUTOTURRET || this == SPIKE_BARRICADE || this == MACHINE_GUN;
     }
 
     /** Tạo đối tượng Defense tương ứng tại tọa độ (x, y). */
@@ -51,6 +54,7 @@ public enum ItemType {
             case SANDBAG -> new Sandbag(gamePanel, x, y);
             case AUTOTURRET -> new Autoturret(gamePanel, x, y);
             case SPIKE_BARRICADE -> new SpikeBarricade(gamePanel, x, y);
+            case MACHINE_GUN -> new MachineGunEmplacement(gamePanel, x, y);
             default -> null;
         };
     }

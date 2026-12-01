@@ -10,7 +10,7 @@ import java.util.List;
 
 /** Màn hình hiển thị vật phẩm trong túi và kích hoạt chế độ đặt công trình phòng thủ. */
 public class InventoryScreen {
-    private static final int GRID_COLUMNS = item.Inventory.SLOTS;
+
     private final GamePanel gp;
     private boolean open;
     private int selectedIndex = 0;
@@ -40,13 +40,15 @@ public class InventoryScreen {
         if (!isOpen()) return;
         var items = gp.player.inventory.orderedTypes();
         if (gp.keyH.navLeftPressed || gp.keyH.navRightPressed) {
-            selectedIndex = Math.floorMod(selectedIndex + (gp.keyH.navLeftPressed ? -1 : 1), GRID_COLUMNS);
+            selectedIndex = Math.floorMod(selectedIndex + (gp.keyH.navLeftPressed ? -1 : 1), gp.player.inventory.capacity());
         }
         ItemType type = selectedIndex < items.size() ? items.get(selectedIndex) : null;
         boolean place = type != null && type.isDefense() && gp.isInCourtyard();
         if (type == null) return;
         if (gp.keyH.dropPressed) gp.items.dropOne(type);
-        else if (gp.keyH.interactPressed && place) placeSelectedDefense();
+        else if (gp.keyH.interactPressed && type == ItemType.BOMB && gp.isInCourtyard()) {
+            if (gp.throwBomb()) close();
+        } else if (gp.keyH.interactPressed && place) placeSelectedDefense();
     }
 
     /** Chuyển sang chế độ preview đặt công trình nếu ô đang chọn là công trình phòng thủ. */
@@ -64,10 +66,12 @@ public class InventoryScreen {
     /** Vẽ túi đồ nếu đang mở. */
     public void draw(Graphics2D graphics) {
         if (!isOpen()) return;
-        Graphics2D g = MenuPanel.open(graphics, gp, 492, 289, "Túi đồ");
+        int columns = gp.player.inventory.capacity();
+        int width = 48 + columns * 114;
+        Graphics2D g = MenuPanel.open(graphics, gp, width, 289, "Túi đồ");
         List<ItemType> items = gp.player.inventory.orderedTypes();
-        text(g, items.size() + " / " + GRID_COLUMNS + " ô", 408, 39, 15, true, MUTED);
-        for (int i = 0; i < GRID_COLUMNS; i++) {
+        text(g, items.size() + " / " + columns + " ô", width - 118, 39, 15, true, MUTED);
+        for (int i = 0; i < columns; i++) {
             int x = 22 + i * 114;
             slot(g, x, 77, 105, 88, i == selectedIndex);
             if (i >= items.size()) continue;
@@ -79,12 +83,12 @@ public class InventoryScreen {
         ItemType selected = selectedIndex < items.size() ? items.get(selectedIndex) : null;
         text(g, selected == null ? "Ô trống" : selected.getDisplayName(), 22, 199, 21, true, TEXT);
         if (selected != null) {
-            text(g, selected.isDefense() ? "Công trình phòng thủ" : "Nguyên liệu chế tạo", 22, 222, 14, false, MUTED);
+            text(g, selected == ItemType.BOMB ? "Bom gây sát thương diện rộng" :
+                    selected.isDefense() ? "Công trình phòng thủ" : "Nguyên liệu chế tạo", 22, 222, 14, false, MUTED);
             if (selected.isDefense() && gp.isInCourtyard()) key(g, 320, 204, "E", "Đặt công trình");
+            else if (selected == ItemType.BOMB && gp.isInCourtyard()) key(g, 320, 204, "E", "Ném bom");
         }
-        int x = key(g, 22, 271, "← → / A D", "Chọn ô");
-        if (selected != null) x = key(g, x, 271, "Q", "Thả 1 món");
-        key(g, x, 271, "Esc", "Đóng");
+        text(g, "← → / A D: Chọn ô   Q: Thả món   Phím khác: Đóng", 22, 271, 13, false, TEXT);
         g.dispose();
     }
 }

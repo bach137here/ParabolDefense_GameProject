@@ -101,6 +101,35 @@ public abstract class Monster extends Entity {
         return coinReward;
     }
 
+    public void knockbackFrom(double sourceX, double sourceY, int distance) {
+        if (!alive || distance <= 0) return;
+        double dx = getCenterX() - sourceX;
+        double dy = getCenterY() - sourceY;
+        double length = Math.hypot(dx, dy);
+        if (length == 0) {
+            dx = 1;
+            length = 1;
+        }
+        dx /= length;
+        dy /= length;
+        int steps = Math.max(1, (int) Math.ceil(distance / 4.0));
+        double stepDistance = (double) distance / steps;
+        for (int i = 0; i < steps; i++) {
+            int stepX = (int) Math.round(dx * stepDistance);
+            int stepY = (int) Math.round(dy * stepDistance);
+            boolean moved = false;
+            if (stepX != 0 && !gp.cChecker.willCollide(this, stepX, 0)) {
+                x += stepX;
+                moved = true;
+            }
+            if (stepY != 0 && !gp.cChecker.willCollide(this, 0, stepY)) {
+                y += stepY;
+                moved = true;
+            }
+            if (!moved) return;
+        }
+    }
+
     public boolean hasEnteredMap() {
         return enteredMap;
     }

@@ -1,5 +1,6 @@
 package ui;
 
+import entity.defense.MachineGunEmplacement;
 import game.GamePanel;
 import java.awt.Color;
 import java.awt.Font;
@@ -47,9 +48,23 @@ public class HUD {
         g.drawString(score, 22, 32);
 
         if (!gp.items.isInventoryOpen() && !gp.crafting.isOpen() && !gp.isPlacingDefense() && !gp.stations.isOpen()) {
-            int x = key(g, 12, "E", "Tương tác / túi đồ");
-            x = key(g, x, "WASD", "Di chuyển");
-            key(g, x, "Space", "Tích lực");
+            MachineGunEmplacement mountedGun = gp.controlledMachineGun();
+            int x;
+            int rightX;
+            if (mountedGun != null) {
+                x = key(g, 12, "W/S", "Ngắm súng");
+                rightX = Math.max(gp.screenWidth / 2 + 100, x + 8);
+                rightX = key(g, rightX, "Space", "Bắn liên tục");
+                key(g, rightX, "E", "Rời súng");
+            } else {
+                x = key(g, 12, "E", "Tương tác / túi đồ");
+                key(g, x, "WASD", "Di chuyển");
+                rightX = Math.max(gp.screenWidth / 2 + 100, x + 8);
+                rightX = key(g, rightX, "Space", "Bắn / Chém");
+                if (gp.player.equipment.weapon() == item.weapon.Weapons.MACHINE) {
+                    key(g, rightX, "G", "Đặt súng máy");
+                }
+            }
             for (int i = 0; i < 3; i++) {
                 int sx = gp.screenWidth / 2 - 79 + 54 * i, sy = gp.screenHeight - 56;
                 g.setColor(i == gp.player.equipment.activeSlot() ? new Color(255, 209, 109) : new Color(126, 139, 143));

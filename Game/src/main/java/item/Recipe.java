@@ -1,21 +1,30 @@
 package item;
 
+
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Công thức bất biến gồm trang bị kết quả và tối đa hai loại nguyên liệu. */
+/** Crafting recipe with an equipment or inventory-item result. */
 public final class Recipe {
     private static final int MAX_INGREDIENT_TYPES = 2;
 
     private final EquipmentType result;
+    private final ItemType itemResult;
     private final Map<ItemType, Integer> ingredients;
 
-    /** Tạo công thức với thứ tự nguyên liệu được giữ nguyên. */
     public Recipe(EquipmentType result, Map<ItemType, Integer> ingredients) {
-        if (result == null || ingredients == null || ingredients.isEmpty()
+        this(result, null, ingredients);
+    }
+
+    public Recipe(ItemType result, Map<ItemType, Integer> ingredients) {
+        this(null, result, ingredients);
+    }
+
+    private Recipe(EquipmentType result, ItemType itemResult, Map<ItemType, Integer> ingredients) {
+        if ((result == null) == (itemResult == null) || ingredients == null || ingredients.isEmpty()
                 || ingredients.size() > MAX_INGREDIENT_TYPES) {
-            throw new IllegalArgumentException("Công thức cần kết quả và từ 1 đến 2 loại nguyên liệu");
+            throw new IllegalArgumentException("Công thức cần một kết quả và từ 1 đến 2 loại nguyên liệu");
         }
         LinkedHashMap<ItemType, Integer> copy = new LinkedHashMap<>();
         for (Map.Entry<ItemType, Integer> entry : ingredients.entrySet()) {
@@ -27,30 +36,41 @@ public final class Recipe {
             copy.put(type, amount);
         }
         this.result = result;
+        this.itemResult = itemResult;
         this.ingredients = Collections.unmodifiableMap(copy);
     }
 
-    /** Trả về trang bị nhận được. */
     public EquipmentType getResult() { return result; }
-
-    /** Trả về bản đồ nguyên liệu bất biến theo thứ tự khai báo. */
+    public ItemType getItemResult() { return itemResult; }
+    public String getDisplayName() { return result != null ? result.getDisplayName() : itemResult.getDisplayName(); }
+    public String iconName() { return result != null ? result.iconName() : itemResult.iconName(); }
+    public String getDescription() {
+        if (result != null) return result.getDescription();
+        return switch (itemResult) {
+            case AUTOTURRET -> "Đặt xuống sân để tự động ngắm và bắn quái";
+            case SANDBAG -> "Đặt xuống sân để chắn quái và đạn";
+            case BOMB -> "Ném bom để gây sát thương trong bán kính lớn";
+            default -> "Dùng để đặt công trình phòng thủ";
+        };
+    }
     public Map<ItemType, Integer> getIngredients() { return ingredients; }
 
-    /** Kiểm tra túi có đủ toàn bộ nguyên liệu hay không. */
     public boolean canAfford(Inventory inventory) {
         if (inventory == null) throw new IllegalArgumentException("Túi đồ không được null");
         return ingredients.entrySet().stream().allMatch(e -> inventory.has(e.getKey(), e.getValue()));
     }
 
-    /** Trả về số lượng còn thiếu của một nguyên liệu. */
     public int missing(Inventory inventory, ItemType type) {
         if (inventory == null || type == null) throw new IllegalArgumentException("Đối số không được null");
         return Math.max(0, ingredients.getOrDefault(type, 0) - inventory.count(type));
     }
 
-    /** Kiểm tra trang bị kết quả đã đạt giới hạn chế tạo chưa. */
     public boolean isMaxed(Equipment equipment) {
         if (equipment == null) throw new IllegalArgumentException("Trang bị không được null");
-        return equipment.isMaxed(result);
+        return result != null && equipment.isMaxed(result);
+    }
+
+    public int ownedCount(Equipment equipment, Inventory inventory) {
+        return result != null ? equipment.count(result) : inventory.count(itemResult);
     }
 }

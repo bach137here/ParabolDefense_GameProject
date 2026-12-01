@@ -12,12 +12,16 @@ public class KeyHandler implements KeyListener {
     // Phím "nhấn 1 lần": GamePanel reset về false ở cuối mỗi frame
     public boolean debugDamagePressed;   // H: trừ 1 HP để thử
     public boolean debugTogglePressed;   // F1: bật/tắt debug
-    public boolean pausePressed;         // ESC: pause / hủy chế độ đặt công trình
+    public boolean anyKeyPressed;
+    public boolean machineDeployPressed;
+    private boolean machineDeployHeld;
     private boolean dropHeld;
     public boolean dropPressed;
     public boolean attackTapped;
     public int slotPressed = -1;
     public boolean restartPressed;
+    public boolean escapePressed;
+    private boolean escapeHeld;
     private boolean enterHeld;
     public boolean interactPressed;      // E hoặc ENTER: đặt công trình / tương tác
     private boolean interactHeld;
@@ -36,6 +40,7 @@ public class KeyHandler implements KeyListener {
     @Override
     public void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
+        anyKeyPressed = true;
         if (code >= KeyEvent.VK_1 && code <= KeyEvent.VK_3) slotPressed = code - KeyEvent.VK_1;
         if (code == KeyEvent.VK_W && !upPressed) { upPressed = true; navUpPressed = true; }
         if (code == KeyEvent.VK_A && !leftPressed) { leftPressed = true; navLeftPressed = true; }
@@ -47,7 +52,8 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_SPACE && !shootPressed) { shootPressed = true; attackTapped = true; }
         if (code == KeyEvent.VK_H) debugDamagePressed = true;
         if (code == KeyEvent.VK_F1) debugTogglePressed = true;
-        if (code == KeyEvent.VK_ESCAPE) pausePressed = true;
+        if (code == KeyEvent.VK_ESCAPE && !escapeHeld) { escapePressed = true; escapeHeld = true; }
+        if (code == KeyEvent.VK_G && !machineDeployHeld) { machineDeployPressed = true; machineDeployHeld = true; }
         if (code == KeyEvent.VK_E && !interactHeld) {
             interactPressed = true;
             interactHeld = true;
@@ -71,15 +77,18 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_S) downPressed = false;
         if (code == KeyEvent.VK_D) rightPressed = false;
         if (code == KeyEvent.VK_Q) dropHeld = false;
+        if (code == KeyEvent.VK_G) machineDeployHeld = false;
         if (code == KeyEvent.VK_SPACE) shootPressed = false;
         if (code == KeyEvent.VK_E) interactHeld = false;
         if (code == KeyEvent.VK_ENTER) enterHeld = false;
+        if (code == KeyEvent.VK_ESCAPE) escapeHeld = false;
     }
 
     public void resetOneShotKeys() {
         debugDamagePressed = false;
         debugTogglePressed = false;
-        pausePressed = false;
+        anyKeyPressed = false;
+        machineDeployPressed = false;
         slotPressed = -1;
         attackTapped = false;
         dropPressed = false;
@@ -88,6 +97,7 @@ public class KeyHandler implements KeyListener {
         navUpPressed = false;
         navDownPressed = false;
         restartPressed = false;
+        escapePressed = false;
         interactPressed = false;
         repairPressed = false;
         upgradePressed = false;

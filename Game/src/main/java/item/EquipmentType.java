@@ -3,8 +3,9 @@ package item;
 /** Các trang bị có thể chế tạo trong Xưởng. */
 public enum EquipmentType {
     AUTO_CARD("Thẻ nâng cấp súng máy", "auto_card", "Súng máy và tháp pháo: +1 sát thương mỗi thẻ", 3),
-    MEDICAL_KIT("Bộ hồi sức", "med_kit", "Hồi thêm 1 HP mỗi giây trên ô hồi máu", 2),
-    GATE_UPGRADE("Nâng cấp cổng", "gate_upgrade", "Máu tối đa cổng +50", 3);
+    MEDICAL_KIT("Bộ hồi sức", "med_kit", "Bún bò hồi thêm 1 HP mỗi bộ hồi sức", 2),
+    GATE_UPGRADE("Nâng cấp cổng", "gate_upgrade", "Máu tối đa cổng +50", 3),
+    BACKPACK("Ba lô xịn", "reinforced_backpack", "+2 ô ba lô", 1);
 
 
     private final String displayName;

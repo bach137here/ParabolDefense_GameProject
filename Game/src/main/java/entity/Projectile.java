@@ -9,6 +9,8 @@ import game.GamePanel;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Đạn bay thẳng theo một hướng cố định, phân biệt phe bắn ({@link Team}) để dùng chung đa hình
@@ -36,15 +38,22 @@ public class Projectile extends Entity {
     private final double slowFactor;
     private final int slowDuration;
     private int life = 0;
-    private int extraSize;
+    private int renderSize = 48;
+    private boolean piercing;
+    private final Set<Monster> hitMonsters = new HashSet<>();
 
     private Weapon sourceWeapon;
 
-    public void configurePlayerShot(Weapon weapon, double fraction) {
+    public void setSourceWeapon(Weapon weapon) { setSourceWeapon(weapon, 1); }
+
+    public void setSourceWeapon(Weapon weapon, int level) {
         sourceWeapon = weapon;
-        extraSize = (int)Math.round(gp.tileSize * .65 * fraction);
-        int padding = extraSize / 6;
-        solidArea.grow(padding, padding);
+        if (weapon == null) return;
+        renderSize = weapon.projectileRenderSize(level);
+        int hitboxSize = weapon.projectileHitboxSize(level);
+        solidArea = new Rectangle((gp.tileSize - hitboxSize) / 2, (gp.tileSize - hitboxSize) / 2,
+                hitboxSize, hitboxSize);
+        piercing = weapon.projectilePiercing(level);
     }
 
     /**
@@ -153,6 +162,7 @@ public class Projectile extends Entity {
 
     private void hitMonster() {
         for (Monster monster : gp.waveManager.getMonsters()) {
+            if (piercing && hitMonsters.contains(monster)) continue;
             if (monster instanceof Specialist specialist && specialist.airborne()) continue;
             if (!gp.cChecker.isColliding(this, monster)) continue;
 
@@ -161,10 +171,13 @@ public class Projectile extends Entity {
                 return;
             }
             monster.takeDamage(attackPower);
+            if (piercing) hitMonsters.add(monster);
             if (sourceWeapon != null) sourceWeapon.onProjectileHit(gp, monster, attackPower);
             if (slowDuration > 0 && monster.isAlive()) monster.applySlow(slowFactor, slowDuration);
-            alive = false;
-            return;
+            if (!piercing) {
+                alive = false;
+                return;
+            }
         }
     }
 
@@ -187,14 +200,9 @@ public class Projectile extends Entity {
     public void draw(Graphics2D g2) {
         String key = animated ? (spriteKey + spriteNum) : spriteKey;
         BufferedImage image = gp.assets.getImage(key);
-        int size = gp.tileSize + extraSize;
-        if (extraSize > 3) {
-            Graphics2D trail = (Graphics2D) g2.create();
-            trail.setComposite(java.awt.AlphaComposite.SrcOver.derive(.28f));
-            trail.drawImage(image, x - extraSize/2 - (int)(dx*12), y - extraSize/2 - (int)(dy*12), size, size, null);
-            trail.dispose();
-        }
-        g2.drawImage(image, x-extraSize/2, y-extraSize/2, size, size, null);
+        int drawX = x + (gp.tileSize - renderSize) / 2;
+        int drawY = y + (gp.tileSize - renderSize) / 2;
+        g2.drawImage(image, drawX, drawY, renderSize, renderSize, null);
         if (team==Team.ENEMY_SIDE && (spriteKey.startsWith("projectile/player") || spriteKey.contains("electric")
                 || spriteKey.contains("turret"))) {
             g2.setColor(java.awt.Color.ORANGE);

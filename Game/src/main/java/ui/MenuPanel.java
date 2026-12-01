@@ -42,6 +42,17 @@ final class MenuPanel {
         g.drawString(value, x, baseline);
     }
 
+    static void glow(Graphics2D source, int x, int y, int w, int h) {
+        Graphics2D g = (Graphics2D) source.create();
+        g.setColor(new Color(GOLD.getRed(), GOLD.getGreen(), GOLD.getBlue(), 95));
+        g.setStroke(new BasicStroke(8f));
+        g.drawRoundRect(x - 2, y - 2, w + 4, h + 4, 12, 12);
+        g.setColor(new Color(255, 230, 156, 230));
+        g.setStroke(new BasicStroke(1.5f));
+        g.drawRoundRect(x - 1, y - 1, w + 2, h + 2, 10, 10);
+        g.dispose();
+    }
+
     static void slot(Graphics2D g, int x, int y, int w, int h, boolean selected) {
         fill(g, x, y, w, h, selected ? GOLD : LINE);
         int edge = selected ? 2 : 1;

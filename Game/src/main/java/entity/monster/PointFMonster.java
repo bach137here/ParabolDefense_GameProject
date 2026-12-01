@@ -33,7 +33,23 @@ public class PointFMonster extends Monster {
 
     @Override
     public void setAction() {
-        checkPlayerContact();
+        if (gp.isInCourtyard() && gp.player != null && gp.player.isAlive()) {
+            double playerDistance = Math.hypot(
+                    gp.player.getCenterX() - getCenterX(),
+                    gp.player.getCenterY() - getCenterY()
+            );
+            if (playerDistance <= RANGED_ATTACK_RANGE) {
+                Rectangle playerReach = getHitbox();
+                playerReach.grow(12, 8);
+                if (playerReach.intersects(gp.player.getHitbox())) {
+                    stopAndFace(gp.player.getCenterX(), gp.player.getCenterY());
+                    performAttack(gp.player, 1.0);
+                } else {
+                    moveTowards(gp.player.getCenterX(), gp.player.getCenterY());
+                }
+                return;
+            }
+        }
 
         // Nếu bị chặn sát mặt thì vẫn đánh cận chiến bình thường
         Defense blockingDefense = findBlockingDefense();

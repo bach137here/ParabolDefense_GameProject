@@ -91,6 +91,8 @@ public class ItemManager {
         inventoryScreen.toggle();
     }
 
+    public void closeInventory() { inventoryScreen.close(); }
+
     /** Trả về ảnh chụp danh sách vật phẩm đang rơi. */
     public List<DroppedItem> getDroppedItems() {
         return List.copyOf(droppedItems);

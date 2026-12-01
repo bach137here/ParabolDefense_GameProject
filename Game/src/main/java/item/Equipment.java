@@ -60,6 +60,19 @@ public final class Equipment {
         assign(weapon, active);
     }
 
+    public void consume(Weapon weapon) {
+        if (weapon == null || level(weapon) == 0) return;
+        levels.remove(weapon);
+        for (int i = 0; i < slots.length; i++) {
+            if (slots[i] == weapon) slots[i] = null;
+        }
+        if (slots[active] == null) {
+            active = 0;
+            while (active < slots.length - 1 && slots[active] == null) active++;
+        }
+        if (slots[active] == null) acquire(Weapons.PISTOL);
+    }
+
     public boolean ownsMelee() {
         return levels.keySet().stream().anyMatch(Weapon::melee);
     }

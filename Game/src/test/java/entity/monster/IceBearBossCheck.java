@@ -103,7 +103,7 @@ public final class IceBearBossCheck {
         bear.takeDamage(bear.maxHp);
         int lootAfter = gp.items.getDroppedItems().size();
         int dropped = lootAfter - lootBefore;
-        assert dropped == 0 || dropped == 2 || dropped == 3 : "Boss drops an optional stack of circuits";
+        assert dropped == 0 || dropped == 1 : "Boss drops at most one optional circuit";
         bear.takeDamage(bear.maxHp);
         assert gp.items.getDroppedItems().size() == lootAfter : "Boss loot only drops once";
         int deadX = bear.x;

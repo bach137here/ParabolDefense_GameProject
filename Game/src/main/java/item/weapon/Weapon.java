@@ -28,5 +28,15 @@ public abstract class Weapon {
     public int damageAtLevel(int level, Equipment equipment) { return damage + 2 * (level - 1); }
     public String projectileSprite() { return "projectile/player_bullet_"; }
     public int projectileSpeed() { return 9; }
+    public int projectileSpeed(int level) { return projectileSpeed(); }
+    public int projectileCount(int level) { return 1; }
+    public double projectileSpreadDegrees(int level) { return 0; }
+    public int projectileRenderSize() { return 48; }
+    public int projectileRenderSize(int level) { return projectileRenderSize(); }
+    public int projectileHitboxSize() { return 16; }
+    public int projectileHitboxSize(int level) { return projectileHitboxSize(); }
+    public boolean projectilePiercing() { return false; }
+    public boolean projectilePiercing(int level) { return projectilePiercing(); }
+    public String featureAtLevel(int level) { return "Sát thương tăng"; }
     public void onProjectileHit(GamePanel game, Monster target, int hitDamage) { }
 }

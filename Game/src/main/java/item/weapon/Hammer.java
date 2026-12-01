@@ -9,4 +9,7 @@ public final class Hammer extends Weapon {
     Hammer() {
         super("Búa tạ", "hammer", PRICE, BASE_DAMAGE, COOLDOWN_FRAMES, REACH_PIXELS);
     }
+
+    @Override
+    public int windupFrames(int fps) { return Math.max(20, fps / 2); }
 }
