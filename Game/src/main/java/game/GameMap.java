@@ -7,6 +7,7 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.geom.Area;
 import java.awt.image.BufferedImage;
+import entity.workshop_items.UpgradeBench;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -16,7 +17,6 @@ final class GameMap {
     static final int HEIGHT = 572;
 
     private static final int ROAD_EDGE = 102;
-    private static final int WORKSHOP_EXIT_EDGE = 985;
 
     private final BufferedImage ground;
     private final Area walkable;
@@ -24,7 +24,7 @@ final class GameMap {
     private final boolean exitOnLeft;
 
     private GameMap(String imagePath, Area walkable, Rectangle exitOpening, boolean exitOnLeft) {
-        this.ground = loadImage(imagePath);
+        this.ground = imagePath == null ? null : loadImage(imagePath);
         this.walkable = walkable;
         this.exitOpening = exitOpening;
         this.exitOnLeft = exitOnLeft;
@@ -55,28 +55,13 @@ final class GameMap {
     }
 
     static GameMap workshop() {
-        // Sàn trong xưởng và lối sáng mở ra từ tường bên phải.
-        Area area = new Area(new Rectangle(61, 144, 893, 394));
-        Rectangle exitOpening = new Rectangle(940, 247, WORKSHOP_EXIT_EDGE - 940, 139);
+        Area area = new Area(new Rectangle(120, 48, 760, 462));
+        Rectangle exitOpening = new Rectangle(860, 210, WIDTH - 860, 150);
         area.add(new Area(exitOpening));
         area.subtract(new Area(BaseStations.weaponBench()));
-        area.subtract(new Area(new Rectangle(642, 144, 28, 8)));
-        area.subtract(new Area(new Rectangle(392, 530, 27, 8)));
-        area.subtract(new Area(new Rectangle(641, 529, 29, 9)));
-
-        // Chậu cây trên trái, bàn nâng cấp, ghế và tủ dụng cụ.
-        area.subtract(new Area(new Rectangle(66, 144, 63, 20)));
-        area.subtract(new Area(new Rectangle(131, 144, 239, 47)));
-        area.subtract(new Area(new Rectangle(211, 171, 39, 32)));
-        area.subtract(new Area(new Rectangle(375, 144, 65, 34)));
-
-        // Tủ đồ, thùng gỗ, kệ bên trái và hai chậu cây cuối phòng.
-        area.subtract(new Area(new Rectangle(682, 144, 132, 33)));
-        area.subtract(new Area(new Rectangle(817, 144, 111, 32)));
-        area.subtract(new Area(new Rectangle(61, 236, 46, 173)));
-        area.subtract(new Area(new Rectangle(61, 463, 57, 75)));
-        area.subtract(new Area(new Rectangle(903, 463, 51, 75)));
-        return new GameMap("/maps/workshop.png", area, exitOpening, false);
+        area.subtract(new Area(UpgradeBench.footprint()));
+        area.subtract(new Area(BaseStations.foodCounter()));
+        return new GameMap(null, area, exitOpening, false);
     }
 
     boolean contains(Rectangle hitbox) {
@@ -96,8 +81,47 @@ final class GameMap {
     }
 
     void draw(Graphics2D g2) {
-        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-        g2.drawImage(ground, 0, 0, WIDTH, HEIGHT, null);
+        if (ground != null) {
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+            g2.drawImage(ground, 0, 0, WIDTH, HEIGHT, null);
+            return;
+        }
+
+        g2.setColor(new java.awt.Color(41, 73, 53));
+        g2.fillRect(0, 0, WIDTH, HEIGHT);
+        for (int i = 0; i < 72; i++) {
+            int x = (i * 149 + 31) % WIDTH;
+            int y = (i * 97 + 17) % HEIGHT;
+            g2.setColor(i % 3 == 0 ? new java.awt.Color(69, 104, 67) : new java.awt.Color(52, 88, 60));
+            g2.fillOval(x, y, 14 + i % 9, 7 + i % 5);
+        }
+
+        g2.setColor(new java.awt.Color(28, 44, 35));
+        g2.fillRoundRect(96, 17, 830, 538, 30, 30);
+        g2.setColor(new java.awt.Color(119, 108, 76));
+        g2.fillRoundRect(104, 25, 814, 522, 25, 25);
+        g2.setColor(new java.awt.Color(191, 181, 145));
+        g2.fillRoundRect(112, 36, 798, 500, 20, 20);
+        g2.setColor(new java.awt.Color(204, 196, 163));
+        g2.fillRoundRect(120, 45, 782, 482, 15, 15);
+
+        g2.setColor(new java.awt.Color(145, 141, 111, 95));
+        for (int x = 140; x < 900; x += 64) g2.drawLine(x, 53, x, 519);
+        for (int y = 80; y < 520; y += 54) g2.drawLine(130, y, 892, y);
+
+        g2.setColor(new java.awt.Color(85, 63, 43));
+        g2.fillRoundRect(112, 37, 788, 10, 8, 8);
+        g2.fillRoundRect(112, 525, 788, 10, 8, 8);
+        g2.fillRoundRect(112, 37, 10, 498, 8, 8);
+        g2.fillRoundRect(890, 37, 10, 166, 8, 8);
+        g2.fillRoundRect(890, 361, 10, 174, 8, 8);
+        g2.setColor(new java.awt.Color(190, 150, 92));
+        for (int x = 134; x < 890; x += 96) {
+            g2.fillRoundRect(x, 32, 8, 20, 4, 4);
+            g2.fillRoundRect(x, 521, 8, 20, 4, 4);
+        }
+        for (int y = 70; y < 520; y += 96) g2.fillRoundRect(107, y, 20, 8, 4, 4);
+        for (int y : new int[]{58, 166, 382, 490}) g2.fillRoundRect(885, y, 20, 8, 4, 4);
     }
 
     void drawWalkableBoundary(Graphics2D g2) {

@@ -135,13 +135,22 @@ public abstract class Monster extends Entity {
     }
 
     @Override
+    protected double movementSpeed() {
+        boolean closeToPlayer = type == MonsterType.GIAI_TICH_2
+                && gp.isInCourtyard() && gp.player != null && gp.player.isAlive()
+                && Math.hypot(gp.player.getCenterX() - getCenterX(),
+                        gp.player.getCenterY() - getCenterY()) <= 180;
+        return speed * speedMultiplier * (closeToPlayer ? 1.6 : 1.0);
+    }
+
+    @Override
     public void move() {
         // Cho phép quái đi từ ngoài biên màn hình tiến vào bên trong sân lát đá
         if (!enteredMap) {
             if (!gp.cChecker.willCollide(this, 0, 0)) {
                 enteredMap = true;
             } else {
-                double effectiveSpeed = Math.max(1.0, speed * speedMultiplier);
+                double effectiveSpeed = Math.max(1.0, movementSpeed());
                 x += (int) Math.round(dx * effectiveSpeed);
                 y += (int) Math.round(dy * effectiveSpeed);
                 return;
@@ -201,7 +210,7 @@ public abstract class Monster extends Entity {
     }
 
     protected boolean prefersPlayer() {
-        return false;
+        return type == MonsterType.GIAI_TICH_2;
     }
 
     @Override
@@ -462,6 +471,16 @@ public abstract class Monster extends Entity {
     protected void drawBody(Graphics2D g2, int drawX, int drawY) {
         String imageName = "monster/" + spriteName + "_" + direction + "_" + spriteNum;
         g2.drawImage(gp.assets.getImage(imageName), drawX, drawY, drawSize, drawSize, null);
+        if (type == MonsterType.GIAI_TICH_2 || type == MonsterType.GIAI_TICH_3) {
+            int facingX = direction.equals("left") ? -1 : direction.equals("right") ? 1 : 0;
+            int facingY = direction.equals("up") ? -1 : direction.equals("down") ? 1 : 0;
+            int handX = drawX + drawSize / 2 + facingX * 12;
+            int handY = drawY + drawSize / 2 + facingY * 12;
+            Graphics2D weapon = (Graphics2D) g2.create();
+            weapon.rotate(Math.atan2(facingY, facingX), handX, handY);
+            weapon.drawImage(gp.assets.getImage("items/sabre"), handX - 12, handY - 12, 24, 24, null);
+            weapon.dispose();
+        }
     }
 
     private void drawHealthBar(Graphics2D g2) {

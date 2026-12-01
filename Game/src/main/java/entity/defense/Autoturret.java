@@ -55,7 +55,7 @@ public class Autoturret extends Defense {
     public static final int COST = 40;
 
     private int range = 240;
-    private int fireInterval = 45;
+    private int fireInterval = 36;
     private int fireFlashTimer = 0;
     private TargetPriority targetPriority = TargetPriority.NEAREST_TO_GATE;
 

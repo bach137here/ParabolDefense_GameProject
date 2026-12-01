@@ -42,7 +42,8 @@ public class CombatCheck {
             gp.waveManager.spawnMinion(ghost);ghost.takeDamage(ghost.maxHp);
         }
         gp.update(); gp.gameState=GameState.WORKSHOP;
-        gp.player.x=505;gp.player.y=213;
+        gp.player.x=150;gp.player.y=150;
+        capture(gp,new File(dir,"workshop.png"));
         press(gp,69);assert gp.stations.isOpen();
         press(gp,68);press(gp,69);assert gear.weapon()==Weapons.SABRE && gear.slot(1)==Weapons.SABRE;
         int points=gp.waveManager.getScore();
@@ -74,11 +75,21 @@ public class CombatCheck {
         assert gp.gameState == GameState.WORKSHOP;
     }
 
+    static void pauseMenuOffersDisplayModeWithoutBindingItToEscape() {
+        var gp = game();
+        press(gp, java.awt.event.KeyEvent.VK_ESCAPE);
+        press(gp, java.awt.event.KeyEvent.VK_DOWN);
+        press(gp, java.awt.event.KeyEvent.VK_ENTER);
+        assert gp.gameState == GameState.PAUSED : "Selecting display mode should not auto-resume without a window";
+        press(gp, java.awt.event.KeyEvent.VK_ESCAPE);
+        assert gp.gameState == GameState.PLAYING;
+    }
+
     static void armoryVerticalKeysClose() {
         var gp = game();
         gp.gameState = GameState.WORKSHOP;
-        gp.player.x = 505;
-        gp.player.y = 213;
+        gp.player.x = 150;
+        gp.player.y = 150;
         press(gp, java.awt.event.KeyEvent.VK_E);
         assert gp.stations.isOpen();
         press(gp, java.awt.event.KeyEvent.VK_UP);
@@ -199,6 +210,30 @@ public class CombatCheck {
         assert Weapons.ELECTRIC.projectileRenderSize(4) > Weapons.ELECTRIC.projectileRenderSize(1);
     }
 
+    static void rangedWeaponsShootFaster() {
+        assert Weapons.PISTOL.cooldown == 10;
+        assert Weapons.MACHINE.cooldown == 5;
+        assert Weapons.ELECTRIC.cooldown == 30;
+        assert Weapons.ELECTRIC.damage == 10 && Weapons.ELECTRIC.projectileSpeed() == 4;
+        assert Weapons.SABRE.cooldown == 15 && Weapons.HAMMER.cooldown == 55;
+    }
+
+    static void laserShowsReloadProgressBelowPlayerHealth() {
+        var gp = game();
+        gp.player.equipment.acquire(Weapons.ELECTRIC);
+        gp.player.shootCooldown = Weapons.ELECTRIC.cooldown / 2;
+        var image = new BufferedImage(gp.screenWidth, gp.screenHeight, BufferedImage.TYPE_INT_ARGB);
+        var graphics = image.createGraphics();
+        gp.player.draw(graphics);
+        graphics.dispose();
+
+        int drawY = gp.player.y + gp.tileSize - 64;
+        int reloadBarX = gp.player.x + (gp.tileSize - 64) / 2 + (64 - 40) / 2;
+        int reloadBarY = drawY - 14 + 7;
+        assert image.getRGB(reloadBarX, reloadBarY + 1) == new java.awt.Color(91, 225, 255).getRGB()
+                : "Laser reload progress should render below the health bar";
+    }
+
     static void shotsFireWithoutCharge() {
         var gp=game();
         gp.keyH.attackTapped=true;
@@ -219,15 +254,30 @@ public class CombatCheck {
         int hp=gp.player.hp;
         for(int i=0;i<40 && bullet.alive;i++) bullet.update();
         assert gp.player.hp<hp && shield.hp==shield.maxHp;
-        gp.player.equipment.acquire(Weapons.SABRE);gp.player.facingX=1;gp.player.facingY=0;
-        gp.keyH.shootPressed=true;
-        for(int i=0;i<40;i++) gp.player.update();
-        gp.keyH.shootPressed=false;
-        assert shield.hp<=shield.maxHp-2*Weapons.SABRE.damage : "Holding attack repeats sword swings";
         assert gp.projectiles.isEmpty();
-        gp.keyH.shootPressed=false;hp=gp.player.hp;
+        hp=gp.player.hp;
         for(int i=0;i<180;i++) shield.update();
         assert gp.player.hp==hp;
+    }
+
+    static void sabreDashesAndDamagesAlongItsPath() {
+        var gp = game();
+        var target = new StandardMonster(gp, MonsterType.GIAI_TICH_1, 545, 250);
+        gp.waveManager.spawnMinion(target);
+        gp.player.equipment.acquire(Weapons.SABRE);
+        gp.player.facingX = 1;
+        gp.player.facingY = 0;
+        int startX = gp.player.x;
+        int targetHp = target.hp;
+
+        gp.keyH.attackTapped = true;
+        gp.player.update();
+        gp.keyH.attackTapped = false;
+        assert target.hp == targetHp : "Sabre attacks by dashing, not a stationary swing";
+        for (int i = 0; i < 4; i++) gp.player.update();
+
+        assert gp.player.x >= startX + 40 : "Sabre should lunge in the facing direction";
+        assert target.hp == targetHp - Weapons.SABRE.damage : "Dash damages enemies crossed along its path";
     }
 
     static void craftedWorkshopGear() {
@@ -295,8 +345,8 @@ public class CombatCheck {
         gp.waveManager.update();
         assert gp.waveManager.getScore() == 50;
         gp.gameState = GameState.WORKSHOP;
-        gp.player.x = 748;
-        gp.player.y = 288;
+        gp.player.x = 120;
+        gp.player.y = 420;
         gp.player.hp = 10;
         press(gp, java.awt.event.KeyEvent.VK_E);
         assert gp.waveManager.getScore() == 0 && gp.stations.mealsAvailable() == 1;
@@ -315,8 +365,8 @@ public class CombatCheck {
             ghost.takeDamage(ghost.maxHp);
         }
         gp.gameState = GameState.WORKSHOP;
-        gp.player.x = 505;
-        gp.player.y = 213;
+        gp.player.x = 150;
+        gp.player.y = 150;
         press(gp, java.awt.event.KeyEvent.VK_E);
         for (int i = 0; i < 3; i++) press(gp, java.awt.event.KeyEvent.VK_D);
         press(gp, java.awt.event.KeyEvent.VK_E);
@@ -439,6 +489,67 @@ public class CombatCheck {
         assert boss.hp>old && boss.hp<=boss.maxHp;
     }
 
+    static void yellowCalculusChasesQuicklyNearby() {
+        var nearGame = game();
+        var near = new StandardMonster(nearGame, MonsterType.GIAI_TICH_2, 380, 250);
+        near.update();
+        int nearStep = near.x - 380;
+
+        var farGame = game();
+        var far = new StandardMonster(farGame, MonsterType.GIAI_TICH_2, 200, 250);
+        far.update();
+        int farStep = far.x - 200;
+        assert nearStep > farStep : "Yellow calculus should accelerate near the player";
+
+        var slowedGame = game();
+        var slowed = new StandardMonster(slowedGame, MonsterType.GIAI_TICH_2, 380, 250);
+        slowed.applySlow(0.5, 30);
+        slowed.update();
+        assert slowed.x - 380 < nearStep : "Nearby acceleration must still respect slow effects";
+    }
+
+    static void calculusMonstersDrawWeapons() {
+        for (var type : new MonsterType[]{MonsterType.GIAI_TICH_2, MonsterType.GIAI_TICH_3}) {
+            var gp = game();
+            var monster = new StandardMonster(gp, type, 64, 64);
+            monster.direction = "right";
+            var actual = new BufferedImage(160, 160, BufferedImage.TYPE_INT_ARGB);
+            var graphics = actual.createGraphics();
+            monster.draw(graphics);
+            graphics.dispose();
+
+            var spriteOnly = new BufferedImage(160, 160, BufferedImage.TYPE_INT_ARGB);
+            graphics = spriteOnly.createGraphics();
+            graphics.drawImage(gp.assets.getImage("monster/" + type.getSpritePrefix() + "_right_1"),
+                    64, 64, gp.tileSize, gp.tileSize, null);
+            graphics.dispose();
+            int changedPixels = 0;
+            for (int y = 64; y < 64 + gp.tileSize; y++) {
+                for (int x = 64; x < 64 + gp.tileSize; x++) {
+                    if (actual.getRGB(x, y) != spriteOnly.getRGB(x, y)) changedPixels++;
+                }
+            }
+            assert changedPixels > 0 : type + " should draw its weapon over the sprite";
+        }
+    }
+
+    static void workshopLayoutKeepsStationsAndParabolExitUsable() {
+        var craftingGame = game();
+        craftingGame.gameState = GameState.WORKSHOP;
+        craftingGame.player.x = 320;
+        craftingGame.player.y = 150;
+        press(craftingGame, java.awt.event.KeyEvent.VK_E);
+        assert craftingGame.crafting.isOpen() : "The relocated crafting bench should still open";
+
+        var exitGame = game();
+        exitGame.gameState = GameState.WORKSHOP;
+        exitGame.player.x = 980;
+        exitGame.player.y = 260;
+        exitGame.keyH.rightPressed = true;
+        exitGame.update();
+        assert exitGame.gameState == GameState.PLAYING : "The Parabol gate should return to the courtyard";
+    }
+
     static void waves() {
         var gp=game();var seen=EnumSet.noneOf(Specialist.Role.class);
         for(int tick=0;tick<90000 && !gp.waveManager.isCompleted();tick++) {
@@ -455,10 +566,14 @@ public class CombatCheck {
         laserPullsAndDamagesNearbyTargets();laserProjectileIsLargeAndPierces();
         firearmUpgradesUnlockNewAttackPatterns();cornMonsterHoldsItsPositionAndDrawsCart();
         droppingItems();armory(dir);armoryVerticalKeysClose();
-        menuControls();escapePausesAndResumesCurrentMode();shotsFireWithoutCharge();shieldAndMelee();
+        menuControls();escapePausesAndResumesCurrentMode();pauseMenuOffersDisplayModeWithoutBindingItToEscape();
+        rangedWeaponsShootFaster();laserShowsReloadProgressBelowPlayerHealth();
+        shotsFireWithoutCharge();shieldAndMelee();
         craftedWorkshopGear();lootAndCraftingCostsAreReduced();buyAndEatBunBo();
         machineGunMustBePlanted();bombCanBeThrownFromInventory();
-        hammerJumpsBeforeAreaDamage();specialAttacks();waves();
+        hammerJumpsBeforeAreaDamage();specialAttacks();sabreDashesAndDamagesAlongItsPath();
+        yellowCalculusChasesQuicklyNearby();calculusMonstersDrawWeapons();
+        workshopLayoutKeepsStationsAndParabolExitUsable();waves();
         System.out.println("PASS: three slots, per-weapon upgrades, combat roles and ten waves");
     }
 }

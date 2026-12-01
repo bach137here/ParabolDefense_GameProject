@@ -31,7 +31,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 /**
  * Bảng điều phối vòng lặp chính của game (60 FPS):
@@ -61,6 +63,7 @@ public class GamePanel extends JPanel implements Runnable {
     private final GameMap workshop = GameMap.workshop();
     private final UpgradeBench bench = new UpgradeBench(this);
     private GameState stateBeforePause = GameState.PLAYING;
+    private int pauseSelection;
 
     public GameMap activeMap() {
         return gameState == GameState.WORKSHOP
@@ -191,8 +194,8 @@ public class GamePanel extends JPanel implements Runnable {
         player.cancelAttackCharge();
         cancelDefensePlacement();
         gameState = GameState.WORKSHOP;
-        player.x = 867;
-        player.y = 291;
+        player.x = 700;
+        player.y = 250;
     }
 
     private void leaveWorkshop() {
@@ -203,6 +206,34 @@ public class GamePanel extends JPanel implements Runnable {
         player.y = opening.y + (opening.height - player.solidArea.height) / 2 - player.solidArea.y;
     }
 
+    private boolean isFullscreen() {
+        return SwingUtilities.getWindowAncestor(this) instanceof JFrame frame && frame.isUndecorated();
+    }
+
+    private void toggleDisplayMode() {
+        if (!(SwingUtilities.getWindowAncestor(this) instanceof JFrame frame)) return;
+        SwingUtilities.invokeLater(() -> {
+            var screen = frame.getGraphicsConfiguration().getDevice();
+            if (frame.isUndecorated()) {
+                if (screen.getFullScreenWindow() == frame) screen.setFullScreenWindow(null);
+                frame.dispose();
+                frame.setUndecorated(false);
+                frame.setResizable(true);
+                frame.setVisible(true);
+                frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
+            } else {
+                frame.dispose();
+                frame.setUndecorated(true);
+                frame.setResizable(false);
+                frame.setBounds(screen.getDefaultConfiguration().getBounds());
+                frame.setVisible(true);
+                screen.setFullScreenWindow(frame);
+            }
+            frame.toFront();
+            requestFocusInWindow();
+        });
+    }
+
     // Cập nhật trạng thái game
     public synchronized void update() {
         if (keyH.escapePressed) {
@@ -210,6 +241,7 @@ public class GamePanel extends JPanel implements Runnable {
                 gameState = stateBeforePause;
             } else if (isWorldRunning()) {
                 stateBeforePause = gameState;
+                pauseSelection = 0;
                 stations.close();
                 crafting.close();
                 items.closeInventory();
@@ -218,6 +250,15 @@ public class GamePanel extends JPanel implements Runnable {
                 keyH.upPressed = keyH.downPressed = keyH.leftPressed = keyH.rightPressed = false;
                 keyH.shootPressed = false;
                 gameState = GameState.PAUSED;
+            }
+            keyH.resetOneShotKeys();
+            return;
+        }
+        if (gameState == GameState.PAUSED) {
+            if (keyH.navUpPressed || keyH.navDownPressed) pauseSelection = 1 - pauseSelection;
+            if (keyH.restartPressed) {
+                if (pauseSelection == 0) gameState = stateBeforePause;
+                else toggleDisplayMode();
             }
             keyH.resetOneShotKeys();
             return;
@@ -539,25 +580,44 @@ public class GamePanel extends JPanel implements Runnable {
 
     // Hiển thị màn hình Pause
     private void drawPauseScreen(Graphics2D g2) {
-        g2.setColor(new Color(0, 0, 0, 150));
+        g2.setColor(new Color(0, 0, 0, 165));
         g2.fillRect(0, 0, screenWidth, screenHeight);
 
-        g2.setColor(Color.WHITE);
-        g2.setFont(g2.getFont().deriveFont(48f));
+        int panelX = (screenWidth - 500) / 2;
+        int panelY = (screenHeight - 260) / 2;
+        g2.setColor(new Color(24, 31, 39, 245));
+        g2.fillRoundRect(panelX, panelY, 500, 260, 18, 18);
+        g2.setColor(new Color(110, 170, 207));
+        g2.drawRoundRect(panelX, panelY, 500, 260, 18, 18);
 
-        String text = "PAUSED";
-        int width = g2.getFontMetrics().stringWidth(text);
-
-        g2.drawString(
-            text,
-            (screenWidth - width) / 2,
-            screenHeight / 2
-        );
         g2.setColor(Color.WHITE);
-        g2.setFont(g2.getFont().deriveFont(18f));
-        String resume = "Nhấn ESC để tiếp tục";
-        int resumeWidth = g2.getFontMetrics().stringWidth(resume);
-        g2.drawString(resume, (screenWidth - resumeWidth) / 2, screenHeight / 2 + 38);
+        g2.setFont(g2.getFont().deriveFont(Font.BOLD, 38f));
+        String title = "TẠM DỪNG";
+        int titleWidth = g2.getFontMetrics().stringWidth(title);
+        g2.drawString(title, (screenWidth - titleWidth) / 2, panelY + 58);
+
+        String[] options = {"Tiếp tục", isFullscreen() ? "Chuyển sang cửa sổ phóng to" : "Chuyển sang toàn màn hình"};
+        g2.setFont(g2.getFont().deriveFont(Font.BOLD, 19f));
+        for (int i = 0; i < options.length; i++) {
+            int rowY = panelY + 91 + i * 50;
+            int rowX = panelX + 48;
+            int rowWidth = 404;
+            if (i == pauseSelection) {
+                g2.setColor(new Color(59, 103, 123));
+                g2.fillRoundRect(rowX, rowY, rowWidth, 40, 10, 10);
+                g2.setColor(new Color(130, 210, 226));
+                g2.drawRoundRect(rowX, rowY, rowWidth, 40, 10, 10);
+            }
+            g2.setColor(Color.WHITE);
+            int optionWidth = g2.getFontMetrics().stringWidth(options[i]);
+            g2.drawString(options[i], (screenWidth - optionWidth) / 2, rowY + 27);
+        }
+
+        g2.setColor(new Color(204, 211, 218));
+        g2.setFont(g2.getFont().deriveFont(Font.PLAIN, 14f));
+        String controls = "↑ / ↓ Chọn     ENTER Xác nhận     ESC Tiếp tục";
+        int controlsWidth = g2.getFontMetrics().stringWidth(controls);
+        g2.drawString(controls, (screenWidth - controlsWidth) / 2, panelY + 235);
     }
 
     // Hiển thị màn hình kết thúc
@@ -747,6 +807,11 @@ public class GamePanel extends JPanel implements Runnable {
         super.paintComponent(g);
 
         Graphics2D g2 = (Graphics2D) g.create();
+        double scale = Math.min(getWidth() / (double) screenWidth, getHeight() / (double) screenHeight);
+        double offsetX = (getWidth() - screenWidth * scale) / 2;
+        double offsetY = (getHeight() - screenHeight * scale) / 2;
+        g2.translate(offsetX, offsetY);
+        g2.scale(scale, scale);
 
         // Vẽ bản đồ hiện tại (Sân hoặc Xưởng)
         activeMap().draw(g2);
@@ -800,6 +865,7 @@ public class GamePanel extends JPanel implements Runnable {
         } else {
             // Trong xưởng chỉ vẽ người chơi và đạn trong xưởng trên nền xưởng
             stations.drawFloor(g2);
+            bench.draw(g2);
             player.draw(g2);
             for (Projectile p : projectiles) {
                 if (p.alive && p.inWorkshop) {
@@ -815,7 +881,7 @@ public class GamePanel extends JPanel implements Runnable {
         if (inWorkshop && !stations.isOpen() && !items.isInventoryOpen() && !crafting.isOpen()) {
             g2.setColor(Color.WHITE);
             g2.setFont(g2.getFont().deriveFont(18f));
-            g2.drawString("Lối ra sân →", screenWidth - 138, screenHeight - 18);
+            g2.drawString("Cổng Parabol →", screenWidth - 184, screenHeight - 18);
         }
 
         if (gameState == GameState.WORKSHOP) stations.drawShop(g2);

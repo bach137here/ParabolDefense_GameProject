@@ -6,7 +6,7 @@ import item.EquipmentType;
 public final class MachineGun extends Weapon {
     private static final int PRICE = 780;
     private static final int BASE_DAMAGE = 3;
-    private static final int COOLDOWN_FRAMES = 7;
+    private static final int COOLDOWN_FRAMES = 5;
     private static final int REACH_PIXELS = 0;
 
     MachineGun() {

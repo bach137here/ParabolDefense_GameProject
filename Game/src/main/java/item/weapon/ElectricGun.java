@@ -6,8 +6,8 @@ import game.GamePanel;
 
 public final class ElectricGun extends Weapon {
     private static final int PRICE = 1100;
-    private static final int BASE_DAMAGE = 16;
-    private static final int COOLDOWN_FRAMES = 50;
+    private static final int BASE_DAMAGE = 10;
+    private static final int COOLDOWN_FRAMES = 30;
     private static final int REACH_PIXELS = 0;
 
     ElectricGun() {
@@ -18,7 +18,7 @@ public final class ElectricGun extends Weapon {
     public String projectileSprite() { return "projectile/electric_bullet_"; }
 
     @Override
-    public int projectileSpeed() { return 7; }
+    public int projectileSpeed() { return 4; }
 
     @Override
     public int projectileRenderSize() { return 64; }

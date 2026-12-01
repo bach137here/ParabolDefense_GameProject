@@ -13,7 +13,7 @@ import java.awt.Rectangle;
 /** A machine gun planted on the courtyard floor; it is lost when destroyed. */
 public final class MachineGunEmplacement extends Defense {
     private static final int MAX_HP = 55;
-    private static final int FIRE_COOLDOWN = 7;
+    private static final int FIRE_COOLDOWN = 5;
     private static final double AIM_STEP = Math.toRadians(2.0);
     private int cooldown;
     private final int shotDamage;

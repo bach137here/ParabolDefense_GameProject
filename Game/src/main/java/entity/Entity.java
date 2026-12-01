@@ -90,13 +90,17 @@ public abstract class Entity implements Damageable {
         return slowTimer > 0;
     }
 
+    protected double movementSpeed() {
+        return speed * speedMultiplier;
+    }
+
     /** Di chuyển theo vector (dx, dy), kiểm tra va chạm riêng từng trục để trượt dọc vật cản. */
     public void move() {
         collisionOn = false;
 
         if (dx == 0 && dy == 0) return;
 
-        double effectiveSpeed = speed * speedMultiplier;
+        double effectiveSpeed = movementSpeed();
         // Bảo đảm thực thể có tốc độ > 0 không bị đứng yên hoàn toàn khi làm chậm
         if (speed > 0 && effectiveSpeed < 1.0) {
             effectiveSpeed = 1.0;
