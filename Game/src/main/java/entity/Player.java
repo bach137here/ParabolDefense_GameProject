@@ -6,6 +6,7 @@ import item.Equipment;
 import item.weapon.Weapon;
 import item.weapon.Hammer;
 import item.weapon.MachineGun;
+import item.weapon.Pistol;
 import item.weapon.Sabre;
 import entity.defense.MachineGunEmplacement;
 import entity.monster.Monster;
@@ -42,6 +43,8 @@ public class Player extends Entity {
     );
     private static final int SWORD_DASH_FRAMES = 8;
     private static final int SWORD_DASH_SPEED = 11;
+    private static final int WEAPON_HAND_OFFSET = 18;
+    private static final int WEAPON_MUZZLE_OFFSET = 23;
     private int dashFrames, dashDamage;
     private double dashDirX, dashDirY;
     private final Set<Monster> dashHits = new HashSet<>();
@@ -330,9 +333,22 @@ public class Player extends Entity {
         int count = weapon.projectileCount(level);
         double centerAngle = Math.atan2(facingY, facingX);
         double spread = Math.toRadians(weapon.projectileSpreadDegrees(level));
+        int spawnX = x;
+        int spawnY = y;
+        if (weapon instanceof Pistol) {
+            int handX = x + (gp.tileSize - DRAW_SIZE) / 2 + DRAW_SIZE / 2
+                    + (int) Math.round(facingX * WEAPON_HAND_OFFSET);
+            int handY = y + gp.tileSize - DRAW_SIZE + DRAW_SIZE / 2
+                    + (int) Math.round(facingY * WEAPON_HAND_OFFSET);
+            int muzzleX = (int) Math.round(handX + facingX * WEAPON_MUZZLE_OFFSET);
+            int muzzleY = (int) Math.round(handY + facingY * WEAPON_MUZZLE_OFFSET);
+            int renderSize = weapon.projectileRenderSize(level);
+            spawnX = muzzleX - (gp.tileSize - renderSize) / 2 - renderSize / 2;
+            spawnY = muzzleY - (gp.tileSize - renderSize) / 3 - renderSize / 2;
+        }
         for (int i = 0; i < count; i++) {
             double angle = centerAngle + (i - (count - 1) / 2.0) * spread;
-            Projectile shot = new Projectile(gp, x, y, Math.cos(angle), Math.sin(angle),
+            Projectile shot = new Projectile(gp, spawnX, spawnY, Math.cos(angle), Math.sin(angle),
                     Projectile.Team.PLAYER_SIDE, weapon.projectileSprite(), true,
                     weapon.projectileSpeed(level), damage);
             shot.setSourceWeapon(weapon, level);
@@ -408,13 +424,13 @@ public class Player extends Entity {
         if (gp.controlledMachineGun() != null) return;
         Weapon weapon = equipment.weapon();
         if (weapon == null) return;
-        int handX = drawX + DRAW_SIZE / 2 + (int) Math.round(facingX * 18);
-        int handY = drawY + DRAW_SIZE / 2 + (int) Math.round(facingY * 18);
+        int handX = drawX + DRAW_SIZE / 2 + (int) Math.round(facingX * WEAPON_HAND_OFFSET);
+        int handY = drawY + DRAW_SIZE / 2 + (int) Math.round(facingY * WEAPON_HAND_OFFSET);
         Graphics2D hand = (Graphics2D) playerG.create();
         hand.rotate(Math.atan2(facingY, facingX), handX, handY);
         hand.drawImage(gp.assets.getImage(weapon.icon), handX - 15, handY - 15, 30, 30, null);
         if (muzzleFlashFrames > 0 && !weapon.melee()) {
-            int muzzleX = handX + 23;
+            int muzzleX = handX + WEAPON_MUZZLE_OFFSET;
             hand.setColor(weapon.label.toLowerCase().contains("laser")
                     ? new java.awt.Color(104, 235, 255, 220)
                     : new java.awt.Color(255, 213, 95, 220));
