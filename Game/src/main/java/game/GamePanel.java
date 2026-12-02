@@ -796,6 +796,7 @@ public class GamePanel extends JPanel implements Runnable {
         double offsetY = (getHeight() - screenHeight * scale) / 2;
         g2.translate(offsetX, offsetY);
         g2.scale(scale, scale);
+        g2.clipRect(0, 0, screenWidth, screenHeight);
 
         // Vẽ bản đồ hiện tại (Sân hoặc Xưởng)
         activeMap().draw(g2);

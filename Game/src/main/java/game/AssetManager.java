@@ -15,6 +15,16 @@ import java.util.Map;
 public class AssetManager {
 
     private final Map<String, BufferedImage> cache = new HashMap<>();
+    private final java.util.Set<String> missingImages = new java.util.HashSet<>();
+
+    public BufferedImage getOptionalImage(String name) {
+        if (missingImages.contains(name)) return null;
+        if (!cache.containsKey(name) && getClass().getResource("/" + name + ".png") == null) {
+            missingImages.add(name);
+            return null;
+        }
+        return getImage(name);
+    }
 
     /** Lấy ảnh theo tên (không có đuôi .png). Có cache. */
     public BufferedImage getImage(String name) {

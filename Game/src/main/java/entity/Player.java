@@ -4,6 +4,7 @@ import game.GamePanel;
 import game.KeyHandler;
 import item.Equipment;
 import item.weapon.Weapon;
+import item.weapon.Weapons;
 import item.weapon.Hammer;
 import item.weapon.MachineGun;
 import item.weapon.Sabre;
@@ -51,6 +52,9 @@ public class Player extends Entity {
     private MachineGunEmplacement mannedGun;
     private boolean menuInput;
     private Map<String, BufferedImage[]> walkFrames = Map.of();
+    private static final Map<Weapon, String> WEAPON_FOLDERS = Map.of(
+            Weapons.PISTOL, "Pistol", Weapons.SABRE, "Sabre", Weapons.HAMMER, "Hammer",
+            Weapons.ELECTRIC, "Laser_gun", Weapons.MACHINE, "Machine_gun");
 
     public double facingX, facingY;
     KeyHandler keyH;
@@ -104,7 +108,7 @@ public class Player extends Entity {
     }
 
     private BufferedImage loadFrame(String facing, int frame) {
-        return gp.assets.getImage("player/player_" + facing + "_" + frame);
+        return gp.assets.getImage("player/Unarmed/player_" + facing + "_" + frame);
     }
 
     /** Đọc bàn phím thành vector hướng đi (đi chéo được chuẩn hoá). */
@@ -350,6 +354,10 @@ public class Player extends Entity {
         int drawX = x + (gp.tileSize - DRAW_SIZE) / 2;
         int groundY = y + gp.tileSize - DRAW_SIZE;
         boolean sitting = gp.controlledMachineGun() != null;
+        Weapon weapon = equipment.weapon();
+        String folder = sitting || weapon == null ? null : WEAPON_FOLDERS.get(weapon);
+        BufferedImage armedFrame = folder == null ? null : gp.assets.getOptionalImage(
+                "player/" + folder + "/player_" + direction + "_" + spriteNum);
         int jumpHeight = hammerAirFrames > 0 ? (int) (34 * Math.sin(Math.PI * (22 - hammerAirFrames) / 22.0)) : 0;
         int drawY = groundY + (sitting ? 14 : 0) - jumpHeight;
         int drawHeight = sitting ? 50 : DRAW_SIZE;
@@ -366,7 +374,7 @@ public class Player extends Entity {
         }
         playerG.translate(-facingX * recoil * .55, -facingY * recoil * .55);
         playerG.drawImage(
-            frames[spriteNum - 1],
+            armedFrame == null ? frames[spriteNum - 1] : armedFrame,
             drawX,
             drawY,
             DRAW_SIZE,
@@ -374,7 +382,7 @@ public class Player extends Entity {
             null
         );
         drawHammerWindup(playerG, drawX, drawY);
-        drawHeldWeapon(playerG, drawX, drawY);
+        drawHeldWeapon(playerG, drawX, drawY, armedFrame == null);
         drawHammerImpact(g2);
         playerG.dispose();
         int barX = drawX + (DRAW_SIZE - 40) / 2;
@@ -404,7 +412,7 @@ public class Player extends Entity {
         playerG.fillRect(drawX + 12, drawY - 15, Math.max(1, 40 * hammerWindupFrames / windup), 5);
     }
 
-    private void drawHeldWeapon(Graphics2D playerG, int drawX, int drawY) {
+    private void drawHeldWeapon(Graphics2D playerG, int drawX, int drawY, boolean showIcon) {
         if (gp.controlledMachineGun() != null) return;
         Weapon weapon = equipment.weapon();
         if (weapon == null) return;
@@ -412,7 +420,9 @@ public class Player extends Entity {
         int handY = drawY + DRAW_SIZE / 2 + (int) Math.round(facingY * 18);
         Graphics2D hand = (Graphics2D) playerG.create();
         hand.rotate(Math.atan2(facingY, facingX), handX, handY);
-        hand.drawImage(gp.assets.getImage(weapon.icon), handX - 15, handY - 15, 30, 30, null);
+        if (showIcon) {
+            hand.drawImage(gp.assets.getImage(weapon.icon), handX - 15, handY - 15, 30, 30, null);
+        }
         if (muzzleFlashFrames > 0 && !weapon.melee()) {
             int muzzleX = handX + 23;
             hand.setColor(weapon.label.toLowerCase().contains("laser")
