@@ -1,24 +1,24 @@
 package game;
 
 import javax.swing.JFrame;
-import java.awt.GraphicsDevice;
-import java.awt.GraphicsEnvironment;
+import javax.swing.SwingUtilities;
 
 public class Game {
 
     public static void main(String[] args) {
-        GraphicsDevice screen = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();
+        SwingUtilities.invokeLater(Game::openWindow);
+    }
+
+    private static void openWindow() {
         JFrame window = new JFrame();
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        window.setResizable(false);
-        window.setUndecorated(true);
         window.setTitle("Cổng Parabol");
 
         GamePanel gamePanel = new GamePanel();
         window.add(gamePanel);
-        window.setBounds(screen.getDefaultConfiguration().getBounds());
+        window.pack();
+        window.setLocationRelativeTo(null);
         window.setVisible(true);
-        screen.setFullScreenWindow(window);
         gamePanel.requestFocusInWindow();
         gamePanel.startGameThread();
     }

@@ -11,10 +11,8 @@ import java.awt.Rectangle;
 
 /** Physical stations on the workshop floor. The wave clock keeps running while shopping. */
 public final class BaseStations {
-    private static final Rectangle FOOD_STALL = new Rectangle(130, 390, 150, 112);
-    private static final Rectangle FOOD_COUNTER = new Rectangle(130, 390, 150, 43);
-    private static final Rectangle BENCH = new Rectangle(130, 72, 176, 86);
-    private static final Rectangle PARABOL_GATE = new Rectangle(790, 132, 94, 314);
+    private static final Rectangle FOOD_COUNTER = new Rectangle(385, 370, 239, 107);
+    private static final Rectangle BENCH = new Rectangle(550, 148, 102, 75);
     private static final List<Weapon> OFFERS = Weapons.CATALOG;
     private final GamePanel gp;
     private boolean open;
@@ -43,7 +41,7 @@ public final class BaseStations {
 
     private boolean nearBench() {
         Rectangle reach = weaponBench();
-        reach.grow(30, 32);
+        reach.grow(14, 24);
         return reach.intersects(gp.player.getHitbox());
     }
 
@@ -79,7 +77,9 @@ public final class BaseStations {
     public int mealsAvailable() { return mealCount; }
 
     private boolean nearFoodStall() {
-        return FOOD_STALL.contains(gp.player.getCenterX(), gp.player.getCenterY());
+        Rectangle reach = foodCounter();
+        reach.grow(20, 24);
+        return reach.intersects(gp.player.getHitbox());
     }
 
     private void buyMeal() {
@@ -142,47 +142,17 @@ public final class BaseStations {
         }
     }
 
-    void drawFloor(Graphics2D g) {
-        g.setColor(new Color(43, 37, 29));
-        g.fillRoundRect(BENCH.x + 8, BENCH.y + 13, BENCH.width, BENCH.height - 12, 12, 12);
-        g.setColor(new Color(83, 56, 38));
-        g.fillRoundRect(BENCH.x + 10, BENCH.y + 47, BENCH.width - 20, 28, 8, 8);
-        g.fillRoundRect(BENCH.x + 18, BENCH.y + 70, 12, 20, 4, 4);
-        g.fillRoundRect(BENCH.x + BENCH.width - 30, BENCH.y + 70, 12, 20, 4, 4);
-        g.setColor(new Color(169, 119, 71));
-        g.fillRoundRect(BENCH.x, BENCH.y + 5, BENCH.width, 42, 10, 10);
-        g.setColor(new Color(218, 167, 104));
-        g.fillRoundRect(BENCH.x + 5, BENCH.y + 9, BENCH.width - 10, 8, 5, 5);
-        g.drawImage(gp.assets.getImage("items/electric_gun"), BENCH.x + 40, BENCH.y + 14, 34, 34, null);
-        g.drawImage(gp.assets.getImage("items/red_pen"), BENCH.x + 103, BENCH.y + 18, 24, 24, null);
-        label(g, nearBench() ? "[E] Khu nâng cấp" : "Khu nâng cấp", BENCH.x + BENCH.width / 2, BENCH.y - 5);
-
-        g.setColor(new Color(48, 37, 29));
-        g.fillRoundRect(FOOD_STALL.x + 5, FOOD_STALL.y + 13, FOOD_STALL.width - 10, 40, 8, 8);
-        g.setColor(new Color(123, 74, 45));
-        g.fillRoundRect(FOOD_STALL.x, FOOD_STALL.y + 5, FOOD_STALL.width, 43, 10, 10);
-        g.setColor(new Color(218, 174, 112));
-        g.fillRoundRect(FOOD_STALL.x + 5, FOOD_STALL.y + 8, FOOD_STALL.width - 10, 8, 5, 5);
-        g.setColor(new Color(229, 196, 145));
-        g.fillOval(FOOD_STALL.x + 48, FOOD_STALL.y + 19, 55, 34);
-        g.setColor(new Color(143, 55, 38));
-        g.fillOval(FOOD_STALL.x + 54, FOOD_STALL.y + 22, 43, 25);
-        g.setColor(new Color(245, 204, 105));
-        for (int i = 0; i < 4; i++) g.drawArc(FOOD_STALL.x + 59 + i * 7, FOOD_STALL.y + 27, 15, 12, 0, 180);
-        label(g, nearFoodStall() ? "[E] Mua bún bò · 50 điểm" : "Bún bò · hồi máu",
-                FOOD_STALL.x + FOOD_STALL.width / 2, FOOD_STALL.y + 78);
+    void drawLabels(Graphics2D g) {
+        label(g, nearBench() ? "[E] Khu nâng cấp" : "Khu nâng cấp", BENCH.x + BENCH.width / 2, BENCH.y - 7);
+        int foodCenter = FOOD_COUNTER.x + FOOD_COUNTER.width / 2;
+        label(g, nearFoodStall() ? "[E] Mua bún bò · 50 điểm" : "Bún bò · hồi máu", foodCenter, FOOD_COUNTER.y - 5);
         if (nearFoodStall() || mealCount > 0 || mealMessageTicks > 0) {
             String status = mealMessageTicks > 0 ? mealMessage
                     : eating ? "Đang ăn · giữ SPACE" : "Phần: " + mealCount + " · giữ SPACE để ăn";
-            label(g, status, FOOD_STALL.x + FOOD_STALL.width / 2, FOOD_STALL.y + 101);
+            label(g, status, foodCenter, FOOD_COUNTER.y + FOOD_COUNTER.height + 19);
         }
 
-        g.setColor(new Color(28, 36, 34, 95));
-        g.fillRoundRect(PARABOL_GATE.x - 8, PARABOL_GATE.y + 12, PARABOL_GATE.width + 16,
-                PARABOL_GATE.height, 24, 24);
-        g.drawImage(gp.assets.getImage("gate/Gate_1"), PARABOL_GATE.x, PARABOL_GATE.y,
-                PARABOL_GATE.width, PARABOL_GATE.height, null);
-        label(g, "Cổng Parabol →", PARABOL_GATE.x + PARABOL_GATE.width / 2, PARABOL_GATE.y + PARABOL_GATE.height + 25);
+        label(g, "Về sân →", 890, 242);
     }
 
     private void label(Graphics2D g, String text, int cx, int baseline) {
