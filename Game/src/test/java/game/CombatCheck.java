@@ -241,8 +241,18 @@ public class CombatCheck {
         gp.player.update();
         gp.keyH.attackTapped=false;
         assert gp.projectiles.size()==1;
-        assert gp.projectiles.getFirst().attackPower==Weapons.PISTOL.damage;
-        assert gp.projectiles.getFirst().getHitbox().width==16;
+        var shot = gp.projectiles.getFirst();
+        int renderSize = Weapons.PISTOL.projectileRenderSize(1);
+        int handX = gp.player.x + (gp.tileSize - 64) / 2 + 32
+                + (int) Math.round(gp.player.facingX * 18);
+        int handY = gp.player.y + gp.tileSize - 64 + 32
+                + (int) Math.round(gp.player.facingY * 18);
+        int muzzleX = (int) Math.round(handX + gp.player.facingX * 23);
+        int muzzleY = (int) Math.round(handY + gp.player.facingY * 23);
+        assert shot.x + (gp.tileSize - renderSize) / 2 + renderSize / 2 == muzzleX;
+        assert shot.y + (gp.tileSize - renderSize) / 3 + renderSize / 2 == muzzleY;
+        assert shot.attackPower==Weapons.PISTOL.damage;
+        assert shot.getHitbox().width==16;
         for (int i=0;i<2*gp.FPS;i++) gp.player.update();
         assert gp.projectiles.size()==1 : "Holding fire must not charge or enlarge a pistol bullet";
     }
