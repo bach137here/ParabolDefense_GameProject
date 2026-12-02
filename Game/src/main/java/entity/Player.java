@@ -96,6 +96,7 @@ public class Player extends Entity {
         inventory.add(ItemType.AUTOTURRET, 1);
         inventory.add(ItemType.PAPER, 5);
         inventory.add(ItemType.CONCRETE, 4);
+        inventory.add(ItemType.SNIPER_TOWER, 1);
     }
 
     public void getPlayerImage() {
