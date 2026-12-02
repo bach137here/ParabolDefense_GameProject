@@ -10,4 +10,13 @@ public final class Sabre extends Weapon {
         super("Kiếm", "sabre", PRICE, BASE_DAMAGE, COOLDOWN_FRAMES, REACH_PIXELS);
     }
 
+    @Override
+    public String featureAtLevel(int level) {
+        return switch (level) {
+            case 2 -> "Lướt xa hơn";
+            case 3 -> "Tăng tốc độ lướt kiếm";
+            case 4 -> "Hồi 1 HP khi lướt trúng ít nhất một quái";
+            default -> "Lướt kiếm xuyên đội hình quái";
+        };
+    }
 }

@@ -16,6 +16,19 @@ public final class Equipment {
     private final Map<Weapon, Integer> levels = new HashMap<>();
     private final Weapon[] slots = new Weapon[3];
     private int active;
+    private boolean selectionLocked;
+    private final Map<Weapon,Integer> practice = new HashMap<>();
+    public void setSelectionLocked(boolean locked) { selectionLocked = locked; }
+    public boolean selectionLocked() { return selectionLocked; }
+    public void practice(Weapon weapon) { practice.merge(weapon, 1, (a,b) -> Math.min(24,a+b)); }
+    public int mastery(Weapon weapon) { return practice.getOrDefault(weapon,0); }
+    public int masteryRequired(Weapon weapon) { return 8 * level(weapon); }
+    public ItemType catalyst(Weapon weapon) {
+        if (weapon == Weapons.SABRE) return ItemType.PENDANT;
+        if (weapon == Weapons.HAMMER) return ItemType.CALCULUS_HEART;
+        if (weapon == Weapons.ELECTRIC) return ItemType.GRADE_A;
+        return ItemType.DICE;
+    }
 
     public Equipment() {
         clear();
@@ -30,11 +43,11 @@ public final class Equipment {
     public Weapon weapon() { return slots[active]; }
 
     public void select(int index) {
-        if (slots[index] != null) active = index;
+        if (!selectionLocked && slots[index] != null) active = index;
     }
 
     public void assign(Weapon weapon, int index) {
-        if (level(weapon) == 0) return;
+        if (selectionLocked || level(weapon) == 0) return;
 
         // Swap occupied slots so the same weapon never appears twice.
         for (int i = 0; i < slots.length; i++) {
@@ -61,7 +74,7 @@ public final class Equipment {
     }
 
     public void consume(Weapon weapon) {
-        if (weapon == null || level(weapon) == 0) return;
+        if (selectionLocked || weapon == null || level(weapon) == 0) return;
         levels.remove(weapon);
         for (int i = 0; i < slots.length; i++) {
             if (slots[i] == weapon) slots[i] = null;
@@ -77,22 +90,13 @@ public final class Equipment {
         return levels.keySet().stream().anyMatch(Weapon::melee);
     }
 
-    public int upgradePrice(Weapon weapon) { return level(weapon) * 650; }
-    public int chipsRequired(Weapon weapon) { return level(weapon) * 2; }
-    public int coresRequired(Weapon weapon) { return Math.max(0, level(weapon) - 1); }
-
     public boolean upgrade(Weapon weapon, GamePanel game) {
         int currentLevel = level(weapon);
         if (currentLevel == 0 || currentLevel >= MAX_WEAPON_LEVEL) return false;
 
-        Inventory inventory = game.player.inventory;
-        int chips = chipsRequired(weapon);
-        int cores = coresRequired(weapon);
-        if (!inventory.has(ItemType.CIRCUIT, chips) || !inventory.has(ItemType.CORE, cores)) return false;
-        if (!game.waveManager.spendAtArmory(upgradePrice(weapon), false)) return false;
-
-        inventory.remove(ItemType.CIRCUIT, chips);
-        if (cores > 0) inventory.remove(ItemType.CORE, cores);
+        if (mastery(weapon) < masteryRequired(weapon)
+                && !game.player.inventory.remove(catalyst(weapon), currentLevel)) return false;
+        practice.remove(weapon);
         levels.put(weapon, currentLevel + 1);
         return true;
     }
@@ -117,6 +121,8 @@ public final class Equipment {
 
     /** Xóa toàn bộ trang bị trong phiên chơi hiện tại. */
     public synchronized void clear() {
+        selectionLocked = false;
+        practice.clear();
         owned.clear();
         levels.clear();
         java.util.Arrays.fill(slots, null);

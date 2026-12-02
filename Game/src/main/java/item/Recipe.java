@@ -49,7 +49,7 @@ public final class Recipe {
         return switch (itemResult) {
             case AUTOTURRET -> "Đặt xuống sân để tự động ngắm và bắn quái";
             case SANDBAG -> "Đặt xuống sân để chắn quái và đạn";
-            case BOMB -> "Ném bom để gây sát thương trong bán kính lớn";
+            case BOMB -> "Đặt ở chân. Quái giẫm lên sẽ kích nổ diện rộng";
             default -> "Dùng để đặt công trình phòng thủ";
         };
     }

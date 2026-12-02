@@ -36,16 +36,30 @@ public final class ArmoryScreen {
         int featureLevel = maxed ? level : Math.max(1, level + 1);
         String featureLabel = level == 0 ? "Đặc tính: " : maxed ? "Đang có: " : "Mở khóa tiếp: ";
         text(g, featureLabel + weapon.featureAtLevel(featureLevel), 23, 238, 14, true, GOLD);
-        if (!maxed) {
-            int price = level == 0 ? weapon.price : gear.upgradePrice(weapon);
-            cost(g, gp, "items/coin", gp.waveManager.getScore(), price, 23);
-            if (level > 0) cost(g, gp, ItemType.CIRCUIT.iconName(), gp.player.inventory.count(ItemType.CIRCUIT), gear.chipsRequired(weapon), 178);
-            if (level > 1) cost(g, gp, ItemType.CORE.iconName(), gp.player.inventory.count(ItemType.CORE), gear.coresRequired(weapon), 315);
+        if (level == 0) {
+            cost(g, gp, "items/coin", gp.waveManager.getScore(), weapon.price, 23);
+        } else if (!maxed) {
+            ItemType catalyst = gear.catalyst(weapon);
+            int hits = gear.mastery(weapon), need = gear.masteryRequired(weapon);
+            text(g, "Đòn trúng  " + hits + " / " + need, 23, 265, 15, true, hits >= need ? GOLD : MUTED);
+            fill(g, 23, 272, 160, 4, LINE);
+            fill(g, 23, 272, Math.min(160, 160 * hits / need), 4, GOLD);
+            text(g, "hoặc", 212, 265, 14, false, MUTED);
+            icon(g, gp, catalyst.iconName(), 260, 244, 29);
+            text(g, catalyst.getDisplayName() + "   " + gp.player.inventory.count(catalyst) + " / " + level,
+                    302, 265, 15, true, gp.player.inventory.has(catalyst,level) ? GOLD : MUTED);
         }
         text(g, feedback, 22, 296, 14, true, GOLD);
+        String ultimate;
+        if (weapon == item.weapon.Weapons.SABRE) ultimate = "Bất tử và giữ kiếm trong 20 giây";
+        else if (weapon == item.weapon.Weapons.HAMMER) ultimate = "Sáu chấn động để lại lửa";
+        else if (weapon == item.weapon.Weapons.MACHINE) ultimate = "Súng đặt sàn bắn năm tia trong 20 giây";
+        else if (weapon == item.weapon.Weapons.ELECTRIC) ultimate = "Đạn điện rộng gấp ba và lan sang mục tiêu gần";
+        else ultimate = "Ba loạt đạn vòng tròn";
+        text(g, "Ulti [F]   " + ultimate, 22, 322, 14, true, MUTED);
         int x = key(g, 22, 366, "A/D", "Chọn");
         if (!maxed) x = key(g, x, 366, "E", level == 0 ? "Mua" : "Nâng cấp");
-        if (level > 0) x = key(g, x, 366, "1–3", "Gán ô");
+        if (level > 0 && !gear.selectionLocked()) x = key(g, x, 366, "1–3", "Gán ô");
         key(g, x, 366, "Phím khác", "Đóng");
         g.dispose();
     }

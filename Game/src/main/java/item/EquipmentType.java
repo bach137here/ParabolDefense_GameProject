@@ -2,6 +2,10 @@ package item;
 
 /** Các trang bị có thể chế tạo trong Xưởng. */
 public enum EquipmentType {
+    HUST_HEART("Trái tim Bách khoa", "hust_heart", "Triệu hồi ba linh thú hỗ trợ tấn công", 1),
+    SPELLBOOK("Sách phép thuật", "spellbook", "Vòng độc làm chậm và rút máu quái", 1),
+    COMPANION("Người yêu Bách khoa", "companion", "Đồng đội dùng kiếm và khiên bảo vệ bạn", 1),
+    ARTILLERY("Pháo bắn", "artillery", "Pháo tự nhắm và để lại vùng lửa", 1),
     AUTO_CARD("Thẻ nâng cấp súng máy", "auto_card", "Súng máy và tháp pháo: +1 sát thương mỗi thẻ", 3),
     MEDICAL_KIT("Bộ hồi sức", "med_kit", "Bún bò hồi thêm 1 HP mỗi bộ hồi sức", 2),
     GATE_UPGRADE("Nâng cấp cổng", "gate_upgrade", "Máu tối đa cổng +50", 3),

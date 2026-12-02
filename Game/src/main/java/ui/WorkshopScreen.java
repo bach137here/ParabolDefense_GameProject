@@ -79,6 +79,7 @@ public final class WorkshopScreen {
         if (recipes.isEmpty()) return;
         Recipe recipe = recipes.get(Math.max(0, Math.min(selectedIndex, recipes.size() - 1)));
         CraftingManager.Result result = gp.crafting.craft(recipe);
+        selectedIndex = orderedRecipes().indexOf(recipe);
         switch (result) {
             case OK -> setStatus("Đã chế tạo: " + recipe.getDisplayName(), MUTED);
             case MISSING_ITEMS -> setStatus("Chưa đủ nguyên liệu", SHORT);

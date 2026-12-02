@@ -17,7 +17,11 @@ public final class RecipeBook {
                 new Recipe(EquipmentType.BACKPACK, ingredients(ItemType.CIRCUIT, 1, ItemType.PAPER, 3)),
                 new Recipe(ItemType.SANDBAG, ingredients(ItemType.CONCRETE, 2, ItemType.PAPER, 1)),
                 new Recipe(ItemType.AUTOTURRET, ingredients(ItemType.CIRCUIT, 1, ItemType.CONCRETE, 2)),
-                new Recipe(ItemType.BOMB, ingredients(ItemType.PAPER, 1, ItemType.CONCRETE, 1)));
+                new Recipe(ItemType.BOMB, ingredients(ItemType.PAPER, 1, ItemType.CONCRETE, 1)),
+                new Recipe(EquipmentType.HUST_HEART, ingredients(ItemType.CALCULUS_HEART, 2, ItemType.GRADE_A, 1)),
+                new Recipe(EquipmentType.SPELLBOOK, ingredients(ItemType.GRADE_A, 2, ItemType.PAPER, 2)),
+                new Recipe(EquipmentType.COMPANION, ingredients(ItemType.PENDANT, 2, ItemType.CALCULUS_HEART, 1)),
+                new Recipe(EquipmentType.ARTILLERY, ingredients(ItemType.DICE, 2, ItemType.CIRCUIT, 1)));
     }
 
     private static Map<ItemType, Integer> ingredients(ItemType first, int firstCount) {

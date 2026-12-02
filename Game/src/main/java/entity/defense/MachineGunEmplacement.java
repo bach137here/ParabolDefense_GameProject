@@ -53,7 +53,7 @@ public final class MachineGunEmplacement extends Defense {
     }
 
     private void fire() {
-        int count = Weapons.MACHINE.projectileCount(weaponLevel);
+        int count = gp.ultimate.active(Weapons.MACHINE) ? 5 : Weapons.MACHINE.projectileCount(weaponLevel);
         double centerAngle = aimAngle;
         double spread = Math.toRadians(Weapons.MACHINE.projectileSpreadDegrees(weaponLevel));
         for (int i = 0; i < count; i++) {

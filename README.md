@@ -64,6 +64,17 @@ cd game; mvn clean compile exec:java
 
 ## Bản tích hợp để chơi thử
 
-Trong sân, nhấn **1** để đặt bao cát (10 điểm) hoặc **2** để đặt tháp pháo (40 điểm) trước mặt. Nhấn **Tab** để mở túi đồ. Đi qua khoảng trống giữa hai trụ cổng bên trái để vào xưởng, quay ra bằng lối bên phải xưởng.
+Di chuyển bằng **WASD**, tấn công bằng **Space**, đổi ô vũ khí bằng **1–3**. Nhấn **E** để tương tác hoặc mở túi đồ. Chọn mìn rồi nhấn **E** để đặt dưới chân. Mìn nổ khi quái mặt đất giẫm lên. Đặt súng máy bằng **G** trước khi bắn.
 
-Giải tích 1 xuất hiện từ wave 1. Đại số, Giải tích 2, Giữa kỳ, Giải tích 3 và Bài tập lớn lần lượt được thêm vào danh sách quái từ wave 2 đến wave 6. Ice Bear xuất hiện cùng từng lượt quái. Cuối wave 5 và 10 có thêm BulletHellBoss.
+Hạ 12 quái để nạp đầy **Ulti**, rồi nhấn **F** ngoài sân. Súng ngắn bắn ba loạt đạn tỏa tròn. Kiếm cho 20 giây bất tử và khóa đổi vũ khí. Búa tạo sáu chấn động để lại lửa. Súng máy đặt sàn bắn năm tia mỗi phát trong 20 giây. Đạn súng điện có bán kính gấp ba và phóng điện dây chuyền trong 20 giây.
+
+Trong xưởng, **bàn vũ khí** cho mua bằng điểm. Để nâng cấp, đánh trúng quái 8, 16 hoặc 24 lần bằng chính vũ khí đó, hoặc dùng nguyên liệu hiển thị trên bàn. Khi đủ số đòn trúng, người chơi giữ lại nguyên liệu.
+
+**Bàn chế tạo** có bốn trang bị tự hoạt động ngoài sân. Mỗi món chế tạo được một lần trong một ván.
+
+| Trang bị | Nguyên liệu | Tác dụng |
+| --- | --- | --- |
+| Trái tim Bách khoa | 2 Trái tim giải tích + 1 Điểm A giải tích | Ba linh thú theo chân và đánh quái |
+| Sách phép thuật | 2 Điểm A giải tích + 2 Giấy nháp | Vòng độc làm chậm quái và gây sát thương mỗi nửa giây |
+| Người yêu Bách khoa | 2 Dây chuyền kì bí + 1 Trái tim giải tích | Đồng đội dùng kiếm và chặn một đòn mỗi ba giây khi đứng gần |
+| Pháo bắn | 2 Xúc sắc thống kê + 1 Linh kiện điện tử | Tự nhắm quái gần nhất trong tầm, đạn rơi sau một giây và để lại lửa |

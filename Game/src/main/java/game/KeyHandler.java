@@ -18,6 +18,8 @@ public class KeyHandler implements KeyListener {
     private boolean dropHeld;
     public boolean dropPressed;
     public boolean attackTapped;
+    public boolean ultimatePressed;
+    private boolean ultimateHeld;
     public int slotPressed = -1;
     public boolean restartPressed;
     public boolean escapePressed;
@@ -40,6 +42,7 @@ public class KeyHandler implements KeyListener {
     @Override
     public void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
+        if (code == KeyEvent.VK_F && !ultimateHeld) { ultimateHeld = true; ultimatePressed = true; }
         if (code == KeyEvent.VK_F11) return;
         anyKeyPressed = true;
         if (code >= KeyEvent.VK_1 && code <= KeyEvent.VK_3) slotPressed = code - KeyEvent.VK_1;
@@ -47,6 +50,8 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_A && !leftPressed) { leftPressed = true; navLeftPressed = true; }
         if (code == KeyEvent.VK_S && !downPressed) { downPressed = true; navDownPressed = true; }
         if (code == KeyEvent.VK_D && !rightPressed) { rightPressed = true; navRightPressed = true; }
+        if (code == KeyEvent.VK_UP) navUpPressed = true;
+        if (code == KeyEvent.VK_DOWN) navDownPressed = true;
         if (code == KeyEvent.VK_LEFT) navLeftPressed = true;
         if (code == KeyEvent.VK_RIGHT) navRightPressed = true;
         if (code == KeyEvent.VK_Q && !dropHeld) { dropPressed = true; dropHeld = true; }
@@ -73,6 +78,7 @@ public class KeyHandler implements KeyListener {
     @Override
     public void keyReleased(KeyEvent e) {
         int code = e.getKeyCode();
+        if (code == KeyEvent.VK_F) ultimateHeld = false;
         if (code == KeyEvent.VK_W) upPressed = false;
         if (code == KeyEvent.VK_A) leftPressed = false;
         if (code == KeyEvent.VK_S) downPressed = false;
@@ -92,6 +98,7 @@ public class KeyHandler implements KeyListener {
         machineDeployPressed = false;
         slotPressed = -1;
         attackTapped = false;
+        ultimatePressed = false;
         dropPressed = false;
         navLeftPressed = false;
         navRightPressed = false;

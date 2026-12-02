@@ -40,6 +40,7 @@ public class Projectile extends Entity {
     private int life = 0;
     private int renderSize = 48;
     private boolean piercing;
+    private boolean overcharged;
     private final Set<Monster> hitMonsters = new HashSet<>();
 
     private Weapon sourceWeapon;
@@ -51,6 +52,8 @@ public class Projectile extends Entity {
         if (weapon == null) return;
         renderSize = weapon.projectileRenderSize(level);
         int hitboxSize = weapon.projectileHitboxSize(level);
+        overcharged = weapon == item.weapon.Weapons.ELECTRIC && gp.ultimate.active(weapon);
+        if (overcharged) { renderSize *= 3; hitboxSize *= 3; }
         solidArea = new Rectangle((gp.tileSize - hitboxSize) / 2, (gp.tileSize - hitboxSize) / 2,
                 hitboxSize, hitboxSize);
         piercing = weapon.projectilePiercing(level);
@@ -171,13 +174,33 @@ public class Projectile extends Entity {
                 return;
             }
             monster.takeDamage(attackPower);
+            if (sourceWeapon != null) gp.player.equipment.practice(sourceWeapon);
             if (piercing) hitMonsters.add(monster);
+            if (overcharged) chainLightning(monster);
             if (sourceWeapon != null) sourceWeapon.onProjectileHit(gp, monster, attackPower);
             if (slowDuration > 0 && monster.isAlive()) monster.applySlow(slowFactor, slowDuration);
             if (!piercing) {
                 alive = false;
                 return;
             }
+        }
+    }
+
+    private void chainLightning(Monster first) {
+        Monster last = first;
+        for (int hop = 0; hop < 3; hop++) {
+            Monster next = null;
+            double radius = 155;
+            for (Monster m : gp.waveManager.getMonsters()) {
+                if (!m.alive || hitMonsters.contains(m) || m instanceof Specialist s && (s.airborne() || s.shieldsShots())) continue;
+                double distance = Math.hypot(m.getCenterX()-last.getCenterX(),m.getCenterY()-last.getCenterY());
+                if (distance < radius) { radius=distance; next=m; }
+            }
+            if (next == null) break;
+            hitMonsters.add(next);
+            gp.support.arc(last,next);
+            next.takeDamage(Math.max(1, attackPower/2));
+            last=next;
         }
     }
 
@@ -198,6 +221,23 @@ public class Projectile extends Entity {
 
     @Override
     public void draw(Graphics2D g2) {
+        if (sourceWeapon != null) {
+            Graphics2D shot = (Graphics2D) g2.create();
+            shot.translate(getCenterX(), getCenterY());
+            shot.rotate(Math.atan2(dy, dx));
+            boolean electric = sourceWeapon instanceof item.weapon.ElectricGun;
+            int radius = Math.max(3, solidArea.width / 2);
+            java.awt.Color tint = team == Team.ENEMY_SIDE ? java.awt.Color.RED :
+                    electric ? java.awt.Color.CYAN : new java.awt.Color(255, 185, 70);
+            shot.setColor(new java.awt.Color(tint.getRed(), tint.getGreen(), tint.getBlue(), 78));
+            shot.fillOval(-radius * 3, -radius, radius * 4, radius * 2);
+            shot.setColor(tint);
+            shot.fillPolygon(new int[]{-radius*3,0,radius,0}, new int[]{0,-radius/2,0,radius/2},4);
+            shot.setColor(java.awt.Color.WHITE);
+            shot.fillOval(-radius/2,-2,radius,4);
+            shot.dispose();
+            return;
+        }
         String key = animated ? (spriteKey + spriteNum) : spriteKey;
         BufferedImage image = gp.assets.getImage(key);
         int drawX = x + (gp.tileSize - renderSize) / 2;
