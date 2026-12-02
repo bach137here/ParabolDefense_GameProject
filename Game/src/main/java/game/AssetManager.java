@@ -27,7 +27,8 @@ public class AssetManager {
     }
 
     private BufferedImage loadFromDisk(String name) {
-        if ("items/bomb".equals(name)) return createBombIcon();
+        BufferedImage relic = RelicIcons.create(name);
+        if (relic != null) return relic;
         String path = "/" + name + ".png";
         try (InputStream input = getClass().getResourceAsStream(path)) {
             if (input == null) throw new IOException("Không tìm thấy " + path);
@@ -39,19 +40,4 @@ public class AssetManager {
         }
     }
 
-    private BufferedImage createBombIcon() {
-        BufferedImage image = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB);
-        var g = image.createGraphics();
-        g.setColor(new java.awt.Color(35, 41, 46));
-        g.fillOval(5, 8, 22, 22);
-        g.setColor(new java.awt.Color(91, 106, 106));
-        g.fillOval(8, 10, 16, 16);
-        g.setColor(new java.awt.Color(235, 174, 64));
-        g.fillRect(15, 4, 5, 7);
-        g.setColor(new java.awt.Color(249, 226, 136));
-        g.drawLine(19, 5, 24, 2);
-        g.fillOval(23, 0, 5, 5);
-        g.dispose();
-        return image;
-    }
 }

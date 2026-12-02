@@ -10,16 +10,22 @@ public final class LootTable {
 
     /** Giá trị khởi điểm, chỉnh ở M7. */
     public static final LootTable GHOST = new LootTable(List.of(
-        new Drop(ItemType.PAPER, 0.5, 1, 1),
+        new Drop(ItemType.PAPER, 0.24, 1, 1),
+        new Drop(ItemType.CALCULUS_HEART, 0.14, 1, 1),
+        new Drop(ItemType.PENDANT, 0.1, 1, 1),
         new Drop(ItemType.ENERGY_CAN, 0.08, 1, 1)
     ));
     /** Giá trị khởi điểm, chỉnh ở M7. */
     public static final LootTable POINT_F = new LootTable(List.of(
-        new Drop(ItemType.RED_PEN, 0.4, 1, 1),
-        new Drop(ItemType.CONCRETE, 0.4, 1, 1)
+        new Drop(ItemType.GRADE_A, 0.18, 1, 1),
+        new Drop(ItemType.DICE, 0.14, 1, 1),
+        new Drop(ItemType.RED_PEN, 0.16, 1, 1),
+        new Drop(ItemType.CONCRETE, 0.24, 1, 1)
     ));
     /** Giá trị khởi điểm, chỉnh ở M7. */
     public static final LootTable BOSS = new LootTable(List.of(
+        new Drop(ItemType.PENDANT, 0.5, 1, 1),
+        new Drop(ItemType.DICE, 0.5, 1, 1),
         new Drop(ItemType.CIRCUIT, 0.2, 1, 1)
     ));
 

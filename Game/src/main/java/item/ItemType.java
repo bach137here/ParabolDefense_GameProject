@@ -19,7 +19,11 @@ public enum ItemType {
     AUTOTURRET("Súng máy tự động", "turret_icon"),
     SPIKE_BARRICADE("Hàng rào gai", "barricade_icon"),
     MACHINE_GUN("Súng máy đặt sàn", "machine"),
-    BOMB("Bom", "bomb");
+    CALCULUS_HEART("Trái tim giải tích"),
+    GRADE_A("Điểm A giải tích"),
+    PENDANT("Dây chuyền kì bí"),
+    DICE("Xúc sắc thống kê"),
+    BOMB("Mìn bẫy", "bomb");
 
     private final String displayName;
     private final String iconFile;

@@ -33,6 +33,12 @@ public class CombatCheck {
         ImageIO.write(frame,"png",out);
     }
 
+    static void atWeaponBench(GamePanel gp) {
+        var bench = BaseStations.weaponBench();
+        gp.player.x = bench.x;
+        gp.player.y = bench.y + bench.height;
+    }
+
     static void armory(File dir) throws Exception {
         var gp=game();
         var gear=gp.player.equipment;
@@ -42,16 +48,17 @@ public class CombatCheck {
             gp.waveManager.spawnMinion(ghost);ghost.takeDamage(ghost.maxHp);
         }
         gp.update(); gp.gameState=GameState.WORKSHOP;
-        gp.player.x=150;gp.player.y=150;
+        atWeaponBench(gp);
         capture(gp,new File(dir,"workshop.png"));
         press(gp,69);assert gp.stations.isOpen();
         press(gp,68);press(gp,69);assert gear.weapon()==Weapons.SABRE && gear.slot(1)==Weapons.SABRE;
         int points=gp.waveManager.getScore();
         press(gp,69);assert gear.level(Weapons.SABRE)==1 && gp.waveManager.getScore()==points;
-        gp.player.inventory.clear();gp.player.inventory.add(ItemType.CIRCUIT,10);
-        press(gp,69);assert gear.level(Weapons.SABRE)==2 && gp.waveManager.getScore()==points-650;
-        press(gp,69);assert gear.level(Weapons.SABRE)==2 && gp.player.inventory.count(ItemType.CIRCUIT)==8;
-        gp.player.inventory.add(ItemType.CORE,1);press(gp,69);
+        gp.player.inventory.clear();gp.player.inventory.add(ItemType.PENDANT,1);
+        press(gp,69);assert gear.level(Weapons.SABRE)==2 && gp.waveManager.getScore()==points;
+        press(gp,69);assert gear.level(Weapons.SABRE)==2 && gp.player.inventory.count(ItemType.PENDANT)==0;
+        for(int i=0;i<gear.masteryRequired(Weapons.SABRE);i++) gear.practice(Weapons.SABRE);
+        press(gp,69);
         assert gear.level(Weapons.SABRE)==3 && gear.level(Weapons.PISTOL)==1;
         capture(gp,new File(dir,"armory.png"));
         press(gp,51);assert gear.slot(2)==Weapons.SABRE && gear.slot(1)==null;
@@ -88,8 +95,7 @@ public class CombatCheck {
     static void armoryVerticalKeysClose() {
         var gp = game();
         gp.gameState = GameState.WORKSHOP;
-        gp.player.x = 150;
-        gp.player.y = 150;
+        atWeaponBench(gp);
         press(gp, java.awt.event.KeyEvent.VK_E);
         assert gp.stations.isOpen();
         press(gp, java.awt.event.KeyEvent.VK_UP);
@@ -122,7 +128,7 @@ public class CombatCheck {
             gp.defenses.clear();
         }
         gp.gameState=GameState.WORKSHOP;
-        gp.player.x=180; gp.player.y=177;
+        gp.player.x=385; gp.player.y=220;
         gp.player.inventory.clear();gp.player.inventory.add(ItemType.CONCRETE,7);
         press(gp,69);assert gp.crafting.isOpen() && !gp.items.isInventoryOpen();
         var frame = new BufferedImage(gp.screenWidth, gp.screenHeight, BufferedImage.TYPE_INT_ARGB);
@@ -272,7 +278,7 @@ public class CombatCheck {
 
     static void sabreDashesAndDamagesAlongItsPath() {
         var gp = game();
-        var target = new StandardMonster(gp, MonsterType.GIAI_TICH_1, 545, 250);
+        var target = new StandardMonster(gp, MonsterType.BTL, 545, 250);
         gp.waveManager.spawnMinion(target);
         gp.player.equipment.acquire(Weapons.SABRE);
         gp.player.facingX = 1;
@@ -305,11 +311,11 @@ public class CombatCheck {
                 assert gp.crafting.craft(recipe) == CraftingManager.Result.OK;
             }
         }
-        assert gp.player.inventory.capacity() == 6;
+        assert gp.player.inventory.capacity() == Inventory.SLOTS + 2;
         assert gp.player.inventory.count(ItemType.SANDBAG) == 1;
         assert gp.player.inventory.count(ItemType.AUTOTURRET) == 1;
         assert gp.player.inventory.count(ItemType.BOMB) == 1;
-        assert gp.crafting.getRecipes().size() == 7 : "Bomb, automatic turret and sandbag are craftable";
+        assert gp.crafting.getRecipes().size() == 11 : "All workshop recipes are available";
     }
 
     static void lootAndCraftingCostsAreReduced() {
@@ -331,10 +337,10 @@ public class CombatCheck {
             if (concrete > 0) pointFConcrete++;
             if (circuits > 0) bossCircuits++;
         }
-        assert ghostPaper > 400 && ghostPaper < 600;
+        assert ghostPaper > 175 && ghostPaper < 300;
         assert ghostEnergy < 130;
-        assert pointFPens > 300 && pointFPens < 500;
-        assert pointFConcrete > 300 && pointFConcrete < 500;
+        assert pointFPens > 100 && pointFPens < 220;
+        assert pointFConcrete > 175 && pointFConcrete < 300;
         assert bossCircuits > 120 && bossCircuits < 280;
 
         var recipes = RecipeBook.defaults();
@@ -355,8 +361,8 @@ public class CombatCheck {
         gp.waveManager.update();
         assert gp.waveManager.getScore() == 50;
         gp.gameState = GameState.WORKSHOP;
-        gp.player.x = 120;
-        gp.player.y = 420;
+        gp.player.x = BaseStations.foodCounter().x;
+        gp.player.y = BaseStations.foodCounter().y - 48;
         gp.player.hp = 10;
         press(gp, java.awt.event.KeyEvent.VK_E);
         assert gp.waveManager.getScore() == 0 && gp.stations.mealsAvailable() == 1;
@@ -375,8 +381,7 @@ public class CombatCheck {
             ghost.takeDamage(ghost.maxHp);
         }
         gp.gameState = GameState.WORKSHOP;
-        gp.player.x = 150;
-        gp.player.y = 150;
+        atWeaponBench(gp);
         press(gp, java.awt.event.KeyEvent.VK_E);
         for (int i = 0; i < 3; i++) press(gp, java.awt.event.KeyEvent.VK_D);
         press(gp, java.awt.event.KeyEvent.VK_E);
@@ -417,7 +422,7 @@ public class CombatCheck {
         assert !gp.defenses.contains(gun) && gp.player.inventory.count(ItemType.MACHINE_GUN) == 0;
     }
 
-    static void bombCanBeThrownFromInventory() {
+    static void mineWaitsForContact() {
         var gp = game();
         gp.player.inventory.clear();
         gp.player.inventory.add(ItemType.BOMB, 1);
@@ -434,7 +439,13 @@ public class CombatCheck {
         assert !gp.items.isInventoryOpen() && gp.player.inventory.count(ItemType.BOMB) == 0;
         assert gp.bombs.size() == 1;
         var bomb = gp.bombs.getFirst();
-        for (int frame = 0; frame < 34; frame++) bomb.update();
+        for (int frame = 0; frame < 180; frame++) bomb.update();
+        assert bomb.alive && nearby.hp == nearby.maxHp;
+        nearby.x = bomb.x; nearby.y = bomb.y;
+        var splash = new Specialist(gp, Specialist.Role.SAPPER, bomb.x + 56, bomb.y);
+        gp.waveManager.spawnMinion(splash);
+        bomb.update();
+        assert splash.hp < splash.maxHp;
         assert nearby.hp < nearby.maxHp : "Bomb damages monsters inside its blast radius";
         assert distant.hp == distant.maxHp : "Bomb does not damage monsters outside its blast radius";
     }
@@ -553,11 +564,134 @@ public class CombatCheck {
 
         var exitGame = game();
         exitGame.gameState = GameState.WORKSHOP;
-        exitGame.player.x = 980;
+        exitGame.player.x = 929 - exitGame.player.solidArea.x - exitGame.player.solidArea.width;
         exitGame.player.y = 260;
         exitGame.keyH.rightPressed = true;
         exitGame.update();
         assert exitGame.gameState == GameState.PLAYING : "The Parabol gate should return to the courtyard";
+    }
+
+    private static void charge(GamePanel gp) {
+        for (int i=0;i<Ultimate.REQUIRED;i++) {
+            Monster m=new DeadlineGhost(gp,620,265);
+            m.takeDamage(m.maxHp);
+            m.takeDamage(m.maxHp);
+            assert gp.ultimate.charge()==i+1 : "Each kill charges once";
+        }
+    }
+
+    static void ultimates(File dir) throws Exception {
+        var pistol=game();
+        press(pistol,java.awt.event.KeyEvent.VK_F);
+        assert pistol.projectiles.isEmpty();
+        charge(pistol);
+        press(pistol,java.awt.event.KeyEvent.VK_F);
+        assert pistol.projectiles.size()==16 && pistol.ultimate.charge()==0;
+        for(int i=0;i<20;i++) pistol.update();
+        assert pistol.projectiles.size()==48 : "Three staggered radial volleys";
+
+        var sword=game();
+        sword.player.equipment.acquire(Weapons.SABRE);
+        charge(sword);
+        press(sword,java.awt.event.KeyEvent.VK_F);
+        int hp=sword.player.hp;
+        sword.player.takeDamage(9);
+        press(sword,java.awt.event.KeyEvent.VK_1);
+        assert sword.player.hp==hp && sword.player.equipment.weapon()==Weapons.SABRE;
+        for(int i=2;i<20*sword.FPS;i++) sword.ultimate.finishFrame();
+        sword.player.takeDamage(3);
+        assert sword.player.hp==hp-3 && !sword.player.equipment.selectionLocked();
+
+        var machine=game();
+        machine.player.equipment.acquire(Weapons.MACHINE);
+        press(machine,java.awt.event.KeyEvent.VK_G);
+        assert machine.controlledMachineGun()!=null;
+        charge(machine);
+        machine.keyH.shootPressed=true;
+        press(machine,java.awt.event.KeyEvent.VK_F);
+        assert machine.projectiles.size()==5;
+        for(int i=1;i<20*machine.FPS;i++) machine.ultimate.finishFrame();
+        assert !machine.ultimate.active(Weapons.MACHINE);
+
+        var electric=game();
+        electric.player.equipment.acquire(Weapons.ELECTRIC);
+        charge(electric);
+        press(electric,java.awt.event.KeyEvent.VK_F);
+        press(electric,java.awt.event.KeyEvent.VK_SPACE);
+        var shot=electric.projectiles.getFirst();
+        assert shot.getHitbox().width==3*Weapons.ELECTRIC.projectileHitboxSize();
+        var a=new DeadlineGhost(electric,shot.x,shot.y);
+        var b=new DeadlineGhost(electric,shot.x+110,shot.y);
+        var c=new DeadlineGhost(electric,shot.x+230,shot.y);
+        electric.waveManager.spawnMinion(a); electric.waveManager.spawnMinion(b); electric.waveManager.spawnMinion(c);
+        shot.update();
+        assert c.hp<c.maxHp : "Arc chains beyond the original impact";
+
+        var hammer=game();
+        hammer.player.equipment.acquire(Weapons.HAMMER);
+        var target=new Specialist(hammer,Specialist.Role.SAPPER,hammer.player.x,hammer.player.y);
+        target.hp=target.maxHp=150;
+        hammer.waveManager.spawnMinion(target);
+        charge(hammer);
+        press(hammer,java.awt.event.KeyEvent.VK_F);
+        int first=target.hp;
+        assert first<150 && hammer.support.shakeOffset()!=0;
+        for(int i=0;i<35;i++) {
+            hammer.ultimate.update(false); hammer.support.update(); hammer.ultimate.finishFrame();
+        }
+        assert target.hp<first;
+        capture(hammer,new File(dir,"quake.png"));
+    }
+
+    static void craftedRelics(File dir) throws Exception {
+        for (EquipmentType type : new EquipmentType[]{EquipmentType.HUST_HEART,EquipmentType.COMPANION,
+                EquipmentType.SPELLBOOK,EquipmentType.ARTILLERY}) {
+            var gp=game();
+            var recipe=gp.crafting.getRecipes().stream().filter(r -> r.getResult()==type).findFirst().orElseThrow();
+            gp.gameState=GameState.WORKSHOP;
+            gp.player.inventory.clear();
+            assert gp.crafting.craft(recipe)==CraftingManager.Result.MISSING_ITEMS;
+            recipe.getIngredients().forEach((ingredient,count) -> {
+                gp.player.inventory.add(ingredient,count);
+                assert gp.assets.getImage(ingredient.iconName())!=null;
+            });
+            assert gp.crafting.craft(recipe)==CraftingManager.Result.OK;
+            assert gp.crafting.craft(recipe)==CraftingManager.Result.MAXED;
+            assert gp.assets.getImage(recipe.iconName())!=null;
+            gp.gameState=GameState.PLAYING;
+            var target=new Specialist(gp,Specialist.Role.SAPPER,gp.player.x+43,gp.player.y);
+            target.maxHp=target.hp=200;
+            gp.waveManager.spawnMinion(target);
+            for(int i=0;i<60;i++) gp.support.update();
+            if(type==EquipmentType.ARTILLERY) {
+                assert target.hp==200 : "Shell spends a second in flight";
+                gp.support.update();
+                int impact=target.hp;
+                assert impact<200;
+                for(int i=0;i<30;i++) gp.support.update();
+                assert target.hp<impact : "Fire persists after impact";
+            } else {
+                assert target.hp<200;
+                if(type==EquipmentType.SPELLBOOK) assert target.isSlowed();
+                if(type==EquipmentType.HUST_HEART) assert gp.support.allies().size()==3;
+                if(type==EquipmentType.COMPANION) {
+                    assert gp.support.allies().size()==1;
+                    gp.player.takeDamage(3);
+                    assert gp.player.hp==gp.player.maxHp : "Nearby shield blocks one hit";
+                    gp.player.takeDamage(3);
+                    assert gp.player.hp==gp.player.maxHp-3;
+                    gp.player.x+=85;
+                    int previous=gp.support.allies().getFirst().x;
+                    target.takeDamage(target.hp);
+                    for(int i=0;i<45;i++) gp.support.update();
+                    assert gp.support.allies().getFirst().x>previous;
+                }
+            }
+            gp.gameState=GameState.GAME_OVER;
+            press(gp,java.awt.event.KeyEvent.VK_ENTER);
+            assert gp.support.allies().isEmpty() && gp.ultimate.charge()==0;
+            assert gp.player.equipment.count(type)==0;
+        }
     }
 
     static void waves() {
@@ -573,6 +707,7 @@ public class CombatCheck {
     }
     public static void main(String[] args) throws Exception {
         File dir=new File(args.length==0?"target":args[0]);dir.mkdirs();
+        ultimates(dir); craftedRelics(dir);
         laserPullsAndDamagesNearbyTargets();laserProjectileIsLargeAndPierces();
         firearmUpgradesUnlockNewAttackPatterns();cornMonsterHoldsItsPositionAndDrawsCart();
         droppingItems();armory(dir);armoryVerticalKeysClose();
@@ -580,7 +715,7 @@ public class CombatCheck {
         rangedWeaponsShootFaster();laserShowsReloadProgressBelowPlayerHealth();
         shotsFireWithoutCharge();shieldAndMelee();
         craftedWorkshopGear();lootAndCraftingCostsAreReduced();buyAndEatBunBo();
-        machineGunMustBePlanted();bombCanBeThrownFromInventory();
+        machineGunMustBePlanted();mineWaitsForContact();
         hammerJumpsBeforeAreaDamage();specialAttacks();sabreDashesAndDamagesAlongItsPath();
         yellowCalculusChasesQuicklyNearby();calculusMonstersDrawWeapons();
         workshopLayoutKeepsStationsAndParabolExitUsable();waves();

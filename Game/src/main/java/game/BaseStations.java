@@ -116,7 +116,7 @@ public final class BaseStations {
             selected = Math.floorMod(selected + (keys.navLeftPressed ? -1 : 1), offers.size());
             feedback = "";
         }
-        if (keys.slotPressed >= 0 && gp.player.equipment.level(offers.get(selected)) > 0) {
+        if (!gp.player.equipment.selectionLocked() && keys.slotPressed >= 0 && gp.player.equipment.level(offers.get(selected)) > 0) {
             gp.player.equipment.assign(offers.get(selected), keys.slotPressed);
             feedback = "Đã gán ô " + (keys.slotPressed + 1);
         }
@@ -134,11 +134,11 @@ public final class BaseStations {
                 return;
             }
             gear.acquire(weapon);
-            feedback = "Đã mua · Ô " + (gear.activeSlot() + 1);
+            feedback = gear.selectionLocked() ? "Đã mua · Gán ô sau khi Ulti kết thúc" : "Đã mua · Ô " + (gear.activeSlot() + 1);
         } else if (gear.level(weapon) == Equipment.MAX_WEAPON_LEVEL) {
             feedback = "Đã đạt cấp tối đa";
         } else {
-            feedback = gear.upgrade(weapon, gp) ? "Đã nâng cấp" : "Thiếu điểm hoặc vật liệu";
+            feedback = gear.upgrade(weapon, gp) ? "Đã nâng cấp" : "Cần thêm đòn trúng hoặc nguyên liệu";
         }
     }
 

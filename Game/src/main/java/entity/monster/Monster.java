@@ -52,6 +52,7 @@ public abstract class Monster extends Entity {
         boolean wasAlive = alive;
         super.takeDamage(amount);
         if (wasAlive && !alive) {
+            gp.ultimate.onKill();
             dropLoot();
         }
     }

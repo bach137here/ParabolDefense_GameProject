@@ -16,7 +16,7 @@ public class HUD {
         int left = (gp.screenWidth - width) / 2;
         double hp = Math.clamp((double) gp.gate.hp / gp.gate.maxHp, 0, 1);
         g.setColor(new Color(18, 24, 33, 235));
-        g.fillRect(left - 3, 9, width + 6, 35);
+        g.fillRoundRect(left - 3, 9, width + 6, 35, 10, 10);
         g.setColor(new Color(65, 46, 48));
         g.fillRect(left, 12, width, 29);
         g.setColor(hp > .5 ? new Color(36, 132, 86) :
@@ -32,7 +32,7 @@ public class HUD {
         g.setFont(g.getFont().deriveFont(14f));
         int countdown = gp.waveManager.getNextWaveCountdownSeconds();
         if (countdown > 0) {
-            String timer = "Thời gian đến wave tiếp theo: " + countdown + " giây";
+            String timer = "Đợt kế tiếp trong " + countdown + " giây";
             int timerWidth = g.getFontMetrics().stringWidth(timer);
             int timerX = (gp.screenWidth - timerWidth) / 2;
             g.setColor(new Color(18, 24, 33, 225));
@@ -43,10 +43,23 @@ public class HUD {
         String score = "Đợt " + gp.waveManager.getWaveNumber() + "   •   Điểm " + gp.waveManager.getScore();
         int sw = g.getFontMetrics().stringWidth(score);
         g.setColor(new Color(18, 24, 33, 215));
-        g.fillRect(12, 12, sw + 20, 29);
+        g.fillRoundRect(12, 10, sw + 20, 33, 9, 9);
         g.setColor(Color.WHITE);
         g.drawString(score, 22, 32);
 
+        if (gp.isInCourtyard()) {
+            int ux = gp.screenWidth - 192;
+            int charge = gp.ultimate.charge();
+            int required = game.Ultimate.REQUIRED;
+            int seconds = gp.ultimate.seconds();
+            String state = seconds > 0 ? "Đang dùng · " + seconds + "s" :
+                    charge == required ? "[F]  Kích hoạt" : charge + " / " + required;
+            g.setColor(new Color(18,24,33,232)); g.fillRoundRect(ux,10,180,37,9,9);
+            g.setColor(new Color(246,206,119)); g.drawString("ULTI",ux+10,29);
+            g.setColor(Color.WHITE); g.drawString(state,ux+58,29);
+            g.setColor(new Color(63,72,84)); g.fillRect(ux+9,36,162,4);
+            g.setColor(new Color(99,225,200)); g.fillRect(ux+9,36,seconds > 0 ? 162 : 162*charge/required,4);
+        }
         if (!gp.items.isInventoryOpen() && !gp.crafting.isOpen() && !gp.isPlacingDefense() && !gp.stations.isOpen()) {
             MachineGunEmplacement mountedGun = gp.controlledMachineGun();
             int x;
@@ -65,6 +78,14 @@ public class HUD {
                     key(g, rightX, "G", "Đặt súng máy");
                 }
             }
+            var active = gp.player.equipment.weapon();
+            String label = mountedGun == null ? active.label + "  ·  Cấp " + gp.player.equipment.level(active) : "Súng máy đặt sàn";
+            int labelWidth = g.getFontMetrics().stringWidth(label);
+            int weaponLabelX = (gp.screenWidth - labelWidth)/2;
+            g.setColor(new Color(20,25,33,220));
+            g.fillRoundRect(weaponLabelX-8,gp.screenHeight-82,labelWidth+16,22,7,7);
+            g.setColor(new Color(249,225,164));
+            g.drawString(label,weaponLabelX,gp.screenHeight-66);
             for (int i = 0; i < 3; i++) {
                 int sx = gp.screenWidth / 2 - 79 + 54 * i, sy = gp.screenHeight - 56;
                 g.setColor(i == gp.player.equipment.activeSlot() ? new Color(255, 209, 109) : new Color(126, 139, 143));
