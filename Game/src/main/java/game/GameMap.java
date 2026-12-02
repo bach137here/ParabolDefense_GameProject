@@ -59,7 +59,7 @@ final class GameMap {
         Area area = new Area(new Polygon(
                 new int[]{274, 652, 652, 725, 725, 884, 884, 915, 915, 856, 856, 744, 744, 274},
                 new int[]{159, 159, 143, 143, 224, 224,   0,   0, 404, 404, 424, 424, 477, 477}, 14));
-        Rectangle exitOpening = new Rectangle(870, 246, 61, 114);
+        Rectangle exitOpening = new Rectangle(870, 224, 61, 180);
         area.add(new Area(exitOpening));
         area.subtract(new Area(BaseStations.weaponBench()));
         area.subtract(new Area(UpgradeBench.footprint()));

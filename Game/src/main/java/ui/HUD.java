@@ -30,9 +30,15 @@ public class HUD {
         g.setColor(Color.WHITE);
         g.drawString(gate, labelX, 33);
         g.setFont(g.getFont().deriveFont(14f));
+        boolean storyMode = gp.waveManager.isStoryMode();
+        var chapter = gp.waveManager.getStoryChapter();
+        var stage = gp.waveManager.getCurrentStage();
         int countdown = gp.waveManager.getNextWaveCountdownSeconds();
         if (countdown > 0) {
-            String timer = "Thời gian đến wave tiếp theo: " + countdown + " giây";
+            String timer = storyMode && chapter != null
+                    ? "Wave " + (gp.waveManager.getWaveNumber() + 1) + "/" + gp.waveManager.getTotalWaves()
+                            + " bắt đầu sau: " + countdown + " giây"
+                    : "Thời gian đến wave tiếp theo: " + countdown + " giây";
             int timerWidth = g.getFontMetrics().stringWidth(timer);
             int timerX = (gp.screenWidth - timerWidth) / 2;
             g.setColor(new Color(18, 24, 33, 225));
@@ -40,14 +46,28 @@ public class HUD {
             g.setColor(Color.WHITE);
             g.drawString(timer, timerX, 64);
         }
-        String score = "Đợt " + gp.waveManager.getWaveNumber() + "   •   Điểm " + gp.waveManager.getScore();
+        String score = storyMode && chapter != null
+                ? "CỐT TRUYỆN · Wave " + gp.waveManager.getWaveNumber()
+                        + "/" + gp.waveManager.getTotalWaves() + "   •   Điểm " + gp.waveManager.getScore()
+                : "Đợt " + gp.waveManager.getWaveNumber() + "   •   Điểm " + gp.waveManager.getScore();
         int sw = g.getFontMetrics().stringWidth(score);
         g.setColor(new Color(18, 24, 33, 215));
         g.fillRect(12, 12, sw + 20, 29);
         g.setColor(Color.WHITE);
         g.drawString(score, 22, 32);
+        if (storyMode && stage != null) {
+            g.setFont(g.getFont().deriveFont(Font.BOLD, 12f));
+            String stageTitle = stage.title();
+            int stw = g.getFontMetrics().stringWidth(stageTitle);
+            g.setColor(new Color(22, 28, 36, 210));
+            g.fillRect(12, 44, stw + 18, 22);
+            g.setColor(new Color(249, 201, 118));
+            g.drawString(stageTitle, 21, 59);
+            g.setFont(g.getFont().deriveFont(14f));
+        }
 
-        if (!gp.items.isInventoryOpen() && !gp.crafting.isOpen() && !gp.isPlacingDefense() && !gp.stations.isOpen()) {
+        if (!gp.items.isInventoryOpen() && !gp.crafting.isOpen() && !gp.isPlacingDefense()
+                && !gp.stations.isOpen() && !gp.getStoryOverlay().isActive()) {
             MachineGunEmplacement mountedGun = gp.controlledMachineGun();
             int x;
             int rightX;

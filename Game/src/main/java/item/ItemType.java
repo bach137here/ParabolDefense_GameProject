@@ -1,6 +1,7 @@
 package item;
 
 import entity.defense.Autoturret;
+import entity.defense.BattleMecha;
 import entity.defense.Defense;
 import entity.defense.MachineGunEmplacement;
 import entity.defense.Sandbag;
@@ -25,7 +26,8 @@ public enum ItemType {
     BOMB("Bom", "bomb"),
     SLOW_TOWER("Tháp làm chậm", "slow_tower_icon"),
     TESLA_TOWER("Tháp Tesla", "tesla_tower_icon"),
-    SNIPER_TOWER("Tháp bắn tỉa", "sniper_tower_icon");
+    SNIPER_TOWER("Tháp bắn tỉa", "sniper_tower_icon"),
+    BATTLE_MECHA("Chiến Giáp Mecha", "mecha_icon");
 
     private final String displayName;
     private final String iconFile;
@@ -52,7 +54,8 @@ public enum ItemType {
 
     public boolean isDefense() {
         return this == SANDBAG || this == AUTOTURRET || this == SPIKE_BARRICADE
-                || this == MACHINE_GUN || this == SLOW_TOWER || this == TESLA_TOWER || this == SNIPER_TOWER;
+                || this == MACHINE_GUN || this == SLOW_TOWER || this == TESLA_TOWER
+                || this == SNIPER_TOWER || this == BATTLE_MECHA;
     }
 
     /** Tạo đối tượng Defense tương ứng tại tọa độ (x, y). */
@@ -65,6 +68,7 @@ public enum ItemType {
             case SLOW_TOWER -> new SlowTower(gamePanel, x, y);
             case TESLA_TOWER -> new TeslaTower(gamePanel, x, y);
             case SNIPER_TOWER -> new SniperTower(gamePanel, x, y);
+            case BATTLE_MECHA -> new BattleMecha(gamePanel, x, y);
             default -> null;
         };
     }

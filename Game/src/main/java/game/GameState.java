@@ -2,5 +2,5 @@ package game;
 
 /** Trạng thái của game. Xem sơ đồ ở docs/KE-HOACH.md mục 1. */
 public enum GameState {
-    PLAYING, WORKSHOP, PAUSED, GAME_OVER
+    TITLE, INTRO, PLAYING, WORKSHOP, PAUSED, GAME_OVER
 }

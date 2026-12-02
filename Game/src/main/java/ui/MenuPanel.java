@@ -15,6 +15,7 @@ final class MenuPanel {
 
     private MenuPanel() { }
 
+    // Vẽ một khung menu pixel-art, với tiêu đề và nền mờ
     static Graphics2D open(Graphics2D source, GamePanel game, int width, int height, String title) {
         Graphics2D g = (Graphics2D) source.create();
         fill(g, 0, 0, game.screenWidth, game.screenHeight, new Color(10, 16, 18, 170));
@@ -42,6 +43,7 @@ final class MenuPanel {
         g.drawString(value, x, baseline);
     }
 
+    // Glow effect for selected slot
     static void glow(Graphics2D source, int x, int y, int w, int h) {
         Graphics2D g = (Graphics2D) source.create();
         g.setColor(new Color(GOLD.getRed(), GOLD.getGreen(), GOLD.getBlue(), 95));
@@ -53,6 +55,7 @@ final class MenuPanel {
         g.dispose();
     }
 
+    // Vẽ một slot pixel-art, với màu sắc khác nhau nếu được chọn
     static void slot(Graphics2D g, int x, int y, int w, int h, boolean selected) {
         fill(g, x, y, w, h, selected ? GOLD : LINE);
         int edge = selected ? 2 : 1;
@@ -65,6 +68,7 @@ final class MenuPanel {
         g.drawImage(game.assets.getImage(asset), x, y, size, size, null);
     }
 
+    // Vẽ một phím và hành động tương ứng trong hướng dẫn bàn phím
     static int key(Graphics2D g, int x, int baseline, String key, String action) {
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
         int width = g.getFontMetrics().stringWidth(key) + 14;

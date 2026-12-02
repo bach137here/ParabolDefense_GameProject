@@ -20,6 +20,7 @@ public class Game {
         window.setLocationRelativeTo(null);
         window.setVisible(true);
         gamePanel.requestFocusInWindow();
+        gamePanel.openTitleScreen();
         gamePanel.startGameThread();
     }
 }

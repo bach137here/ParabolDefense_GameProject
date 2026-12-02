@@ -12,6 +12,9 @@ import item.ItemType;
 import entity.monster.PointFMonster;
 import entity.monster.StandardMonster;
 import game.GamePanel;
+import story.ChapterStage;
+import story.StoryBeat;
+import story.StoryChapter;
 
 import java.awt.Graphics2D;
 import java.util.List;
@@ -36,6 +39,9 @@ public class WaveManager {
 
     private final MonsterDialogue dialogue = new MonsterDialogue();
 
+    private final StoryChapter storyChapter;
+    private List<StoryBeat> pendingDialogue = List.of();
+
     private Wave currentWave = new Wave(1);
 
     private int spawnedCount = 0;
@@ -51,7 +57,44 @@ public class WaveManager {
     private static final int MAX_WAVES = 10;
 
     public WaveManager(GamePanel gp) {
+        this(gp, null);
+    }
+
+    public WaveManager(GamePanel gp, StoryChapter storyChapter) {
         this.gp = gp;
+        this.storyChapter = storyChapter;
+        if (storyChapter != null && !storyChapter.stages().isEmpty()) {
+            this.pendingDialogue = storyChapter.stages().getFirst().dialogue();
+        }
+    }
+
+    public boolean isStoryMode() {
+        return storyChapter != null;
+    }
+
+    public StoryChapter getStoryChapter() {
+        return storyChapter;
+    }
+
+    public ChapterStage getCurrentStage() {
+        if (storyChapter == null) {
+            return null;
+        }
+        int idx = currentWave.getWaveNumber() - 1;
+        if (idx < 0 || idx >= storyChapter.stages().size()) {
+            return null;
+        }
+        return storyChapter.stages().get(idx);
+    }
+
+    public int getTotalWaves() {
+        return storyChapter != null ? storyChapter.stages().size() : MAX_WAVES;
+    }
+
+    public List<StoryBeat> consumePendingDialogue() {
+        List<StoryBeat> dialogueList = pendingDialogue;
+        pendingDialogue = List.of();
+        return dialogueList;
     }
 
     public void update() {
@@ -81,10 +124,12 @@ public class WaveManager {
         }
 
         spawnTimer++;
-        int interval = currentWave.getSpawnInterval();
+        ChapterStage stage = getCurrentStage();
+        int interval = stage != null ? stage.spawnInterval() : currentWave.getSpawnInterval();
+        int targetCount = stage != null ? stage.monsterCount() : currentWave.getMonsterCount();
 
-        // Tạo quái thường theo nhịp độ của wave hiện tại
-        if (spawnedCount < currentWave.getMonsterCount()) {
+        // Tạo quái thường theo nhịp độ của wave / màn hiện tại
+        if (spawnedCount < targetCount) {
             if (spawnTimer >= interval) {
                 spawnMonster();
 
@@ -94,8 +139,11 @@ public class WaveManager {
             return;
         }
 
-        // Ice Bear vào sân sau đội hình thường ở đợt 4 và 8.
-        if (!iceBearSpawned && (currentWave.getWaveNumber() == 4 || currentWave.getWaveNumber() == 8)) {
+        // Ice Bear vào sân sau đội hình thường (Đợt 4 & 8 ở tự do, hoặc màn trùm Chương 1).
+        boolean needIceBear = stage != null
+                ? stage.hasIceBearBoss()
+                : (currentWave.getWaveNumber() == 4 || currentWave.getWaveNumber() == 8);
+        if (!iceBearSpawned && needIceBear) {
 
             if (spawnTimer >= interval) {
 
@@ -107,12 +155,18 @@ public class WaveManager {
             return;
         }
 
-        // Wave 5 và Wave 10 có thêm BulletHellBoss.
-        if (currentWave.hasBoss() && !bulletHellBossSpawned) {
+        // Boss Đạn Vòng / Giáo Trình Giải Tích I.
+        boolean needBulletHell = stage != null
+                ? (stage.hasBulletHellBoss() || stage.hasCalculusBoss())
+                : currentWave.hasBoss();
+        if (needBulletHell && !bulletHellBossSpawned) {
 
             if (spawnTimer >= interval) {
                 int spawnX = gp.screenWidth + 48;
-                addMonster(currentWave.getWaveNumber() == MAX_WAVES
+                boolean useCalculus = stage != null
+                        ? stage.hasCalculusBoss()
+                        : currentWave.getWaveNumber() == MAX_WAVES;
+                addMonster(useCalculus
                         ? new CalculusBookBoss(gp, spawnX, 230)
                         : new BulletHellBoss(gp, spawnX, 280));
                 bulletHellBossSpawned = true;
@@ -124,10 +178,11 @@ public class WaveManager {
         // Chỉ chuyển wave khi đã tiêu diệt hết quái trên sân
         if (monsters.isEmpty()) {
             waveDelay++;
+            int delaySeconds = stage != null ? stage.breakSeconds() : WAVE_DELAY_SECONDS;
 
-            if (waveDelay >= gp.FPS * WAVE_DELAY_SECONDS) {
+            if (waveDelay >= gp.FPS * delaySeconds) {
 
-                if (currentWave.getWaveNumber() >= MAX_WAVES) {
+                if (currentWave.getWaveNumber() >= getTotalWaves()) {
                     completed = true;
                 } else {
                     nextWave();
@@ -153,26 +208,49 @@ public class WaveManager {
 
     private void spawnMonster() {
         SpawnPoint point = randomSpawnPoint();
-        List<MonsterType> pool = currentWave.getAvailableTypes();
+        ChapterStage stage = getCurrentStage();
+        List<MonsterType> pool = stage != null ? stage.monsterPool() : currentWave.getAvailableTypes();
         MonsterType chosen = pool.get(random.nextInt(pool.size()));
 
         Monster monster;
-        int wave=currentWave.getWaveNumber();
-        if (wave>=2 && spawnedCount % 3==1) {
-            Specialist.Role[] roles={Specialist.Role.ROCKET, Specialist.Role.MINER, Specialist.Role.PILOT,
-                    Specialist.Role.SAPPER, Specialist.Role.CORN, Specialist.Role.SHIELD};
-            int unlocked=Math.min(roles.length,wave-1);
-            var role=roles[(spawnedCount/3 + wave - 2) % unlocked];
-            // A shield must always have an obtainable melee counter.
-            if (role==Specialist.Role.SHIELD && !gp.player.equipment.ownsMelee() && score<item.weapon.Weapons.SABRE.price)
-                role=Specialist.Role.SAPPER;
-            int x=point.getX(), y=point.getY();
-            if (role==Specialist.Role.PILOT) {
-                x=450+random.nextInt(270); y=205+random.nextInt(130);
+        int wave = currentWave.getWaveNumber();
+        if (stage != null) {
+            List<Specialist.Role> roles = stage.specialistRoles();
+            if (!roles.isEmpty() && spawnedCount % 3 == 1) {
+                var role = roles.get((spawnedCount / 3) % roles.size());
+                if (role == Specialist.Role.SHIELD && !gp.player.equipment.ownsMelee()
+                        && score < item.weapon.Weapons.SABRE.price) {
+                    role = Specialist.Role.SAPPER;
+                }
+                int x = point.getX(), y = point.getY();
+                if (role == Specialist.Role.PILOT) {
+                    x = 450 + random.nextInt(270);
+                    y = 205 + random.nextInt(130);
+                }
+                monster = new Specialist(gp, role, x, y);
+            } else {
+                monster = createMonster(chosen, point.getX(), point.getY());
             }
-            monster=new Specialist(gp,role,x,y);
-        } else monster = createMonster(chosen, point.getX(), point.getY());
-        double hpScale = currentWave.getHpScale();
+        } else if (wave >= 2 && spawnedCount % 3 == 1) {
+            Specialist.Role[] roles = {Specialist.Role.ROCKET, Specialist.Role.MINER, Specialist.Role.PILOT,
+                    Specialist.Role.SAPPER, Specialist.Role.CORN, Specialist.Role.SHIELD};
+            int unlocked = Math.min(roles.length, wave - 1);
+            var role = roles[(spawnedCount / 3 + wave - 2) % unlocked];
+            // A shield must always have an obtainable melee counter.
+            if (role == Specialist.Role.SHIELD && !gp.player.equipment.ownsMelee()
+                    && score < item.weapon.Weapons.SABRE.price) {
+                role = Specialist.Role.SAPPER;
+            }
+            int x = point.getX(), y = point.getY();
+            if (role == Specialist.Role.PILOT) {
+                x = 450 + random.nextInt(270);
+                y = 205 + random.nextInt(130);
+            }
+            monster = new Specialist(gp, role, x, y);
+        } else {
+            monster = createMonster(chosen, point.getX(), point.getY());
+        }
+        double hpScale = stage != null ? stage.hpScale() : currentWave.getHpScale();
         if (hpScale > 1.0) {
             monster.maxHp = (int) Math.round(monster.maxHp * hpScale);
             monster.hp = monster.maxHp;
@@ -218,6 +296,10 @@ public class WaveManager {
         spawnTimer = 0;
         waveDelay = 0;
         bulletHellBossSpawned = false;
+        ChapterStage stage = getCurrentStage();
+        if (stage != null && stage.hasDialogue()) {
+            pendingDialogue = stage.dialogue();
+        }
     }
 
     public void draw(Graphics2D g2) {
@@ -235,11 +317,13 @@ public class WaveManager {
     }
 
     public int getNextWaveCountdownSeconds() {
-        if (waveDelay <= 0 || currentWave.getWaveNumber() >= MAX_WAVES || completed) {
+        if (waveDelay <= 0 || currentWave.getWaveNumber() >= getTotalWaves() || completed) {
             return 0;
         }
 
-        int remainingFrames = gp.FPS * WAVE_DELAY_SECONDS - waveDelay;
+        ChapterStage stage = getCurrentStage();
+        int delaySeconds = stage != null ? stage.breakSeconds() : WAVE_DELAY_SECONDS;
+        int remainingFrames = gp.FPS * delaySeconds - waveDelay;
         return Math.max(1, (remainingFrames + gp.FPS - 1) / gp.FPS);
     }
 

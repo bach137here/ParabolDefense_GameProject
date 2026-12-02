@@ -84,12 +84,10 @@ public class Player extends Entity {
         dashHits.clear();
         cancelAttackCharge();
 
-        // TODO (Shop M6): Bỏ hoặc điều chỉnh đồ khởi đầu sau khi hoàn thiện ShopScreen
         inventory.add(ItemType.SANDBAG, 2);
+        inventory.add(ItemType.SNIPER_TOWER, 3);
         inventory.add(ItemType.AUTOTURRET, 1);
-        inventory.add(ItemType.PAPER, 5);
-        inventory.add(ItemType.CONCRETE, 4);
-        inventory.add(ItemType.SNIPER_TOWER, 1);
+        inventory.add(ItemType.SLOW_TOWER, 1);
     }
 
     public void getPlayerImage() {

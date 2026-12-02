@@ -12,7 +12,14 @@ import entity.workshop_items.UpgradeBench;
 import entity.monster.Monster;
 import item.ItemManager;
 import item.ItemType;
+import story.StoryBeat;
+import story.StoryCampaign;
+import story.StoryChapter;
+import story.StorySession;
 import ui.HUD;
+import ui.StoryDialogueOverlay;
+import ui.StoryIntroScreen;
+import ui.TitleScreen;
 import wave.WaveManager;
 import item.CraftingManager;
 import item.weapon.Weapons;
@@ -24,7 +31,9 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.GraphicsEnvironment;
 import java.awt.Rectangle;
+import java.awt.Window;
 import java.util.ArrayList;
 import java.util.Comparator;
 
@@ -49,6 +58,7 @@ public class GamePanel extends JPanel implements Runnable {
     public final int screenHeight = GameMap.HEIGHT;
 
     public KeyHandler keyH = new KeyHandler();
+    public MouseHandler mouseH = new MouseHandler(this);
     public Thread gameThread;
 
     public int FPS = 60;
@@ -98,6 +108,13 @@ public class GamePanel extends JPanel implements Runnable {
 
     public final BaseStations stations = new BaseStations(this);
     private final HUD hud = new HUD(this);
+    private final TitleScreen titleScreen = new TitleScreen(this);
+    private final StoryIntroScreen storyIntro = new StoryIntroScreen(this);
+    private final StoryDialogueOverlay storyOverlay = new StoryDialogueOverlay(this);
+    private StoryChapter activeStoryChapter = null;
+    private StorySession activeStorySession = null;
+    private boolean storyEpilogueShown = false;
+    private int pauseSelectedIndex = 0;
 
     /** Công trình đang được chọn để đặt theo chế độ preview trên sân (null nếu không ở chế độ đặt). */
     private ItemType pendingDefenseType = null;
@@ -113,6 +130,8 @@ public class GamePanel extends JPanel implements Runnable {
         this.setBackground(Color.BLACK);
         this.setDoubleBuffered(true);
         this.addKeyListener(keyH);
+        this.addMouseListener(mouseH);
+        this.addMouseMotionListener(mouseH);
         this.setFocusable(true);
         setFocusTraversalKeysEnabled(false);
         registerKeyboardAction(e -> toggleDisplayMode(),
@@ -166,15 +185,27 @@ public class GamePanel extends JPanel implements Runnable {
         }
     }
 
-    private void restartGame() {
+    private void clearTransientInputState() {
+        keyH.upPressed = false;
+        keyH.downPressed = false;
+        keyH.leftPressed = false;
+        keyH.rightPressed = false;
+        keyH.shootPressed = false;
+        keyH.resetOneShotKeys();
+        mouseH.clearAll();
+    }
+
+    private void resetWorldState() {
         player.inventory.clear();
         crafting.reset();
         stations.reset();
+        items.closeInventory();
         player.setDefaultValue();
         player.dx = 0;
         player.dy = 0;
         player.moving = false;
         player.invincibleCounter = 0;
+        player.cancelAttackCharge();
         gate.hp = gate.maxHp;
         gate.alive = true;
         projectiles.clear();
@@ -183,14 +214,103 @@ public class GamePanel extends JPanel implements Runnable {
         cancelDefensePlacement();
         waveManager = new WaveManager(this);
         items = new ItemManager(this);
-        keyH.upPressed = false;
-        keyH.downPressed = false;
-        keyH.leftPressed = false;
-        keyH.rightPressed = false;
-        keyH.shootPressed = false;
-        keyH.resetOneShotKeys();
+        storyOverlay.close();
+        storyEpilogueShown = false;
+        clearTransientInputState();
         stateBeforePause = GameState.PLAYING;
+        pauseSelectedIndex = 0;
+    }
+
+    private void restartGame() {
+        if (activeStoryChapter != null) {
+            activeStorySession = new StorySession(activeStoryChapter);
+            startStoryChapter(activeStoryChapter);
+            return;
+        }
+        resetWorldState();
         gameState = GameState.PLAYING;
+    }
+
+    /** Mở màn hình chính vào game (Title Screen). */
+    public void openTitleScreen() {
+        stations.close();
+        crafting.close();
+        items.closeInventory();
+        storyOverlay.close();
+        activeStoryChapter = null;
+        activeStorySession = null;
+        cancelDefensePlacement();
+        player.cancelAttackCharge();
+        clearTransientInputState();
+        titleScreen.reset();
+        stateBeforePause = GameState.PLAYING;
+        pauseSelectedIndex = 0;
+        gameState = GameState.TITLE;
+    }
+
+    /** Bắt đầu phần dẫn chuyện cốt truyện trước khi vào Chương 1. */
+    public void startStoryIntro() {
+        resetWorldState();
+        StoryChapter chapter = StoryCampaign.chapter1();
+        activeStoryChapter = chapter;
+        activeStorySession = new StorySession(chapter);
+        storyIntro.openOpening(chapter, activeStorySession);
+        gameState = GameState.INTRO;
+    }
+
+    /** Khởi động chiến dịch cho một chương cốt truyện cụ thể. */
+    public void startStoryChapter(StoryChapter chapter) {
+        resetWorldState();
+        activeStoryChapter = chapter;
+        if (activeStorySession == null || activeStorySession.getChapter() != chapter) {
+            activeStorySession = new StorySession(chapter);
+        }
+        waveManager = new WaveManager(this, chapter);
+        List<StoryBeat> initialDialogue = waveManager.consumePendingDialogue();
+        if (!initialDialogue.isEmpty()) {
+            storyOverlay.show(initialDialogue, activeStorySession);
+        }
+        gameState = GameState.PLAYING;
+    }
+
+    /** Chuyển từ phần kết cốt truyện sang màn hình tổng kết chương. */
+    public void finishStoryEpilogue() {
+        clearTransientInputState();
+        gameState = GameState.GAME_OVER;
+    }
+
+    /** Khởi động lại toàn bộ thế giới và vào thẳng chế độ tự do 10 đợt. */
+    public void startGameplay() {
+        activeStoryChapter = null;
+        activeStorySession = null;
+        restartGame();
+    }
+
+    /** Thoát game an toàn khi người chơi chọn Thoát trên Title Screen. */
+    public void exitGame() {
+        Window owner = SwingUtilities.getWindowAncestor(this);
+        if (owner != null) {
+            owner.dispose();
+        }
+        if (!GraphicsEnvironment.isHeadless()) {
+            System.exit(0);
+        }
+    }
+
+    public TitleScreen getTitleScreen() {
+        return titleScreen;
+    }
+
+    public StoryIntroScreen getStoryIntro() {
+        return storyIntro;
+    }
+
+    public StoryDialogueOverlay getStoryOverlay() {
+        return storyOverlay;
+    }
+
+    public StorySession getStorySession() {
+        return activeStorySession;
     }
 
     private void enterWorkshop() {
@@ -233,11 +353,31 @@ public class GamePanel extends JPanel implements Runnable {
 
     // Cập nhật trạng thái game
     public synchronized void update() {
+        if (gameState == GameState.TITLE) {
+            titleScreen.update();
+            keyH.resetOneShotKeys();
+            mouseH.resetOneShotClicks();
+            return;
+        }
+        if (gameState == GameState.INTRO) {
+            storyIntro.update();
+            keyH.resetOneShotKeys();
+            mouseH.resetOneShotClicks();
+            return;
+        }
+        if (isWorldRunning() && storyOverlay.isActive()) {
+            storyOverlay.update();
+            keyH.resetOneShotKeys();
+            mouseH.resetOneShotClicks();
+            return;
+        }
+
         if (keyH.escapePressed) {
             if (gameState == GameState.PAUSED) {
                 gameState = stateBeforePause;
             } else if (isWorldRunning()) {
                 stateBeforePause = gameState;
+                pauseSelectedIndex = 0;
                 stations.close();
                 crafting.close();
                 items.closeInventory();
@@ -245,14 +385,19 @@ public class GamePanel extends JPanel implements Runnable {
                 player.cancelAttackCharge();
                 keyH.upPressed = keyH.downPressed = keyH.leftPressed = keyH.rightPressed = false;
                 keyH.shootPressed = false;
+                mouseH.clearAll();
                 gameState = GameState.PAUSED;
+            } else if (gameState == GameState.GAME_OVER) {
+                openTitleScreen();
             }
             keyH.resetOneShotKeys();
+            mouseH.resetOneShotClicks();
             return;
         }
         if (gameState == GameState.PAUSED) {
-            if (keyH.restartPressed) gameState = stateBeforePause;
+            updatePauseMenu();
             keyH.resetOneShotKeys();
+            mouseH.resetOneShotClicks();
             return;
         }
         if (player.mannedMachineGun() != null && keyH.interactPressed) {
@@ -309,6 +454,12 @@ public class GamePanel extends JPanel implements Runnable {
             // Cập nhật hệ thống quái, vật phẩm và túi đồ
             boolean inventoryWasOpen = items.isInventoryOpen();
             waveManager.update();
+            List<StoryBeat> pendingDialogue = waveManager.consumePendingDialogue();
+            if (!pendingDialogue.isEmpty()) {
+                clearTransientInputState();
+                player.cancelAttackCharge();
+                storyOverlay.show(pendingDialogue, activeStorySession);
+            }
             items.update();
             if (gameState == GameState.WORKSHOP) crafting.update();
 
@@ -326,7 +477,15 @@ public class GamePanel extends JPanel implements Runnable {
             // Kiểm tra điều kiện kết thúc
             if (!gate.alive || !player.alive || waveManager.isCompleted()) {
                 cancelDefensePlacement();
-                gameState = GameState.GAME_OVER;
+                if (activeStoryChapter != null && waveManager.isCompleted()
+                        && gate.alive && player.alive && !storyEpilogueShown) {
+                    storyEpilogueShown = true;
+                    clearTransientInputState();
+                    storyIntro.openEpilogue(activeStoryChapter, activeStorySession);
+                    gameState = GameState.INTRO;
+                } else {
+                    gameState = GameState.GAME_OVER;
+                }
             }
         }
         // Bật hoặc tắt chế độ Debug
@@ -335,6 +494,47 @@ public class GamePanel extends JPanel implements Runnable {
         }
 
         keyH.resetOneShotKeys();
+        mouseH.resetOneShotClicks();
+    }
+
+    private void updatePauseMenu() {
+        if (keyH.navUpPressed) {
+            pauseSelectedIndex = Math.floorMod(pauseSelectedIndex - 1, 3);
+            SoundEffect.play("ui_click");
+        } else if (keyH.navDownPressed) {
+            pauseSelectedIndex = Math.floorMod(pauseSelectedIndex + 1, 3);
+            SoundEffect.play("ui_click");
+        }
+
+        int panelX = (screenWidth - 500) / 2;
+        int panelY = (screenHeight - 310) / 2;
+        int rowX = panelX + 48;
+        int mx = (int) Math.round(mouseH.mouseX);
+        int my = (int) Math.round(mouseH.mouseY);
+        if (mouseH.leftClicked) {
+            for (int i = 0; i < 3; i++) {
+                int rowY = panelY + 86 + i * 50;
+                if (mx >= rowX && mx <= rowX + 404 && my >= rowY && my <= rowY + 40) {
+                    pauseSelectedIndex = i;
+                    activatePauseOption();
+                    return;
+                }
+            }
+        }
+
+        if (keyH.restartPressed || keyH.interactPressed || keyH.attackTapped) {
+            activatePauseOption();
+        }
+    }
+
+    private void activatePauseOption() {
+        SoundEffect.play("ui_click");
+        switch (pauseSelectedIndex) {
+            case 0 -> gameState = stateBeforePause;
+            case 1 -> toggleDisplayMode();
+            case 2 -> openTitleScreen();
+            default -> { }
+        }
     }
 
     // Quản lý đạn và va chạm với quái/công trình/cổng
@@ -572,77 +772,88 @@ public class GamePanel extends JPanel implements Runnable {
 
     // Hiển thị màn hình Pause
     private void drawPauseScreen(Graphics2D g2) {
-        g2.setColor(new Color(0, 0, 0, 165));
+        g2.setColor(new Color(0, 0, 0, 170));
         g2.fillRect(0, 0, screenWidth, screenHeight);
 
         int panelX = (screenWidth - 500) / 2;
-        int panelY = (screenHeight - 260) / 2;
+        int panelY = (screenHeight - 310) / 2;
         g2.setColor(new Color(24, 31, 39, 245));
-        g2.fillRoundRect(panelX, panelY, 500, 260, 18, 18);
-        g2.setColor(new Color(110, 170, 207));
-        g2.drawRoundRect(panelX, panelY, 500, 260, 18, 18);
+        g2.fillRoundRect(panelX, panelY, 500, 310, 18, 18);
+        g2.setColor(new Color(249, 201, 118));
+        g2.drawRoundRect(panelX, panelY, 500, 310, 18, 18);
 
         g2.setColor(Color.WHITE);
-        g2.setFont(g2.getFont().deriveFont(Font.BOLD, 38f));
+        g2.setFont(g2.getFont().deriveFont(Font.BOLD, 34f));
         String title = "TẠM DỪNG";
         int titleWidth = g2.getFontMetrics().stringWidth(title);
-        g2.drawString(title, (screenWidth - titleWidth) / 2, panelY + 58);
+        g2.drawString(title, (screenWidth - titleWidth) / 2, panelY + 54);
 
+        String[] labels = {"Tiếp tục", "Toàn màn hình (F11)", "Về màn hình chính"};
         int rowX = panelX + 48;
-        int rowY = panelY + 108;
-        g2.setColor(new Color(59, 103, 123));
-        g2.fillRoundRect(rowX, rowY, 404, 40, 10, 10);
-        g2.setColor(Color.WHITE);
-        g2.setFont(g2.getFont().deriveFont(Font.BOLD, 19f));
-        String resume = "Tiếp tục";
-        g2.drawString(resume, (screenWidth - g2.getFontMetrics().stringWidth(resume)) / 2, rowY + 27);
+        for (int i = 0; i < labels.length; i++) {
+            int rowY = panelY + 86 + i * 50;
+            boolean selected = i == pauseSelectedIndex;
+            g2.setColor(selected ? new Color(75, 118, 138) : new Color(39, 49, 58));
+            g2.fillRoundRect(rowX, rowY, 404, 40, 10, 10);
+            g2.setColor(selected ? new Color(249, 201, 118) : new Color(80, 96, 106));
+            g2.drawRoundRect(rowX, rowY, 404, 40, 10, 10);
+            g2.setColor(selected ? new Color(255, 244, 214) : new Color(216, 224, 230));
+            g2.setFont(g2.getFont().deriveFont(Font.BOLD, 18f));
+            String label = labels[i];
+            g2.drawString(label, (screenWidth - g2.getFontMetrics().stringWidth(label)) / 2, rowY + 26);
+        }
 
         g2.setColor(new Color(204, 211, 218));
-        g2.setFont(g2.getFont().deriveFont(Font.PLAIN, 14f));
-        String controls = "ENTER / ESC Tiếp tục     F11 Bật/tắt toàn màn hình";
+        g2.setFont(g2.getFont().deriveFont(Font.PLAIN, 13f));
+        String controls = "W/S · ↑↓ Chọn   ENTER / Click Xác nhận   ESC Tiếp tục";
         int controlsWidth = g2.getFontMetrics().stringWidth(controls);
-        g2.drawString(controls, (screenWidth - controlsWidth) / 2, panelY + 235);
+        g2.drawString(controls, (screenWidth - controlsWidth) / 2, panelY + 282);
     }
 
     // Hiển thị màn hình kết thúc
     private void drawGameOverScreen(Graphics2D g2) {
-        g2.setColor(new Color(0, 0, 0, 180));
+        g2.setColor(new Color(0, 0, 0, 185));
         g2.fillRect(0, 0, screenWidth, screenHeight);
 
+        int panelX = (screenWidth - 460) / 2;
+        int panelY = (screenHeight - 230) / 2;
+        g2.setColor(new Color(24, 31, 39, 245));
+        g2.fillRoundRect(panelX, panelY, 460, 230, 18, 18);
+
+        boolean victory = waveManager.isCompleted() && gate.alive && player.alive;
+        Color accent = victory ? new Color(96, 220, 132) : new Color(224, 78, 78);
+        g2.setColor(accent);
+        g2.drawRoundRect(panelX, panelY, 460, 230, 18, 18);
+
         String text;
-        if (waveManager.isCompleted() && gate.alive && player.alive) {
-            text = "VICTORY!";
-            g2.setColor(Color.GREEN);
+        String scoreText;
+        String restartText;
+        if (activeStoryChapter != null) {
+            text = victory
+                    ? "HOÀN THÀNH CỐT TRUYỆN!"
+                    : "THẤT BẠI · CỐT TRUYỆN";
+            scoreText = "ĐIỂM: " + waveManager.getScore() + "  ·  WAVE "
+                    + waveManager.getWaveNumber() + "/" + waveManager.getTotalWaves();
+            restartText = "ENTER: Chơi lại cốt truyện     ESC: Về màn hình chính";
         } else {
-            text = "GAME OVER";
-            g2.setColor(Color.RED);
+            text = victory ? "CHIẾN THẮNG!" : "THẤT BẠI!";
+            scoreText = "ĐIỂM CUỐI TRẬN: " + waveManager.getScore() + "  ·  ĐỢT " + waveManager.getWaveNumber();
+            restartText = "ENTER: Chơi lại     ESC: Về màn hình chính";
         }
-
-        g2.setFont(g2.getFont().deriveFont(48f));
+        g2.setColor(accent);
+        g2.setFont(g2.getFont().deriveFont(Font.BOLD, activeStoryChapter != null ? 32f : 42f));
         int width = g2.getFontMetrics().stringWidth(text);
+        g2.drawString(text, (screenWidth - width) / 2, panelY + 68);
 
-        g2.drawString(
-            text,
-            (screenWidth - width) / 2,
-            screenHeight / 2
-        );
+        g2.setColor(new Color(249, 201, 118));
+        g2.setFont(g2.getFont().deriveFont(Font.BOLD, 20f));
+        int scoreWidth = g2.getFontMetrics().stringWidth(scoreText);
+        g2.drawString(scoreText, (screenWidth - scoreWidth) / 2, panelY + 114);
 
         g2.setColor(Color.WHITE);
-        g2.setFont(g2.getFont().deriveFont(20f));
-
-        String scoreText = "FINAL SCORE: " + waveManager.getScore();
-        int scoreWidth = g2.getFontMetrics().stringWidth(scoreText);
-
-        g2.drawString(
-            scoreText,
-            (screenWidth - scoreWidth) / 2,
-            screenHeight / 2 + 40
-        );
-
-        String restartText = "Press ENTER to play again";
+        g2.setFont(g2.getFont().deriveFont(Font.PLAIN, 15f));
         int restartWidth = g2.getFontMetrics().stringWidth(restartText);
-        g2.drawString(restartText, (screenWidth - restartWidth) / 2,
-                screenHeight / 2 + 75);
+        g2.drawString(restartText, (screenWidth - restartWidth) / 2, panelY + 178);
     }
 
     // Hiển thị các vùng va chạm để kiểm tra lỗi
@@ -797,6 +1008,17 @@ public class GamePanel extends JPanel implements Runnable {
         g2.translate(offsetX, offsetY);
         g2.scale(scale, scale);
 
+        if (gameState == GameState.TITLE) {
+            titleScreen.draw(g2);
+            g2.dispose();
+            return;
+        }
+        if (gameState == GameState.INTRO) {
+            storyIntro.draw(g2);
+            g2.dispose();
+            return;
+        }
+
         // Vẽ bản đồ hiện tại (Sân hoặc Xưởng)
         activeMap().draw(g2);
 
@@ -864,6 +1086,9 @@ public class GamePanel extends JPanel implements Runnable {
         crafting.drawOverlay(g2);
 
         if (gameState == GameState.WORKSHOP) stations.drawShop(g2);
+        if (isWorldRunning() && storyOverlay.isActive()) {
+            storyOverlay.draw(g2);
+        }
         if (debugMode) {
             drawDebug(g2);
         }

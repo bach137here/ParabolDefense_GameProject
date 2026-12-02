@@ -32,13 +32,14 @@ public class Projectile extends Entity {
     private static final int MAX_LIFE = 120;
 
     public final boolean inWorkshop;
-    private Team team;
-    private final String spriteKey;
-    private final boolean animated;
+    protected Team team;
+    protected final String spriteKey;
+    protected final boolean animated;
     private final double slowFactor;
     private final int slowDuration;
-    private int life = 0;
-    private int renderSize = 48;
+    protected int life = 0;
+    protected int maxLife = MAX_LIFE;
+    protected int renderSize = 48;
     private boolean piercing;
     private final Set<Monster> hitMonsters = new HashSet<>();
 
@@ -123,7 +124,7 @@ public class Projectile extends Entity {
     public void update() {
         super.update();
         life++;
-        if (collisionOn || life >= MAX_LIFE
+        if (collisionOn || life >= maxLife
                 || x < -gp.tileSize || x > gp.screenWidth
                 || y < -gp.tileSize || y > gp.screenHeight) {
             alive = false;
@@ -132,7 +133,7 @@ public class Projectile extends Entity {
         if (!inWorkshop) checkHitTargets();
     }
 
-    private void checkHitTargets() {
+    protected void checkHitTargets() {
         if (inWorkshop) {
             return;
         }

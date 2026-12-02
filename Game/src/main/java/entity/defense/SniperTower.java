@@ -2,7 +2,6 @@ package entity.defense;
 
 import game.GamePanel;
 import item.ItemType;
-import entity.Entity;
 import entity.monster.Monster;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
