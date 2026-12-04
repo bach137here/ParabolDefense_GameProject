@@ -1,9 +1,11 @@
 package entity.monster;
 
 import entity.Damageable;
+import entity.Ally;
 import entity.Entity;
 import entity.defense.Defense;
 import game.GamePanel;
+import item.weapon.Weapon;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -40,6 +42,7 @@ public abstract class Monster extends Entity {
     protected int attackCooldown = 0;
     protected int attackInterval = 60;
     protected int attackAnimation = 0;
+    private int allyContactCooldown;
 
     /** Hướng giật người khi tung đòn đánh cận chiến (dùng cho animation tấn công). */
     protected double attackDirX = -1;
@@ -49,10 +52,14 @@ public abstract class Monster extends Entity {
 
     @Override
     public void takeDamage(int amount) {
+        takeDamage(amount, gp.ultimate.currentWeapon());
+    }
+
+    public void takeDamage(int amount, Weapon sourceWeapon) {
         boolean wasAlive = alive;
         super.takeDamage(amount);
         if (wasAlive && !alive) {
-            gp.ultimate.onKill();
+            gp.ultimate.onKill(sourceWeapon);
             dropLoot();
         }
     }
@@ -96,6 +103,10 @@ public abstract class Monster extends Entity {
 
     public MonsterType getType() {
         return type;
+    }
+
+    public boolean shieldsShots() {
+        return false;
     }
 
     public int getCoinReward() {
@@ -228,7 +239,9 @@ public abstract class Monster extends Entity {
         if (attackAnimation > 0) {
             attackAnimation--;
         }
+        if (allyContactCooldown > 0) allyContactCooldown--;
         super.update();
+        checkAllyContact();
     }
 
     @Override
@@ -243,6 +256,8 @@ public abstract class Monster extends Entity {
             performAttack(blockingDefense, defenseDamageMultiplier);
             return;
         }
+
+        if (attackNearbyAlly()) return;
 
         boolean chasingPlayer = prefersPlayer() && gp.isInCourtyard()
                 && gp.player != null && gp.player.isAlive();
@@ -261,6 +276,32 @@ public abstract class Monster extends Entity {
         } else {
             Point target = chooseTargetPoint();
             moveTowards(target.x, target.y);
+        }
+    }
+
+    private boolean attackNearbyAlly() {
+        if (!gp.isInCourtyard()) return false;
+        Ally ally = gp.support.nearestAlly(getCenterX(), getCenterY(), 115);
+        if (ally == null) return false;
+        Rectangle reach = getHitbox();
+        reach.grow(8, 8);
+        if (reach.intersects(ally.getHitbox())) {
+            stopAndFace(ally.getCenterX(), ally.getCenterY());
+            if (performAttack(ally, 0.5)) allyContactCooldown = attackInterval;
+        } else {
+            moveTowards(ally.getCenterX(), ally.getCenterY());
+        }
+        return true;
+    }
+
+    private void checkAllyContact() {
+        if (!gp.isInCourtyard() || allyContactCooldown > 0 || attackCooldown > 0) return;
+        for (Ally ally : gp.support.allies()) {
+            if (ally.alive && gp.cChecker.isColliding(this, ally)) {
+                ally.takeDamage(Math.max(1, attackPower / 2));
+                allyContactCooldown = Math.max(30, attackInterval);
+                return;
+            }
         }
     }
 

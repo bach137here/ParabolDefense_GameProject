@@ -160,7 +160,8 @@ public abstract class Defense extends Entity {
         int barX = x + (gp.tileSize - barWidth) / 2;
         int barY = y - barHeight - 4;
 
-        boolean showHealth = hp < maxHp || this instanceof Autoturret;
+        boolean showHealth = hp < maxHp || this instanceof Autoturret || this instanceof SniperTower
+                || this instanceof ArtilleryTower;
         if (showHealth) {
             double ratio = Math.max(0.0, (double) hp / maxHp);
 

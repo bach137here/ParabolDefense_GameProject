@@ -11,11 +11,14 @@ import java.util.Map;
 /** Trang bị đã chế tạo và các chỉ số suy ra từ số lượng đang sở hữu. */
 public final class Equipment {
     public static final int MAX_WEAPON_LEVEL = 4;
+    public static final int HOTBAR_SLOTS = 6;
 
     private final EnumMap<EquipmentType, Integer> owned = new EnumMap<>(EquipmentType.class);
     private final Map<Weapon, Integer> levels = new HashMap<>();
-    private final Weapon[] slots = new Weapon[3];
+    private final Object[] slots = new Object[HOTBAR_SLOTS];
+    private final int[] itemCounts = new int[HOTBAR_SLOTS];
     private int active;
+    private int activeWeapon;
     private boolean selectionLocked;
     private final Map<Weapon,Integer> practice = new HashMap<>();
     public void setSelectionLocked(boolean locked) { selectionLocked = locked; }
@@ -38,39 +41,102 @@ public final class Equipment {
         return levels.getOrDefault(weapon, 0);
     }
 
-    public Weapon slot(int index) { return slots[index]; }
+    public Weapon slot(int index) { return slots[index] instanceof Weapon weapon ? weapon : null; }
+    public Weapon selectedWeapon() { return slot(active); }
+    public Object entry(int index) { return slots[index]; }
+    public ItemType quickItem(int index) { return slots[index] instanceof ItemType item ? item : null; }
+    public int quickItemCount(int index) { return quickItem(index) == null ? 0 : itemCounts[index]; }
     public int activeSlot() { return active; }
-    public Weapon weapon() { return slots[active]; }
-
-    public void select(int index) {
-        if (!selectionLocked && slots[index] != null) active = index;
+    public Weapon weapon() {
+        Weapon selected = slot(active);
+        if (selected != null) return selected;
+        Weapon previous = slot(activeWeapon);
+        return previous != null ? previous : Weapons.PISTOL;
     }
 
-    public void assign(Weapon weapon, int index) {
-        if (selectionLocked || level(weapon) == 0) return;
+    public void select(int index) {
+        if (selectionLocked || index < 0 || index >= slots.length || slots[index] == null) return;
+        active = index;
+        if (slots[index] instanceof Weapon) activeWeapon = index;
+    }
 
-        // Swap occupied slots so the same weapon never appears twice.
-        for (int i = 0; i < slots.length; i++) {
-            if (slots[i] == weapon) {
-                slots[i] = slots[index];
-                break;
-            }
+    public boolean assign(Weapon weapon, int index) {
+        if (selectionLocked || level(weapon) == 0 || index < 0 || index >= slots.length) return false;
+        int oldIndex = -1;
+        for (int i = 0; i < slots.length; i++) if (slots[i] == weapon) oldIndex = i;
+        if (slots[index] instanceof ItemType) {
+            int free = firstEmptySlot();
+            if (free < 0) return false;
+            slots[free] = slots[index];
+            itemCounts[free] = itemCounts[index];
+            slots[index] = null;
+            itemCounts[index] = 0;
+        }
+        if (oldIndex >= 0 && oldIndex != index) {
+            slots[oldIndex] = slots[index];
+            itemCounts[oldIndex] = itemCounts[index];
         }
         slots[index] = weapon;
-        active = index;
+        itemCounts[index] = 0;
+        active = activeWeapon = index;
+        return true;
+    }
+
+    public boolean canAcquire(Weapon weapon) {
+        return level(weapon) > 0 || firstEmptySlot() >= 0;
     }
 
     public void acquire(Weapon weapon) {
         if (level(weapon) > 0) return;
-
+        int index = firstEmptySlot();
+        if (index < 0) return;
         levels.put(weapon, 1);
+        slots[index] = weapon;
+        if (!selectionLocked) active = activeWeapon = index;
+    }
+
+    public boolean canAddQuickItem(ItemType item) {
+        return item != null && (quickCount(item) > 0 || firstEmptySlot() >= 0);
+    }
+
+    public boolean addQuickItem(ItemType item, int amount) {
+        if (item == null || amount <= 0) return false;
         for (int i = 0; i < slots.length; i++) {
-            if (slots[i] == null) {
-                assign(weapon, i);
-                return;
+            if (slots[i] == item) {
+                itemCounts[i] += amount;
+                return true;
             }
         }
-        assign(weapon, active);
+        int index = firstEmptySlot();
+        if (index < 0) return false;
+        slots[index] = item;
+        itemCounts[index] = amount;
+        return true;
+    }
+
+    public int quickCount(ItemType item) {
+        int count = 0;
+        for (int i = 0; i < slots.length; i++) if (slots[i] == item) count += itemCounts[i];
+        return count;
+    }
+
+    public boolean removeQuickItem(ItemType item, int amount) {
+        if (item == null || amount <= 0) return false;
+        for (int i = 0; i < slots.length; i++) {
+            if (slots[i] != item || itemCounts[i] < amount) continue;
+            itemCounts[i] -= amount;
+            if (itemCounts[i] == 0) {
+                slots[i] = null;
+                if (active == i) active = activeWeapon;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private int firstEmptySlot() {
+        for (int i = 0; i < slots.length; i++) if (slots[i] == null) return i;
+        return -1;
     }
 
     public void consume(Weapon weapon) {
@@ -79,11 +145,25 @@ public final class Equipment {
         for (int i = 0; i < slots.length; i++) {
             if (slots[i] == weapon) slots[i] = null;
         }
-        if (slots[active] == null) {
-            active = 0;
-            while (active < slots.length - 1 && slots[active] == null) active++;
+        activeWeapon = findWeaponSlot(Weapons.PISTOL);
+        if (activeWeapon < 0) {
+            activeWeapon = findFirstWeaponSlot();
+            if (activeWeapon < 0) {
+                acquire(Weapons.PISTOL);
+                activeWeapon = findWeaponSlot(Weapons.PISTOL);
+            }
         }
-        if (slots[active] == null) acquire(Weapons.PISTOL);
+        if (active >= slots.length || slots[active] == null) active = activeWeapon;
+    }
+
+    private int findWeaponSlot(Weapon weapon) {
+        for (int i = 0; i < slots.length; i++) if (slots[i] == weapon) return i;
+        return -1;
+    }
+
+    private int findFirstWeaponSlot() {
+        for (int i = 0; i < slots.length; i++) if (slots[i] instanceof Weapon) return i;
+        return -1;
     }
 
     public boolean ownsMelee() {
@@ -126,7 +206,8 @@ public final class Equipment {
         owned.clear();
         levels.clear();
         java.util.Arrays.fill(slots, null);
-        active = 0;
+        java.util.Arrays.fill(itemCounts, 0);
+        active = activeWeapon = 0;
         acquire(Weapons.PISTOL);
     }
 

@@ -20,13 +20,13 @@ import java.awt.Font;
 public class SniperTower extends Defense {
     public static final int MAX_HP = 15;
     public static final int COST = 40;
-    private int range = 500;
-    private int fireInterval = 110;
+    private int range = 450;
+    private int fireInterval = 130;
     private int flashTimer = 0; // Đếm frame đổi sang sprite sniper_tower_2 khi vừa bắn
     private static final int FLASH_DURATION = 12;
-    private double criticalChance = 0.45; // 45% cơ hội bắn chí mạng
-    private double criticalMultiplier = 2.5; // Bắn chí mạng gây sát thương gấp 2.5 lần
-    private int maxPiercing = 3;
+    private double criticalChance = 0.30;
+    private double criticalMultiplier = 2.0;
+    private int maxPiercing = 2;
     private final Random rng = new Random(); //Xác suất crit
     private Monster aimTarget = null; //Khóa mục tiêu
     private boolean facingLeft = false;
@@ -36,7 +36,7 @@ public class SniperTower extends Defense {
 
     public SniperTower(GamePanel gp, int x, int y) {
         super(gp, x, y, MAX_HP, COST);
-        this.attackPower = 10; // Gây sát thương trực tiếp
+        this.attackPower = 7;
     }
 
     @Override
@@ -57,10 +57,10 @@ public class SniperTower extends Defense {
     @Override
     protected void onUpgrade() {
         maxHp += 5;
-        range += 20;
-        fireInterval = Math.max(40, fireInterval - 10);
-        attackPower += 3;
-        criticalChance = Math.min(0.75, criticalChance + 0.10);
+        range += 15;
+        fireInterval = Math.max(50, fireInterval - 8);
+        attackPower += 2;
+        criticalChance = Math.min(0.60, criticalChance + 0.05);
         maxPiercing += 1;
     }
 

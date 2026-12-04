@@ -1,5 +1,6 @@
 package entity.monster;
 
+import entity.Entity;
 import game.GamePanel;
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -8,21 +9,87 @@ import java.awt.RenderingHints;
 
 /** The final-wave boss wears the cover of the team's calculus textbook. */
 public final class CalculusBookBoss extends BulletHellBoss {
+    private enum Leap { IDLE, WINDUP, AIRBORNE, RECOVER }
+    private final int walkSpeed;
+    private Leap leap = Leap.IDLE;
+    private int leapCooldown = 180;
+    private int leapTicks;
+    private double leapX, leapY;
+
     public CalculusBookBoss(GamePanel gp, int x, int y) {
         super(gp, x, y);
+        walkSpeed = speed;
         maxHp = hp = 230;
         drawSize = 160;
         solidArea = new Rectangle(23, 6, 115, 148);
     }
 
     @Override
+    public void setAction() {
+        super.setAction();
+        if (leap == Leap.IDLE) {
+            if (leapCooldown > 0) leapCooldown--;
+            if (hasEnteredMap() && leapCooldown == 0) {
+                leap = Leap.WINDUP;
+                leapTicks = 32;
+                Entity target = gp.isInCourtyard() && gp.player.isAlive() ? gp.player : gp.gate;
+                stopAndFace(target.getCenterX(), target.getCenterY());
+            }
+            return;
+        }
+        if (leap == Leap.WINDUP) {
+            Entity target = gp.isInCourtyard() && gp.player.isAlive() ? gp.player : gp.gate;
+            stopAndFace(target.getCenterX(), target.getCenterY());
+            if (--leapTicks == 0) {
+                double dx = target.getCenterX() - getCenterX();
+                double dy = target.getCenterY() - getCenterY();
+                double length = Math.max(1, Math.hypot(dx, dy));
+                leapX = dx / length;
+                leapY = dy / length;
+                leap = Leap.AIRBORNE;
+                leapTicks = 30;
+                speed = 8;
+            }
+            return;
+        }
+        if (leap == Leap.AIRBORNE) {
+            if (collisionOn || --leapTicks == 0) {
+                leap = Leap.RECOVER;
+                leapTicks = 24;
+                speed = walkSpeed;
+                dx = dy = 0;
+                moving = false;
+            } else {
+                dx = leapX;
+                dy = leapY;
+                moving = true;
+            }
+            return;
+        }
+        dx = dy = 0;
+        moving = false;
+        if (--leapTicks == 0) {
+            leap = Leap.IDLE;
+            leapCooldown = 300;
+        }
+    }
+
+    @Override
     protected void drawBody(Graphics2D graphics, int drawX, int drawY) {
         Graphics2D g = (Graphics2D) graphics.create();
         try {
-            int bob = spriteNum == 2 ? -2 : 0;
+            int jumpHeight = leap == Leap.AIRBORNE
+                    ? (int) (Math.sin(Math.PI * (30 - leapTicks) / 30.0) * 42) : 0;
+            int bob = (spriteNum == 2 ? -2 : 0) - jumpHeight;
             g.translate(drawX, drawY + bob);
             g.setColor(new Color(12, 19, 37, 95));
             g.fillOval(17, 146 - bob, 128, 13);
+            if (leap == Leap.WINDUP) {
+                int pulse = 8 + (32 - leapTicks) % 12;
+                g.setColor(new Color(255, 116, 82, 150));
+                g.setStroke(new java.awt.BasicStroke(3f));
+                g.drawOval(20 - pulse / 2, 138 - pulse / 2, 122 + pulse, 24 + pulse);
+            }
             g.setColor(new Color(12, 34, 60));
             g.fillRoundRect(23, 6, 115, 148, 6, 6);
             g.setColor(new Color(254, 236, 192));

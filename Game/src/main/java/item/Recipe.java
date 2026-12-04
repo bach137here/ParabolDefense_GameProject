@@ -48,6 +48,7 @@ public final class Recipe {
         if (result != null) return result.getDescription();
         return switch (itemResult) {
             case AUTOTURRET -> "Đặt xuống sân để tự động ngắm và bắn quái";
+            case ARTILLERY -> "Đặt xuống sân để bắn pháo diện rộng; rất ít máu";
             case SANDBAG -> "Đặt xuống sân để chắn quái và đạn";
             case BOMB -> "Đặt ở chân. Quái giẫm lên sẽ kích nổ diện rộng";
             default -> "Dùng để đặt công trình phòng thủ";
@@ -67,10 +68,16 @@ public final class Recipe {
 
     public boolean isMaxed(Equipment equipment) {
         if (equipment == null) throw new IllegalArgumentException("Trang bị không được null");
-        return result != null && equipment.isMaxed(result);
+        return result != null && equipment.count(result) + equipment.quickCount(result.inventoryType()) >= result.getMaxCount();
     }
 
-    public int ownedCount(Equipment equipment, Inventory inventory) {
-        return result != null ? equipment.count(result) : inventory.count(itemResult);
+    public int ownedCount(Equipment equipment) {
+        return result != null
+                ? equipment.count(result) + equipment.quickCount(result.inventoryType())
+                : equipment.quickCount(itemResult);
+    }
+
+    public ItemType outputType() {
+        return result != null ? result.inventoryType() : itemResult;
     }
 }

@@ -6,7 +6,9 @@ import java.awt.event.KeyListener;
 /** Quản lý trạng thái bàn phím: giữ phím (WASD, SPACE) và phím nhấn 1 lần mỗi frame. */
 public class KeyHandler implements KeyListener {
 
-    public boolean upPressed, downPressed, leftPressed, rightPressed;
+    public volatile boolean upPressed, downPressed, leftPressed, rightPressed;
+    private volatile int verticalPriority = KeyEvent.VK_W;
+    private volatile int horizontalPriority = KeyEvent.VK_D;
     public boolean shootPressed;         // SPACE: giữ phím là bắn liên tục (true khi đang giữ)
 
     // Phím "nhấn 1 lần": GamePanel reset về false ở cuối mỗi frame
@@ -32,6 +34,8 @@ public class KeyHandler implements KeyListener {
     public boolean navRightPressed;
     public boolean navUpPressed;
     public boolean navDownPressed;
+    public boolean arrowUpPressed;
+    public boolean arrowDownPressed;
 
     // Phím quản lý công trình phòng thủ khi đứng cạnh công trình
     public boolean repairPressed;        // R: sửa công trình (tốn Giấy nháp)
@@ -45,13 +49,13 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_F && !ultimateHeld) { ultimateHeld = true; ultimatePressed = true; }
         if (code == KeyEvent.VK_F11) return;
         anyKeyPressed = true;
-        if (code >= KeyEvent.VK_1 && code <= KeyEvent.VK_3) slotPressed = code - KeyEvent.VK_1;
-        if (code == KeyEvent.VK_W && !upPressed) { upPressed = true; navUpPressed = true; }
-        if (code == KeyEvent.VK_A && !leftPressed) { leftPressed = true; navLeftPressed = true; }
-        if (code == KeyEvent.VK_S && !downPressed) { downPressed = true; navDownPressed = true; }
-        if (code == KeyEvent.VK_D && !rightPressed) { rightPressed = true; navRightPressed = true; }
-        if (code == KeyEvent.VK_UP) navUpPressed = true;
-        if (code == KeyEvent.VK_DOWN) navDownPressed = true;
+        if (code >= KeyEvent.VK_1 && code <= KeyEvent.VK_6) slotPressed = code - KeyEvent.VK_1;
+        if (code == KeyEvent.VK_W && !upPressed) { verticalPriority = code; upPressed = true; navUpPressed = true; }
+        if (code == KeyEvent.VK_A && !leftPressed) { horizontalPriority = code; leftPressed = true; navLeftPressed = true; }
+        if (code == KeyEvent.VK_S && !downPressed) { verticalPriority = code; downPressed = true; navDownPressed = true; }
+        if (code == KeyEvent.VK_D && !rightPressed) { horizontalPriority = code; rightPressed = true; navRightPressed = true; }
+        if (code == KeyEvent.VK_UP) { navUpPressed = true; arrowUpPressed = true; }
+        if (code == KeyEvent.VK_DOWN) { navDownPressed = true; arrowDownPressed = true; }
         if (code == KeyEvent.VK_LEFT) navLeftPressed = true;
         if (code == KeyEvent.VK_RIGHT) navRightPressed = true;
         if (code == KeyEvent.VK_Q && !dropHeld) { dropPressed = true; dropHeld = true; }
@@ -73,6 +77,16 @@ public class KeyHandler implements KeyListener {
             restartPressed = true;
             enterHeld = true;
         }
+    }
+
+    public int movementX() {
+        if (leftPressed && rightPressed) return horizontalPriority == KeyEvent.VK_A ? -1 : 1;
+        return rightPressed ? 1 : leftPressed ? -1 : 0;
+    }
+
+    public int movementY() {
+        if (upPressed && downPressed) return verticalPriority == KeyEvent.VK_W ? -1 : 1;
+        return downPressed ? 1 : upPressed ? -1 : 0;
     }
 
     @Override
@@ -104,6 +118,8 @@ public class KeyHandler implements KeyListener {
         navRightPressed = false;
         navUpPressed = false;
         navDownPressed = false;
+        arrowUpPressed = false;
+        arrowDownPressed = false;
         restartPressed = false;
         escapePressed = false;
         interactPressed = false;

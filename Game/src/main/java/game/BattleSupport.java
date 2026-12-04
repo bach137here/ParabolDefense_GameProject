@@ -14,7 +14,7 @@ public final class BattleSupport {
     private final List<Ally> allies = new ArrayList<>();
     private final List<Strike> strikes = new ArrayList<>();
     private final List<Arc> arcs = new ArrayList<>();
-    private int tick, artilleryCooldown, shake;
+    private int tick, shake;
     private Ally guardian;
 
     BattleSupport(GamePanel gp) { this.gp = gp; }
@@ -22,13 +22,16 @@ public final class BattleSupport {
     public void reset() {
         allies.clear(); strikes.clear(); arcs.clear();
         guardian = null;
-        tick = artilleryCooldown = shake = 0;
+        tick = shake = 0;
     }
 
     public List<Ally> allies() { return List.copyOf(allies); }
     public boolean block() { return gp.isInCourtyard() && guardian != null && guardian.block(); }
     public int shakeOffset() { return shake > 0 ? (shake % 4 < 2 ? 2 : -2) : 0; }
     public void quake(int x, int y) { strikes.add(new Strike(x,y,x,y,0,72,14)); shake = 9; }
+    public void artilleryStrike(int sx, int sy, int x, int y) {
+        strikes.add(new Strike(sx, sy, x, y, gp.FPS, 56, 16));
+    }
     public void arc(Monster from, Monster to) {
         arcs.add(new Arc((int)from.getCenterX(),(int)from.getCenterY(),(int)to.getCenterX(),(int)to.getCenterY(),tick+9));
     }
@@ -41,6 +44,16 @@ public final class BattleSupport {
             if (!grounded(m)) continue;
             double distance = Math.hypot(m.getCenterX()-x,m.getCenterY()-y);
             if (distance < range) { range = distance; result = m; }
+        }
+        return result;
+    }
+
+    public Ally nearestAlly(double x, double y, double range) {
+        Ally result = null;
+        for (Ally ally : allies) {
+            if (!ally.alive) continue;
+            double distance = Math.hypot(ally.getCenterX() - x, ally.getCenterY() - y);
+            if (distance < range) { range = distance; result = ally; }
         }
         return result;
     }
@@ -67,14 +80,7 @@ public final class BattleSupport {
                     }
                 }
             }
-            if (artilleryCooldown > 0) artilleryCooldown--;
-            if (owns(EquipmentType.ARTILLERY) && artilleryCooldown == 0) {
-                Monster target = nearest(px,py,440);
-                if (target != null) {
-                    strikes.add(new Strike(px,py,(int)target.getCenterX(),(int)target.getCenterY(),gp.FPS,56,16));
-                    artilleryCooldown = gp.FPS * 4;
-                }
-            }
+
         }
         strikes.removeIf(strike -> !strike.advance());
     }

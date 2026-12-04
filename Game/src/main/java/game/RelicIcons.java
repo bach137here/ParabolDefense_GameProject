@@ -43,10 +43,10 @@ final class RelicIcons {
                     for (int[] dot : new int[][]{{8,8},{20,8},{14,14},{8,20},{20,20}}) g.fillOval(dot[0],dot[1],4,4);
                 }
                 case "companion" -> {
-                    g.setColor(new Color(228,157,116)); g.fillOval(3,3,16,17);
-                    g.setColor(new Color(81,55,71)); g.fillArc(2,2,18,17,0,190);
-                    g.setColor(new Color(235,105,126)); g.fillRoundRect(3,18,18,12,5,5);
-                    g.setColor(new Color(116,203,224)); g.fillPolygon(new int[]{15,29,27,22,17},new int[]{15,15,24,30,24},5);
+                    g.setColor(new Color(228,178,143)); g.fillOval(8,5,16,17);
+                    g.setColor(new Color(48,45,62)); g.fillArc(7,3,18,14,0,180);
+                    g.setColor(new Color(61,111,164)); g.fillRoundRect(4,19,24,11,6,6);
+                    g.setColor(new Color(116,203,224)); g.fillPolygon(new int[]{7,2,4,9,13},new int[]{18,18,27,30,25},5);
                 }
                 case "artillery" -> {
                     g.setColor(new Color(148,177,188)); g.setStroke(new BasicStroke(8)); g.drawLine(11,22,24,7);

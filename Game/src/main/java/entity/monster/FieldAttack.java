@@ -1,5 +1,6 @@
 package entity.monster;
 
+import entity.Ally;
 import game.GamePanel;
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -33,7 +34,11 @@ public final class FieldAttack {
                 : age>=duration();
         if (hit) {
             int damage = kind==Kind.CORN ? 5 : 3;
-            if (gp.isInCourtyard() && near(gp.player.getHitbox(),radius())) gp.player.takeDamage(damage);
+            if (gp.isInCourtyard()) {
+                for (Ally ally : gp.support.allies())
+                    if (ally.alive && near(ally.getHitbox(), radius())) ally.takeDamage(damage);
+                if (near(gp.player.getHitbox(), radius())) gp.player.takeDamage(damage);
+            }
             for (var d : gp.defenses) if (d.alive && near(d.getHitbox(),radius())) d.takeDamage(damage);
             if (near(gp.gate.getHitbox(),radius())) gp.gate.takeDamage(damage);
             detonated=true; flash=12;

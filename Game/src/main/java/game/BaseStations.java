@@ -11,6 +11,7 @@ import java.awt.Rectangle;
 
 /** Physical stations on the workshop floor. The wave clock keeps running while shopping. */
 public final class BaseStations {
+    static final int BUN_BO_PRICE = 300;
     private static final Rectangle FOOD_COUNTER = new Rectangle(385, 370, 239, 107);
     private static final Rectangle BENCH = new Rectangle(550, 148, 102, 75);
     private static final List<Weapon> OFFERS = Weapons.CATALOG;
@@ -83,11 +84,11 @@ public final class BaseStations {
     }
 
     private void buyMeal() {
-        if (gp.waveManager.spendScore(50)) {
+        if (gp.waveManager.spendScore(BUN_BO_PRICE)) {
             mealCount++;
             mealMessage = "Đã mua bún bò - giữ SPACE để ăn";
         } else {
-            mealMessage = "Cần 50 điểm để mua bún bò";
+            mealMessage = "Cần 300 điểm để mua bún bò";
         }
         mealMessageTicks = 120;
     }
@@ -117,8 +118,8 @@ public final class BaseStations {
             feedback = "";
         }
         if (!gp.player.equipment.selectionLocked() && keys.slotPressed >= 0 && gp.player.equipment.level(offers.get(selected)) > 0) {
-            gp.player.equipment.assign(offers.get(selected), keys.slotPressed);
-            feedback = "Đã gán ô " + (keys.slotPressed + 1);
+            feedback = gp.player.equipment.assign(offers.get(selected), keys.slotPressed)
+                    ? "Đã gán ô " + (keys.slotPressed + 1) : "Ô này đang chứa vật phẩm";
         }
         if (keys.interactPressed) {
             keys.interactPressed = false;
@@ -129,6 +130,10 @@ public final class BaseStations {
     private void transact(Weapon weapon) {
         var gear = gp.player.equipment;
         if (gear.level(weapon) == 0) {
+            if (!gear.canAcquire(weapon)) {
+                feedback = "Thanh vũ khí đã đầy";
+                return;
+            }
             if (!gp.waveManager.spendAtArmory(weapon.price, weapon.melee())) {
                 feedback = gp.waveManager.getScore()<weapon.price ? "Thiếu điểm" : "Giữ điểm mua kiếm để phá khiên";
                 return;
@@ -145,7 +150,8 @@ public final class BaseStations {
     void drawLabels(Graphics2D g) {
         label(g, nearBench() ? "[E] Khu nâng cấp" : "Khu nâng cấp", BENCH.x + BENCH.width / 2, BENCH.y - 7);
         int foodCenter = FOOD_COUNTER.x + FOOD_COUNTER.width / 2;
-        label(g, nearFoodStall() ? "[E] Mua bún bò · 50 điểm" : "Bún bò · hồi máu", foodCenter, FOOD_COUNTER.y - 5);
+        foodLabel(g, nearFoodStall() ? "[E] Mua bún bò · 300 điểm" : "Bún bò · hồi máu",
+                foodCenter, FOOD_COUNTER.y - 5);
         if (nearFoodStall() || mealCount > 0 || mealMessageTicks > 0) {
             String status = mealMessageTicks > 0 ? mealMessage
                     : eating ? "Đang ăn · giữ SPACE" : "Phần: " + mealCount + " · giữ SPACE để ăn";
@@ -153,6 +159,30 @@ public final class BaseStations {
         }
 
         label(g, "Về sân →", 890, 242);
+    }
+
+    private void foodLabel(Graphics2D g, String text, int centerX, int baseline) {
+        Font font = new Font(Font.SANS_SERIF, Font.BOLD, 14);
+        int textWidth = g.getFontMetrics(font).stringWidth(text);
+        int boxWidth = textWidth + 12;
+        Rectangle player = gp.player.getHitbox();
+        player.grow(8, 8);
+        Rectangle labelBounds = new Rectangle(centerX - boxWidth / 2, baseline - 16, boxWidth, 21);
+
+        if (labelBounds.intersects(player)) {
+            int rightCenter = player.x + player.width + boxWidth / 2 + 8;
+            int leftCenter = player.x - boxWidth / 2 - 8;
+            boolean rightFits = rightCenter + boxWidth / 2 <= gp.screenWidth - 4;
+            boolean leftFits = leftCenter - boxWidth / 2 >= 4;
+            if (rightFits && (!leftFits || Math.abs(rightCenter - centerX) <= Math.abs(leftCenter - centerX))) {
+                centerX = rightCenter;
+            } else if (leftFits) {
+                centerX = leftCenter;
+            } else {
+                baseline = player.y - 8;
+            }
+        }
+        label(g, text, centerX, baseline);
     }
 
     private void label(Graphics2D g, String text, int cx, int baseline) {

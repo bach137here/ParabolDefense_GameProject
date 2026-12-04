@@ -35,6 +35,7 @@ public final class IceBearBossCheck {
         gp.player.y = 100;
         bear = new IceBearBoss(gp, 800, 280);
         for (int i = 0; i < 246; i++) bear.update();
+        assert bear.shieldsShots() : "Snowball roll should deflect incoming shots";
         hp = gp.player.hp;
         for (int i = 0; i < 20; i++) {
             gp.player.x = bear.x - 10;

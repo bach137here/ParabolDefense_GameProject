@@ -2,13 +2,24 @@ package ui;
 
 import entity.defense.MachineGunEmplacement;
 import game.GamePanel;
+import item.Equipment;
+import java.awt.AlphaComposite;
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.geom.Arc2D;
+import java.awt.geom.Ellipse2D;
+import item.weapon.Weapon;
 
 /** Screen-space status and keyboard hints. */
 public class HUD {
+    private static final double HINT_HOLD_SECONDS = 10.0;
+    private static final double HINT_BLINK_SECONDS = 2.0;
+    private static final double HINT_FADE_SECONDS = 1.2;
     private final GamePanel gp;
+    private long hintsShownAt = -1;
     public HUD(GamePanel gp) { this.gp = gp; }
 
     public void draw(Graphics2D g) {
@@ -47,61 +58,120 @@ public class HUD {
         g.setColor(Color.WHITE);
         g.drawString(score, 22, 32);
 
-        if (gp.isInCourtyard()) {
-            int ux = gp.screenWidth - 192;
-            int charge = gp.ultimate.charge();
-            int required = game.Ultimate.REQUIRED;
-            int seconds = gp.ultimate.seconds();
-            String state = seconds > 0 ? "Đang dùng · " + seconds + "s" :
-                    charge == required ? "[F]  Kích hoạt" : charge + " / " + required;
-            g.setColor(new Color(18,24,33,232)); g.fillRoundRect(ux,10,180,37,9,9);
-            g.setColor(new Color(246,206,119)); g.drawString("ULTI",ux+10,29);
-            g.setColor(Color.WHITE); g.drawString(state,ux+58,29);
-            g.setColor(new Color(63,72,84)); g.fillRect(ux+9,36,162,4);
-            g.setColor(new Color(99,225,200)); g.fillRect(ux+9,36,seconds > 0 ? 162 : 162*charge/required,4);
-        }
+        if (gp.isInCourtyard()) drawUltimate(g);
         if (!gp.items.isInventoryOpen() && !gp.crafting.isOpen() && !gp.isPlacingDefense() && !gp.stations.isOpen()) {
             MachineGunEmplacement mountedGun = gp.controlledMachineGun();
-            int x;
-            int rightX;
-            if (mountedGun != null) {
-                x = key(g, 12, "W/S", "Ngắm súng");
-                rightX = Math.max(gp.screenWidth / 2 + 100, x + 8);
-                rightX = key(g, rightX, "Space", "Bắn liên tục");
-                key(g, rightX, "E", "Rời súng");
-            } else {
-                x = key(g, 12, "E", "Tương tác / túi đồ");
-                key(g, x, "WASD", "Di chuyển");
-                rightX = Math.max(gp.screenWidth / 2 + 100, x + 8);
-                rightX = key(g, rightX, "Space", "Bắn / Chém");
-                if (gp.player.equipment.weapon() == item.weapon.Weapons.MACHINE) {
-                    key(g, rightX, "G", "Đặt súng máy");
+            float hintOpacity = controlHintOpacity();
+            if (hintOpacity > 0) {
+                Graphics2D hints = (Graphics2D) g.create();
+                hints.setComposite(AlphaComposite.SrcOver.derive(hintOpacity));
+                int x;
+                int rightX;
+                if (mountedGun != null) {
+                    x = key(hints, 12, "W/S", "Ngắm súng");
+                    rightX = Math.max(gp.screenWidth / 2 + 100, x + 8);
+                    rightX = key(hints, rightX, "Space", "Bắn liên tục");
+                    key(hints, rightX, "E", "Rời súng");
+                } else {
+                    x = key(hints, 12, "E", "Dùng / túi đồ");
+                    key(hints, x, "WASD", "Di chuyển");
+                    rightX = Math.max(gp.screenWidth / 2 + 100, x + 8);
+                    rightX = key(hints, rightX, "Space", "Bắn / Chém");
+                    if (gp.player.equipment.selectedWeapon() == item.weapon.Weapons.MACHINE) {
+                        key(hints, rightX, "G", "Đặt súng máy");
+                    }
                 }
+                hints.dispose();
             }
-            var active = gp.player.equipment.weapon();
-            String label = mountedGun == null ? active.label + "  ·  Cấp " + gp.player.equipment.level(active) : "Súng máy đặt sàn";
+            var equipment = gp.player.equipment;
+            var active = equipment.weapon();
+            Object selected = equipment.entry(equipment.activeSlot());
+            String label = mountedGun != null ? "Súng máy đặt sàn"
+                    : selected instanceof item.ItemType item
+                    ? item.getDisplayName() + " ×" + equipment.quickCount(item)
+                    : active.label + "  ·  Cấp " + equipment.level(active);
             int labelWidth = g.getFontMetrics().stringWidth(label);
             int weaponLabelX = (gp.screenWidth - labelWidth)/2;
             g.setColor(new Color(20,25,33,220));
             g.fillRoundRect(weaponLabelX-8,gp.screenHeight-82,labelWidth+16,22,7,7);
             g.setColor(new Color(249,225,164));
             g.drawString(label,weaponLabelX,gp.screenHeight-66);
-            for (int i = 0; i < 3; i++) {
-                int sx = gp.screenWidth / 2 - 79 + 54 * i, sy = gp.screenHeight - 56;
-                g.setColor(i == gp.player.equipment.activeSlot() ? new Color(255, 209, 109) : new Color(126, 139, 143));
-                g.fillRect(sx, sy, 49, 49);
+            int slotWidth = 49, gap = 5, totalWidth = Equipment.HOTBAR_SLOTS * slotWidth + (Equipment.HOTBAR_SLOTS - 1) * gap;
+            int startX = (gp.screenWidth - totalWidth) / 2, sy = gp.screenHeight - 56;
+            for (int i = 0; i < Equipment.HOTBAR_SLOTS; i++) {
+                int sx = startX + i * (slotWidth + gap);
+                g.setColor(i == equipment.activeSlot() ? new Color(255, 209, 109) : new Color(126, 139, 143));
+                g.fillRect(sx, sy, slotWidth, slotWidth);
                 g.setColor(new Color(30, 38, 46));
-                g.fillRect(sx + 2, sy + 2, 45, 45);
-                var weapon = gp.player.equipment.slot(i);
-                if (weapon != null) g.drawImage(gp.assets.getImage(weapon.icon), sx+9, sy+7, 34, 34, null);
+                g.fillRect(sx + 2, sy + 2, slotWidth - 4, slotWidth - 4);
+                Object entry = equipment.entry(i);
+                if (entry instanceof item.weapon.Weapon weapon) {
+                    g.drawImage(gp.assets.getImage(weapon.icon), sx + 8, sy + 7, 33, 33, null);
+                } else if (entry instanceof item.ItemType item) {
+                    g.drawImage(gp.assets.getImage(item.iconName()), sx + 8, sy + 7, 33, 33, null);
+                    int count = equipment.quickItemCount(i);
+                    if (count > 1) {
+                        g.setFont(g.getFont().deriveFont(Font.BOLD, 12f));
+                        g.setColor(Color.WHITE);
+                        g.drawString(String.valueOf(count), sx + slotWidth - 15, sy + slotWidth - 5);
+                    }
+                }
+                g.setFont(g.getFont().deriveFont(Font.BOLD, 12f));
                 g.setColor(Color.WHITE);
-                g.drawString(String.valueOf(i+1), sx+4, sy+14);
+                g.drawString(String.valueOf(i + 1), sx + 4, sy + 14);
             }
         }
     }
 
+    private void drawUltimate(Graphics2D source) {
+        Weapon weapon = gp.ultimate.currentWeapon();
+        int charge = gp.ultimate.charge(weapon);
+        boolean ready = charge >= game.Ultimate.REQUIRED;
+        int size = 46, x = gp.screenWidth - size - 12, y = 10;
+        Graphics2D g = (Graphics2D) source.create();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        Ellipse2D ring = new Ellipse2D.Double(x + 4, y + 4, size - 8, size - 8);
+        g.setStroke(new BasicStroke(5, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setColor(new Color(62, 75, 85, 220));
+        g.draw(ring);
+        if (ready) {
+            g.setStroke(new BasicStroke(10, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.setColor(new Color(106, 235, 195, 100));
+            g.draw(ring);
+            g.setStroke(new BasicStroke(5, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.setColor(new Color(139, 255, 215));
+            g.draw(ring);
+            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 19));
+            String prompt = "F";
+            g.setColor(Color.WHITE);
+            g.drawString(prompt, x + (size - g.getFontMetrics().stringWidth(prompt)) / 2,
+                    y + (size - g.getFontMetrics().getHeight()) / 2 + g.getFontMetrics().getAscent());
+        } else if (charge > 0) {
+            double progress = (double) charge / game.Ultimate.REQUIRED;
+            g.setColor(new Color(99, 225, 200));
+            g.draw(new Arc2D.Double(x + 4, y + 4, size - 8, size - 8, 90, -360 * progress, Arc2D.OPEN));
+        }
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
+        g.setColor(new Color(246, 206, 119));
+        String label = gp.ultimate.active(weapon) ? gp.ultimate.seconds() + "s" : "ULTI";
+        g.drawString(label, x - g.getFontMetrics().stringWidth(label) - 9, y + 27);
+        g.dispose();
+    }
+
+    private float controlHintOpacity() {
+        long now = System.nanoTime();
+        if (hintsShownAt < 0) hintsShownAt = now;
+        double elapsed = (now - hintsShownAt) / 1_000_000_000.0;
+        if (elapsed < HINT_HOLD_SECONDS) return 1f;
+        if (elapsed < HINT_HOLD_SECONDS + HINT_BLINK_SECONDS) {
+            return ((int) ((elapsed - HINT_HOLD_SECONDS) * 4) % 2 == 0) ? 1f : 0.18f;
+        }
+        double fade = (elapsed - HINT_HOLD_SECONDS - HINT_BLINK_SECONDS) / HINT_FADE_SECONDS;
+        return (float) Math.max(0, 1 - fade);
+    }
+
     private int key(Graphics2D g, int x, String key, String action) {
-        int y = gp.screenHeight - 38;
+        int y = gp.screenHeight - 116;
         int cap = g.getFontMetrics().stringWidth(key) + 14;
         int width = cap + g.getFontMetrics().stringWidth(action) + 16;
         g.setColor(new Color(20, 25, 33, 225));

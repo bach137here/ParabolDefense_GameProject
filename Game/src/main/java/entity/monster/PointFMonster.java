@@ -1,5 +1,6 @@
 package entity.monster;
 
+import entity.Ally;
 import entity.Damageable;
 import entity.Projectile;
 import entity.defense.Defense;
@@ -34,11 +35,12 @@ public class PointFMonster extends Monster {
     @Override
     public void setAction() {
         if (gp.isInCourtyard() && gp.player != null && gp.player.isAlive()) {
+            Ally ally = gp.support.nearestAlly(getCenterX(), getCenterY(), RANGED_ATTACK_RANGE);
             double playerDistance = Math.hypot(
                     gp.player.getCenterX() - getCenterX(),
                     gp.player.getCenterY() - getCenterY()
             );
-            if (playerDistance <= RANGED_ATTACK_RANGE) {
+            if (ally == null && playerDistance <= RANGED_ATTACK_RANGE) {
                 Rectangle playerReach = getHitbox();
                 playerReach.grow(12, 8);
                 if (playerReach.intersects(gp.player.getHitbox())) {
@@ -102,6 +104,8 @@ public class PointFMonster extends Monster {
         if (best != null) {
             return best;
         }
+        Ally ally = gp.support.nearestAlly(myX, myY, RANGED_ATTACK_RANGE);
+        if (ally != null) return ally;
 
         if (gp.gate != null && gp.gate.isAlive()) {
             Rectangle gateBox = gp.gate.getHitbox();

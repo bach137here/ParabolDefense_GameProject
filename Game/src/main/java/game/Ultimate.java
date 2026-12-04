@@ -3,29 +3,43 @@ package game;
 import entity.Projectile;
 import item.weapon.Weapon;
 import item.weapon.Weapons;
+import java.util.HashMap;
+import java.util.Map;
 
-/** A shared kill meter; the weapon held at activation determines the effect. */
+/** Per-weapon kill charge; activation uses the charge for the weapon currently held. */
 public final class Ultimate {
     public static final int REQUIRED = 12;
     private final GamePanel game;
-    private int charge, remaining, elapsed, originX, originY;
+    private final Map<Weapon, Integer> charges = new HashMap<>();
+    private int remaining, elapsed, originX, originY;
     private Weapon active;
     Ultimate(GamePanel game) { this.game=game; }
 
-    public int charge() { return charge; }
+    public Weapon currentWeapon() {
+        return game.controlledMachineGun() != null ? Weapons.MACHINE : game.player.equipment.weapon();
+    }
+    public int charge() { return charge(currentWeapon()); }
+    public int charge(Weapon weapon) { return charges.getOrDefault(weapon, 0); }
     public int seconds() { return (remaining + game.FPS - 1) / game.FPS; }
     public boolean active(Weapon weapon) { return active != null && active == weapon; }
-    public void onKill() { if (active == null) charge = Math.min(REQUIRED,charge+1); }
+    public void onKill() { onKill(currentWeapon()); }
+    public void onKill(Weapon weapon) {
+        if (weapon == null) return;
+        if (active != weapon) charges.put(weapon, Math.min(REQUIRED, charge(weapon) + 1));
+    }
     void reset() {
-        charge=remaining=elapsed=0;
+        charges.clear();
+        remaining=elapsed=0;
         active=null;
         game.player.equipment.setSelectionLocked(false);
     }
     void update(boolean allowCast) {
-        if (remaining == 0 && allowCast && game.keyH.ultimatePressed && charge == REQUIRED) {
-            active = game.controlledMachineGun() != null ? Weapons.MACHINE : game.player.equipment.weapon();
+        Weapon selected = currentWeapon();
+        if (remaining == 0 && allowCast && game.keyH.ultimatePressed && charge(selected) == REQUIRED) {
+            active = selected;
             if (active == null) return;
-            charge=elapsed=0;
+            charges.put(active, 0);
+            elapsed=0;
             remaining = active == Weapons.PISTOL ? 21 : active == Weapons.HAMMER ? 61 : 20*game.FPS;
             originX=(int)game.player.getCenterX(); originY=(int)game.player.getCenterY();
             game.player.equipment.setSelectionLocked(active == Weapons.SABRE);

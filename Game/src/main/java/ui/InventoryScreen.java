@@ -2,6 +2,7 @@ package ui;
 
 import game.GamePanel;
 import game.GameState;
+import item.EquipmentType;
 import item.ItemType;
 
 import static ui.MenuPanel.*;
@@ -35,15 +36,15 @@ public class InventoryScreen {
         return open && gp.gameState != GameState.GAME_OVER;
     }
 
-    /** Cập nhật điều hướng ô túi đồ và kích hoạt chế độ đặt công trình khi nhấn S. */
+    /** Cập nhật điều hướng ô túi đồ và kích hoạt chế độ đặt công trình. */
     public void update() {
         if (!isOpen()) return;
         var items = gp.player.inventory.orderedTypes();
         if (gp.keyH.navLeftPressed || gp.keyH.navRightPressed) {
             selectedIndex = Math.floorMod(selectedIndex + (gp.keyH.navLeftPressed ? -1 : 1), gp.player.inventory.capacity());
         }
-        if (gp.keyH.navUpPressed || gp.keyH.navDownPressed) {
-            int step = gp.keyH.navUpPressed ? -5 : 5;
+        if (gp.keyH.arrowUpPressed || gp.keyH.arrowDownPressed) {
+            int step = gp.keyH.arrowUpPressed ? -5 : 5;
             selectedIndex = Math.clamp(selectedIndex + step, 0, gp.player.inventory.capacity()-1);
         }
         ItemType type = selectedIndex < items.size() ? items.get(selectedIndex) : null;
@@ -53,6 +54,20 @@ public class InventoryScreen {
         else if (gp.keyH.interactPressed && type == ItemType.BOMB && gp.isInCourtyard()) {
             if (gp.placeMine()) close();
         } else if (gp.keyH.interactPressed && place) placeSelectedDefense();
+        else if (gp.keyH.interactPressed && type.equipmentType() != null) useEquipment(type);
+    }
+
+    private void useEquipment(ItemType item) {
+        EquipmentType type = item.equipmentType();
+        if (type == null || gp.player.equipment.isMaxed(type) || !gp.player.inventory.remove(item, 1)) return;
+        gp.player.equipment.add(type);
+        if (type == EquipmentType.BACKPACK) {
+            gp.player.inventory.setBonusSlots(gp.player.equipment.count(type) * 2);
+        } else if (type == EquipmentType.GATE_UPGRADE) {
+            gp.gate.maxHp += 50;
+            gp.gate.hp = Math.min(gp.gate.maxHp, gp.gate.hp + 50);
+        }
+        close();
     }
 
     /** Chuyển sang chế độ preview đặt công trình nếu ô đang chọn là công trình phòng thủ. */
@@ -91,12 +106,15 @@ public class InventoryScreen {
         ItemType selected = selectedIndex < items.size() ? items.get(selectedIndex) : null;
         text(g, selected == null ? "Ô trống" : selected.getDisplayName(), 22, 199, 21, true, TEXT);
         if (selected != null) {
-            text(g, selected == ItemType.BOMB ? "Nổ khi quái giẫm lên" :
-                    selected.isDefense() ? "Công trình phòng thủ" : "Nguyên liệu chế tạo", 22, 222, 14, false, MUTED);
+            String description = selected.description() != null ? selected.description()
+                    : selected == ItemType.BOMB ? "Nổ khi quái giẫm lên"
+                    : selected.isDefense() ? "Công trình phòng thủ" : "Nguyên liệu chế tạo";
+            text(g, description, 22, 222, 14, false, MUTED);
             if (selected.isDefense() && gp.isInCourtyard()) key(g, 320, 204, "E", "Đặt công trình");
             else if (selected == ItemType.BOMB && gp.isInCourtyard()) key(g, 320, 204, "E", "Đặt mìn");
+            else if (selected.equipmentType() != null) key(g, 320, 204, "E", "Dùng");
         }
-        text(g, "WASD / phím mũi tên   Chọn ô      Q   Thả món      Esc   Tạm dừng", 22, 271, 13, false, TEXT);
+        text(g, "A/D + ↑/↓   Chọn ô      Q   Thả món      Esc   Tạm dừng", 22, 271, 13, false, TEXT);
         g.dispose();
     }
 }

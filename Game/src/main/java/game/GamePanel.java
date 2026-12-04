@@ -10,6 +10,7 @@ import entity.defense.Defense;
 import entity.defense.MachineGunEmplacement;
 import entity.workshop_items.UpgradeBench;
 import entity.monster.Monster;
+import item.EquipmentType;
 import item.ItemManager;
 import item.ItemType;
 import ui.HUD;
@@ -105,7 +106,7 @@ public class GamePanel extends JPanel implements Runnable {
     /** Công trình đang được chọn để đặt theo chế độ preview trên sân (null nếu không ở chế độ đặt). */
     private ItemType pendingDefenseType = null;
 
-    private static final int INTERACT_RADIUS = 72;
+    private static final int INTERACT_RADIUS = 50;
     private static final int REPAIR_HEAL_AMOUNT = 12;
 
     public GamePanel() {
@@ -277,13 +278,18 @@ public class GamePanel extends JPanel implements Runnable {
             else items.closeInventory();
         }
         if (!dismissedMenu && gameState == GameState.WORKSHOP) stations.handleInput();
+        if (isWorldRunning() && keyH.attackTapped && !menuWasOpen && !isPlacingDefense()
+                && player.equipment.quickItem(player.equipment.activeSlot()) != null) {
+            useSelectedQuickbarItem();
+            keyH.attackTapped = false;
+        }
         if (isWorldRunning() && keyH.interactPressed && !menuWasOpen && !isPlacingDefense()) {
             MachineGunEmplacement nearbyGun = isInCourtyard() ? findNearbyMachineGun() : null;
             if (nearbyGun != null && !ultimate.active(Weapons.SABRE) && player.mannedMachineGun() == null) {
                 player.mountMachineGun(nearbyGun);
             } else if (gameState == GameState.WORKSHOP && bench.nearPlayer()) {
                 crafting.open();
-            } else {
+            } else if (!useSelectedQuickbarItem()) {
                 items.toggleInventory();
             }
             keyH.interactPressed = false;
@@ -371,7 +377,7 @@ public class GamePanel extends JPanel implements Runnable {
         if (crafting.isOpen()) return keyH.interactPressed || keyH.navUpPressed || keyH.navDownPressed;
         if (items.isInventoryOpen()) {
             return keyH.interactPressed || keyH.dropPressed || keyH.navLeftPressed || keyH.navRightPressed
-                    || keyH.navUpPressed || keyH.navDownPressed;
+                    || keyH.arrowUpPressed || keyH.arrowDownPressed;
         }
         return false;
     }
@@ -404,7 +410,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     private void deployMachineGun() {
         if (gameState != GameState.PLAYING || !isInCourtyard()
-                || player.equipment.weapon() != Weapons.MACHINE || player.moving
+                || player.equipment.selectedWeapon() != Weapons.MACHINE || player.moving
                 || keyH.upPressed || keyH.downPressed || keyH.leftPressed || keyH.rightPressed) return;
         int[] position = computePreviewTileOrigin();
         MachineGunEmplacement gun = new MachineGunEmplacement(this, position[0], position[1],
@@ -418,14 +424,39 @@ public class GamePanel extends JPanel implements Runnable {
     public boolean placeMine() {
         if (!isInCourtyard()) return false;
         Bomb mine = new Bomb(this, player.x, player.y);
-        if (!courtyard.contains(mine.getHitbox()) || !player.inventory.remove(ItemType.BOMB, 1)) return false;
+        if (!courtyard.contains(mine.getHitbox())) return false;
+        boolean consumed = player.equipment.removeQuickItem(ItemType.BOMB, 1)
+                || player.inventory.remove(ItemType.BOMB, 1);
+        if (!consumed) return false;
         bombs.add(mine);
         return true;
     }
 
-    /** Bắt đầu chế độ đặt công trình với bóng mờ preview (gọi từ InventoryScreen hoặc phím tắt). */
+    private boolean useSelectedQuickbarItem() {
+        ItemType item = player.equipment.quickItem(player.equipment.activeSlot());
+        if (item == null) return false;
+        if (item.isDefense()) {
+            startDefensePlacement(item);
+            return isPlacingDefense();
+        }
+        if (item == ItemType.BOMB) return placeMine();
+        EquipmentType type = item.equipmentType();
+        if (type == null || player.equipment.isMaxed(type)
+                || !player.equipment.removeQuickItem(item, 1)) return false;
+        player.equipment.add(type);
+        if (type == EquipmentType.BACKPACK) {
+            player.inventory.setBonusSlots(player.equipment.count(type) * 2);
+        } else if (type == EquipmentType.GATE_UPGRADE) {
+            gate.maxHp += 50;
+            gate.hp = Math.min(gate.maxHp, gate.hp + 50);
+        }
+        return true;
+    }
+
+    /** Bắt đầu chế độ preview đặt công trình từ thanh nhanh hoặc túi đồ. */
     public void startDefensePlacement(ItemType type) {
-        if (type != null && type.isDefense() && isInCourtyard() && player.inventory.count(type) > 0) {
+        if (type != null && type.isDefense() && isInCourtyard()
+                && (player.equipment.quickCount(type) > 0 || player.inventory.count(type) > 0)) {
             this.pendingDefenseType = type;
         }
     }
@@ -452,16 +483,20 @@ public class GamePanel extends JPanel implements Runnable {
         if (!isPlacingDefense()) {
             return;
         }
-        if (player.inventory.count(pendingDefenseType) <= 0) {
+        if (player.equipment.quickCount(pendingDefenseType) <= 0
+                && player.inventory.count(pendingDefenseType) <= 0) {
             cancelDefensePlacement();
             return;
         }
-        if (keyH.interactPressed) {
+        if (keyH.interactPressed || keyH.attackTapped) {
             int[] pos = computePreviewTileOrigin();
             Defense defense = pendingDefenseType.createDefense(this, pos[0], pos[1]);
             if (defense != null && placeDefense(defense)) {
-                player.inventory.remove(pendingDefenseType, 1);
-                if (player.inventory.count(pendingDefenseType) <= 0) {
+                if (!player.equipment.removeQuickItem(pendingDefenseType, 1)) {
+                    player.inventory.remove(pendingDefenseType, 1);
+                }
+                if (player.equipment.quickCount(pendingDefenseType) <= 0
+                        && player.inventory.count(pendingDefenseType) <= 0) {
                     cancelDefensePlacement();
                 }
             }
@@ -577,7 +612,10 @@ public class GamePanel extends JPanel implements Runnable {
                     ? target.getItemType()
                     : ItemType.CONCRETE;
             if (refundItem != null) {
-                if (!player.inventory.add(refundItem, 1)) items.spawn(refundItem, target.x, target.y);
+                boolean stored = refundItem.isDefense()
+                        ? player.equipment.addQuickItem(refundItem, 1)
+                        : player.inventory.add(refundItem, 1);
+                if (!stored) items.spawn(refundItem, target.x, target.y);
             }
             target.alive = false;
             defenses.remove(target);

@@ -6,7 +6,7 @@ import game.GamePanel;
 
 public final class ElectricGun extends Weapon {
     private static final int PRICE = 1100;
-    private static final int BASE_DAMAGE = 10;
+    private static final int BASE_DAMAGE = 12;
     private static final int COOLDOWN_FRAMES = 30;
     private static final int REACH_PIXELS = 0;
 
@@ -59,7 +59,7 @@ public final class ElectricGun extends Weapon {
     public void onProjectileHit(GamePanel game, Monster target, int hitDamage) {
         for (Monster candidate : game.waveManager.getMonsters()) {
             if (!candidate.alive || candidate == target) continue;
-            if (candidate instanceof Specialist specialist && (specialist.shieldsShots() || specialist.airborne())) continue;
+            if (candidate.shieldsShots() || candidate instanceof Specialist specialist && specialist.airborne()) continue;
 
             double dx = target.getCenterX() - candidate.getCenterX();
             double dy = target.getCenterY() - candidate.getCenterY();

@@ -90,12 +90,11 @@ public class Player extends Entity {
         dashHits.clear();
         cancelAttackCharge();
 
-        // TODO (Shop M6): Bỏ hoặc điều chỉnh đồ khởi đầu sau khi hoàn thiện ShopScreen
-        inventory.add(ItemType.SANDBAG, 2);
-        inventory.add(ItemType.AUTOTURRET, 1);
+        equipment.addQuickItem(ItemType.SANDBAG, 2);
+        equipment.addQuickItem(ItemType.AUTOTURRET, 1);
+        equipment.addQuickItem(ItemType.SNIPER_TOWER, 1);
         inventory.add(ItemType.PAPER, 5);
         inventory.add(ItemType.CONCRETE, 4);
-        inventory.add(ItemType.SNIPER_TOWER, 1);
     }
 
     public void getPlayerImage() {
@@ -139,8 +138,8 @@ public class Player extends Entity {
             return;
         }
         MachineGunEmplacement controlledGun = gp.controlledMachineGun();
-        int mx = (keyH.rightPressed ? 1 : 0) - (keyH.leftPressed ? 1 : 0);
-        int my = controlledGun == null ? (keyH.downPressed ? 1 : 0) - (keyH.upPressed ? 1 : 0) : 0;
+        int mx = keyH.movementX();
+        int my = controlledGun == null ? keyH.movementY() : 0;
 
         moving = mx != 0 || my != 0;
 
@@ -204,7 +203,7 @@ public class Player extends Entity {
             if (path.intersects(hitbox) || hitbox.contains(startX, startY) || hitbox.contains(endX, endY)) {
                 if (dashHits.isEmpty() && equipment.level(Weapons.SABRE) >= 4) hp = Math.min(maxHp, hp + 1);
                 dashHits.add(monster);
-                monster.takeDamage(dashDamage);
+                monster.takeDamage(dashDamage, Weapons.SABRE);
                 equipment.practice(Weapons.SABRE);
             }
         }
@@ -275,7 +274,11 @@ public class Player extends Entity {
         if (gp.crafting.isOpen() || gp.items.isInventoryOpen() || gp.controlledMachineGun() != null
                 || gp.stations.isFoodInputActive()) return;
 
-        Weapon weapon = equipment.weapon();
+        Weapon weapon = equipment.selectedWeapon();
+        if (weapon == null) {
+            cancelAttackCharge();
+            return;
+        }
         if (weapon instanceof MachineGun) {
             cancelAttackCharge();
             return;
@@ -329,7 +332,7 @@ public class Player extends Entity {
         for (Monster monster : gp.waveManager.getMonsters()) {
             if (monster.alive && !(monster instanceof Specialist specialist && specialist.airborne())
                     && Math.hypot(monster.getCenterX() - getCenterX(), monster.getCenterY() - getCenterY()) <= radius) {
-                monster.takeDamage(hammerDamage);
+                monster.takeDamage(hammerDamage, Weapons.HAMMER);
                 equipment.practice(Weapons.HAMMER);
                 if (monster.alive) {
                     monster.knockbackFrom(getCenterX(), getCenterY(), level >= 4 ? 108 : 72);
@@ -377,8 +380,8 @@ public class Player extends Entity {
         int drawX = x + (gp.tileSize - DRAW_SIZE) / 2;
         int groundY = y + gp.tileSize - DRAW_SIZE;
         boolean sitting = gp.controlledMachineGun() != null;
-        Weapon weapon = equipment.weapon();
-        String folder = sitting || weapon == null ? null : WEAPON_FOLDERS.get(weapon);
+        Weapon weapon = equipment.selectedWeapon();
+        String folder = sitting || weapon == null || !weapon.melee() ? null : WEAPON_FOLDERS.get(weapon);
         BufferedImage armedFrame = folder == null ? null : gp.assets.getOptionalImage(
                 "player/" + folder + "/player_" + direction + "_" + spriteNum);
         int jumpHeight = hammerAirFrames > 0 ? (int) (34 * Math.sin(Math.PI * (22 - hammerAirFrames) / 22.0)) : 0;
@@ -421,7 +424,7 @@ public class Player extends Entity {
         g2.fillRect(barX - 1, barY - 1, 42, 7);
         g2.setColor(hp * 3 > maxHp ? new java.awt.Color(92, 222, 122) : new java.awt.Color(245, 93, 83));
         g2.fillRect(barX, barY, (int) (40 * Math.clamp((double) hp / maxHp, 0, 1)), 5);
-        if (equipment.weapon() instanceof item.weapon.ElectricGun laser) {
+        if (equipment.selectedWeapon() instanceof item.weapon.ElectricGun laser) {
             int reloadY = barY + 7;
             double loaded = 1 - Math.clamp((double) shootCooldown / laser.cooldown, 0, 1);
             g2.setColor(new java.awt.Color(18, 24, 33));
@@ -444,7 +447,7 @@ public class Player extends Entity {
 
     private void drawHeldWeapon(Graphics2D playerG, int drawX, int drawY, boolean showIcon) {
         if (gp.controlledMachineGun() != null) return;
-        Weapon weapon = equipment.weapon();
+        Weapon weapon = equipment.selectedWeapon();
         if (weapon == null) return;
         int handX = drawX + DRAW_SIZE / 2 + (int) Math.round(facingX * WEAPON_HAND_OFFSET);
         int handY = drawY + DRAW_SIZE / 2 + (int) Math.round(facingY * WEAPON_HAND_OFFSET);

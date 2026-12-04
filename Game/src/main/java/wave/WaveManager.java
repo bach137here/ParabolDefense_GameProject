@@ -42,7 +42,7 @@ public class WaveManager {
     private boolean iceBearSpawned = false;
     private int spawnTimer = 0;
     private int waveDelay = 0;
-    private int score = 0;
+    private int score = 1000;
 
     private boolean bulletHellBossSpawned = false;
     private boolean completed = false;
@@ -191,7 +191,7 @@ public class WaveManager {
     }
 
     private void spawnBoss() {
-        addMonster(new IceBearBoss(gp, gp.screenWidth + 48, 280));
+        addMonster(new IceBearBoss(gp, gp.screenWidth + 40, 280));
     }
 
     /** Cho phép Boss hoặc quái đặc biệt triệu hồi thêm quái phụ vào trận đấu. */
@@ -208,6 +208,8 @@ public class WaveManager {
             var medic=new Specialist(gp,Specialist.Role.MEDIC,monster.x+32,monster.y+36);
             medic.setDialogue(dialogue.nextLine());
             monsters.add(medic);
+            monsters.add(new Specialist(gp,Specialist.Role.MEDIC,monster.x+30,monster.y+20));
+            monsters.add(new Specialist(gp,Specialist.Role.MEDIC,monster.x+20,monster.y+25));
         }
     }
 

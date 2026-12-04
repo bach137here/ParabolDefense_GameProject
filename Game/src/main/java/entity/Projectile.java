@@ -1,5 +1,6 @@
 package entity;
 
+import entity.Ally;
 import entity.defense.Defense;
 import entity.monster.Specialist;
 import item.weapon.Weapon;
@@ -14,7 +15,8 @@ import java.util.Set;
 
 /**
  * Đạn bay thẳng theo một hướng cố định, phân biệt phe bắn ({@link Team}) để dùng chung đa hình
- * cho đạn của Player, AutoTurret, PointFMonster và BulletHellBoss.
+ * cho đạn của Player, AutoTurret,
+ FMonster và BulletHellBoss.
  *
  * <p>Cải tiến:
  * <ul>
@@ -152,10 +154,19 @@ public class Projectile extends Entity {
                 return;
             }
         }
-        if (gp.isInCourtyard() && gp.cChecker.isColliding(this, gp.player)) {
-            gp.player.takeDamage(attackPower);
-            alive = false;
-            return;
+        if (gp.isInCourtyard()) {
+            for (Ally ally : gp.support.allies()) {
+                if (ally.alive && gp.cChecker.isColliding(this, ally)) {
+                    ally.takeDamage(attackPower);
+                    alive = false;
+                    return;
+                }
+            }
+            if (gp.cChecker.isColliding(this, gp.player)) {
+                gp.player.takeDamage(attackPower);
+                alive = false;
+                return;
+            }
         }
         if (gp.cChecker.isColliding(this, gp.gate)) {
             gp.gate.takeDamage(attackPower);
@@ -169,11 +180,12 @@ public class Projectile extends Entity {
             if (monster instanceof Specialist specialist && specialist.airborne()) continue;
             if (!gp.cChecker.isColliding(this, monster)) continue;
 
-            if (monster instanceof Specialist specialist && specialist.shieldsShots()) {
+            if (monster.shieldsShots()) {
                 hitShield(monster);
                 return;
             }
-            monster.takeDamage(attackPower);
+            if (sourceWeapon != null) monster.takeDamage(attackPower, sourceWeapon);
+            else monster.takeDamage(attackPower);
             if (sourceWeapon != null) gp.player.equipment.practice(sourceWeapon);
             if (piercing) hitMonsters.add(monster);
             if (overcharged) chainLightning(monster);
@@ -192,14 +204,16 @@ public class Projectile extends Entity {
             Monster next = null;
             double radius = 155;
             for (Monster m : gp.waveManager.getMonsters()) {
-                if (!m.alive || hitMonsters.contains(m) || m instanceof Specialist s && (s.airborne() || s.shieldsShots())) continue;
+                if (!m.alive || hitMonsters.contains(m)
+                        || m instanceof Specialist s && s.airborne() || m.shieldsShots()) continue;
                 double distance = Math.hypot(m.getCenterX()-last.getCenterX(),m.getCenterY()-last.getCenterY());
                 if (distance < radius) { radius=distance; next=m; }
             }
             if (next == null) break;
             hitMonsters.add(next);
             gp.support.arc(last,next);
-            next.takeDamage(Math.max(1, attackPower/2));
+            if (sourceWeapon != null) next.takeDamage(Math.max(1, attackPower/2), sourceWeapon);
+            else next.takeDamage(Math.max(1, attackPower/2));
             last=next;
         }
     }
@@ -241,12 +255,12 @@ public class Projectile extends Entity {
         String key = animated ? (spriteKey + spriteNum) : spriteKey;
         BufferedImage image = gp.assets.getImage(key);
         int drawX = x + (gp.tileSize - renderSize) / 2;
-        int drawY = y + (gp.tileSize - renderSize) / 2;
+        int drawY = y + (gp.tileSize - renderSize) / 3;
         g2.drawImage(image, drawX, drawY, renderSize, renderSize, null);
         if (team==Team.ENEMY_SIDE && (spriteKey.startsWith("projectile/player") || spriteKey.contains("electric")
                 || spriteKey.contains("turret"))) {
             g2.setColor(java.awt.Color.ORANGE);
-            g2.drawOval(x+15,y+15,18,18);
+            g2.drawOval(x+15,y+12,18,18);
         }
     }
 }
