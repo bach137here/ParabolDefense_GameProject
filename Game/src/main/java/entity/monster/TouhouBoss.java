@@ -30,7 +30,6 @@ import java.awt.image.BufferedImage;
  *
  * <p>Mọi asset (3 bộ sprite phase x 2 frame, vòng ma pháp xoay, 4 familiar, 4 loại đạn danmaku)
  * và thanh máu Touhou trên đỉnh màn hình ({@link #drawBossHud(Graphics2D)}) đã được vẽ sẵn.
- * Phần AI di chuyển, chuyển phase và bắn các pattern được tổ chức thành {@code TODO} gợi ý chi tiết.
  */
 public class TouhouBoss extends Monster {
 

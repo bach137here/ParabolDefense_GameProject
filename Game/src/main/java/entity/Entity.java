@@ -13,9 +13,6 @@ import java.awt.Rectangle;
  *
  * <p>Cung cấp bộ khung vòng đời chuẩn mỗi frame thông qua {@link #update()}:
  * giảm bộ đếm miễn nhiễm/hiệu ứng -> {@link #setAction()} -> {@link #move()} -> {@link #animate()}.
- *
- * <p>TODO (Mở rộng): Có thể bổ sung thêm trạng thái đốt cháy (burnTimer),
- * choáng (stunTimer) tại đây để mọi lớp con dùng chung.
  */
 public abstract class Entity implements Damageable {
 

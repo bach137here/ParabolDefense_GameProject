@@ -9,9 +9,6 @@ import item.LootTable;
  *
  * <p>Trong đó nhóm {@link MonsterType.Role#SIEGE} (Midterm, BTL) có máu dày và tự động
  * gây sát thương nhân hệ số (x1.5 / x2.0) lên các công trình {@code Defense}.
- *
- * <p>TODO (Mở rộng): Có thể tách riêng {@code SplitterMonster} cho Giải tích 3 (chết tách 2 con nhỏ)
- * hoặc {@code ArmoredMonster} cho Đại số (giảm sát thương từ đạn thường).
  */
 public class StandardMonster extends Monster {
 

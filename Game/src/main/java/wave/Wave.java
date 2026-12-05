@@ -7,9 +7,6 @@ import java.util.List;
 /**
  * Cấu hình dữ liệu cho từng đợt quái (Wave 1 -> Wave 10):
  * số lượng quái, nhịp độ xuất hiện giảm dần và danh sách loại quái được mở khóa theo wave.
- *
- * <p>TODO (Mở rộng): Có thể thêm chế độ Endless (Wave > 10 tăng máu theo hệ số)
- * tại {@link #getHpScale()}.
  */
 public class Wave {
 

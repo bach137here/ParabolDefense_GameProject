@@ -1,6 +1,5 @@
 package entity;
 
-import entity.Ally;
 import entity.defense.Defense;
 import entity.monster.Specialist;
 import item.weapon.Weapon;

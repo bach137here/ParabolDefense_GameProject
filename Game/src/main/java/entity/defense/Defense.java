@@ -21,14 +21,6 @@ import java.awt.Rectangle;
  *     <li>{@link #repair(int)} hồi máu an toàn không vượt {@code maxHp}.</li>
  *     <li>{@link #drawHpBar(Graphics2D)} và {@link #drawRange(Graphics2D, Color, Color)} dùng chung cho mọi công trình.</li>
  * </ul>
- *
- * <p>TODO (Mở rộng): Để thêm tháp mới (ví dụ {@code SlowTower}, {@code TeslaTower}, {@code SniperTower}, {@code Barricade}):
- * <ol>
- *     <li>Kế thừa {@code Defense}, khai báo hằng số {@code MAX_HP}, {@code COST} và vùng va chạm {@code solidArea}.</li>
- *     <li>Override {@link #setAction()} (nếu tháp có cơ chế bắn/hào quang), {@link #onUpgrade()}, {@link #getRange()}, {@link #getDisplayName()}.</li>
- *     <li>Override {@link #draw(Graphics2D)} dùng các asset mới đã vẽ trong {@code resources/defense/...} và gọi {@link #drawHpBar(Graphics2D)}.</li>
- *     <li>Đăng ký thêm enum tương ứng trong {@code item.ItemType}.</li>
- * </ol>
  */
 public abstract class Defense extends Entity {
 

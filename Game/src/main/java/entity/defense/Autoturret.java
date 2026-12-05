@@ -19,13 +19,6 @@ import java.awt.image.BufferedImage;
  *     <li>Hỗ trợ 3 chế độ ưu tiên mục tiêu ({@link TargetPriority}) có thể đổi bằng phím {@code T}.</li>
  *     <li>Hỗ trợ nâng cấp Lv.1 -> Lv.3 tăng sát thương, tầm bắn và tốc độ bắn.</li>
  * </ul>
- *
- * <p>TODO (Mở rộng): Theo khuôn mẫu lớp này, có thể tạo thêm:
- * <ul>
- *     <li>{@code SlowTower}: bắn đạn {@code projectile/ice_shot_} với hiệu ứng {@code applySlow}.</li>
- *     <li>{@code TeslaTower}: phóng sét lan AOE nhiều quái quanh tâm dùng {@code projectile/electric_bullet_}.</li>
- *     <li>{@code SniperTower}: tầm rất xa, bắn chậm nhưng sát thương cực cao ưu tiên {@code HIGHEST_HP}.</li>
- * </ul>
  */
 public class Autoturret extends Defense {
 

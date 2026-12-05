@@ -26,7 +26,6 @@ import java.awt.image.BufferedImage;
  * </ul>
  *
  * <p>Phần vẽ hoạt ảnh và asset đã được cài sẵn trong {@link #draw(Graphics2D)}.
- * Phần logic gây sát thương, làm chậm và lực hút nằm trong các {@code TODO} để bạn tự hoàn thiện.
  */
 public class ChronoSkillEffect {
 

@@ -16,10 +16,6 @@ import java.awt.image.BufferedImage;
  *     <li>Lv.2: 40 HP, giảm 1 sát thương mỗi đòn (tối thiểu nhận 1)</li>
  *     <li>Lv.3: 60 HP, giảm 2 sát thương mỗi đòn (tối thiểu nhận 1)</li>
  * </ul>
- *
- * <p>TODO (Mở rộng): Có thể tạo lớp {@code SpikeBarricade extends Defense} dùng bộ asset
- * {@code defense/barricade_1.png} & {@code defense/barricade_2.png} vừa giảm sát thương vừa phản dame
- * khi bị quái đánh cận chiến.
  */
 public class Sandbag extends Defense {
 

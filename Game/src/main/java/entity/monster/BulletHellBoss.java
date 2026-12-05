@@ -20,8 +20,6 @@ import java.awt.Rectangle;
  *     <li><b>Phase 2 (HP <= 50% - Cuồng nộ)</b>: tỏa hào quang đỏ, bắn vòng 12 viên nhanh hơn và
  *         triệu hồi một đợt {@link DeadlineGhost} hộ vệ.</li>
  * </ul>
- *
- * <p>TODO (Mở rộng): Có thể thêm Phase 3 (HP <= 20%) bắn xoắn ốc liên hoàn hoặc kỹ năng lướt phá bao cát.
  */
 public class BulletHellBoss extends Monster {
 

@@ -33,7 +33,6 @@ import java.awt.image.BufferedImage;
  * </ul>
  *
  * <p>Tất cả asset hình ảnh đã được vẽ và gắn sẵn trong {@link #draw(Graphics2D)}.
- * Phần logic điều khiển và bắn đạn được chia thành các {@code TODO} có gợi ý chi tiết để bạn tự hoàn thiện.
  */
 public class BattleMecha extends Defense {
 

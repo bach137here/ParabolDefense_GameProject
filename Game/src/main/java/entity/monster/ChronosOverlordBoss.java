@@ -34,8 +34,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * </ol>
  *
  * <p>Toàn bộ 14 asset pixel-art, hình ảnh vòng đồng hồ xoay, lớp khiên, tia Laser và thanh máu Raid Boss
- * ({@link #drawSuperBossHud(Graphics2D)}) đã được dựng sẵn. Phần logic kỹ năng được chia thành các {@code TODO}
- * chi tiết để bạn tự hoàn thiện.
+ * ({@link #drawSuperBossHud(Graphics2D)}) đã được dựng sẵn.
  */
 public class ChronosOverlordBoss extends Monster {
 

@@ -11,9 +11,6 @@ package entity.monster;
  *     <li>{@code RANGED}: giữ khoảng cách bắn đạn về phía công trình/cổng ({@link #POINT_F}).</li>
  *     <li>{@code BOSS}: kích thước 96x96, nhiều phase, bắn đạn vòng ({@link #BOSS}).</li>
  * </ul>
- *
- * <p>TODO (Mở rộng): Khi thêm loại quái có kỹ năng riêng (ví dụ giáp phản đạn hay tách đôi khi chết),
- * có thể bổ sung {@code Role} mới và ánh xạ trong {@code wave.WaveManager}.
  */
 public enum MonsterType {
     DEADLINE_GHOST("ghost", Role.RUNNER, 3, 3, 1, 45, 1.0, 5, 48),
