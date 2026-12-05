@@ -2,16 +2,19 @@ package wave;
 
 import entity.monster.BulletHellBoss;
 import entity.monster.CalculusBookBoss;
+import entity.monster.ChronosOverlordBoss;
 import entity.monster.DeadlineGhost;
 import entity.monster.IceBearBoss;
 import entity.monster.Monster;
 import entity.monster.MonsterType;
 import entity.monster.Specialist;
 import entity.monster.FieldAttack;
+import entity.monster.TouhouBoss;
 import item.ItemType;
 import entity.monster.PointFMonster;
 import entity.monster.StandardMonster;
 import game.GamePanel;
+import game.SoundEffect;
 import story.ChapterStage;
 import story.StoryBeat;
 import story.StoryChapter;
@@ -52,6 +55,7 @@ public class WaveManager {
 
     private boolean bulletHellBossSpawned = false;
     private boolean completed = false;
+    private boolean sandboxMode = false;
 
     private static final int WAVE_DELAY_SECONDS = 30;
     private static final int MAX_WAVES = 10;
@@ -70,6 +74,19 @@ public class WaveManager {
 
     public boolean isStoryMode() {
         return storyChapter != null;
+    }
+
+    public void setSandboxMode(boolean sandboxMode) {
+        this.sandboxMode = sandboxMode;
+    }
+
+    public boolean isSandboxMode() {
+        return sandboxMode;
+    }
+
+    public void clearAll() {
+        monsters.clear();
+        attacks.clear();
     }
 
     public StoryChapter getStoryChapter() {
@@ -111,7 +128,8 @@ public class WaveManager {
         // Loại bỏ quái đã chết và cộng điểm theo độ khó của loại quái
         for (Monster monster : monsters) {
             if (!monster.alive) {
-                if (monster instanceof IceBearBoss || monster instanceof BulletHellBoss) {
+                if (monster instanceof IceBearBoss || monster instanceof BulletHellBoss
+                        || monster instanceof TouhouBoss || monster instanceof ChronosOverlordBoss) {
                     // Drops at the last walkable lane if a ranged hit killed a boss at the map edge.
                     int dropX=Math.clamp(monster.x,175,gp.screenWidth-55);
                     int dropY=Math.clamp(monster.y,205,350);
@@ -121,6 +139,10 @@ public class WaveManager {
                 score += monster.getCoinReward() * 10;
                 monsters.remove(monster);
             }
+        }
+
+        if (sandboxMode) {
+            return;
         }
 
         spawnTimer++;
@@ -155,7 +177,7 @@ public class WaveManager {
             return;
         }
 
-        // Boss Đạn Vòng / Giáo Trình Giải Tích I.
+        // Boss Đạn Vòng / Touhou Boss / Giáo Trình Giải Tích I.
         boolean needBulletHell = stage != null
                 ? (stage.hasBulletHellBoss() || stage.hasCalculusBoss())
                 : currentWave.hasBoss();
@@ -163,12 +185,24 @@ public class WaveManager {
 
             if (spawnTimer >= interval) {
                 int spawnX = gp.screenWidth + 48;
-                boolean useCalculus = stage != null
-                        ? stage.hasCalculusBoss()
-                        : currentWave.getWaveNumber() == MAX_WAVES;
-                addMonster(useCalculus
-                        ? new CalculusBookBoss(gp, spawnX, 230)
-                        : new BulletHellBoss(gp, spawnX, 280));
+                Monster boss;
+                if (stage != null) {
+                    if (stage.hasCalculusBoss()) {
+                        boss = new CalculusBookBoss(gp, spawnX, 230);
+                    } else if (stage.stageNumber() == 10) {
+                        boss = new TouhouBoss(gp, spawnX, 210, false);
+                    } else if (stage.stageNumber() == 13) {
+                        boss = new TouhouBoss(gp, spawnX, 210, true);
+                    } else {
+                        boss = new BulletHellBoss(gp, spawnX, 280);
+                    }
+                } else {
+                    boss = new TouhouBoss(gp, spawnX, 210, currentWave.getWaveNumber() == MAX_WAVES);
+                }
+                addMonster(boss);
+                if (boss instanceof TouhouBoss) {
+                    SoundEffect.play("boss_spawn");
+                }
                 bulletHellBossSpawned = true;
                 spawnTimer = 0;
             }
@@ -334,6 +368,10 @@ public class WaveManager {
             }
         }
         return spendScore(price);
+    }
+
+    public void addBonusScore(int points) {
+        if (points > 0) score += points;
     }
 
     public boolean spendScore(int cost) {

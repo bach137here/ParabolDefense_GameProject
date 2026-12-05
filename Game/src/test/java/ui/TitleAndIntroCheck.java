@@ -88,10 +88,18 @@ public final class TitleAndIntroCheck {
         assert ch1.epilogueScenes().size() == 3 : "Expected 3 epilogue scenes in chapter1.json";
         var stages = ch1.stages();
         assert stages.size() == 14 : "Story campaign must have 14 waves";
+        int prevMonsterCount = 0;
+        int prevSpawnInterval = Integer.MAX_VALUE;
         for (int i = 0; i < stages.size(); i++) {
             ChapterStage st = stages.get(i);
             int waveNum = i + 1;
             assert st.stageNumber() == waveNum;
+            assert st.monsterCount() > prevMonsterCount : "Wave " + waveNum + " should increase normal monster count";
+            assert st.spawnInterval() < prevSpawnInterval : "Wave " + waveNum + " should tighten spawn interval";
+            if (waveNum == 1) assert st.monsterCount() == 8;
+            if (waveNum == 14) assert st.monsterCount() >= 50;
+            prevMonsterCount = st.monsterCount();
+            prevSpawnInterval = st.spawnInterval();
             int expectedBeats = switch (waveNum) {
                 case 1 -> 2;
                 case 4, 11, 14 -> 3;

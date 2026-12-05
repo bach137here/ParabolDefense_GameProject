@@ -2,6 +2,7 @@ package entity;
 
 import game.GamePanel;
 
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
@@ -28,6 +29,17 @@ public abstract class Entity implements Damageable {
     protected double speedMultiplier = 1.0;
     /** Số frame còn lại của hiệu ứng làm chậm. */
     protected int slowTimer = 0;
+    /** Số frame còn lại của hiệu ứng choáng (bị khóa hành động & di chuyển). */
+    protected int stunTimer = 0;
+    /** Số frame còn lại của hiệu ứng hất tung lên không trung. */
+    protected int airborneTimer = 0;
+    protected int airborneMaxTicks = 1;
+    /** Cửa sổ i-frame chủ động khi Dash để né kỹ năng / AOE / đạn. */
+    protected int dashInvulnFrames = 0;
+    /** Thời gian hiển thị chữ "DODGE!" khi vừa Dash xuyên đòn/chiêu. */
+    protected int dodgeFeedbackFrames = 0;
+    /** Cooldown chống cộng thưởng né lặp lại nhiều lần trong cùng 1 cú Dash. */
+    protected int dodgeRewardCooldown = 0;
 
     public String direction = "down";   // chỉ dùng để chọn sprite
 
@@ -90,6 +102,122 @@ public abstract class Entity implements Damageable {
         return slowTimer > 0;
     }
 
+    /** Trả về true nếu thực thể đang bị choáng. */
+    public boolean isStunned() {
+        return stunTimer > 0;
+    }
+
+    /** Trả về true nếu thực thể đang bị hất tung lên không trung. */
+    public boolean isAirborne() {
+        return airborneTimer > 0;
+    }
+
+    /** Lớp con override (Player, BattleMecha) khi đang lướt né Dash. */
+    public boolean isDashing() {
+        return false;
+    }
+
+    /** Trả về true trong toàn bộ cửa sổ né kỹ năng & đạn của cú Dash. */
+    public boolean isDodgeActive() {
+        return isDashing() || dashInvulnFrames > 0;
+    }
+
+    /** Trả về true nếu đang miễn nhiễm sát thương và khống chế nhờ Dash hoặc i-frame. */
+    public boolean isDodgeInvulnerable() {
+        return isDodgeActive() || invincibleCounter > 0;
+    }
+
+    /** Trả về số frame bất tử còn lại của cửa sổ né Dash. */
+    public int getDashInvulnFrames() {
+        return dashInvulnFrames;
+    }
+
+    /** Trả về true khi cú Dash vừa kết thúc nhưng hiệu ứng bất tử hậu Dash vẫn đang kích hoạt. */
+    public boolean isPostDashInvulnerable() {
+        return !isDashing() && dashInvulnFrames > 0;
+    }
+
+    /** Cấp thêm cửa sổ bất tử ngay sau khi kết thúc cú Dash để tránh dính đòn đột ngột ở cuối pha lướt. */
+    protected void grantPostDashInvulnerability(int frames) {
+        if (frames <= 0) {
+            return;
+        }
+        dashInvulnFrames = Math.max(dashInvulnFrames, frames);
+        invincibleCounter = Math.max(invincibleCounter, frames);
+    }
+
+    /** Phản hồi khi Dash né thành công một kỹ năng / tia Laser / đường đạn. */
+    public void onPerfectSkillDodge() {
+        if (dodgeRewardCooldown == 0) {
+            dodgeFeedbackFrames = 20;
+            dodgeRewardCooldown = 14;
+        }
+    }
+
+    /** Gây hiệu ứng choáng (bị bỏ qua nếu đang lướt né Dash / có i-frame). */
+    public void applyStun(int durationFrames) {
+        if (!alive || durationFrames <= 0 || isDodgeInvulnerable()) {
+            return;
+        }
+        stunTimer = Math.max(stunTimer, durationFrames);
+    }
+
+    /** Hất tung và đẩy lùi theo bước an toàn (bị bỏ qua nếu đang lướt né Dash / có i-frame). */
+    public void applyKnockup(int durationFrames, double pushX, double pushY) {
+        if (!alive || durationFrames <= 0 || isDodgeInvulnerable()) {
+            return;
+        }
+        airborneTimer = Math.max(airborneTimer, durationFrames);
+        airborneMaxTicks = Math.max(airborneMaxTicks, airborneTimer);
+        stunTimer = Math.max(stunTimer, Math.max(12, durationFrames / 2));
+
+        double dist = Math.hypot(pushX, pushY);
+        if (dist <= 0.001) {
+            return;
+        }
+        int steps = Math.max(1, (int) Math.ceil(dist / 4.0));
+        double stepX = pushX / steps;
+        double stepY = pushY / steps;
+        for (int i = 0; i < steps; i++) {
+            int ix = (int) Math.round(stepX);
+            int iy = (int) Math.round(stepY);
+            if (ix != 0 && !gp.cChecker.willCollide(this, ix, 0)) {
+                x += ix;
+            }
+            if (iy != 0 && !gp.cChecker.willCollide(this, 0, iy)) {
+                y += iy;
+            }
+        }
+    }
+
+    /** Độ lệch Y tạo quỹ đạo bay lên rồi rơi xuống khi bị hất tung. */
+    public int getAirborneVisualOffsetY() {
+        if (airborneTimer <= 0) {
+            return 0;
+        }
+        double t = 1.0 - (double) airborneTimer / Math.max(1, airborneMaxTicks);
+        return (int) -Math.round(Math.sin(Math.PI * t) * 28.0);
+    }
+
+    /** Vẽ 3 ngôi sao xoay trên đầu khi thực thể đang bị choáng. */
+    protected void drawStunIndicator(Graphics2D g2, double cx, double topY) {
+        if (!isStunned()) {
+            return;
+        }
+        Graphics2D sg = (Graphics2D) g2.create();
+        sg.setStroke(new BasicStroke(1.5f));
+        for (int i = 0; i < 3; i++) {
+            double ang = (stunTimer * 0.2) + (Math.PI * 2.0 * i) / 3.0;
+            int sx = (int) Math.round(cx + Math.cos(ang) * 18.0);
+            int sy = (int) Math.round(topY - 8 + Math.sin(ang) * 6.0);
+            sg.setColor(new Color(255, 224, 92));
+            sg.fillOval(sx - 4, sy - 4, 8, 8);
+            sg.setColor(new Color(18, 22, 32));
+            sg.drawOval(sx - 4, sy - 4, 8, 8);
+        }
+        sg.dispose();
+    }
+
     protected double movementSpeed() {
         return speed * speedMultiplier;
     }
@@ -146,6 +274,24 @@ public abstract class Entity implements Damageable {
                 speedMultiplier = 1.0;
             }
         }
+        if (stunTimer > 0) {
+            stunTimer--;
+        }
+        if (airborneTimer > 0) {
+            airborneTimer--;
+            if (airborneTimer == 0) {
+                airborneMaxTicks = 1;
+            }
+        }
+        if (dashInvulnFrames > 0) {
+            dashInvulnFrames--;
+        }
+        if (dodgeFeedbackFrames > 0) {
+            dodgeFeedbackFrames--;
+        }
+        if (dodgeRewardCooldown > 0) {
+            dodgeRewardCooldown--;
+        }
         setAction();
         move();
         animate();
@@ -156,7 +302,7 @@ public abstract class Entity implements Damageable {
 
     @Override
     public void takeDamage(int amount) {
-        if (invincibleCounter > 0 || !alive || amount <= 0) return;
+        if (isDodgeInvulnerable() || !alive || amount <= 0) return;
         hp -= amount;
         if (hp <= 0) {
             hp = 0;

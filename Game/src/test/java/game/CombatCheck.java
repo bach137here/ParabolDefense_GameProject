@@ -284,9 +284,10 @@ public class CombatCheck {
         var gp = game();
         gp.gameState = GameState.WORKSHOP;
         gp.player.inventory.clear();
-        gp.player.inventory.add(ItemType.CIRCUIT, 6);
+        gp.player.inventory.add(ItemType.CIRCUIT, 3);
         gp.player.inventory.add(ItemType.PAPER, 8);
-        gp.player.inventory.add(ItemType.CONCRETE, 8);
+        gp.player.inventory.add(ItemType.CONCRETE, 4);
+        gp.player.inventory.add(ItemType.RED_PEN, 1);
         for (var recipe : gp.crafting.getRecipes()) {
             if (recipe.getResult() == EquipmentType.BACKPACK
                     || recipe.getItemResult() == ItemType.SANDBAG
@@ -299,7 +300,7 @@ public class CombatCheck {
         assert gp.player.inventory.count(ItemType.SANDBAG) == 1;
         assert gp.player.inventory.count(ItemType.AUTOTURRET) == 1;
         assert gp.player.inventory.count(ItemType.BOMB) == 1;
-        assert gp.crafting.getRecipes().size() == 7 : "Bomb, automatic turret and sandbag are craftable";
+        assert gp.crafting.getRecipes().size() == 8 : "Bomb, automatic turret, sandbag and battle mecha are craftable";
     }
 
     static void lootAndCraftingCostsAreReduced() {
@@ -328,13 +329,21 @@ public class CombatCheck {
         assert bossCircuits > 120 && bossCircuits < 280;
 
         var recipes = RecipeBook.defaults();
-        assert recipes.get(0).getIngredients().get(ItemType.CONCRETE) == 7;
-        assert recipes.get(1).getIngredients().get(ItemType.CIRCUIT) == 1;
-        assert recipes.get(2).getIngredients().get(ItemType.PAPER) == 2;
-        assert recipes.get(3).getIngredients().get(ItemType.PAPER) == 3;
-        assert recipes.get(4).getIngredients().get(ItemType.CONCRETE) == 2;
-        assert recipes.get(5).getIngredients().get(ItemType.CONCRETE) == 2;
-        assert recipes.get(6).getIngredients().get(ItemType.PAPER) == 1;
+        assert recipes.get(0).getIngredients().get(ItemType.CONCRETE) == 5;
+        assert recipes.get(1).getIngredients().get(ItemType.CIRCUIT) == 2
+                && recipes.get(1).getIngredients().get(ItemType.RED_PEN) == 2;
+        assert recipes.get(2).getIngredients().get(ItemType.PAPER) == 3
+                && recipes.get(2).getIngredients().get(ItemType.ENERGY_CAN) == 1;
+        assert recipes.get(3).getIngredients().get(ItemType.CIRCUIT) == 1
+                && recipes.get(3).getIngredients().get(ItemType.PAPER) == 4;
+        assert recipes.get(4).getIngredients().get(ItemType.CONCRETE) == 1
+                && recipes.get(4).getIngredients().get(ItemType.PAPER) == 2;
+        assert recipes.get(5).getIngredients().get(ItemType.CIRCUIT) == 2
+                && recipes.get(5).getIngredients().get(ItemType.CONCRETE) == 3;
+        assert recipes.get(6).getIngredients().get(ItemType.PAPER) == 2
+                && recipes.get(6).getIngredients().get(ItemType.RED_PEN) == 1;
+        assert recipes.get(7).getIngredients().get(ItemType.CIRCUIT) == 3
+                && recipes.get(7).getIngredients().get(ItemType.CORE) == 2;
     }
 
     static void buyAndEatBunBo() {

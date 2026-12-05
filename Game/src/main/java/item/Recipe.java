@@ -50,6 +50,7 @@ public final class Recipe {
             case AUTOTURRET -> "Đặt xuống sân để tự động ngắm và bắn quái";
             case SANDBAG -> "Đặt xuống sân để chắn quái và đạn";
             case BOMB -> "Ném bom để gây sát thương trong bán kính lớn";
+            case BATTLE_MECHA -> "Chiến giáp cơ động: đặt sân, nhấn [E] lái, né đạn & bắn pháo";
             default -> "Dùng để đặt công trình phòng thủ";
         };
     }

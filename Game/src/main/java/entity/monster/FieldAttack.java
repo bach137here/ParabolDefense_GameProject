@@ -29,12 +29,21 @@ public final class FieldAttack {
         if (detonated) return --flash > 0;
         age++;
         boolean hit = kind==Kind.MINE
-                ? age>=45 && gp.isInCourtyard() && near(gp.player.getHitbox(),32)
+                ? age>=45 && gp.isInCourtyard() && !gp.player.isDodgeActive() && near(gp.player.getHitbox(),32)
                 : age>=duration();
         if (hit) {
             int damage = kind==Kind.CORN ? 5 : 3;
-            if (gp.isInCourtyard() && near(gp.player.getHitbox(),radius())) gp.player.takeDamage(damage);
-            for (var d : gp.defenses) if (d.alive && near(d.getHitbox(),radius())) d.takeDamage(damage);
+            if (gp.isInCourtyard() && near(gp.player.getHitbox(),radius())) {
+                if (gp.player.isDodgeActive()) gp.player.onPerfectSkillDodge();
+                else gp.player.takeDamage(damage);
+            }
+            for (var d : gp.defenses) if (d.alive && near(d.getHitbox(),radius())) {
+                if (d instanceof entity.defense.BattleMecha mecha && mecha.isPiloted() && mecha.isDodgeActive()) {
+                    mecha.onPerfectSkillDodge();
+                } else {
+                    d.takeDamage(damage);
+                }
+            }
             if (near(gp.gate.getHitbox(),radius())) gp.gate.takeDamage(damage);
             detonated=true; flash=12;
         }

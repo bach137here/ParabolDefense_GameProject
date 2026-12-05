@@ -6,10 +6,13 @@ import entity.ParabolGate;
 import entity.Player;
 import entity.Projectile;
 import entity.defense.Autoturret;
+import entity.defense.BattleMecha;
 import entity.defense.Defense;
 import entity.defense.MachineGunEmplacement;
 import entity.workshop_items.UpgradeBench;
+import entity.monster.ChronosOverlordBoss;
 import entity.monster.Monster;
+import entity.monster.TouhouBoss;
 import item.ItemManager;
 import item.ItemType;
 import story.StoryBeat;
@@ -63,6 +66,24 @@ public class GamePanel extends JPanel implements Runnable {
 
     public int FPS = 60;
     public boolean debugMode;
+    private boolean bossTestLocked = false;
+
+    public boolean isBossTestLocked() {
+        return bossTestLocked;
+    }
+
+    void enableBossTestLock() {
+        this.bossTestLocked = true;
+        this.stations.close();
+        this.crafting.close();
+        this.items.closeInventory();
+        this.storyOverlay.close();
+        this.cancelDefensePlacement();
+        this.activeStoryChapter = null;
+        this.activeStorySession = null;
+        this.stateBeforePause = GameState.PLAYING;
+        this.gameState = GameState.PLAYING;
+    }
 
     public GameState gameState = GameState.PLAYING;
 
@@ -191,6 +212,7 @@ public class GamePanel extends JPanel implements Runnable {
         keyH.leftPressed = false;
         keyH.rightPressed = false;
         keyH.shootPressed = false;
+        keyH.focusPressed = false;
         keyH.resetOneShotKeys();
         mouseH.clearAll();
     }
@@ -222,6 +244,7 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     private void restartGame() {
+        if (bossTestLocked) return;
         if (activeStoryChapter != null) {
             activeStorySession = new StorySession(activeStoryChapter);
             startStoryChapter(activeStoryChapter);
@@ -233,6 +256,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     /** Mở màn hình chính vào game (Title Screen). */
     public void openTitleScreen() {
+        if (bossTestLocked) return;
         stations.close();
         crafting.close();
         items.closeInventory();
@@ -250,6 +274,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     /** Bắt đầu phần dẫn chuyện cốt truyện trước khi vào Chương 1. */
     public void startStoryIntro() {
+        if (bossTestLocked) return;
         resetWorldState();
         StoryChapter chapter = StoryCampaign.chapter1();
         activeStoryChapter = chapter;
@@ -260,6 +285,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     /** Khởi động chiến dịch cho một chương cốt truyện cụ thể. */
     public void startStoryChapter(StoryChapter chapter) {
+        if (bossTestLocked) return;
         resetWorldState();
         activeStoryChapter = chapter;
         if (activeStorySession == null || activeStorySession.getChapter() != chapter) {
@@ -275,12 +301,14 @@ public class GamePanel extends JPanel implements Runnable {
 
     /** Chuyển từ phần kết cốt truyện sang màn hình tổng kết chương. */
     public void finishStoryEpilogue() {
+        if (bossTestLocked) return;
         clearTransientInputState();
         gameState = GameState.GAME_OVER;
     }
 
     /** Khởi động lại toàn bộ thế giới và vào thẳng chế độ tự do 10 đợt. */
     public void startGameplay() {
+        if (bossTestLocked) return;
         activeStoryChapter = null;
         activeStorySession = null;
         restartGame();
@@ -288,6 +316,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     /** Thoát game an toàn khi người chơi chọn Thoát trên Title Screen. */
     public void exitGame() {
+        if (bossTestLocked) return;
         Window owner = SwingUtilities.getWindowAncestor(this);
         if (owner != null) {
             owner.dispose();
@@ -314,6 +343,7 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     private void enterWorkshop() {
+        if (bossTestLocked) return;
         player.cancelAttackCharge();
         cancelDefensePlacement();
         gameState = GameState.WORKSHOP;
@@ -330,6 +360,7 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     private void toggleDisplayMode() {
+        if (bossTestLocked) return;
         if (!(SwingUtilities.getWindowAncestor(this) instanceof JFrame frame)) return;
         if (windowedFrame == null) {
             var display = frame.getGraphicsConfiguration();
@@ -353,6 +384,18 @@ public class GamePanel extends JPanel implements Runnable {
 
     // Cập nhật trạng thái game
     public synchronized void update() {
+        if (bossTestLocked) {
+            gameState = GameState.PLAYING;
+            stations.close();
+            crafting.close();
+            items.closeInventory();
+            storyOverlay.close();
+            cancelDefensePlacement();
+            player.alive = true;
+            player.hp = player.maxHp;
+            gate.alive = true;
+            gate.hp = gate.maxHp;
+        }
         if (gameState == GameState.TITLE) {
             titleScreen.update();
             keyH.resetOneShotKeys();
@@ -372,7 +415,7 @@ public class GamePanel extends JPanel implements Runnable {
             return;
         }
 
-        if (keyH.escapePressed) {
+        if (keyH.escapePressed && !bossTestLocked) {
             if (gameState == GameState.PAUSED) {
                 gameState = stateBeforePause;
             } else if (isWorldRunning()) {
@@ -385,6 +428,7 @@ public class GamePanel extends JPanel implements Runnable {
                 player.cancelAttackCharge();
                 keyH.upPressed = keyH.downPressed = keyH.leftPressed = keyH.rightPressed = false;
                 keyH.shootPressed = false;
+                keyH.focusPressed = false;
                 mouseH.clearAll();
                 gameState = GameState.PAUSED;
             } else if (gameState == GameState.GAME_OVER) {
@@ -400,6 +444,10 @@ public class GamePanel extends JPanel implements Runnable {
             mouseH.resetOneShotClicks();
             return;
         }
+        if (player.pilotedMecha() != null && keyH.interactPressed) {
+            player.pilotedMecha().dismount();
+            keyH.interactPressed = false;
+        }
         if (player.mannedMachineGun() != null && keyH.interactPressed) {
             player.leaveMachineGun();
             keyH.interactPressed = false;
@@ -413,12 +461,15 @@ public class GamePanel extends JPanel implements Runnable {
         }
         if (!dismissedMenu && gameState == GameState.WORKSHOP) stations.handleInput();
         if (isWorldRunning() && keyH.interactPressed && !menuWasOpen && !isPlacingDefense()) {
+            BattleMecha nearbyMecha = isInCourtyard() ? findNearbyMecha() : null;
             MachineGunEmplacement nearbyGun = isInCourtyard() ? findNearbyMachineGun() : null;
-            if (nearbyGun != null && player.mannedMachineGun() == null) {
+            if (nearbyMecha != null && player.pilotedMecha() == null && player.mannedMachineGun() == null) {
+                nearbyMecha.mount(player);
+            } else if (nearbyGun != null && player.mannedMachineGun() == null && player.pilotedMecha() == null) {
                 player.mountMachineGun(nearbyGun);
-            } else if (gameState == GameState.WORKSHOP && bench.nearPlayer()) {
+            } else if (!bossTestLocked && gameState == GameState.WORKSHOP && bench.nearPlayer()) {
                 crafting.open();
-            } else {
+            } else if (!bossTestLocked && player.pilotedMecha() == null) {
                 items.toggleInventory();
             }
             keyH.interactPressed = false;
@@ -427,7 +478,10 @@ public class GamePanel extends JPanel implements Runnable {
             restartGame();
         }
         if (keyH.dismantlePressed && isPlacingDefense()) cancelDefensePlacement();
-        if (isWorldRunning() && !menuWasOpen && keyH.machineDeployPressed) deployMachineGun();
+        if (!bossTestLocked && isWorldRunning() && !menuWasOpen && keyH.machineDeployPressed) deployMachineGun();
+        if (gameState == GameState.PLAYING && isInCourtyard() && !menuWasOpen) {
+            handleDemoSummonHotkeys();
+        }
 
         if (isWorldRunning()) {
 
@@ -438,7 +492,7 @@ public class GamePanel extends JPanel implements Runnable {
             boolean inMenu = menuWasOpen || stations.isOpen() || crafting.isOpen() || items.isInventoryOpen();
             player.update(inMenu);
             int horizontalStep = (int) Math.round(player.dx * player.speed);
-            if (!inMenu && map.reachesExit(startingHitbox, horizontalStep)) {
+            if (!inMenu && !bossTestLocked && player.pilotedMecha() == null && map.reachesExit(startingHitbox, horizontalStep)) {
                 if (map == courtyard) {
                     enterWorkshop();
                 } else {
@@ -450,6 +504,12 @@ public class GamePanel extends JPanel implements Runnable {
             // Cập nhật cổng
             gate.update();
             stations.updateFood();
+
+            // Kích hoạt Dash đầu frame trước khi quái / đạn cập nhật va chạm
+            BattleMecha activeMecha = controlledMecha();
+            if (activeMecha != null) {
+                activeMecha.tryConsumeEarlyDash();
+            }
 
             // Cập nhật hệ thống quái, vật phẩm và túi đồ
             boolean inventoryWasOpen = items.isInventoryOpen();
@@ -466,7 +526,7 @@ public class GamePanel extends JPanel implements Runnable {
             // Cập nhật các công trình phòng thủ và xử lý đặt/sửa/nâng cấp
             updateDefenses();
             updateBombs();
-            if (isInCourtyard() && !items.isInventoryOpen() && !inventoryWasOpen && !crafting.isOpen()) {
+            if (!bossTestLocked && isInCourtyard() && !items.isInventoryOpen() && !inventoryWasOpen && !crafting.isOpen()) {
                 handlePlacementInput();
                 handleDefenseInteraction();
             }
@@ -475,7 +535,7 @@ public class GamePanel extends JPanel implements Runnable {
             updateProjectiles();
 
             // Kiểm tra điều kiện kết thúc
-            if (!gate.alive || !player.alive || waveManager.isCompleted()) {
+            if (!bossTestLocked && (!gate.alive || !player.alive || waveManager.isCompleted())) {
                 cancelDefensePlacement();
                 if (activeStoryChapter != null && waveManager.isCompleted()
                         && gate.alive && player.alive && !storyEpilogueShown) {
@@ -588,6 +648,53 @@ public class GamePanel extends JPanel implements Runnable {
         return gun;
     }
 
+    private BattleMecha findNearbyMecha() {
+        BattleMecha nearest = null;
+        double nearestDistance = 92;
+        for (Defense defense : defenses) {
+            if (!(defense instanceof BattleMecha mecha) || !mecha.alive || mecha.isPiloted()) continue;
+            double distance = Math.hypot(mecha.getCenterX() - player.getCenterX(),
+                    mecha.getCenterY() - player.getCenterY());
+            if (distance <= nearestDistance) {
+                nearest = mecha;
+                nearestDistance = distance;
+            }
+        }
+        return nearest;
+    }
+
+    public BattleMecha controlledMecha() {
+        if (!isInCourtyard() || player == null || !player.alive) return null;
+        BattleMecha mecha = player.pilotedMecha();
+        if (mecha == null) return null;
+        if (!mecha.alive || !mecha.isPiloted() || !defenses.contains(mecha)) {
+            player.leaveMecha();
+            return null;
+        }
+        return mecha;
+    }
+
+    private void handleDemoSummonHotkeys() {
+        if (keyH.demoMechaPressed) {
+            if (!player.inventory.add(ItemType.BATTLE_MECHA, 1)) {
+                int[] pos = computePreviewTileOrigin();
+                BattleMecha mecha = new BattleMecha(this, pos[0], pos[1]);
+                if (!placeDefense(mecha)) {
+                    items.spawn(ItemType.BATTLE_MECHA, player.x, player.y);
+                }
+            }
+            SoundEffect.play("pickup");
+        }
+        if (keyH.demoTouhouPressed) {
+            waveManager.spawnMinion(new TouhouBoss(this, screenWidth + 48, 210, true));
+            SoundEffect.play("boss_spawn");
+        }
+        if (keyH.demoChronosPressed) {
+            waveManager.spawnMinion(new ChronosOverlordBoss(this, screenWidth + 48, 195));
+            SoundEffect.play("boss_spawn");
+        }
+    }
+
     private void deployMachineGun() {
         if (gameState != GameState.PLAYING || !isInCourtyard()
                 || player.equipment.weapon() != Weapons.MACHINE || player.moving
@@ -611,6 +718,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     /** Bắt đầu chế độ đặt công trình với bóng mờ preview (gọi từ InventoryScreen hoặc phím tắt). */
     public void startDefensePlacement(ItemType type) {
+        if (bossTestLocked) return;
         if (type != null && type.isDefense() && isInCourtyard() && player.inventory.count(type) > 0) {
             this.pendingDefenseType = type;
         }
@@ -722,7 +830,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     /** Xử lý sửa chữa [R], nâng cấp [U], đổi chế độ ngắm [T] và tháo dỡ [X] khi đứng cạnh công trình. */
     private void handleDefenseInteraction() {
-        if (isPlacingDefense()) {
+        if (isPlacingDefense() || player.pilotedMecha() != null) {
             return;
         }
         Defense target = findNearestInteractableDefense();
@@ -947,30 +1055,36 @@ public class GamePanel extends JPanel implements Runnable {
 
     /** Vẽ bảng gợi ý tương tác khi đứng cạnh một công trình phòng thủ. */
     private void drawNearbyDefensePrompt(Graphics2D g2) {
-        if (!isInCourtyard() || isPlacingDefense() || items.isInventoryOpen()) {
+        if (!isInCourtyard() || isPlacingDefense() || items.isInventoryOpen() || player.pilotedMecha() != null) {
             return;
         }
         Defense target = findNearestInteractableDefense();
         if (target == null) {
             return;
         }
+        if (bossTestLocked && !(target instanceof BattleMecha || target instanceof MachineGunEmplacement)) {
+            return;
+        }
 
         StringBuilder actions = new StringBuilder();
-        if (allowsRepairAndDismantle(target) && target.hp < target.maxHp) {
+        if (!bossTestLocked && allowsRepairAndDismantle(target) && target.hp < target.maxHp) {
             actions.append("[R] Sửa(1 Giấy)  ");
         }
-        if (target.canUpgrade()) {
+        if (!bossTestLocked && target.canUpgrade()) {
             String cost = (target.getLevel() >= 2) ? "2 Bê tông+1 Bút đỏ" : "2 Bê tông";
             actions.append("[U] Nâng(").append(cost).append(")  ");
         }
-        if (target instanceof Autoturret) {
+        if (!bossTestLocked && target instanceof Autoturret) {
             actions.append("[T] Đổi ngắm  ");
+        }
+        if (target instanceof BattleMecha) {
+            actions.append("[E] Lái Mecha  ");
         }
         if (target instanceof MachineGunEmplacement) {
             actions.append(player.mannedMachineGun() == target
                     ? "[W/S] Ngắm  [Space] Bắn  [E] Rời" : "[E] Ngồi vào súng");
         }
-        if (allowsRepairAndDismantle(target)) actions.append("[X] Tháo");
+        if (!bossTestLocked && allowsRepairAndDismantle(target)) actions.append("[X] Tháo");
 
         String line1 = target.getStatusText();
         String line2 = actions.toString().trim();
@@ -1082,21 +1196,38 @@ public class GamePanel extends JPanel implements Runnable {
 
         // Vẽ giao diện HUD và lớp phủ túi đồ
         hud.draw(g2);
-        items.drawOverlay(g2);
-        crafting.drawOverlay(g2);
+        if (isInCourtyard()) {
+            for (Monster monster : waveManager.getMonsters()) {
+                if (!monster.alive) continue;
+                if (monster instanceof ChronosOverlordBoss chronos) {
+                    chronos.drawSuperBossHud(g2);
+                    break;
+                }
+                if (monster instanceof TouhouBoss touhou) {
+                    touhou.drawBossHud(g2);
+                    break;
+                }
+            }
+        }
+        if (!bossTestLocked) {
+            items.drawOverlay(g2);
+            crafting.drawOverlay(g2);
 
-        if (gameState == GameState.WORKSHOP) stations.drawShop(g2);
-        if (isWorldRunning() && storyOverlay.isActive()) {
-            storyOverlay.draw(g2);
+            if (gameState == GameState.WORKSHOP) stations.drawShop(g2);
+            if (isWorldRunning() && storyOverlay.isActive()) {
+                storyOverlay.draw(g2);
+            }
         }
         if (debugMode) {
             drawDebug(g2);
         }
 
-        if (gameState == GameState.PAUSED) {
-            drawPauseScreen(g2);
-        } else if (gameState == GameState.GAME_OVER) {
-            drawGameOverScreen(g2);
+        if (!bossTestLocked) {
+            if (gameState == GameState.PAUSED) {
+                drawPauseScreen(g2);
+            } else if (gameState == GameState.GAME_OVER) {
+                drawGameOverScreen(g2);
+            }
         }
 
         g2.dispose();

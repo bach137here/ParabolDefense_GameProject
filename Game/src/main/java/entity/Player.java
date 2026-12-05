@@ -2,11 +2,13 @@ package entity;
 
 import game.GamePanel;
 import game.KeyHandler;
+import game.SoundEffect;
 import item.Equipment;
 import item.weapon.Weapon;
 import item.weapon.Hammer;
 import item.weapon.MachineGun;
 import item.weapon.Sabre;
+import entity.defense.BattleMecha;
 import entity.defense.MachineGunEmplacement;
 import entity.monster.Monster;
 import entity.monster.Specialist;
@@ -42,13 +44,21 @@ public class Player extends Entity {
     );
     private static final int SWORD_DASH_FRAMES = 8;
     private static final int SWORD_DASH_SPEED = 11;
+    private static final int DODGE_DASH_FRAMES = 10;
+    private static final double DODGE_DASH_SPEED = 9.5;
+    private static final int DODGE_DASH_COOLDOWN = 45;
+    public static final int POST_DODGE_DASH_INVULN_FRAMES = 24;
+    public static final int POST_SWORD_DASH_INVULN_FRAMES = 18;
     private int dashFrames, dashDamage;
     private double dashDirX, dashDirY;
+    private int dodgeDashFrames, dodgeDashCooldown;
+    private double dodgeDirX = 1.0, dodgeDirY = 0.0;
     private final Set<Monster> dashHits = new HashSet<>();
     private int hammerWindupFrames, recoil;
     private int hammerAirFrames, hammerDamage, impactFrames, muzzleFlashFrames;
     private Weapon chargingWeapon;
     private MachineGunEmplacement mannedGun;
+    private BattleMecha pilotedMecha;
     private boolean menuInput;
     private Map<String, BufferedImage[]> walkFrames = Map.of();
 
@@ -79,8 +89,16 @@ public class Player extends Entity {
         facingX = 1;
         facingY = 0;
         mannedGun = null;
+        pilotedMecha = null;
         shootCooldown = 0;
         dashFrames = 0;
+        dodgeDashFrames = 0;
+        dodgeDashCooldown = 0;
+        dashInvulnFrames = 0;
+        dodgeFeedbackFrames = 0;
+        dodgeRewardCooldown = 0;
+        stunTimer = 0;
+        airborneTimer = 0;
         dashHits.clear();
         cancelAttackCharge();
 
@@ -109,6 +127,14 @@ public class Player extends Entity {
     /** Đọc bàn phím thành vector hướng đi (đi chéo được chuẩn hoá). */
     @Override
     public void setAction() {
+        if (pilotedMecha != null) {
+            if (pilotedMecha.alive && pilotedMecha.isPiloted()) {
+                dx = dy = 0;
+                moving = false;
+                return;
+            }
+            pilotedMecha = null;
+        }
         if (mannedGun != null) {
             if (mannedGun.alive) {
                 dx = dy = 0;
@@ -117,11 +143,20 @@ public class Player extends Entity {
             }
             mannedGun = null;
         }
-        if (menuInput || gp.crafting.isOpen() || hammerAirFrames > 0) {
-            if (menuInput) dashFrames = 0;
+        if (menuInput || gp.crafting.isOpen() || hammerAirFrames > 0 || isStunned() || isAirborne()) {
+            if (menuInput) {
+                dashFrames = 0;
+                dodgeDashFrames = 0;
+            }
             moving = false;
             dx = 0;
             dy = 0;
+            return;
+        }
+        if (dodgeDashFrames > 0) {
+            dx = dodgeDirX;
+            dy = dodgeDirY;
+            moving = true;
             return;
         }
         if (dashFrames > 0) {
@@ -163,12 +198,27 @@ public class Player extends Entity {
     }
 
     @Override
+    public boolean isDashing() {
+        return dodgeDashFrames > 0 || dashFrames > 0;
+    }
+
+    @Override
     protected double movementSpeed() {
+        if (dodgeDashFrames > 0) return DODGE_DASH_SPEED * speedMultiplier;
         return dashFrames > 0 ? SWORD_DASH_SPEED * speedMultiplier : super.movementSpeed();
     }
 
     @Override
     public void move() {
+        if (dodgeDashFrames > 0) {
+            super.move();
+            dodgeDashFrames--;
+            if (collisionOn) dodgeDashFrames = 0;
+            if (dodgeDashFrames == 0) {
+                grantPostDashInvulnerability(POST_DODGE_DASH_INVULN_FRAMES);
+            }
+            return;
+        }
         if (dashFrames <= 0) {
             super.move();
             return;
@@ -179,6 +229,9 @@ public class Player extends Entity {
         damageAlongSwordDash(previousX, previousY);
         dashFrames--;
         if (collisionOn) dashFrames = 0;
+        if (dashFrames == 0) {
+            grantPostDashInvulnerability(POST_SWORD_DASH_INVULN_FRAMES);
+        }
     }
 
     private void damageAlongSwordDash(int previousX, int previousY) {
@@ -202,7 +255,14 @@ public class Player extends Entity {
 
     @Override
     public void takeDamage(int amount) {
-        if (invincibleCounter > 0 || !alive) {
+        if (pilotedMecha != null && pilotedMecha.isPiloted()) {
+            pilotedMecha.takeDamage(amount);
+            return;
+        }
+        if (gp.isBossTestLocked()) {
+            return;
+        }
+        if (isDodgeInvulnerable() || !alive) {
             return;
         }
         super.takeDamage(amount);
@@ -217,13 +277,38 @@ public class Player extends Entity {
         if (recoil > 0) recoil--;
         if (impactFrames > 0) impactFrames--;
         if (muzzleFlashFrames > 0) muzzleFlashFrames--;
+        if (dodgeDashCooldown > 0) dodgeDashCooldown--;
         if (!inMenu && keyH.slotPressed >= 0 && !gp.crafting.isOpen() && !gp.items.isInventoryOpen()) equipment.select(keyH.slotPressed);
-        if (keyH.debugDamagePressed) takeDamage(1);
+        if (keyH.debugDamagePressed && !gp.isBossTestLocked()) takeDamage(1);
+        if (pilotedMecha == null && !inMenu && !isStunned() && !isAirborne()
+                && keyH.dashPressed && dodgeDashCooldown == 0
+                && !gp.crafting.isOpen() && !gp.items.isInventoryOpen() && gp.controlledMachineGun() == null) {
+            startDodgeDash();
+        }
         super.update();
         if (hammerAirFrames > 0 && --hammerAirFrames == 0) landHammer();
-        if (inMenu) cancelAttackCharge();
+        if (inMenu || isStunned() || isAirborne()) cancelAttackCharge();
         else updateAttack();
         menuInput = false;
+    }
+
+    private void startDodgeDash() {
+        int mx = (keyH.rightPressed ? 1 : 0) - (keyH.leftPressed ? 1 : 0);
+        int my = (keyH.downPressed ? 1 : 0) - (keyH.upPressed ? 1 : 0);
+        if (mx != 0 || my != 0) {
+            double len = Math.hypot(mx, my);
+            dodgeDirX = mx / len;
+            dodgeDirY = my / len;
+        } else {
+            double len = Math.hypot(facingX, facingY);
+            dodgeDirX = len > 0.001 ? facingX / len : 1.0;
+            dodgeDirY = len > 0.001 ? facingY / len : 0.0;
+        }
+        dodgeDashFrames = DODGE_DASH_FRAMES;
+        dodgeDashCooldown = DODGE_DASH_COOLDOWN;
+        dashInvulnFrames = Math.max(dashInvulnFrames, DODGE_DASH_FRAMES + POST_DODGE_DASH_INVULN_FRAMES + 1);
+        invincibleCounter = Math.max(invincibleCounter, DODGE_DASH_FRAMES + POST_DODGE_DASH_INVULN_FRAMES + 1);
+        SoundEffect.play("ui_click");
     }
 
     public void cancelAttackCharge() {
@@ -232,6 +317,28 @@ public class Player extends Entity {
     }
 
     public MachineGunEmplacement mannedMachineGun() { return mannedGun; }
+
+    public BattleMecha pilotedMecha() { return pilotedMecha; }
+
+    public void mountMecha(BattleMecha mecha) {
+        pilotedMecha = mecha;
+        mannedGun = null;
+        dx = dy = 0;
+        moving = false;
+        dashFrames = 0;
+        cancelAttackCharge();
+        syncToMecha(mecha);
+    }
+
+    public void leaveMecha() {
+        pilotedMecha = null;
+    }
+
+    public void syncToMecha(BattleMecha mecha) {
+        if (mecha == null) return;
+        x = (int) Math.round(mecha.getCenterX() - solidArea.x - solidArea.width / 2.0);
+        y = (int) Math.round(mecha.getCenterY() - solidArea.y - solidArea.height / 2.0);
+    }
 
     public void mountMachineGun(MachineGunEmplacement gun) {
         mannedGun = gun;
@@ -263,7 +370,7 @@ public class Player extends Entity {
     private void updateAttack() {
         if (shootCooldown > 0) shootCooldown--;
         if (gp.crafting.isOpen() || gp.items.isInventoryOpen() || gp.controlledMachineGun() != null
-                || gp.stations.isFoodInputActive()) return;
+                || gp.controlledMecha() != null || gp.stations.isFoodInputActive()) return;
 
         Weapon weapon = equipment.weapon();
         if (weapon instanceof MachineGun) {
@@ -308,6 +415,8 @@ public class Player extends Entity {
         dashDirY = length > 0.001 ? facingY / length : 0;
         dashDamage = damage;
         dashFrames = SWORD_DASH_FRAMES;
+        dashInvulnFrames = Math.max(dashInvulnFrames, SWORD_DASH_FRAMES + POST_SWORD_DASH_INVULN_FRAMES);
+        invincibleCounter = Math.max(invincibleCounter, SWORD_DASH_FRAMES + POST_SWORD_DASH_INVULN_FRAMES);
         dashHits.clear();
     }
 
@@ -343,6 +452,7 @@ public class Player extends Entity {
 
     @Override
     public void draw(Graphics2D g2) {
+        if (gp.controlledMecha() != null) return;
         BufferedImage[] frames = walkFrames.get(direction);
         if (frames == null) return;
 
@@ -350,10 +460,29 @@ public class Player extends Entity {
         int groundY = y + gp.tileSize - DRAW_SIZE;
         boolean sitting = gp.controlledMachineGun() != null;
         int jumpHeight = hammerAirFrames > 0 ? (int) (34 * Math.sin(Math.PI * (22 - hammerAirFrames) / 22.0)) : 0;
-        int drawY = groundY + (sitting ? 14 : 0) - jumpHeight;
+        int airOffset = getAirborneVisualOffsetY();
+        int drawY = groundY + (sitting ? 14 : 0) - jumpHeight + airOffset;
         int drawHeight = sitting ? 50 : DRAW_SIZE;
 
         drawSwordDashTrail(g2, drawX, drawY);
+        if (isDodgeActive()) {
+            Graphics2D dg = (Graphics2D) g2.create();
+            int cx = drawX + DRAW_SIZE / 2;
+            int cy = drawY + DRAW_SIZE / 2;
+            if (isDashing()) {
+                dg.setColor(new java.awt.Color(92, 242, 255, 150));
+                dg.setStroke(new java.awt.BasicStroke(3.5f));
+                dg.drawOval(cx - 24, cy - 24, 48, 48);
+            } else {
+                int alpha = Math.clamp(dashInvulnFrames * 7, 35, 165);
+                dg.setColor(new java.awt.Color(92, 242, 255, alpha / 5));
+                dg.fillOval(cx - 23, cy - 23, 46, 46);
+                dg.setColor(new java.awt.Color(92, 242, 255, alpha));
+                dg.setStroke(new java.awt.BasicStroke(2.5f));
+                dg.drawOval(cx - 23, cy - 23, 46, 46);
+            }
+            dg.dispose();
+        }
         if (hammerAirFrames > 0 || impactFrames > 0) {
             g2.setColor(new java.awt.Color(12, 14, 18, 90));
             int shadowSize = 42 + jumpHeight / 3;
@@ -391,6 +520,16 @@ public class Player extends Entity {
             g2.fillRect(barX, reloadY, 40, 3);
             g2.setColor(new java.awt.Color(91, 225, 255));
             g2.fillRect(barX, reloadY, (int) (40 * loaded), 3);
+        }
+        if (isStunned()) {
+            drawStunIndicator(g2, getCenterX(), drawY);
+        }
+        if (dodgeFeedbackFrames > 0) {
+            Graphics2D df = (Graphics2D) g2.create();
+            df.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 12));
+            df.setColor(new java.awt.Color(92, 245, 255, Math.min(255, dodgeFeedbackFrames * 14)));
+            df.drawString("DODGE!", (int) Math.round(getCenterX()) - 22, barY - 6);
+            df.dispose();
         }
     }
 

@@ -45,6 +45,8 @@ public class Projectile extends Entity {
 
     private Weapon sourceWeapon;
 
+    public Team getTeam() { return team; }
+
     public void setSourceWeapon(Weapon weapon) { setSourceWeapon(weapon, 1); }
 
     public void setSourceWeapon(Weapon weapon, int level) {
@@ -144,13 +146,22 @@ public class Projectile extends Entity {
 
         // Đạn địch ưu tiên bị chặn bởi công trình phòng thủ trước khi chạm người chơi/cổng
         for (Defense defense : gp.defenses) {
+            if (defense instanceof entity.defense.BattleMecha mecha && mecha.isPiloted() && mecha.isDodgeActive()) {
+                continue;
+            }
+            if (defense instanceof entity.defense.BattleMecha mecha && mecha.isPiloted()
+                    && mecha.isShieldActive() && gp.cChecker.isColliding(this, mecha)) {
+                mecha.absorbShieldDamage(attackPower);
+                alive = false;
+                return;
+            }
             if (gp.cChecker.isColliding(this, defense)) {
                 defense.takeDamage(attackPower);
                 alive = false;
                 return;
             }
         }
-        if (gp.isInCourtyard() && gp.cChecker.isColliding(this, gp.player)) {
+        if (gp.isInCourtyard() && !gp.player.isDodgeActive() && gp.cChecker.isColliding(this, gp.player)) {
             gp.player.takeDamage(attackPower);
             alive = false;
             return;

@@ -90,6 +90,9 @@ public class ParabolGate extends Entity {
 
     @Override
     public void takeDamage(int amount) {
+        if (gp.isBossTestLocked()) {
+            return;
+        }
         super.takeDamage(amount);
         if (!alive) {
             gp.gameState = GameState.GAME_OVER;

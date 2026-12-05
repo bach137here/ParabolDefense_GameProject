@@ -37,6 +37,26 @@ public class KeyHandler implements KeyListener {
     public boolean dismantlePressed;     // X: tháo dỡ công trình
     public boolean cycleTargetPressed;   // T: đổi chế độ ưu tiên ngắm của tháp pháo
 
+    // Phím điều khiển Chiến Giáp Mecha
+    public boolean focusPressed;         // SHIFT: giữ để bật Focus Mode né đạn Touhou
+    public boolean dashPressed;          // C: lướt nhanh Thruster Dash (có i-frame)
+    private boolean dashHeld;
+    public boolean cannonPressed;        // F: bắn Pháo Năng Lượng (hoặc chuột phải)
+    private boolean cannonHeld;
+    public boolean empBombPressed;       // Q: kích hoạt xung EMP xóa đạn khi đang lái Mecha
+    public boolean shieldPressed;        // V: kích hoạt Khiên Phản Đạn Aegis khi đang lái Mecha
+    private boolean shieldHeld;
+    public boolean missilePressed;       // R: phóng loạt Tên Lửa Tự Dẫn khi đang lái Mecha
+    private boolean missileHeld;
+
+    // Phím tắt triệu hồi nhanh để kiểm thử / demo trực tiếp
+    public boolean demoMechaPressed;     // F6: nhận 1 Chiến Giáp Mecha vào túi đồ
+    private boolean demoMechaHeld;
+    public boolean demoTouhouPressed;    // F7: triệu hồi Boss Touhou (4 Phase)
+    private boolean demoTouhouHeld;
+    public boolean demoChronosPressed;   // F8: triệu hồi Siêu Boss Chúa Tể 23:59
+    private boolean demoChronosHeld;
+
     @Override
     public void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
@@ -51,7 +71,7 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_DOWN) navDownPressed = true;
         if (code == KeyEvent.VK_LEFT) navLeftPressed = true;
         if (code == KeyEvent.VK_RIGHT) navRightPressed = true;
-        if (code == KeyEvent.VK_Q && !dropHeld) { dropPressed = true; dropHeld = true; }
+        if (code == KeyEvent.VK_Q && !dropHeld) { dropPressed = true; empBombPressed = true; dropHeld = true; }
         if (code == KeyEvent.VK_SPACE && !shootPressed) { shootPressed = true; attackTapped = true; }
         if (code == KeyEvent.VK_H) debugDamagePressed = true;
         if (code == KeyEvent.VK_F1) debugTogglePressed = true;
@@ -62,10 +82,23 @@ public class KeyHandler implements KeyListener {
             interactHeld = true;
         }
 
-        if (code == KeyEvent.VK_R) repairPressed = true;
+        if (code == KeyEvent.VK_R) {
+            repairPressed = true;
+            if (!missileHeld) {
+                missilePressed = true;
+                missileHeld = true;
+            }
+        }
+        if (code == KeyEvent.VK_V && !shieldHeld) { shieldPressed = true; shieldHeld = true; }
         if (code == KeyEvent.VK_U) upgradePressed = true;
         if (code == KeyEvent.VK_X) dismantlePressed = true;
         if (code == KeyEvent.VK_T) cycleTargetPressed = true;
+        if (code == KeyEvent.VK_SHIFT) focusPressed = true;
+        if (code == KeyEvent.VK_C && !dashHeld) { dashPressed = true; dashHeld = true; }
+        if (code == KeyEvent.VK_F && !cannonHeld) { cannonPressed = true; cannonHeld = true; }
+        if (code == KeyEvent.VK_F6 && !demoMechaHeld) { demoMechaPressed = true; demoMechaHeld = true; }
+        if (code == KeyEvent.VK_F7 && !demoTouhouHeld) { demoTouhouPressed = true; demoTouhouHeld = true; }
+        if (code == KeyEvent.VK_F8 && !demoChronosHeld) { demoChronosPressed = true; demoChronosHeld = true; }
         if (code == KeyEvent.VK_ENTER && !enterHeld) {
             restartPressed = true;
             enterHeld = true;
@@ -85,6 +118,14 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_E) interactHeld = false;
         if (code == KeyEvent.VK_ENTER) enterHeld = false;
         if (code == KeyEvent.VK_ESCAPE) escapeHeld = false;
+        if (code == KeyEvent.VK_SHIFT) focusPressed = false;
+        if (code == KeyEvent.VK_C) dashHeld = false;
+        if (code == KeyEvent.VK_R) missileHeld = false;
+        if (code == KeyEvent.VK_V) shieldHeld = false;
+        if (code == KeyEvent.VK_F) cannonHeld = false;
+        if (code == KeyEvent.VK_F6) demoMechaHeld = false;
+        if (code == KeyEvent.VK_F7) demoTouhouHeld = false;
+        if (code == KeyEvent.VK_F8) demoChronosHeld = false;
     }
 
     public void resetOneShotKeys() {
@@ -106,6 +147,14 @@ public class KeyHandler implements KeyListener {
         upgradePressed = false;
         dismantlePressed = false;
         cycleTargetPressed = false;
+        dashPressed = false;
+        cannonPressed = false;
+        empBombPressed = false;
+        shieldPressed = false;
+        missilePressed = false;
+        demoMechaPressed = false;
+        demoTouhouPressed = false;
+        demoChronosPressed = false;
     }
 
     @Override

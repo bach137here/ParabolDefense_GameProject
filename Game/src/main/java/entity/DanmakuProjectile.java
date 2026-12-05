@@ -3,7 +3,11 @@ package entity;
 import entity.defense.BattleMecha;
 import entity.defense.Defense;
 import game.GamePanel;
+import entity.monster.Monster;
+import entity.monster.Specialist;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
@@ -39,9 +43,26 @@ public class DanmakuProjectile extends Projectile {
     protected boolean rotateWithVelocity;
     protected boolean passesOverDefenses = true;
     protected boolean hitsGate = false;
+
+    //Đạn Mecha có thể xuyên qua quái (ví dụ: đạn plasma) hoặc không (ví dụ: đạn pháo)
+    protected boolean piercing = false;
+    protected final Set<Monster> hitMonsters = new HashSet<>();
+
+    // Hỗ trợ hiệu ứng Beat-Drop (đạn bay ra tạo hình -> khựng đúng 1 nhịp -> bẻ góc lao đi)
+    protected int phaseSwitchTick = -1;   // Frame bắt đầu khựng (-1 = bay bình thường)
+    protected int freezeTicks = 0;        // Thời gian đứng yên tạo hình (ví dụ 24 frame = 1 beat)
+    protected double nextSpeed = 0.0;     // Tốc độ mới sau khi hết khựng
+    protected double nextAngleOffset = 0.0; // Góc bẻ lái (radian) khi nổ nhịp
+
+    // Hỗ trợ cơ chế Graze (sượt đạn hồi năng lượng) cho đạn Touhou
     protected boolean grazed = false;
     protected int coreHitboxSize = 10;
     protected int grazeRadius = 26;
+
+    // Hỗ trợ Tên Lửa Tự Dẫn của Chiến Giáp Mecha
+    protected double homingTurnRate = 0.0;
+    protected boolean missileVisual = false;
+
 
     public DanmakuProjectile(
             GamePanel gp,
@@ -104,35 +125,111 @@ public class DanmakuProjectile extends Projectile {
         return this;
     }
 
+    //Bật/tắt cơ chế Piercing cho đạn Touhou, cho đạn Mecha (ví dụ: đạn plasma xuyên quái, đạn pháo không xuyên)
+    public DanmakuProjectile setPiercing(boolean piercing) {
+        this.piercing = piercing;
+        return this;
+    }
+
+    public boolean isPiercing() {
+        return piercing;
+    }
+
+    // Hỗ trợ hiệu ứng Beat-Drop (đạn bay ra tạo hình -> khựng đúng 1 nhịp -> bẻ góc lao đi)
+    public DanmakuProjectile setBeatDrop(int switchTicks, int freezeTicks, double nextSpeed, double nextAngleOffset) {
+        this.phaseSwitchTick = switchTicks;
+        this.freezeTicks = freezeTicks;
+        this.nextSpeed = nextSpeed;
+        this.nextAngleOffset = nextAngleOffset;
+        return this;
+    }
+
+    /** Bật cơ chế tên lửa tự dẫn hướng về quái / Boss gần nhất. */
+    public DanmakuProjectile setHoming(double turnRate, boolean missileVisual) {
+        this.homingTurnRate = Math.max(0.0, turnRate);
+        this.missileVisual = missileVisual;
+        return this;
+    }
+
+    // Trả về true nếu đạn là của địch (team == Team.ENEMY_SIDE), false nếu là đạn của người chơi. Dùng để Bullet Clear của boss Touhou.
+    public boolean isEnemyDanmaku() {
+        return team == Team.ENEMY_SIDE;
+    }
+
+    // Tìm BattleMecha đang được người chơi lái (nếu có) để xử lý va chạm đạn Touhou
+    private BattleMecha findPilotedMecha() {
+        if(!gp.isInCourtyard()) return null;
+
+        for (Defense defense : gp.defenses) {
+            if (defense instanceof BattleMecha m && m.isPiloted()) return m;
+        }
+        return null;
+    }
+
     @Override
     public void move() {
-        // TODO (Danmaku Step 1): Tự cài đặt chuyển động mượt theo tọa độ thực (exactX, exactY)
-        // Gợi ý:
-        //   1. Cập nhật tốc độ: exactSpeed = Math.clamp(exactSpeed + acceleration, minSpeed, maxSpeed);
-        //   2. Nếu angularVelocity != 0: tính góc hiện tại angle = Math.atan2(dy, dx) + angularVelocity,
-        //      rồi gán lại dx = Math.cos(angle); dy = Math.sin(angle);
-        //   3. Tiến vị trí thực: exactX += dx * exactSpeed; exactY += dy * exactSpeed;
-        //   4. Đồng bộ tọa độ vẽ/hitbox: x = (int) Math.round(exactX); y = (int) Math.round(exactY);
-        super.move();
+        collisionOn = false;
+        if (phaseSwitchTick > 0) {
+            if(life >= phaseSwitchTick && life < phaseSwitchTick + freezeTicks) {
+                // Đạn đang khựng tạo hình, không di chuyển
+                return;
+            } else if (life == phaseSwitchTick + freezeTicks) {
+                // Đạn vừa hết khựng, bẻ góc và tăng tốc
+                double currentAngle = Math.atan2(dy, dx);
+                double newAngle = currentAngle + nextAngleOffset;
+                dx = Math.cos(newAngle);
+                dy = Math.sin(newAngle);
+                exactSpeed = nextSpeed;
+                angularVelocity = 0.0;
+                phaseSwitchTick = -1; // Tắt cơ chế Beat-Drop sau khi bẻ góc
+            }
+        }
+
+        // Cập nhật tốc độ và giới hạn trong minSpeed/maxSpeed
+        exactSpeed = Math.clamp(exactSpeed + acceleration, minSpeed, maxSpeed);
+
+        //Bẻ hướng bay theo angularVelocity (radian/frame) nếu != 0.0
+        if(angularVelocity != 0.0) {
+            double currentAngle = Math.atan2(dy, dx);
+            double newAngle = currentAngle + angularVelocity;
+            dx = Math.cos(newAngle);
+            dy = Math.sin(newAngle);
+        } else if (homingTurnRate > 0.0 && team == Team.PLAYER_SIDE && gp.isInCourtyard()) {
+            steerTowardNearestMonster();
+        }
+        
+        // Cập nhật tọa độ thực và làm tròn về tọa độ pixel
+        exactX += dx * exactSpeed;
+        exactY += dy * exactSpeed;
+        x = (int) Math.round(exactX);
+        y = (int) Math.round(exactY);
     }
 
     @Override
     protected void checkHitTargets() {
+        //Người chơi điều khiển Mecha
         if (team == Team.PLAYER_SIDE) {
-            // Tái sử dụng logic bắn quái từ lớp cha Projectile
-            super.checkHitTargets();
+            if (!piercing) {
+                // Tái sử dụng logic bắn quái từ lớp cha Projectile
+                super.checkHitTargets();
+                return;
+            }
+
+            for(Monster monster : gp.waveManager.getMonsters()) {
+                if (!monster.alive || hitMonsters.contains(monster)) continue;
+                if (monster instanceof Specialist specialist && specialist.airborne()) continue;
+                if (!gp.cChecker.isColliding(this, monster)) continue;
+                if(monster instanceof Specialist specialist && specialist.shieldsShots()) {
+                    alive = false;
+                    return;
+                }
+                monster.takeDamage(attackPower);
+                hitMonsters.add(monster);
+            }
             return;
         }
 
-        // TODO (Danmaku Step 2): Tự cài đặt va chạm đạn Touhou theo hitbox lõi & cơ chế Graze
-        // Gợi ý thứ tự kiểm tra khi team == Team.ENEMY_SIDE:
-        //   1. Nếu !passesOverDefenses: kiểm tra gp.defenses (bỏ qua BattleMecha đang được lái để xử lý riêng ở bước 2).
-        //   2. Nếu có BattleMecha đang được người chơi lái (gp.isInCourtyard()):
-        //      - Lấy hitbox lõi chính xác của Mecha: mecha.getPrecisionHitbox() (10x10 ở tâm Mecha).
-        //      - Nếu getHitbox().intersects(mecha.getPrecisionHitbox()) -> mecha.takeDamage(attackPower); alive = false; return;
-        //      - Ngược lại gọi checkGraze(mecha) để thưởng Graze khi đạn sượt sát tâm Mecha!
-        //   3. Nếu người chơi đi bộ ngoài sân (không ngồi trong Mecha): kiểm tra va chạm với gp.player.
-        //   4. Nếu hitsGate: kiểm tra va chạm với gp.gate.
+        // --- NHÁNH 2: ĐẠN CỦA BOSS TOUHOU ---
         if (!passesOverDefenses) {
             for (Defense defense : gp.defenses) {
                 if (defense.alive && !(defense instanceof BattleMecha m && m.isPiloted())
@@ -143,26 +240,55 @@ public class DanmakuProjectile extends Projectile {
                 }
             }
         }
-        if (gp.isInCourtyard() && gp.player.alive && gp.cChecker.isColliding(this, gp.player)) {
+
+        BattleMecha mecha = findPilotedMecha();
+        if (mecha != null) {
+            if (mecha.isDodgeActive()) {
+                if (!grazed && getHitbox().intersects(mecha.getHitbox())) {
+                    grazed = true;
+                    mecha.onPerfectSkillDodge();
+                }
+                return;
+            }
+            if (mecha.tryInterceptBulletWithShield(this)) {
+                alive = false;
+                return;
+            }
+            if(getHitbox().intersects(mecha.getPrecisionHitbox())) {
+                mecha.takeDamage(attackPower);
+                alive = false;
+                return;
+            }
+            checkGraze(mecha);
+        } else if (gp.isInCourtyard() && gp.player.alive && gp.cChecker.isColliding(this, gp.player)) {
+            if (gp.player.isDodgeActive()) {
+                if (!grazed) {
+                    grazed = true;
+                    gp.player.onPerfectSkillDodge();
+                }
+                return;
+            }
+            // Người chơi đi bộ ngoài sân, chưa ngồi trong Mecha
             gp.player.takeDamage(attackPower);
             alive = false;
             return;
         }
+
+        // Kiểm tra va chạm với cổng nếu hitsGate = true
         if (hitsGate && gp.gate.alive && gp.cChecker.isColliding(this, gp.gate)) {
             gp.gate.takeDamage(attackPower);
             alive = false;
         }
     }
 
-    /**
-     * TODO (Danmaku Step 3 - Graze): Kiểm tra đạn sượt sát lõi Mecha nhưng chưa trúng.
-     * Gợi ý:
-     *   if (grazed) return;
-     *   double dist = Math.hypot(getCenterX() - mecha.getCenterX(), getCenterY() - mecha.getCenterY());
-     *   if (dist <= grazeRadius) { grazed = true; mecha.onGraze(); }
-     */
+    /** Kiểm tra đạn sượt sát lõi Mecha nhưng chưa trúng để cộng điểm Graze và hồi năng lượng. */
     protected void checkGraze(BattleMecha mecha) {
-        // TODO: Triển khai Graze theo gợi ý Javadoc ở trên
+        if (grazed || mecha == null || !mecha.isPiloted()) return;
+        double dist = Math.hypot(getCenterX() - mecha.getCenterX(), getCenterY() - mecha.getCenterY());
+        if(dist <= grazeRadius) {
+            grazed = true;
+            mecha.onGraze();
+        }
     }
 
     @Override
@@ -183,7 +309,41 @@ public class DanmakuProjectile extends Projectile {
         int cx = (int) Math.round(getCenterX());
         int cy = (int) Math.round(getCenterY());
         rotated.rotate(Math.atan2(dy, dx), cx, cy);
+        if (missileVisual) {
+            rotated.setColor(new java.awt.Color(255, 165, 55, 210));
+            rotated.fillOval(cx - renderSize / 2 - 4, cy - 4, 12, 8);
+            rotated.setColor(new java.awt.Color(255, 240, 175, 230));
+            rotated.fillOval(cx - renderSize / 2, cy - 2, 7, 4);
+        }
         rotated.drawImage(image, drawX, drawY, renderSize, renderSize, null);
         rotated.dispose();
+    }
+
+    private void steerTowardNearestMonster() {
+        Monster best = null;
+        double bestScore = Double.MAX_VALUE;
+        double cx = getCenterX();
+        double cy = getCenterY();
+        for (Monster m : gp.waveManager.getMonsters()) {
+            if (!m.alive || (m instanceof Specialist sp && sp.airborne())) {
+                continue;
+            }
+            double dist = Math.hypot(m.getCenterX() - cx, m.getCenterY() - cy);
+            double score = (m.maxHp >= 100) ? dist * 0.75 : dist;
+            if (score < bestScore) {
+                bestScore = score;
+                best = m;
+            }
+        }
+        if (best == null) {
+            return;
+        }
+        double currentAngle = Math.atan2(dy, dx);
+        double desiredAngle = Math.atan2(best.getCenterY() - cy, best.getCenterX() - cx);
+        double delta = Math.atan2(Math.sin(desiredAngle - currentAngle), Math.cos(desiredAngle - currentAngle));
+        double clampedDelta = Math.clamp(delta, -homingTurnRate, homingTurnRate);
+        double nextAngle = currentAngle + clampedDelta;
+        dx = Math.cos(nextAngle);
+        dy = Math.sin(nextAngle);
     }
 }
