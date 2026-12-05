@@ -40,6 +40,7 @@ public abstract class Entity implements Damageable {
     protected int dodgeFeedbackFrames = 0;
     /** Cooldown chống cộng thưởng né lặp lại nhiều lần trong cùng 1 cú Dash. */
     protected int dodgeRewardCooldown = 0;
+    private double slowRemainderX, slowRemainderY;
 
     public String direction = "down";   // chỉ dùng để chọn sprite
 
@@ -229,23 +230,23 @@ public abstract class Entity implements Damageable {
         if (dx == 0 && dy == 0) return;
 
         double effectiveSpeed = movementSpeed();
-        // Bảo đảm thực thể có tốc độ > 0 không bị đứng yên hoàn toàn khi làm chậm
-        if (speed > 0 && effectiveSpeed < 1.0) {
-            effectiveSpeed = 1.0;
-        }
-
-        double stepX = dx * effectiveSpeed;
+        // Carry fractional movement across ticks so even a one-pixel walker can be slowed.
+        double exactX = dx * effectiveSpeed + (isSlowed() ? slowRemainderX : 0);
+        double exactY = dy * effectiveSpeed + (isSlowed() ? slowRemainderY : 0);
+        int stepX = (int)Math.round(exactX);
+        int stepY = (int)Math.round(exactY);
+        slowRemainderX = isSlowed() ? exactX - stepX : 0;
+        slowRemainderY = isSlowed() ? exactY - stepY : 0;
         if (gp.cChecker.willCollide(this, stepX, 0)) {
             collisionOn = true;
         } else {
-            x += (int) Math.round(stepX);
+            x += stepX;
         }
 
-        double stepY = dy * effectiveSpeed;
         if (gp.cChecker.willCollide(this, 0, stepY)) {
             collisionOn = true;
         } else {
-            y += (int) Math.round(stepY);
+            y += stepY;
         }
     }
 

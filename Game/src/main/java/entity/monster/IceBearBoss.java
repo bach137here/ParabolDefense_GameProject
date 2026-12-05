@@ -1,5 +1,6 @@
 package entity.monster;
 
+import entity.Ally;
 import entity.Entity;
 import game.GamePanel;
 import game.GameState;
@@ -16,14 +17,15 @@ public final class IceBearBoss extends Monster {
     private enum Action { WALK, AXE_WINDUP, AXE_SWING, ROLL_WINDUP, ROLL, ICE_CAST, RECOVER }
     private enum Spell { SHOCKWAVE, FISSURE, HAIL }
     private Spell spell = Spell.SHOCKWAVE;
-    private int spellCooldown = 90;
+    private int spellCooldown = 60;
     private double castX, castY, aimX, aimY;
+    private Entity spellTarget;
     private boolean spellHit;
     private Action action = Action.WALK;
     private int age, actionTick, axeCooldown, rollCooldown = 210;
     private Entity axeTarget;
     private double rollX, rollY, facing = -1;
-    private boolean hitPlayer, hitGate, hitDefense;
+    private boolean hitPlayer, hitGate, hitDefense, hitAlly;
     private record Puff(double x, double y, int born) { }
     // Updates run on the game thread while Swing paints on the EDT.
     private final List<Puff> snow = new CopyOnWriteArrayList<>();
@@ -37,6 +39,11 @@ public final class IceBearBoss extends Monster {
         speed = 1;
         attackPower = 3;
         spriteName = "ice_bear";
+    }
+
+    @Override
+    public boolean shieldsShots() {
+        return action == Action.ROLL;
     }
 
     @Override
@@ -84,6 +91,7 @@ public final class IceBearBoss extends Monster {
     private boolean axeInRange(Entity target) {
         if (target == null || !target.alive) return false;
         if (target == gp.player) return playerAvailable() && distanceTo(target) <= 65;
+        if (target instanceof Ally ally) return ally.alive && distanceTo(ally) <= 65;
         if (target instanceof Defense) {
             Defense defense = (Defense) target;
             return defense.alive && distanceTo(defense) <= 65;
@@ -115,7 +123,7 @@ public final class IceBearBoss extends Monster {
             }
             case ROLL_WINDUP -> {
                 if (actionTick >= 36) {
-                    hitPlayer = hitGate = hitDefense = false;
+                    hitPlayer = hitGate = hitDefense = hitAlly = false;
                     changeAction(Action.ROLL);
                     dx = rollX;
                     dy = rollY;
@@ -150,15 +158,18 @@ public final class IceBearBoss extends Monster {
     }
 
     private void walkAndChooseAttack() {
-        Entity target = playerAvailable() && distanceTo(gp.player) < 170 ? gp.player : gp.gate;
+        Ally allyTarget = playerAvailable()
+                ? gp.support.nearestAlly(getCenterX(), getCenterY(), 150) : null;
+        Entity target = allyTarget != null ? allyTarget
+                : playerAvailable() && distanceTo(gp.player) < 170 ? gp.player : gp.gate;
         if (!target.alive) {
             dx = dy = 0;
             moving = false;
             return;
         }
-        double targetX = target == gp.player ? target.x : gp.gate.getInteractZone().x + 18;
-        double targetY = target == gp.player ? target.y
-                : gp.gate.y + gp.gate.solidArea.getCenterY() - solidArea.getCenterY();
+        double targetX = target == gp.gate ? gp.gate.getInteractZone().x + 18 : target.x;
+        double targetY = target == gp.gate
+                ? gp.gate.y + gp.gate.solidArea.getCenterY() - solidArea.getCenterY() : target.y;
         boolean corridor = target == gp.gate && x > 480 && (y < 200 || y > 360);
         if (corridor) {
             targetX = x;
@@ -172,8 +183,10 @@ public final class IceBearBoss extends Monster {
                 && !gp.cChecker.willCollide(this, 0, 0)) {
             castX = x + solidArea.getCenterX();
             castY = y + solidArea.getCenterY();
-            aimX = gp.player.x + gp.player.solidArea.getCenterX();
-            aimY = gp.player.y + gp.player.solidArea.getCenterY();
+            spellTarget = gp.support.nearestAlly(getCenterX(), getCenterY(), 260);
+            if (spellTarget == null) spellTarget = gp.player;
+            aimX = spellTarget.x + spellTarget.solidArea.getCenterX();
+            aimY = spellTarget.y + spellTarget.solidArea.getCenterY();
             double range = Math.hypot(aimX - castX, aimY - castY);
             spell = range < 85 ? Spell.SHOCKWAVE : range < 200 ? Spell.FISSURE : Spell.HAIL;
             if (aimX != castX) facing = Math.signum(aimX - castX);
@@ -201,8 +214,9 @@ public final class IceBearBoss extends Monster {
     private void updateSpell() {
         int frame = actionTick - SPELL_WARNING;
         if (frame >= 0 && !spellHit && playerAvailable()) {
-            double px = gp.player.x + gp.player.solidArea.getCenterX();
-            double py = gp.player.y + gp.player.solidArea.getCenterY();
+            Entity target = spellTarget != null && spellTarget.alive ? spellTarget : gp.player;
+            double px = target.x + target.solidArea.getCenterX();
+            double py = target.y + target.solidArea.getCenterY();
             boolean hit = switch (spell) {
                 case SHOCKWAVE -> Math.abs(Math.hypot(px - castX, py - castY) - frame * 4) <= 10;
                 case FISSURE, HAIL -> {
@@ -215,7 +229,8 @@ public final class IceBearBoss extends Monster {
                 }
             };
             if (hit) {
-                gp.player.takeDamage(spell == Spell.HAIL ? 4 : 3);
+                if (target instanceof Ally ally) ally.takeDamage(spell == Spell.HAIL ? 4 : 3);
+                else gp.player.takeDamage(spell == Spell.HAIL ? 4 : 3);
                 spellHit = true;
             }
         }
@@ -287,6 +302,16 @@ public final class IceBearBoss extends Monster {
             hitGate = true;
             rollCooldown = 270;
             changeAction(Action.RECOVER);
+        }
+
+        if (!hitAlly) {
+            for (Ally ally : gp.support.allies()) {
+                if (ally.alive && distanceTo(ally) <= 45) {
+                    ally.takeDamage(2);
+                    hitAlly = true;
+                    break;
+                }
+            }
         }
 
         if (!hitDefense) {

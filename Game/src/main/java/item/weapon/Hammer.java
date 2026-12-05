@@ -12,4 +12,13 @@ public final class Hammer extends Weapon {
 
     @Override
     public int windupFrames(int fps) { return Math.max(20, fps / 2); }
+    @Override
+    public String featureAtLevel(int level) {
+        return switch (level) {
+            case 2 -> "Mở rộng vùng chấn động";
+            case 3 -> "Chấn động làm chậm quái trong một giây";
+            case 4 -> "Tăng lực đẩy và bán kính chấn động";
+            default -> "Nhảy lên rồi giáng búa";
+        };
+    }
 }

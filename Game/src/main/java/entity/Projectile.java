@@ -1,5 +1,6 @@
 package entity;
 
+import entity.Ally;
 import entity.defense.Defense;
 import entity.monster.Specialist;
 import item.weapon.Weapon;
@@ -14,7 +15,8 @@ import java.util.Set;
 
 /**
  * Đạn bay thẳng theo một hướng cố định, phân biệt phe bắn ({@link Team}) để dùng chung đa hình
- * cho đạn của Player, AutoTurret, PointFMonster và BulletHellBoss.
+ * cho đạn của Player, AutoTurret,
+ FMonster và BulletHellBoss.
  *
  * <p>Cải tiến:
  * <ul>
@@ -41,6 +43,7 @@ public class Projectile extends Entity {
     protected int maxLife = MAX_LIFE;
     protected int renderSize = 48;
     private boolean piercing;
+    private boolean overcharged;
     private final Set<Monster> hitMonsters = new HashSet<>();
 
     private Weapon sourceWeapon;
@@ -54,6 +57,8 @@ public class Projectile extends Entity {
         if (weapon == null) return;
         renderSize = weapon.projectileRenderSize(level);
         int hitboxSize = weapon.projectileHitboxSize(level);
+        overcharged = weapon == item.weapon.Weapons.ELECTRIC && gp.ultimate.active(weapon);
+        if (overcharged) { renderSize *= 3; hitboxSize *= 3; }
         solidArea = new Rectangle((gp.tileSize - hitboxSize) / 2, (gp.tileSize - hitboxSize) / 2,
                 hitboxSize, hitboxSize);
         piercing = weapon.projectilePiercing(level);
@@ -161,10 +166,19 @@ public class Projectile extends Entity {
                 return;
             }
         }
-        if (gp.isInCourtyard() && !gp.player.isDodgeActive() && gp.cChecker.isColliding(this, gp.player)) {
-            gp.player.takeDamage(attackPower);
-            alive = false;
-            return;
+        if (gp.isInCourtyard()) {
+            for (Ally ally : gp.support.allies()) {
+                if (ally.alive && gp.cChecker.isColliding(this, ally)) {
+                    ally.takeDamage(attackPower);
+                    alive = false;
+                    return;
+                }
+            }
+            if (!gp.player.isDodgeActive() && gp.cChecker.isColliding(this, gp.player)) {
+                gp.player.takeDamage(attackPower);
+                alive = false;
+                return;
+            }
         }
         if (gp.cChecker.isColliding(this, gp.gate)) {
             gp.gate.takeDamage(attackPower);
@@ -178,18 +192,41 @@ public class Projectile extends Entity {
             if (monster instanceof Specialist specialist && specialist.airborne()) continue;
             if (!gp.cChecker.isColliding(this, monster)) continue;
 
-            if (monster instanceof Specialist specialist && specialist.shieldsShots()) {
+            if (monster.shieldsShots()) {
                 hitShield(monster);
                 return;
             }
-            monster.takeDamage(attackPower);
+            if (sourceWeapon != null) monster.takeDamage(attackPower, sourceWeapon);
+            else monster.takeDamage(attackPower);
+            if (sourceWeapon != null) gp.player.equipment.practice(sourceWeapon);
             if (piercing) hitMonsters.add(monster);
+            if (overcharged) chainLightning(monster);
             if (sourceWeapon != null) sourceWeapon.onProjectileHit(gp, monster, attackPower);
             if (slowDuration > 0 && monster.isAlive()) monster.applySlow(slowFactor, slowDuration);
             if (!piercing) {
                 alive = false;
                 return;
             }
+        }
+    }
+
+    private void chainLightning(Monster first) {
+        Monster last = first;
+        for (int hop = 0; hop < 3; hop++) {
+            Monster next = null;
+            double radius = 155;
+            for (Monster m : gp.waveManager.getMonsters()) {
+                if (!m.alive || hitMonsters.contains(m)
+                        || m instanceof Specialist s && s.airborne() || m.shieldsShots()) continue;
+                double distance = Math.hypot(m.getCenterX()-last.getCenterX(),m.getCenterY()-last.getCenterY());
+                if (distance < radius) { radius=distance; next=m; }
+            }
+            if (next == null) break;
+            hitMonsters.add(next);
+            gp.support.arc(last,next);
+            if (sourceWeapon != null) next.takeDamage(Math.max(1, attackPower/2), sourceWeapon);
+            else next.takeDamage(Math.max(1, attackPower/2));
+            last=next;
         }
     }
 
@@ -210,15 +247,32 @@ public class Projectile extends Entity {
 
     @Override
     public void draw(Graphics2D g2) {
+        if (sourceWeapon != null) {
+            Graphics2D shot = (Graphics2D) g2.create();
+            shot.translate(getCenterX(), getCenterY());
+            shot.rotate(Math.atan2(dy, dx));
+            boolean electric = sourceWeapon instanceof item.weapon.ElectricGun;
+            int radius = Math.max(3, solidArea.width / 2);
+            java.awt.Color tint = team == Team.ENEMY_SIDE ? java.awt.Color.RED :
+                    electric ? java.awt.Color.CYAN : new java.awt.Color(255, 185, 70);
+            shot.setColor(new java.awt.Color(tint.getRed(), tint.getGreen(), tint.getBlue(), 78));
+            shot.fillOval(-radius * 3, -radius, radius * 4, radius * 2);
+            shot.setColor(tint);
+            shot.fillPolygon(new int[]{-radius*3,0,radius,0}, new int[]{0,-radius/2,0,radius/2},4);
+            shot.setColor(java.awt.Color.WHITE);
+            shot.fillOval(-radius/2,-2,radius,4);
+            shot.dispose();
+            return;
+        }
         String key = animated ? (spriteKey + spriteNum) : spriteKey;
         BufferedImage image = gp.assets.getImage(key);
         int drawX = x + (gp.tileSize - renderSize) / 2;
-        int drawY = y + (gp.tileSize - renderSize) / 2;
+        int drawY = y + (gp.tileSize - renderSize) / 3;
         g2.drawImage(image, drawX, drawY, renderSize, renderSize, null);
         if (team==Team.ENEMY_SIDE && (spriteKey.startsWith("projectile/player") || spriteKey.contains("electric")
                 || spriteKey.contains("turret"))) {
             g2.setColor(java.awt.Color.ORANGE);
-            g2.drawOval(x+15,y+15,18,18);
+            g2.drawOval(x+15,y+12,18,18);
         }
     }
 }

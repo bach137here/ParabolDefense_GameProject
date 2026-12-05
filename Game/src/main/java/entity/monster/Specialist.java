@@ -28,7 +28,7 @@ public final class Specialist extends Monster {
         if (role==Role.PILOT) descent=72;
     }
 
-    public boolean shieldsShots() { return role==Role.SHIELD; }
+    @Override public boolean shieldsShots() { return role==Role.SHIELD; }
     public boolean airborne() { return descent>0; }
     public Role role() { return role; }
 
@@ -39,14 +39,14 @@ public final class Specialist extends Monster {
     @Override public void setAction() {
         if (descent>0) {
             dx=dy=0; moving=false;
-            if (--descent==0 && gp.isInCourtyard() && distance(gp.player)<62) gp.player.takeDamage(4);
+            if (--descent==0 && gp.isInCourtyard() && distance(gp.player)<62) gp.player.takeDamage(2);
             return;
         }
         if (healingFlash>0) healingFlash--;
         if (timer>0) timer--;
         if (role==Role.SHIELD) {
             Entity target=gp.isInCourtyard()?gp.player:gp.gate;
-            if (distance(target)>48) moveTowards(target.getCenterX(),target.getCenterY());
+            if (distance(target)>30) moveTowards(target.getCenterX(),target.getCenterY());
             else stopAndFace(target.getCenterX(),target.getCenterY());
             return;
         }

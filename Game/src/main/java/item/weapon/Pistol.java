@@ -3,7 +3,7 @@ package item.weapon;
 public final class Pistol extends Weapon {
     private static final int PRICE = 0;
     private static final int BASE_DAMAGE = 2;
-    private static final int COOLDOWN_FRAMES = 10;
+    private static final int COOLDOWN_FRAMES = 7;
     private static final int REACH_PIXELS = 0;
 
     Pistol() {
@@ -23,7 +23,7 @@ public final class Pistol extends Weapon {
     public double projectileSpreadDegrees(int level) { return 11; }
 
     @Override
-    public int projectileRenderSize(int level) { return level >= 4 ? 56 : 48; }
+    public int projectileRenderSize(int level) { return level >= 4 ? 28 : 24; }
 
     @Override
     public int projectileHitboxSize(int level) { return level >= 4 ? 22 : 16; }

@@ -55,7 +55,7 @@ public final class MechaBossSuiteCheck {
         gp.player.inventory.add(ItemType.CIRCUIT, 1);
         gp.player.inventory.add(ItemType.CORE, 1);
         assert gp.crafting.craft(mechaRecipe) == CraftingManager.Result.OK;
-        assert gp.player.inventory.count(ItemType.BATTLE_MECHA) == 1;
+        assert gp.player.equipment.quickCount(ItemType.BATTLE_MECHA) == 1;
 
         gp.gameState = GameState.PLAYING;
         gp.player.x = 360;
@@ -638,31 +638,31 @@ public final class MechaBossSuiteCheck {
 
     static void rebalancedCraftingRecipes() {
         var recipes = RecipeBook.defaults();
-        assert recipes.size() == 8 : "Expected 8 crafting recipes";
+        assert recipes.size() == 13 : "Expected 13 crafting recipes (staging + BattleMecha)";
         for (var r : recipes) {
             assert r.getIngredients().size() <= 2 : "Workshop UI layout fits at most 2 ingredients";
         }
         assert recipes.get(0).getResult() == EquipmentType.GATE_UPGRADE
-                && recipes.get(0).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 5));
+                && recipes.get(0).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 4));
         assert recipes.get(1).getResult() == EquipmentType.AUTO_CARD
-                && recipes.get(1).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 2, ItemType.RED_PEN, 2));
+                && recipes.get(1).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 1, ItemType.PAPER, 2));
         assert recipes.get(2).getResult() == EquipmentType.MEDICAL_KIT
-                && recipes.get(2).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 3, ItemType.ENERGY_CAN, 1));
+                && recipes.get(2).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 2));
         assert recipes.get(3).getResult() == EquipmentType.BACKPACK
-                && recipes.get(3).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 1, ItemType.PAPER, 4));
+                && recipes.get(3).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 3));
         assert recipes.get(4).getItemResult() == ItemType.SANDBAG
-                && recipes.get(4).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 1, ItemType.PAPER, 2));
+                && recipes.get(4).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 2, ItemType.PAPER, 1));
         assert recipes.get(5).getItemResult() == ItemType.AUTOTURRET
-                && recipes.get(5).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 2, ItemType.CONCRETE, 3));
+                && recipes.get(5).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 1));
         assert recipes.get(6).getItemResult() == ItemType.BOMB
-                && recipes.get(6).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 2, ItemType.RED_PEN, 1));
-        assert recipes.get(7).getItemResult() == ItemType.BATTLE_MECHA
-                && recipes.get(7).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 3, ItemType.CORE, 2));
+                && recipes.get(6).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 1, ItemType.CONCRETE, 1));
+        assert recipes.get(12).getItemResult() == ItemType.BATTLE_MECHA
+                && recipes.get(12).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 3, ItemType.CORE, 2));
 
         GamePanel gp = newPlayingGame();
         gp.gameState = GameState.WORKSHOP;
-        int baseGateHp = gp.gate.maxHp;
         for (var r : gp.crafting.getRecipes()) {
+            gp.player.equipment.clear();
             gp.player.inventory.clear();
             for (var entry : r.getIngredients().entrySet()) {
                 assert gp.player.inventory.add(entry.getKey(), entry.getValue());
@@ -672,15 +672,8 @@ public final class MechaBossSuiteCheck {
             assert gp.player.inventory.orderedTypes().stream()
                     .noneMatch(t -> r.getIngredients().containsKey(t) && gp.player.inventory.count(t) > 0)
                     : "Crafting should consume exact ingredients for " + r.getDisplayName();
-            if (r.getItemResult() != null) {
-                assert gp.player.inventory.count(r.getItemResult()) == 1;
-            }
+            assert gp.player.equipment.quickCount(r.outputType()) == 1;
         }
-        assert gp.gate.maxHp == baseGateHp + 50;
-        assert gp.player.equipment.count(EquipmentType.AUTO_CARD) == 1;
-        assert gp.player.equipment.count(EquipmentType.MEDICAL_KIT) == 1;
-        assert gp.player.equipment.count(EquipmentType.BACKPACK) == 1;
-        assert gp.player.inventory.capacity() == 6;
     }
 
     public static void main(String[] args) {

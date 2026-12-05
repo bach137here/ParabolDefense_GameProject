@@ -1,11 +1,14 @@
 package game;
 
+import entity.Ally;
+import entity.defense.ArtilleryTower;
 import entity.Projectile;
 import entity.defense.Sandbag;
 import entity.monster.*;
 import item.*;
 import item.weapon.Weapons;
 import java.awt.image.BufferedImage;
+import java.awt.event.KeyEvent;
 import java.io.File;
 import javax.imageio.ImageIO;
 import java.util.EnumSet;
@@ -26,6 +29,36 @@ public class CombatCheck {
         gp.keyH.keyPressed(event); gp.update(); gp.keyH.keyReleased(event);
     }
 
+    static void selectQuickbarItem(GamePanel gp, ItemType item) {
+        for (int i = 0; i < Equipment.HOTBAR_SLOTS; i++) {
+            if (gp.player.equipment.quickItem(i) == item) {
+                press(gp, KeyEvent.VK_1 + i);
+                return;
+            }
+        }
+        throw new AssertionError("Item not found in hotbar: " + item);
+    }
+
+    static void opposingMovementKeysPreferMostRecent() {
+        var source = new java.awt.Canvas();
+        var keys = new KeyHandler();
+        keys.keyPressed(movementKey(source, KeyEvent.KEY_PRESSED, KeyEvent.VK_W));
+        keys.keyPressed(movementKey(source, KeyEvent.KEY_PRESSED, KeyEvent.VK_S));
+        assert keys.movementY() == 1 : "S should take priority while W and S are both held";
+        keys.keyReleased(movementKey(source, KeyEvent.KEY_RELEASED, KeyEvent.VK_S));
+        assert keys.movementY() == -1 : "W should resume when the newer S key is released";
+
+        keys.keyPressed(movementKey(source, KeyEvent.KEY_PRESSED, KeyEvent.VK_A));
+        keys.keyPressed(movementKey(source, KeyEvent.KEY_PRESSED, KeyEvent.VK_D));
+        assert keys.movementX() == 1 : "D should take priority while A and D are both held";
+        keys.keyReleased(movementKey(source, KeyEvent.KEY_RELEASED, KeyEvent.VK_D));
+        assert keys.movementX() == -1 : "A should resume when the newer D key is released";
+    }
+
+    private static KeyEvent movementKey(java.awt.Canvas source, int id, int code) {
+        return new KeyEvent(source, id, 0, 0, code, KeyEvent.CHAR_UNDEFINED);
+    }
+
     static void capture(GamePanel gp, File out) throws Exception {
         gp.setSize(gp.screenWidth,gp.screenHeight);
         var frame=new BufferedImage(gp.screenWidth,gp.screenHeight,BufferedImage.TYPE_INT_RGB);
@@ -33,28 +66,36 @@ public class CombatCheck {
         ImageIO.write(frame,"png",out);
     }
 
+    static void atWeaponBench(GamePanel gp) {
+        var bench = BaseStations.weaponBench();
+        gp.player.x = bench.x;
+        gp.player.y = bench.y + bench.height;
+    }
+
     static void armory(File dir) throws Exception {
         var gp=game();
         var gear=gp.player.equipment;
-        assert gear.slot(0)==Weapons.PISTOL && gear.slot(1)==null && gear.slot(2)==null;
+        assert gear.slot(0)==Weapons.PISTOL && gear.quickItem(1)==ItemType.SANDBAG
+                && gear.quickItem(2)==ItemType.AUTOTURRET && gear.quickItem(3)==ItemType.SNIPER_TOWER;
         for (int i=0;i<100;i++) {
             var ghost=new DeadlineGhost(gp,800,300);
             gp.waveManager.spawnMinion(ghost);ghost.takeDamage(ghost.maxHp);
         }
         gp.update(); gp.gameState=GameState.WORKSHOP;
-        gp.player.x=150;gp.player.y=150;
+        atWeaponBench(gp);
         capture(gp,new File(dir,"workshop.png"));
         press(gp,69);assert gp.stations.isOpen();
-        press(gp,68);press(gp,69);assert gear.weapon()==Weapons.SABRE && gear.slot(1)==Weapons.SABRE;
+        press(gp,68);press(gp,69);assert gear.weapon()==Weapons.SABRE && gear.slot(4)==Weapons.SABRE;
         int points=gp.waveManager.getScore();
         press(gp,69);assert gear.level(Weapons.SABRE)==1 && gp.waveManager.getScore()==points;
-        gp.player.inventory.clear();gp.player.inventory.add(ItemType.CIRCUIT,10);
-        press(gp,69);assert gear.level(Weapons.SABRE)==2 && gp.waveManager.getScore()==points-650;
-        press(gp,69);assert gear.level(Weapons.SABRE)==2 && gp.player.inventory.count(ItemType.CIRCUIT)==8;
-        gp.player.inventory.add(ItemType.CORE,1);press(gp,69);
+        gp.player.inventory.clear();gp.player.inventory.add(ItemType.PENDANT,1);
+        press(gp,69);assert gear.level(Weapons.SABRE)==2 && gp.waveManager.getScore()==points;
+        press(gp,69);assert gear.level(Weapons.SABRE)==2 && gp.player.inventory.count(ItemType.PENDANT)==0;
+        for(int i=0;i<gear.masteryRequired(Weapons.SABRE);i++) gear.practice(Weapons.SABRE);
+        press(gp,69);
         assert gear.level(Weapons.SABRE)==3 && gear.level(Weapons.PISTOL)==1;
         capture(gp,new File(dir,"armory.png"));
-        press(gp,51);assert gear.slot(2)==Weapons.SABRE && gear.slot(1)==null;
+        press(gp,51);assert gear.slot(2)==Weapons.SABRE && gear.quickItem(5)==ItemType.AUTOTURRET;
         press(gp,java.awt.event.KeyEvent.VK_Z);press(gp,49);assert gear.weapon()==Weapons.PISTOL;
         gp.gameState=GameState.PLAYING;capture(gp,new File(dir,"hotbar.png"));
     }
@@ -88,8 +129,7 @@ public class CombatCheck {
     static void armoryVerticalKeysClose() {
         var gp = game();
         gp.gameState = GameState.WORKSHOP;
-        gp.player.x = 150;
-        gp.player.y = 150;
+        atWeaponBench(gp);
         press(gp, java.awt.event.KeyEvent.VK_E);
         assert gp.stations.isOpen();
         press(gp, java.awt.event.KeyEvent.VK_UP);
@@ -105,12 +145,12 @@ public class CombatCheck {
         int x=gp.player.x, y=gp.player.y;
         press(gp,69);
         assert gp.items.isInventoryOpen();
-        press(gp,39); press(gp,65); press(gp,69);
+        press(gp,java.awt.event.KeyEvent.VK_Z);
+        selectQuickbarItem(gp, ItemType.SANDBAG);
+        press(gp,69);
         assert gp.player.x==x && gp.player.y==y;
         assert gp.isPlacingDefense() && !gp.items.isInventoryOpen() && gp.defenses.isEmpty();
         gp.cancelDefensePlacement();
-        press(gp,69); press(gp,java.awt.event.KeyEvent.VK_Z);
-        assert !gp.items.isInventoryOpen() && gp.gameState==GameState.PLAYING;
         for (var type:new ItemType[]{ItemType.SANDBAG,ItemType.AUTOTURRET}) {
             var defense=type.createDefense(gp,x+35,y);
             gp.defenses.add(defense);
@@ -122,14 +162,80 @@ public class CombatCheck {
             gp.defenses.clear();
         }
         gp.gameState=GameState.WORKSHOP;
-        gp.player.x=180; gp.player.y=177;
+        gp.player.x=385; gp.player.y=220;
         gp.player.inventory.clear();gp.player.inventory.add(ItemType.CONCRETE,7);
         press(gp,69);assert gp.crafting.isOpen() && !gp.items.isInventoryOpen();
         var frame = new BufferedImage(gp.screenWidth, gp.screenHeight, BufferedImage.TYPE_INT_ARGB);
         var graphics = frame.createGraphics(); gp.paintComponent(graphics); graphics.dispose();
         int gate=gp.gate.maxHp; press(gp,69);
-        assert gp.gate.maxHp>gate;
+        assert gp.gate.maxHp==gate;
+        assert gp.player.equipment.quickCount(ItemType.GATE_UPGRADE)==1;
+        gp.crafting.close();
+        gp.player.x=250; gp.player.y=250;
+        selectQuickbarItem(gp, ItemType.GATE_UPGRADE);
+        press(gp,69);
+        assert gp.gate.maxHp==gate+50;
         press(gp,65);assert !gp.crafting.isOpen();
+    }
+
+    static void alliesOrbitPlayerAndHelpLightly() {
+        var companionGame = game();
+        companionGame.player.x = 100;
+        companionGame.player.y = 100;
+        companionGame.player.equipment.add(EquipmentType.COMPANION);
+        companionGame.support.update();
+        checkAllyOrbitAndSupport(companionGame, companionGame.support.allies().getFirst());
+
+        var minionGame = game();
+        minionGame.player.x = 100;
+        minionGame.player.y = 100;
+        minionGame.player.equipment.add(EquipmentType.HUST_HEART);
+        minionGame.support.update();
+        checkAllyOrbitAndSupport(minionGame, minionGame.support.allies().getFirst());
+    }
+
+    private static void checkAllyOrbitAndSupport(GamePanel gp, Ally ally) {
+        int expectedHp = gp.player.equipment.count(EquipmentType.COMPANION) > 0 ? 6 : 4;
+        if (ally.maxHp != expectedHp) throw new AssertionError("Allies should stay fragile");
+        for (int i = 0; i < 30; i++) ally.update();
+        double distance = Math.hypot(ally.getCenterX() - gp.player.getCenterX(),
+                ally.getCenterY() - gp.player.getCenterY());
+        if (distance > 65) throw new AssertionError("Allies should orbit near the player");
+
+        var target = new Specialist(gp, Specialist.Role.SAPPER, ally.x, ally.y);
+        target.maxHp = target.hp = 100;
+        gp.waveManager.spawnMinion(target);
+        int targetHp = target.hp;
+        for (int i = 0; i < 100; i++) ally.update();
+        if (target.hp >= targetHp || targetHp - target.hp > 6) {
+            throw new AssertionError("Allies should deal only occasional, low damage");
+        }
+        checkEnemyAttacksAlly(gp, ally);
+    }
+
+    private static void checkEnemyAttacksAlly(GamePanel gp, Ally ally) {
+        int hp = ally.hp;
+        var attacker = new StandardMonster(gp, MonsterType.GIAI_TICH_1, ally.x, ally.y);
+        attacker.update();
+        if (ally.hp >= hp) throw new AssertionError("Enemies should be able to attack allies");
+
+        hp = ally.hp;
+        var shot = new Projectile(gp, ally.x, ally.y, 0, 0,
+                Projectile.Team.ENEMY_SIDE, "test", false, 0, 1);
+        shot.update();
+        if (ally.hp >= hp || shot.alive) throw new AssertionError("Enemy projectiles should hit allies");
+    }
+
+    static void quickbarItemsUseTheAttackKey() {
+        var gp = game();
+        selectQuickbarItem(gp, ItemType.SANDBAG);
+        assert gp.player.equipment.selectedWeapon() == null;
+        press(gp, KeyEvent.VK_SPACE);
+        assert gp.isPlacingDefense() : "Space should activate the selected defense item";
+        assert gp.projectiles.isEmpty() : "A selected defense item must not fire the fallback Pistol";
+        press(gp, KeyEvent.VK_SPACE);
+        assert gp.defenses.size() == 1 : "Space should place the previewed defense";
+        assert gp.player.equipment.quickCount(ItemType.SANDBAG) == 1;
     }
 
     static void droppingItems() {
@@ -148,6 +254,33 @@ public class CombatCheck {
             assert gp.items.getDroppedItems().size()==1;
             gp.gameState=map; gp.items.update();
             assert gp.items.getDroppedItems().isEmpty() && gp.player.inventory.count(type)==count;
+        }
+    }
+
+    static void inventoryWAndSCloseWhileArrowsNavigate() {
+        var south = game();
+        south.player.inventory.clear();
+        south.player.inventory.add(ItemType.PAPER, 1);
+        press(south, KeyEvent.VK_E);
+        press(south, KeyEvent.VK_S);
+        if (south.items.isInventoryOpen()) throw new AssertionError("S should close the inventory");
+
+        var north = game();
+        north.player.inventory.clear();
+        north.player.inventory.add(ItemType.PAPER, 1);
+        press(north, KeyEvent.VK_E);
+        press(north, KeyEvent.VK_W);
+        if (north.items.isInventoryOpen()) throw new AssertionError("W should close the inventory");
+
+        var arrows = game();
+        arrows.player.inventory.clear();
+        for (ItemType item : new ItemType[]{ItemType.PAPER, ItemType.CONCRETE, ItemType.RED_PEN,
+                ItemType.CIRCUIT, ItemType.DICE}) arrows.player.inventory.add(item, 1);
+        press(arrows, KeyEvent.VK_E);
+        press(arrows, KeyEvent.VK_DOWN);
+        press(arrows, KeyEvent.VK_Q);
+        if (arrows.player.inventory.count(ItemType.DICE) != 0) {
+            throw new AssertionError("Arrow navigation should continue to select inventory items");
         }
     }
 
@@ -211,10 +344,10 @@ public class CombatCheck {
     }
 
     static void rangedWeaponsShootFaster() {
-        assert Weapons.PISTOL.cooldown == 10;
+        assert Weapons.PISTOL.cooldown == 7;
         assert Weapons.MACHINE.cooldown == 5;
         assert Weapons.ELECTRIC.cooldown == 30;
-        assert Weapons.ELECTRIC.damage == 10 && Weapons.ELECTRIC.projectileSpeed() == 4;
+        assert Weapons.ELECTRIC.damage == 12 && Weapons.ELECTRIC.projectileSpeed() == 4;
         assert Weapons.SABRE.cooldown == 15 && Weapons.HAMMER.cooldown == 55;
     }
 
@@ -236,13 +369,28 @@ public class CombatCheck {
 
     static void shotsFireWithoutCharge() {
         var gp=game();
+        BufferedImage idlePose = new BufferedImage(gp.screenWidth, gp.screenHeight, BufferedImage.TYPE_INT_ARGB);
+        var graphics = idlePose.createGraphics();
+        gp.player.draw(graphics);
+        graphics.dispose();
+        assert (idlePose.getRGB(gp.player.x + gp.tileSize + 16, gp.player.y + gp.tileSize / 3) >>> 24) != 0
+                : "Pistol should be raised and visible before firing";
         gp.keyH.attackTapped=true;
         gp.keyH.shootPressed=true;
         gp.player.update();
         gp.keyH.attackTapped=false;
         assert gp.projectiles.size()==1;
-        assert gp.projectiles.getFirst().attackPower==Weapons.PISTOL.damage;
-        assert gp.projectiles.getFirst().getHitbox().width==16;
+        var shot = gp.projectiles.getFirst();
+        int handX = gp.player.x + (gp.tileSize - 64) / 2 + 32
+                + (int) Math.round(gp.player.facingX * 18);
+        int handY = gp.player.y + gp.tileSize - 64 + 32
+                + (int) Math.round(gp.player.facingY * 18);
+        int muzzleX = (int) Math.round(handX + gp.player.facingX * 23);
+        int muzzleY = (int) Math.round(handY + gp.player.facingY * 23);
+        assert shot.getHitbox().getCenterX() == muzzleX;
+        assert shot.getHitbox().getCenterY() == muzzleY;
+        assert shot.attackPower==Weapons.PISTOL.damage;
+        assert shot.getHitbox().width==16;
         for (int i=0;i<2*gp.FPS;i++) gp.player.update();
         assert gp.projectiles.size()==1 : "Holding fire must not charge or enlarge a pistol bullet";
     }
@@ -262,7 +410,7 @@ public class CombatCheck {
 
     static void sabreDashesAndDamagesAlongItsPath() {
         var gp = game();
-        var target = new StandardMonster(gp, MonsterType.GIAI_TICH_1, 545, 250);
+        var target = new StandardMonster(gp, MonsterType.BTL, 545, 250);
         gp.waveManager.spawnMinion(target);
         gp.player.equipment.acquire(Weapons.SABRE);
         gp.player.facingX = 1;
@@ -280,6 +428,25 @@ public class CombatCheck {
         assert target.hp == targetHp - Weapons.SABRE.damage : "Dash damages enemies crossed along its path";
     }
 
+    static void sniperTowerCraftingAndBalance() {
+        var gp = game();
+        gp.gameState = GameState.WORKSHOP;
+        gp.player.inventory.clear();
+        gp.player.inventory.add(ItemType.CIRCUIT, 2);
+        gp.player.inventory.add(ItemType.CONCRETE, 1);
+        var recipe = gp.crafting.getRecipes().stream()
+                .filter(r -> r.getItemResult() == ItemType.SNIPER_TOWER).findFirst().orElseThrow();
+        var result = gp.crafting.craft(recipe);
+        if (result != CraftingManager.Result.OK
+                || gp.player.equipment.quickCount(ItemType.SNIPER_TOWER) != 2) {
+            throw new AssertionError("Sniper Tower recipe should add one tower to the hotbar");
+        }
+        var tower = new entity.defense.SniperTower(gp, 0, 0);
+        if (tower.attackPower != 7 || tower.getRange() != 450) {
+            throw new AssertionError("Sniper Tower base damage and range should be reduced");
+        }
+    }
+
     static void craftedWorkshopGear() {
         var gp = game();
         gp.gameState = GameState.WORKSHOP;
@@ -292,15 +459,25 @@ public class CombatCheck {
             if (recipe.getResult() == EquipmentType.BACKPACK
                     || recipe.getItemResult() == ItemType.SANDBAG
                     || recipe.getItemResult() == ItemType.AUTOTURRET
-                    || recipe.getItemResult() == ItemType.BOMB) {
+                    || recipe.getItemResult() == ItemType.BOMB
+                    || recipe.getItemResult() == ItemType.SNIPER_TOWER) {
                 assert gp.crafting.craft(recipe) == CraftingManager.Result.OK;
             }
         }
-        assert gp.player.inventory.capacity() == 6;
-        assert gp.player.inventory.count(ItemType.SANDBAG) == 1;
-        assert gp.player.inventory.count(ItemType.AUTOTURRET) == 1;
-        assert gp.player.inventory.count(ItemType.BOMB) == 1;
-        assert gp.crafting.getRecipes().size() == 8 : "Bomb, automatic turret, sandbag and battle mecha are craftable";
+        assert gp.player.inventory.capacity() == Inventory.SLOTS;
+        assert gp.player.equipment.quickCount(ItemType.BACKPACK) == 1;
+        gp.gameState = GameState.PLAYING;
+        selectQuickbarItem(gp, ItemType.BACKPACK);
+        press(gp, KeyEvent.VK_E);
+        assert gp.player.inventory.capacity() == Inventory.SLOTS + 2;
+        assert gp.player.equipment.count(EquipmentType.BACKPACK) == 1;
+        assert gp.player.equipment.quickCount(ItemType.SANDBAG) == 3;
+        assert gp.player.equipment.quickCount(ItemType.AUTOTURRET) == 2;
+        assert gp.player.equipment.quickCount(ItemType.BOMB) == 1;
+        assert gp.player.equipment.quickCount(ItemType.SNIPER_TOWER) == 2;
+        assert gp.crafting.getRecipes().size() == 13 : "All workshop recipes including BattleMecha are available";
+        var sniper = new entity.defense.SniperTower(gp, 0, 0);
+        assert sniper.attackPower == 7 && sniper.getRange() == 450 : "Sniper Tower should have reduced base power";
     }
 
     static void lootAndCraftingCostsAreReduced() {
@@ -322,43 +499,44 @@ public class CombatCheck {
             if (concrete > 0) pointFConcrete++;
             if (circuits > 0) bossCircuits++;
         }
-        assert ghostPaper > 400 && ghostPaper < 600;
+        assert ghostPaper > 175 && ghostPaper < 300;
         assert ghostEnergy < 130;
-        assert pointFPens > 300 && pointFPens < 500;
-        assert pointFConcrete > 300 && pointFConcrete < 500;
+        assert pointFPens > 100 && pointFPens < 220;
+        assert pointFConcrete > 175 && pointFConcrete < 300;
         assert bossCircuits > 120 && bossCircuits < 280;
 
         var recipes = RecipeBook.defaults();
-        assert recipes.get(0).getIngredients().get(ItemType.CONCRETE) == 5;
-        assert recipes.get(1).getIngredients().get(ItemType.CIRCUIT) == 2
-                && recipes.get(1).getIngredients().get(ItemType.RED_PEN) == 2;
-        assert recipes.get(2).getIngredients().get(ItemType.PAPER) == 3
-                && recipes.get(2).getIngredients().get(ItemType.ENERGY_CAN) == 1;
-        assert recipes.get(3).getIngredients().get(ItemType.CIRCUIT) == 1
-                && recipes.get(3).getIngredients().get(ItemType.PAPER) == 4;
-        assert recipes.get(4).getIngredients().get(ItemType.CONCRETE) == 1
-                && recipes.get(4).getIngredients().get(ItemType.PAPER) == 2;
-        assert recipes.get(5).getIngredients().get(ItemType.CIRCUIT) == 2
-                && recipes.get(5).getIngredients().get(ItemType.CONCRETE) == 3;
-        assert recipes.get(6).getIngredients().get(ItemType.PAPER) == 2
-                && recipes.get(6).getIngredients().get(ItemType.RED_PEN) == 1;
-        assert recipes.get(7).getIngredients().get(ItemType.CIRCUIT) == 3
-                && recipes.get(7).getIngredients().get(ItemType.CORE) == 2;
+        assert recipes.get(0).getIngredients().get(ItemType.CONCRETE) == 4;
+        assert recipes.get(1).getIngredients().get(ItemType.CIRCUIT) == 1
+                && recipes.get(1).getIngredients().get(ItemType.PAPER) == 2;
+        assert recipes.get(2).getIngredients().get(ItemType.ENERGY_CAN) == 2;
+        assert recipes.get(3).getIngredients().get(ItemType.PAPER) == 3;
+        assert recipes.get(4).getIngredients().get(ItemType.CONCRETE) == 2
+                && recipes.get(4).getIngredients().get(ItemType.PAPER) == 1;
+        assert recipes.get(5).getIngredients().get(ItemType.CIRCUIT) == 1;
+        assert recipes.get(6).getIngredients().get(ItemType.PAPER) == 1
+                && recipes.get(6).getIngredients().get(ItemType.CONCRETE) == 1;
+        assert recipes.get(12).getItemResult() == ItemType.BATTLE_MECHA
+                && recipes.get(12).getIngredients().get(ItemType.CIRCUIT) == 3
+                && recipes.get(12).getIngredients().get(ItemType.CORE) == 2;
     }
 
     static void buyAndEatBunBo() {
         var gp = game();
-        var ghost = new DeadlineGhost(gp, 900, 300);
-        gp.waveManager.spawnMinion(ghost);
-        ghost.takeDamage(ghost.maxHp);
-        gp.waveManager.update();
-        assert gp.waveManager.getScore() == 50;
+        while (gp.waveManager.getScore() < BaseStations.BUN_BO_PRICE) {
+            var ghost = new DeadlineGhost(gp, 900, 300);
+            gp.waveManager.spawnMinion(ghost);
+            ghost.takeDamage(ghost.maxHp);
+            gp.waveManager.update();
+        }
+        int scoreBeforePurchase = gp.waveManager.getScore();
         gp.gameState = GameState.WORKSHOP;
-        gp.player.x = 120;
-        gp.player.y = 420;
+        gp.player.x = BaseStations.foodCounter().x;
+        gp.player.y = BaseStations.foodCounter().y - 48;
         gp.player.hp = 10;
         press(gp, java.awt.event.KeyEvent.VK_E);
-        assert gp.waveManager.getScore() == 0 && gp.stations.mealsAvailable() == 1;
+        assert gp.waveManager.getScore() == scoreBeforePurchase - BaseStations.BUN_BO_PRICE
+                && gp.stations.mealsAvailable() == 1;
         gp.keyH.shootPressed = true;
         for (int i = 0; i < gp.FPS; i++) gp.update();
         gp.keyH.shootPressed = false;
@@ -374,8 +552,7 @@ public class CombatCheck {
             ghost.takeDamage(ghost.maxHp);
         }
         gp.gameState = GameState.WORKSHOP;
-        gp.player.x = 150;
-        gp.player.y = 150;
+        atWeaponBench(gp);
         press(gp, java.awt.event.KeyEvent.VK_E);
         for (int i = 0; i < 3; i++) press(gp, java.awt.event.KeyEvent.VK_D);
         press(gp, java.awt.event.KeyEvent.VK_E);
@@ -416,7 +593,7 @@ public class CombatCheck {
         assert !gp.defenses.contains(gun) && gp.player.inventory.count(ItemType.MACHINE_GUN) == 0;
     }
 
-    static void bombCanBeThrownFromInventory() {
+    static void mineWaitsForContact() {
         var gp = game();
         gp.player.inventory.clear();
         gp.player.inventory.add(ItemType.BOMB, 1);
@@ -433,7 +610,13 @@ public class CombatCheck {
         assert !gp.items.isInventoryOpen() && gp.player.inventory.count(ItemType.BOMB) == 0;
         assert gp.bombs.size() == 1;
         var bomb = gp.bombs.getFirst();
-        for (int frame = 0; frame < 34; frame++) bomb.update();
+        for (int frame = 0; frame < 180; frame++) bomb.update();
+        assert bomb.alive && nearby.hp == nearby.maxHp;
+        nearby.x = bomb.x; nearby.y = bomb.y;
+        var splash = new Specialist(gp, Specialist.Role.SAPPER, bomb.x + 56, bomb.y);
+        gp.waveManager.spawnMinion(splash);
+        bomb.update();
+        assert splash.hp < splash.maxHp;
         assert nearby.hp < nearby.maxHp : "Bomb damages monsters inside its blast radius";
         assert distant.hp == distant.maxHp : "Bomb does not damage monsters outside its blast radius";
     }
@@ -542,6 +725,56 @@ public class CombatCheck {
         }
     }
 
+    static void bulletHellBossMovesWhileFiring() {
+        var gp = game();
+        var boss = new BulletHellBoss(gp, 320, 180);
+        int startX = boss.x;
+        int startY = boss.y;
+        for (int frame = 0; frame < 140; frame++) boss.update();
+        assert boss.x != startX || boss.y != startY : "Bullet Hell Boss should strafe around its firing position";
+        assert !gp.projectiles.isEmpty() : "Bullet Hell Boss should keep firing while moving";
+    }
+
+    static void bossDefensesAndFinalLeap() {
+        var gp = game();
+        var boss = new BulletHellBoss(gp, 320, 180);
+        gp.waveManager.spawnMinion(boss);
+        boss.update();
+        boss.update();
+        long guards = gp.waveManager.getMonsters().stream()
+                .filter(m -> m instanceof Specialist s && s.role() == Specialist.Role.SHIELD).count();
+        assert guards == 2 : "Bullet Hell Boss should summon two shield guards on entry";
+
+        boss.takeDamage(boss.maxHp / 2);
+        boss.update();
+        guards = gp.waveManager.getMonsters().stream()
+                .filter(m -> m instanceof Specialist s && s.role() == Specialist.Role.SHIELD).count();
+        assert guards == 5 : "Phase two should summon three additional shield guards";
+        boolean shieldWindow = false;
+        for (int i = 0; i < 500; i++) {
+            boss.update();
+            shieldWindow |= boss.shieldsShots();
+        }
+        assert shieldWindow : "Bullet Hell Boss should periodically shield itself";
+        var shot = new Projectile(gp, boss.x + 32, boss.y + 32, -1, 0,
+                Projectile.Team.PLAYER_SIDE, "test", false, 0, 1);
+        int bossHp = boss.hp;
+        shot.update();
+        assert shot.alive && boss.hp == bossHp : "Boss shield should reflect a shot without damage";
+
+        gp = game();
+        var finalBoss = new CalculusBookBoss(gp, 650, 250);
+        gp.waveManager.spawnMinion(finalBoss);
+        double largestStep = 0;
+        for (int i = 0; i < 300; i++) {
+            int oldX = finalBoss.x;
+            int oldY = finalBoss.y;
+            finalBoss.update();
+            largestStep = Math.max(largestStep, Math.hypot(finalBoss.x - oldX, finalBoss.y - oldY));
+        }
+        assert largestStep >= 6 : "Calculus Book Boss should perform a fast long leap";
+    }
+
     static void workshopLayoutKeepsStationsAndParabolExitUsable() {
         var craftingGame = game();
         craftingGame.gameState = GameState.WORKSHOP;
@@ -552,11 +785,208 @@ public class CombatCheck {
 
         var exitGame = game();
         exitGame.gameState = GameState.WORKSHOP;
-        exitGame.player.x = 980;
+        exitGame.player.x = 929 - exitGame.player.solidArea.x - exitGame.player.solidArea.width;
         exitGame.player.y = 260;
         exitGame.keyH.rightPressed = true;
         exitGame.update();
         assert exitGame.gameState == GameState.PLAYING : "The Parabol gate should return to the courtyard";
+    }
+
+    private static void charge(GamePanel gp) {
+        for (int i=0;i<Ultimate.REQUIRED;i++) {
+            Monster m=new DeadlineGhost(gp,620,265);
+            m.takeDamage(m.maxHp);
+            m.takeDamage(m.maxHp);
+            assert gp.ultimate.charge()==i+1 : "Each kill charges once";
+        }
+    }
+
+    static void ultimateChargeIsPerWeapon() {
+        var gp = game();
+        gp.ultimate.onKill(Weapons.PISTOL);
+        gp.ultimate.onKill(Weapons.PISTOL);
+        gp.ultimate.onKill(Weapons.SABRE);
+        assert gp.ultimate.charge(Weapons.PISTOL) == 2;
+        assert gp.ultimate.charge(Weapons.SABRE) == 1;
+        assert gp.ultimate.charge() == 2;
+        gp.player.equipment.acquire(Weapons.SABRE);
+        assert gp.ultimate.charge() == 1;
+    }
+
+    static void ultimates(File dir) throws Exception {
+        var pistol=game();
+        press(pistol,java.awt.event.KeyEvent.VK_F);
+        assert pistol.projectiles.isEmpty();
+        charge(pistol);
+        press(pistol,java.awt.event.KeyEvent.VK_F);
+        assert pistol.projectiles.size()==16 && pistol.ultimate.charge()==0;
+        for(int i=0;i<20;i++) pistol.update();
+        assert pistol.projectiles.size()==48 : "Three staggered radial volleys";
+
+        var sword=game();
+        sword.player.equipment.acquire(Weapons.SABRE);
+        charge(sword);
+        press(sword,java.awt.event.KeyEvent.VK_F);
+        int hp=sword.player.hp;
+        sword.player.takeDamage(9);
+        press(sword,java.awt.event.KeyEvent.VK_1);
+        assert sword.player.hp==hp && sword.player.equipment.weapon()==Weapons.SABRE;
+        for(int i=2;i<20*sword.FPS;i++) sword.ultimate.finishFrame();
+        sword.player.takeDamage(3);
+        assert sword.player.hp==hp-3 && !sword.player.equipment.selectionLocked();
+
+        var machine=game();
+        machine.player.equipment.acquire(Weapons.MACHINE);
+        press(machine,java.awt.event.KeyEvent.VK_G);
+        assert machine.controlledMachineGun()!=null;
+        charge(machine);
+        machine.keyH.shootPressed=true;
+        press(machine,java.awt.event.KeyEvent.VK_F);
+        assert machine.projectiles.size()==5;
+        for(int i=1;i<20*machine.FPS;i++) machine.ultimate.finishFrame();
+        assert !machine.ultimate.active(Weapons.MACHINE);
+
+        var electric=game();
+        electric.player.equipment.acquire(Weapons.ELECTRIC);
+        charge(electric);
+        press(electric,java.awt.event.KeyEvent.VK_F);
+        press(electric,java.awt.event.KeyEvent.VK_SPACE);
+        var shot=electric.projectiles.getFirst();
+        assert shot.getHitbox().width==3*Weapons.ELECTRIC.projectileHitboxSize();
+        var a=new DeadlineGhost(electric,shot.x,shot.y);
+        var b=new DeadlineGhost(electric,shot.x+110,shot.y);
+        var c=new DeadlineGhost(electric,shot.x+230,shot.y);
+        electric.waveManager.spawnMinion(a); electric.waveManager.spawnMinion(b); electric.waveManager.spawnMinion(c);
+        shot.update();
+        assert c.hp<c.maxHp : "Arc chains beyond the original impact";
+
+        var hammer=game();
+        hammer.player.equipment.acquire(Weapons.HAMMER);
+        var target=new Specialist(hammer,Specialist.Role.SAPPER,hammer.player.x,hammer.player.y);
+        target.hp=target.maxHp=150;
+        hammer.waveManager.spawnMinion(target);
+        charge(hammer);
+        press(hammer,java.awt.event.KeyEvent.VK_F);
+        int first=target.hp;
+        assert first<150 && hammer.support.shakeOffset()!=0;
+        for(int i=0;i<35;i++) {
+            hammer.ultimate.update(false); hammer.support.update(); hammer.ultimate.finishFrame();
+        }
+        assert target.hp<first;
+        capture(hammer,new File(dir,"quake.png"));
+    }
+
+    static void craftedEquipmentWaitsInHotbar() {
+        for (EquipmentType type : EquipmentType.values()) {
+            var gp = game();
+            gp.gameState = GameState.WORKSHOP;
+            gp.player.inventory.clear();
+            var recipe = gp.crafting.getRecipes().stream().filter(r -> r.getResult() == type).findFirst().orElseThrow();
+            recipe.getIngredients().forEach((ingredient, count) -> gp.player.inventory.add(ingredient, count));
+            int gateHp = gp.gate.maxHp;
+            assert gp.crafting.craft(recipe) == CraftingManager.Result.OK;
+            assert gp.player.equipment.count(type) == 0;
+            assert gp.player.equipment.quickCount(type.inventoryType()) == 1;
+            gp.gameState = GameState.PLAYING;
+            selectQuickbarItem(gp, type.inventoryType());
+            press(gp, KeyEvent.VK_E);
+            if (type == EquipmentType.ARTILLERY) {
+                assert gp.isPlacingDefense();
+                press(gp, KeyEvent.VK_E);
+                assert !gp.isPlacingDefense();
+                assert gp.player.equipment.quickCount(type.inventoryType()) == 0;
+                assert gp.defenses.stream().anyMatch(ArtilleryTower.class::isInstance);
+                continue;
+            }
+            assert gp.player.equipment.quickCount(type.inventoryType()) == 0;
+            assert gp.player.equipment.count(type) == 1;
+            if (type == EquipmentType.GATE_UPGRADE) assert gp.gate.maxHp == gateHp + 50;
+        }
+    }
+
+    static void craftedArtilleryIsPlaceableAndFragile() {
+        var gp = game();
+        var recipe = gp.crafting.getRecipes().stream()
+                .filter(r -> r.getResult() == EquipmentType.ARTILLERY).findFirst().orElseThrow();
+        recipe.getIngredients().forEach((ingredient, count) -> gp.player.inventory.add(ingredient, count));
+        gp.gameState = GameState.WORKSHOP;
+        if (gp.crafting.craft(recipe) != CraftingManager.Result.OK) {
+            throw new AssertionError("Artillery recipe should craft");
+        }
+        gp.gameState = GameState.PLAYING;
+        selectQuickbarItem(gp, ItemType.ARTILLERY);
+        press(gp, KeyEvent.VK_E);
+        if (!gp.isPlacingDefense()) throw new AssertionError("Artillery should enter placement mode");
+        press(gp, KeyEvent.VK_E);
+        ArtilleryTower tower = gp.defenses.stream().filter(ArtilleryTower.class::isInstance)
+                .map(ArtilleryTower.class::cast).findFirst().orElseThrow();
+        if (tower.hp != ArtilleryTower.MAX_HP || tower.maxHp > 6) {
+            throw new AssertionError("Artillery should start with low HP");
+        }
+
+        var target = new Specialist(gp, Specialist.Role.SAPPER,
+                (int) tower.getCenterX() + 80, (int) tower.getCenterY());
+        target.maxHp = target.hp = 120;
+        gp.waveManager.spawnMinion(target);
+        for (int i = 0; i <= gp.FPS; i++) {
+            tower.update();
+            gp.support.update();
+        }
+        if (target.hp >= 120) throw new AssertionError("Placed artillery should launch an area strike");
+        tower.takeDamage(ArtilleryTower.MAX_HP);
+        if (tower.alive) throw new AssertionError("Low-health artillery should be easy to destroy");
+    }
+
+    static void craftedRelics(File dir) throws Exception {
+        for (EquipmentType type : new EquipmentType[]{EquipmentType.HUST_HEART,EquipmentType.COMPANION,
+                EquipmentType.SPELLBOOK}) {
+            var gp=game();
+            var recipe=gp.crafting.getRecipes().stream().filter(r -> r.getResult()==type).findFirst().orElseThrow();
+            gp.gameState=GameState.WORKSHOP;
+            gp.player.inventory.clear();
+            assert gp.crafting.craft(recipe)==CraftingManager.Result.MISSING_ITEMS;
+            recipe.getIngredients().forEach((ingredient,count) -> {
+                gp.player.inventory.add(ingredient,count);
+                assert gp.assets.getImage(ingredient.iconName())!=null;
+            });
+            assert gp.crafting.craft(recipe)==CraftingManager.Result.OK;
+            assert gp.player.equipment.count(type)==0;
+            assert gp.player.equipment.quickCount(type.inventoryType())==1;
+            assert gp.crafting.craft(recipe)==CraftingManager.Result.MAXED;
+            assert gp.assets.getImage(recipe.iconName())!=null;
+            gp.gameState=GameState.PLAYING;
+            selectQuickbarItem(gp, type.inventoryType());
+            press(gp,KeyEvent.VK_E);
+            assert gp.player.equipment.quickCount(type.inventoryType())==0;
+            assert gp.player.equipment.count(type)==1;
+            var target=new Specialist(gp,Specialist.Role.SAPPER,gp.player.x+43,gp.player.y);
+            target.maxHp=target.hp=200;
+            gp.waveManager.spawnMinion(target);
+            for(int i=0;i<60;i++) gp.support.update();
+            assert target.hp<200;
+            if(type==EquipmentType.SPELLBOOK) assert target.isSlowed();
+            if(type==EquipmentType.HUST_HEART) assert gp.support.allies().size()==3;
+            if(type==EquipmentType.COMPANION) {
+                assert gp.support.allies().size()==1;
+                gp.player.takeDamage(3);
+                assert gp.player.hp==gp.player.maxHp : "Nearby shield blocks one hit";
+                gp.player.takeDamage(3);
+                assert gp.player.hp==gp.player.maxHp-3;
+                gp.player.x+=85;
+                int previous=gp.support.allies().getFirst().x;
+                target.takeDamage(target.hp);
+                for(int i=0;i<45;i++) gp.support.update();
+                Ally companion=gp.support.allies().getFirst();
+                double companionDistance=Math.hypot(companion.getCenterX()-gp.player.getCenterX(),
+                        companion.getCenterY()-gp.player.getCenterY());
+                assert companion.x!=previous && companionDistance<=65
+                        : "Companion should return to its orbit around the player";
+            }
+            gp.gameState=GameState.GAME_OVER;
+            press(gp,java.awt.event.KeyEvent.VK_ENTER);
+            assert gp.support.allies().isEmpty() && gp.ultimate.charge()==0;
+            assert gp.player.equipment.count(type)==0;
+        }
     }
 
     static void waves() {
@@ -571,18 +1001,57 @@ public class CombatCheck {
         assert gp.waveManager.isCompleted() && seen.size()==Specialist.Role.values().length : seen;
     }
     public static void main(String[] args) throws Exception {
+        if (args.length > 0 && args[0].equals("quickbar")) {
+            quickbarItemsUseTheAttackKey();
+            System.out.println("PASS: selected quickbar items use without firing Pistol");
+            return;
+        }
+        if (args.length > 0 && args[0].equals("companion")) {
+            alliesOrbitPlayerAndHelpLightly();
+            System.out.println("PASS: allies orbit the player, assist lightly, and can be attacked");
+            return;
+        }
+        if (args.length > 0 && args[0].equals("artillery")) {
+            craftedArtilleryIsPlaceableAndFragile();
+            System.out.println("PASS: artillery is placeable, fires, and has low HP");
+            return;
+        }
+        if (args.length > 0 && args[0].equals("inventory")) {
+            inventoryWAndSCloseWhileArrowsNavigate();
+            System.out.println("PASS: W and S close the inventory; arrows navigate it");
+            return;
+        }
+        if (args.length > 0 && args[0].equals("bosses")) {
+            bossDefensesAndFinalLeap();
+            System.out.println("PASS: boss shields, shield guards, and final leap");
+            return;
+        }
+        if (args.length > 0 && args[0].equals("bunbo")) {
+            buyAndEatBunBo();
+            System.out.println("PASS: bun bo costs 300 points and heals when eaten");
+            return;
+        }
+        if (args.length > 0 && args[0].equals("sniper")) {
+            sniperTowerCraftingAndBalance();
+            System.out.println("PASS: sniper tower is craftable and its base power is reduced");
+            return;
+        }
         File dir=new File(args.length==0?"target":args[0]);dir.mkdirs();
+        quickbarItemsUseTheAttackKey(); alliesOrbitPlayerAndHelpLightly();
+        ultimateChargeIsPerWeapon(); ultimates(dir); craftedEquipmentWaitsInHotbar();
+        craftedArtilleryIsPlaceableAndFragile(); craftedRelics(dir); craftedWorkshopGear();
         laserPullsAndDamagesNearbyTargets();laserProjectileIsLargeAndPierces();
         firearmUpgradesUnlockNewAttackPatterns();cornMonsterHoldsItsPositionAndDrawsCart();
-        droppingItems();armory(dir);armoryVerticalKeysClose();
+        droppingItems();inventoryWAndSCloseWhileArrowsNavigate();armory(dir);armoryVerticalKeysClose();
         menuControls();escapePausesAndResumesCurrentMode();pauseMenuOffersDisplayModeWithoutBindingItToEscape();
         rangedWeaponsShootFaster();laserShowsReloadProgressBelowPlayerHealth();
-        shotsFireWithoutCharge();shieldAndMelee();
-        craftedWorkshopGear();lootAndCraftingCostsAreReduced();buyAndEatBunBo();
-        machineGunMustBePlanted();bombCanBeThrownFromInventory();
+        opposingMovementKeysPreferMostRecent();shotsFireWithoutCharge();shieldAndMelee();
+        lootAndCraftingCostsAreReduced();buyAndEatBunBo();
+        machineGunMustBePlanted();mineWaitsForContact();
         hammerJumpsBeforeAreaDamage();specialAttacks();sabreDashesAndDamagesAlongItsPath();
-        yellowCalculusChasesQuicklyNearby();calculusMonstersDrawWeapons();
+        yellowCalculusChasesQuicklyNearby();calculusMonstersDrawWeapons();bulletHellBossMovesWhileFiring();
+        bossDefensesAndFinalLeap();
         workshopLayoutKeepsStationsAndParabolExitUsable();waves();
-        System.out.println("PASS: three slots, per-weapon upgrades, combat roles and ten waves");
+        System.out.println("PASS: six-slot hotbar, per-weapon upgrades, combat roles and ten waves");
     }
 }

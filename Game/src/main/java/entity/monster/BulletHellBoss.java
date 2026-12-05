@@ -1,5 +1,6 @@
 package entity.monster;
 
+import entity.Entity;
 import entity.Projectile;
 import entity.defense.Defense;
 import game.GamePanel;
@@ -25,21 +26,30 @@ import java.awt.Rectangle;
 public class BulletHellBoss extends Monster {
 
     private static final int STANDOFF_X = 360;
-    private static final int PHASE1_RING_INTERVAL = 105;
+    private static final int PHASE1_RING_INTERVAL = 55;
     private static final int PHASE2_RING_INTERVAL = 75;
     private static final int BULLET_SPEED = 4;
 
-    private int ringCooldown = 60;
+    private int ringCooldown = 40;
     private double spiralAngle = 0.0;
+    private double patrolAngle;
     private boolean enragedTriggered = false;
+    private boolean initialShieldsSpawned;
+    private int shieldTicks;
+    private int shieldCooldown = 120;
 
     public BulletHellBoss(GamePanel gp, int x, int y) {
         super(gp, MonsterType.BOSS, x, y);
-        maxHp = hp = 140;
+        maxHp = hp = 200;
     }
 
     public boolean isPhaseTwo() {
         return hp <= maxHp / 2;
+    }
+
+    @Override
+    public boolean shieldsShots() {
+        return shieldTicks > 0;
     }
 
     @Override
@@ -51,6 +61,18 @@ public class BulletHellBoss extends Monster {
     public void setAction() {
         checkPlayerContact();
 
+        if (!initialShieldsSpawned && hasEnteredMap()) {
+            initialShieldsSpawned = true;
+            summonShieldGuards(2);
+        }
+        if (shieldTicks > 0) {
+            if (--shieldTicks == 0) shieldCooldown = isPhaseTwo() ? 210 : 300;
+        } else if (shieldCooldown > 0) {
+            shieldCooldown--;
+        } else {
+            shieldTicks = isPhaseTwo() ? 100 : 70;
+        }
+
         if (ringCooldown > 0) {
             ringCooldown--;
         }
@@ -59,6 +81,7 @@ public class BulletHellBoss extends Monster {
         if (!enragedTriggered && isPhaseTwo()) {
             enragedTriggered = true;
             summonEscortGhosts();
+            summonShieldGuards(3);
         }
 
         // Bắn đạn vòng khi đã bước vào sân trường
@@ -81,15 +104,28 @@ public class BulletHellBoss extends Monster {
             return;
         }
 
-        // Dừng ở vị trí uy hiếp trước cổng để xả đạn vòng nếu chưa tới gần cổng hơn nữa
+        // Tuần tra quanh điểm uy hiếp thay vì đứng yên sau khi tới vị trí bắn.
         if (hasEnteredMap() && x <= STANDOFF_X) {
-            Rectangle gateBox = gp.gate.getHitbox();
-            stopAndFace(gateBox.getCenterX(), gateBox.getCenterY());
+            patrolWhileFiring();
             return;
         }
 
         Point target = chooseTargetPoint();
         moveTowards(target.x, target.y);
+    }
+
+    private void patrolWhileFiring() {
+        boolean phase2 = isPhaseTwo();
+        patrolAngle += phase2 ? 0.035 : 0.025;
+        double centerX = STANDOFF_X + 100;
+        double centerY = gp.screenHeight / 2.0;
+        double radiusX = phase2 ? 82 : 62;
+        double radiusY = phase2 ? 104 : 78;
+        double targetX = Math.clamp(centerX + Math.cos(patrolAngle) * radiusX,
+                gp.tileSize, gp.screenWidth - gp.tileSize);
+        double targetY = Math.clamp(centerY + Math.sin(patrolAngle) * radiusY,
+                gp.tileSize, gp.screenHeight - gp.tileSize);
+        moveTowards(targetX, targetY);
     }
 
     /** Bắn 1 vòng đạn tỏa đều 360 độ xung quanh tâm Boss. */
@@ -125,6 +161,15 @@ public class BulletHellBoss extends Monster {
         ringCooldown = interval;
     }
 
+    private void summonShieldGuards(int count) {
+        int spawnX = Math.max(gp.tileSize, x - gp.tileSize - 8);
+        for (int i = 0; i < count; i++) {
+            int spawnY = Math.clamp(y + drawSize / 2 + (i * 2 - count + 1) * 24,
+                    gp.tileSize, gp.screenHeight - gp.tileSize);
+            gp.waveManager.spawnMinion(new Specialist(gp, Specialist.Role.SHIELD, spawnX, spawnY));
+        }
+    }
+
     /** Triệu hồi 2 hồn ma Deadline hộ vệ khi bước vào Phase 2. */
     private void summonEscortGhosts() {
         int spawnX = Math.max(180, x - 36);
@@ -145,5 +190,17 @@ public class BulletHellBoss extends Monster {
             auraG.dispose();
         }
         super.draw(g2);
+        if (alive && shieldsShots()) {
+            Entity target = gp.isInCourtyard() ? gp.player : gp.gate;
+            double angle = Math.atan2(target.getCenterY() - getCenterY(), target.getCenterX() - getCenterX());
+            Graphics2D shield = (Graphics2D) g2.create();
+            shield.translate(getCenterX(), getCenterY());
+            shield.rotate(angle);
+            shield.setColor(new Color(111, 220, 255, 220));
+            shield.setStroke(new BasicStroke(5f));
+            shield.drawArc(-drawSize / 2 - 8, -drawSize / 2 - 8,
+                    drawSize + 16, drawSize + 16, -62, 124);
+            shield.dispose();
+        }
     }
 }

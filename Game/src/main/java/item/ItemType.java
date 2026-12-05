@@ -11,7 +11,7 @@ import entity.defense.SpikeBarricade;
 import entity.defense.TeslaTower;
 import game.GamePanel;
 
-/** Các loại vật phẩm có thể rơi và được cất trong túi đồ. */
+/** Các loại vật phẩm rơi vào túi hoặc được cất trên thanh nhanh. */
 public enum ItemType {
     CORE("Lõi boss", "boss_core"),
     PAPER("Giấy nháp"),
@@ -23,37 +23,66 @@ public enum ItemType {
     AUTOTURRET("Súng máy tự động", "turret_icon"),
     SPIKE_BARRICADE("Hàng rào gai", "barricade_icon"),
     MACHINE_GUN("Súng máy đặt sàn", "machine"),
-    BOMB("Bom", "bomb"),
+    CALCULUS_HEART("Trái tim giải tích"),
+    GRADE_A("Điểm A giải tích"),
+    PENDANT("Dây chuyền kì bí"),
+    DICE("Xúc sắc thống kê"),
+    BOMB("Mìn bẫy", "bomb"),
     SLOW_TOWER("Tháp làm chậm", "slow_tower_icon"),
     TESLA_TOWER("Tháp Tesla", "tesla_tower_icon"),
     SNIPER_TOWER("Tháp bắn tỉa", "sniper_tower_icon"),
-    BATTLE_MECHA("Chiến Giáp Mecha", "mecha_icon");
+    BATTLE_MECHA("Chiến Giáp Mecha", "mecha_icon"),
+    HUST_HEART(EquipmentType.HUST_HEART),
+    SPELLBOOK(EquipmentType.SPELLBOOK),
+    COMPANION(EquipmentType.COMPANION),
+    ARTILLERY(EquipmentType.ARTILLERY),
+    AUTO_CARD(EquipmentType.AUTO_CARD),
+    MEDICAL_KIT(EquipmentType.MEDICAL_KIT),
+    GATE_UPGRADE(EquipmentType.GATE_UPGRADE),
+    BACKPACK(EquipmentType.BACKPACK);
 
     private final String displayName;
     private final String iconFile;
+    private final EquipmentType equipmentType;
 
     ItemType(String displayName) {
-        this(displayName, null);
+        this(displayName, null, null);
     }
 
     ItemType(String displayName, String iconFile) {
+        this(displayName, iconFile, null);
+    }
+
+    ItemType(EquipmentType equipmentType) {
+        this(null, null, equipmentType);
+    }
+
+    private ItemType(String displayName, String iconFile, EquipmentType equipmentType) {
         this.displayName = displayName;
         this.iconFile = iconFile;
+        this.equipmentType = equipmentType;
     }
 
     /** Trả về tên tiếng Việt hiển thị cho người chơi. */
     public String getDisplayName() {
-        return displayName;
+        return equipmentType == null ? displayName : equipmentType.getDisplayName();
+    }
+
+    public EquipmentType equipmentType() { return equipmentType; }
+
+    public String description() {
+        return equipmentType == null ? null : equipmentType.getDescription();
     }
 
     /** Trả về tên ảnh biểu tượng theo quy ước của AssetManager.*/
     public String iconName() {
+        if (equipmentType != null) return equipmentType.iconName();
         String file = (iconFile != null) ? iconFile : name().toLowerCase();
         return "items/" + file;
     }
 
     public boolean isDefense() {
-        return this == SANDBAG || this == AUTOTURRET || this == SPIKE_BARRICADE
+        return this == SANDBAG || this == AUTOTURRET || this == SPIKE_BARRICADE || this == ARTILLERY
                 || this == MACHINE_GUN || this == SLOW_TOWER || this == TESLA_TOWER
                 || this == SNIPER_TOWER || this == BATTLE_MECHA;
     }
@@ -69,6 +98,7 @@ public enum ItemType {
             case TESLA_TOWER -> new TeslaTower(gamePanel, x, y);
             case SNIPER_TOWER -> new SniperTower(gamePanel, x, y);
             case BATTLE_MECHA -> new BattleMecha(gamePanel, x, y);
+            case ARTILLERY -> new entity.defense.ArtilleryTower(gamePanel, x, y);
             default -> null;
         };
     }

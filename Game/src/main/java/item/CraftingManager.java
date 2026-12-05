@@ -9,7 +9,7 @@ import java.util.List;
 /** Quản lý mở Xưởng và chế tạo trang bị bằng nguyên liệu trong túi. */
 public final class CraftingManager {
     /** Kết quả của một lần thử chế tạo. */
-    public enum Result { OK, MISSING_ITEMS, MAXED, BAG_FULL, NOT_IN_WORKSHOP }
+    public enum Result { OK, MISSING_ITEMS, MAXED, HOTBAR_FULL, NOT_IN_WORKSHOP }
 
     private final GamePanel gp;
     private final List<Recipe> recipes = RecipeBook.defaults();
@@ -31,26 +31,14 @@ public final class CraftingManager {
         if (recipe == null || !recipes.contains(recipe)) throw new IllegalArgumentException("Công thức không hợp lệ");
         if (recipe.isMaxed(gp.player.equipment)) return Result.MAXED;
         if (!recipe.canAfford(gp.player.inventory)) return Result.MISSING_ITEMS;
-        ItemType itemResult = recipe.getItemResult();
-        if (itemResult != null && !gp.player.inventory.canAdd(itemResult)) return Result.BAG_FULL;
+        ItemType itemResult = recipe.outputType();
+        if (!gp.player.equipment.canAddQuickItem(itemResult)) return Result.HOTBAR_FULL;
         for (var ingredient : recipe.getIngredients().entrySet()) {
             if (!gp.player.inventory.remove(ingredient.getKey(), ingredient.getValue())) {
                 throw new IllegalStateException("Túi đồ thay đổi trong lúc chế tạo");
             }
         }
-        EquipmentType result = recipe.getResult();
-        if (result == null) {
-            gp.player.inventory.add(itemResult, 1);
-        } else {
-            gp.player.equipment.add(result);
-            if (result == EquipmentType.BACKPACK) {
-                gp.player.inventory.setBonusSlots(gp.player.equipment.count(EquipmentType.BACKPACK) * 2);
-            }
-        }
-        if (result == EquipmentType.GATE_UPGRADE) {
-            gp.gate.maxHp += 50;
-            gp.gate.hp = Math.min(gp.gate.maxHp, gp.gate.hp + 50);
-        }
+        gp.player.equipment.addQuickItem(itemResult, 1);
         return Result.OK;
     }
 

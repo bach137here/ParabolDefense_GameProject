@@ -35,6 +35,7 @@ public final class IceBearBossCheck {
         gp.player.y = 100;
         bear = new IceBearBoss(gp, 800, 280);
         for (int i = 0; i < 246; i++) bear.update();
+        assert bear.shieldsShots() : "Snowball roll should deflect incoming shots";
         hp = gp.player.hp;
         for (int i = 0; i < 20; i++) {
             gp.player.x = bear.x - 10;
@@ -103,7 +104,7 @@ public final class IceBearBossCheck {
         bear.takeDamage(bear.maxHp);
         int lootAfter = gp.items.getDroppedItems().size();
         int dropped = lootAfter - lootBefore;
-        assert dropped == 0 || dropped == 1 : "Boss drops at most one optional circuit";
+        assert dropped >= 0 && dropped <= 3 : "Boss rolls a circuit, a pendant and a die once each";
         bear.takeDamage(bear.maxHp);
         assert gp.items.getDroppedItems().size() == lootAfter : "Boss loot only drops once";
         int deadX = bear.x;
@@ -111,7 +112,7 @@ public final class IceBearBossCheck {
         assert !bear.alive && bear.x == deadX : "Dead boss stops acting";
 
         gp = new GamePanel();
-        assert gp.waveManager.getScore() == 0;
+        assert gp.waveManager.getScore() == 1000;
         int[] icePerWave = new int[11];
         for (int tick = 0; tick < 40000 && !gp.waveManager.isCompleted(); tick++) {
             gp.waveManager.update();
