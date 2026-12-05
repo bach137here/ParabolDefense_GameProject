@@ -3,10 +3,13 @@ package game;
 import entity.DanmakuProjectile;
 import entity.Projectile;
 import entity.defense.BattleMecha;
+import entity.monster.BulletHellBoss;
+import entity.monster.CalculusBookBoss;
 import entity.monster.ChronoMinionNode;
 import entity.monster.ChronoSkillEffect;
 import entity.monster.ChronosOverlordBoss;
 import entity.monster.DeadlineGhost;
+import entity.monster.IceBearBoss;
 import entity.monster.Monster;
 import entity.monster.TouhouBoss;
 import item.CraftingManager;
@@ -638,26 +641,26 @@ public final class MechaBossSuiteCheck {
 
     static void rebalancedCraftingRecipes() {
         var recipes = RecipeBook.defaults();
-        assert recipes.size() == 13 : "Expected 13 crafting recipes (staging + BattleMecha)";
+        assert recipes.size() == 16 : "Expected 16 crafting recipes (all defenses + equipment)";
         for (var r : recipes) {
             assert r.getIngredients().size() <= 2 : "Workshop UI layout fits at most 2 ingredients";
         }
-        assert recipes.get(0).getResult() == EquipmentType.GATE_UPGRADE
-                && recipes.get(0).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 4));
-        assert recipes.get(1).getResult() == EquipmentType.AUTO_CARD
-                && recipes.get(1).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 1, ItemType.PAPER, 2));
-        assert recipes.get(2).getResult() == EquipmentType.MEDICAL_KIT
-                && recipes.get(2).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 2));
-        assert recipes.get(3).getResult() == EquipmentType.BACKPACK
-                && recipes.get(3).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 3));
         assert recipes.get(4).getItemResult() == ItemType.SANDBAG
                 && recipes.get(4).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 2, ItemType.PAPER, 1));
-        assert recipes.get(5).getItemResult() == ItemType.AUTOTURRET
-                && recipes.get(5).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 1));
-        assert recipes.get(6).getItemResult() == ItemType.BOMB
-                && recipes.get(6).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 1, ItemType.CONCRETE, 1));
-        assert recipes.get(12).getItemResult() == ItemType.BATTLE_MECHA
-                && recipes.get(12).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 3, ItemType.CORE, 2));
+        assert recipes.get(5).getItemResult() == ItemType.SPIKE_BARRICADE
+                && recipes.get(5).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 3, ItemType.RED_PEN, 2));
+        assert recipes.get(6).getItemResult() == ItemType.SLOW_TOWER
+                && recipes.get(6).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 2, ItemType.ENERGY_CAN, 2));
+        assert recipes.get(7).getItemResult() == ItemType.AUTOTURRET
+                && recipes.get(7).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 1, ItemType.CONCRETE, 2));
+        assert recipes.get(12).getItemResult() == ItemType.SNIPER_TOWER
+                && recipes.get(12).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 2, ItemType.CONCRETE, 2));
+        assert recipes.get(13).getItemResult() == ItemType.TESLA_TOWER
+                && recipes.get(13).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 2, ItemType.GRADE_A, 2));
+        assert recipes.get(14).getResult() == EquipmentType.ARTILLERY
+                && recipes.get(14).getIngredients().equals(java.util.Map.of(ItemType.DICE, 2, ItemType.CIRCUIT, 2));
+        assert recipes.get(15).getItemResult() == ItemType.BATTLE_MECHA
+                && recipes.get(15).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 3, ItemType.CORE, 2));
 
         GamePanel gp = newPlayingGame();
         gp.gameState = GameState.WORKSHOP;
@@ -676,6 +679,41 @@ public final class MechaBossSuiteCheck {
         }
     }
 
+    static void endlessModeBossesAndInfiniteWaves() {
+        GamePanel gp = new GamePanel();
+        gp.startGameplay();
+        assert gp.gameState == GameState.PLAYING && gp.waveManager.isEndlessMode();
+
+        boolean sawIceBear = false;
+        boolean sawBulletHell = false;
+        boolean sawCalculus = false;
+        boolean sawTouhouNormal = false;
+        boolean sawTouhouEx = false;
+        boolean sawChronos = false;
+
+        for (int tick = 0; tick < 120000 && gp.waveManager.getWaveNumber() < 16; tick++) {
+            gp.waveManager.update();
+            for (Monster m : gp.waveManager.getMonsters()) {
+                if (m instanceof IceBearBoss) sawIceBear = true;
+                if (m instanceof BulletHellBoss) sawBulletHell = true;
+                if (m instanceof CalculusBookBoss) sawCalculus = true;
+                if (m instanceof TouhouBoss t) {
+                    if (t.maxHp >= 1800) sawTouhouEx = true;
+                    else sawTouhouNormal = true;
+                }
+                if (m instanceof ChronosOverlordBoss) sawChronos = true;
+                m.alive = false;
+            }
+        }
+        assert gp.waveManager.getWaveNumber() >= 16 : "Endless mode must continue past wave 15";
+        assert !gp.waveManager.isCompleted() : "Endless mode must never mark completed";
+        assert sawIceBear && sawBulletHell && sawCalculus && sawTouhouNormal && sawTouhouEx && sawChronos
+                : "Endless mode must include all bosses: IceBear=" + sawIceBear
+                + ", BulletHell=" + sawBulletHell + ", Calculus=" + sawCalculus
+                + ", TouhouNormal=" + sawTouhouNormal + ", TouhouEX=" + sawTouhouEx
+                + ", Chronos=" + sawChronos;
+    }
+
     public static void main(String[] args) {
         craftPlaceMountAndControlMecha();
         touhouBossPhasesBulletClearGrazeAndLasers();
@@ -683,6 +721,7 @@ public final class MechaBossSuiteCheck {
         demoHotkeysAndWaveDistribution();
         bossTestArenaQuickCase();
         rebalancedCraftingRecipes();
-        System.out.println("PASS: BattleMecha, TouhouBoss (4-Phase Rhythm), ChronosOverlordBoss (5 Skills), BossTestArena, and Demo Hotkeys");
+        endlessModeBossesAndInfiniteWaves();
+        System.out.println("PASS: BattleMecha, TouhouBoss (4-Phase Rhythm), ChronosOverlordBoss (5 Skills), BossTestArena, Endless Mode, and Demo Hotkeys");
     }
 }

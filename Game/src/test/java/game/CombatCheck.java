@@ -433,7 +433,7 @@ public class CombatCheck {
         gp.gameState = GameState.WORKSHOP;
         gp.player.inventory.clear();
         gp.player.inventory.add(ItemType.CIRCUIT, 2);
-        gp.player.inventory.add(ItemType.CONCRETE, 1);
+        gp.player.inventory.add(ItemType.CONCRETE, 2);
         var recipe = gp.crafting.getRecipes().stream()
                 .filter(r -> r.getItemResult() == ItemType.SNIPER_TOWER).findFirst().orElseThrow();
         var result = gp.crafting.craft(recipe);
@@ -453,7 +453,7 @@ public class CombatCheck {
         gp.player.inventory.clear();
         gp.player.inventory.add(ItemType.CIRCUIT, 3);
         gp.player.inventory.add(ItemType.PAPER, 8);
-        gp.player.inventory.add(ItemType.CONCRETE, 4);
+        gp.player.inventory.add(ItemType.CONCRETE, 7);
         gp.player.inventory.add(ItemType.RED_PEN, 1);
         for (var recipe : gp.crafting.getRecipes()) {
             if (recipe.getResult() == EquipmentType.BACKPACK
@@ -475,7 +475,7 @@ public class CombatCheck {
         assert gp.player.equipment.quickCount(ItemType.AUTOTURRET) == 2;
         assert gp.player.equipment.quickCount(ItemType.BOMB) == 1;
         assert gp.player.equipment.quickCount(ItemType.SNIPER_TOWER) == 2;
-        assert gp.crafting.getRecipes().size() == 13 : "All workshop recipes including BattleMecha are available";
+        assert gp.crafting.getRecipes().size() == 16 : "All 16 workshop recipes are available";
         var sniper = new entity.defense.SniperTower(gp, 0, 0);
         assert sniper.attackPower == 7 && sniper.getRange() == 450 : "Sniper Tower should have reduced base power";
     }
@@ -506,6 +506,7 @@ public class CombatCheck {
         assert bossCircuits > 120 && bossCircuits < 280;
 
         var recipes = RecipeBook.defaults();
+        assert recipes.size() == 16;
         assert recipes.get(0).getIngredients().get(ItemType.CONCRETE) == 4;
         assert recipes.get(1).getIngredients().get(ItemType.CIRCUIT) == 1
                 && recipes.get(1).getIngredients().get(ItemType.PAPER) == 2;
@@ -513,12 +514,30 @@ public class CombatCheck {
         assert recipes.get(3).getIngredients().get(ItemType.PAPER) == 3;
         assert recipes.get(4).getIngredients().get(ItemType.CONCRETE) == 2
                 && recipes.get(4).getIngredients().get(ItemType.PAPER) == 1;
-        assert recipes.get(5).getIngredients().get(ItemType.CIRCUIT) == 1;
-        assert recipes.get(6).getIngredients().get(ItemType.PAPER) == 1
-                && recipes.get(6).getIngredients().get(ItemType.CONCRETE) == 1;
-        assert recipes.get(12).getItemResult() == ItemType.BATTLE_MECHA
-                && recipes.get(12).getIngredients().get(ItemType.CIRCUIT) == 3
-                && recipes.get(12).getIngredients().get(ItemType.CORE) == 2;
+        assert recipes.get(5).getItemResult() == ItemType.SPIKE_BARRICADE
+                && recipes.get(5).getIngredients().get(ItemType.CONCRETE) == 3
+                && recipes.get(5).getIngredients().get(ItemType.RED_PEN) == 2;
+        assert recipes.get(6).getItemResult() == ItemType.SLOW_TOWER
+                && recipes.get(6).getIngredients().get(ItemType.CONCRETE) == 2
+                && recipes.get(6).getIngredients().get(ItemType.ENERGY_CAN) == 2;
+        assert recipes.get(7).getItemResult() == ItemType.AUTOTURRET
+                && recipes.get(7).getIngredients().get(ItemType.CIRCUIT) == 1
+                && recipes.get(7).getIngredients().get(ItemType.CONCRETE) == 2;
+        assert recipes.get(8).getItemResult() == ItemType.BOMB
+                && recipes.get(8).getIngredients().get(ItemType.PAPER) == 1
+                && recipes.get(8).getIngredients().get(ItemType.CONCRETE) == 1;
+        assert recipes.get(12).getItemResult() == ItemType.SNIPER_TOWER
+                && recipes.get(12).getIngredients().get(ItemType.CIRCUIT) == 2
+                && recipes.get(12).getIngredients().get(ItemType.CONCRETE) == 2;
+        assert recipes.get(13).getItemResult() == ItemType.TESLA_TOWER
+                && recipes.get(13).getIngredients().get(ItemType.CIRCUIT) == 2
+                && recipes.get(13).getIngredients().get(ItemType.GRADE_A) == 2;
+        assert recipes.get(14).getResult() == EquipmentType.ARTILLERY
+                && recipes.get(14).getIngredients().get(ItemType.DICE) == 2
+                && recipes.get(14).getIngredients().get(ItemType.CIRCUIT) == 2;
+        assert recipes.get(15).getItemResult() == ItemType.BATTLE_MECHA
+                && recipes.get(15).getIngredients().get(ItemType.CIRCUIT) == 3
+                && recipes.get(15).getIngredients().get(ItemType.CORE) == 2;
     }
 
     static void buyAndEatBunBo() {

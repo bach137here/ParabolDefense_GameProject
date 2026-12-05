@@ -24,7 +24,7 @@ public final class TitleScreen {
 
     private static final List<MenuItem> ITEMS = List.of(
             new MenuItem("Cốt truyện (14 Wave)", "Chiến dịch cùng Sanbaka · 5 hồi cốt truyện", "ui/play_btn"),
-            new MenuItem("Vào trận tự do", "Chơi ngay chế độ phòng thủ chuẩn 10 đợt", "ui/arrow_right"),
+            new MenuItem("Vào trận tự do (Endless)", "Chế độ vô tận · Đầy đủ Boss & Siêu Boss 23:59", "ui/arrow_right"),
             new MenuItem("Hướng dẫn chơi", "Phím điều khiển, Xưởng Bách Khoa & mẹo sinh tồn", "items/magic_notebook"),
             new MenuItem("Thoát game", "Đóng trò chơi", "ui/key_esc")
     );

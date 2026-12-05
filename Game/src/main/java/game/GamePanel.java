@@ -139,6 +139,7 @@ public class GamePanel extends JPanel implements Runnable {
     private StoryChapter activeStoryChapter = null;
     private StorySession activeStorySession = null;
     private boolean storyEpilogueShown = false;
+    private boolean endlessMode = false;
     private int pauseSelectedIndex = 0;
 
     /** Công trình đang được chọn để đặt theo chế độ preview trên sân (null nếu không ở chế độ đặt). */
@@ -257,6 +258,9 @@ public class GamePanel extends JPanel implements Runnable {
             return;
         }
         resetWorldState();
+        if (endlessMode) {
+            waveManager = WaveManager.endless(this);
+        }
         gameState = GameState.PLAYING;
     }
 
@@ -269,6 +273,7 @@ public class GamePanel extends JPanel implements Runnable {
         storyOverlay.close();
         activeStoryChapter = null;
         activeStorySession = null;
+        endlessMode = false;
         cancelDefensePlacement();
         player.cancelAttackCharge();
         clearTransientInputState();
@@ -281,6 +286,7 @@ public class GamePanel extends JPanel implements Runnable {
     /** Bắt đầu phần dẫn chuyện cốt truyện trước khi vào Chương 1. */
     public void startStoryIntro() {
         if (bossTestLocked) return;
+        endlessMode = false;
         resetWorldState();
         StoryChapter chapter = StoryCampaign.chapter1();
         activeStoryChapter = chapter;
@@ -292,6 +298,7 @@ public class GamePanel extends JPanel implements Runnable {
     /** Khởi động chiến dịch cho một chương cốt truyện cụ thể. */
     public void startStoryChapter(StoryChapter chapter) {
         if (bossTestLocked) return;
+        endlessMode = false;
         resetWorldState();
         activeStoryChapter = chapter;
         if (activeStorySession == null || activeStorySession.getChapter() != chapter) {
@@ -312,9 +319,10 @@ public class GamePanel extends JPanel implements Runnable {
         gameState = GameState.GAME_OVER;
     }
 
-    /** Khởi động lại toàn bộ thế giới và vào thẳng chế độ tự do 10 đợt. */
+    /** Khởi động lại toàn bộ thế giới và vào thẳng chế độ Vô tận (Endless). */
     public void startGameplay() {
         if (bossTestLocked) return;
+        endlessMode = true;
         activeStoryChapter = null;
         activeStorySession = null;
         restartGame();
@@ -997,13 +1005,17 @@ public class GamePanel extends JPanel implements Runnable {
             scoreText = "ĐIỂM: " + waveManager.getScore() + "  ·  WAVE "
                     + waveManager.getWaveNumber() + "/" + waveManager.getTotalWaves();
             restartText = "ENTER: Chơi lại cốt truyện     ESC: Về màn hình chính";
+        } else if (waveManager.isEndlessMode()) {
+            text = "KẾT THÚC VÔ TẬN!";
+            scoreText = "ĐIỂM: " + waveManager.getScore() + "  ·  ĐẠT ĐỢT " + waveManager.getWaveNumber();
+            restartText = "ENTER: Chơi lại Endless     ESC: Về màn hình chính";
         } else {
             text = victory ? "CHIẾN THẮNG!" : "THẤT BẠI!";
             scoreText = "ĐIỂM CUỐI TRẬN: " + waveManager.getScore() + "  ·  ĐỢT " + waveManager.getWaveNumber();
             restartText = "ENTER: Chơi lại     ESC: Về màn hình chính";
         }
         g2.setColor(accent);
-        g2.setFont(g2.getFont().deriveFont(Font.BOLD, activeStoryChapter != null ? 32f : 42f));
+        g2.setFont(g2.getFont().deriveFont(Font.BOLD, (activeStoryChapter != null || waveManager.isEndlessMode()) ? 32f : 42f));
         int width = g2.getFontMetrics().stringWidth(text);
         g2.drawString(text, (screenWidth - width) / 2, panelY + 68);
 

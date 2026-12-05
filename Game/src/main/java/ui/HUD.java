@@ -64,6 +64,8 @@ public class HUD {
                 : storyMode && chapter != null
                 ? "CỐT TRUYỆN · Wave " + gp.waveManager.getWaveNumber()
                         + "/" + gp.waveManager.getTotalWaves() + "   •   Điểm " + gp.waveManager.getScore()
+                : gp.waveManager.isEndlessMode()
+                ? "VÔ TẬN · Đợt " + gp.waveManager.getWaveNumber() + "   •   Điểm " + gp.waveManager.getScore()
                 : "Đợt " + gp.waveManager.getWaveNumber() + "   •   Điểm " + gp.waveManager.getScore();
         int sw = g.getFontMetrics().stringWidth(score);
         g.setColor(new Color(18, 24, 33, 215));

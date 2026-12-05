@@ -15,7 +15,7 @@ public class Wave {
 
     public Wave(int waveNumber) {
         this.waveNumber = waveNumber;
-        this.monsterCount = 5 + waveNumber * 3;
+        this.monsterCount = Math.min(75, 5 + waveNumber * 3);
     }
 
     public int getWaveNumber() {
@@ -33,7 +33,7 @@ public class Wave {
 
     /** Khoảng nghỉ giữa 2 lần spawn (frame), giảm dần ở các wave sau để tăng kịch tính. */
     public int getSpawnInterval() {
-        return Math.max(55, 115 - (waveNumber - 1) * 6);
+        return Math.max(30, 115 - (waveNumber - 1) * 6);
     }
 
     /** Danh sách các loại quái được phép xuất hiện trong wave hiện tại. */

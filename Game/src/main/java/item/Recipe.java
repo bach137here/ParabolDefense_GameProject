@@ -50,6 +50,10 @@ public final class Recipe {
             case AUTOTURRET -> "Đặt xuống sân để tự động ngắm và bắn quái";
             case ARTILLERY -> "Đặt xuống sân để bắn pháo diện rộng; rất ít máu";
             case SANDBAG -> "Đặt xuống sân để chắn quái và đạn";
+            case SPIKE_BARRICADE -> "Chắn quái bền hơn bao cát, giảm sát thương và phản đòn cận chiến";
+            case SLOW_TOWER -> "Bắn đạn băng làm chậm tốc độ di chuyển của quái trong tầm";
+            case TESLA_TOWER -> "Phóng tia sét lan tấn công tối đa 3 quái cùng lúc ở tầm gần";
+            case SNIPER_TOWER -> "Tầm bắn rất xa, đạn xuyên mục tiêu và có tỉ lệ chí mạng cao";
             case BOMB -> "Đặt ở chân. Quái giẫm lên sẽ kích nổ diện rộng";
             case BATTLE_MECHA -> "Chiến giáp cơ động: đặt sân, nhấn [E] lái, né đạn & bắn pháo";
             default -> "Dùng để đặt công trình phòng thủ";

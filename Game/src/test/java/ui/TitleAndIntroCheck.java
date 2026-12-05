@@ -71,8 +71,8 @@ public final class TitleAndIntroCheck {
         Rectangle quickPlay = gp.getTitleScreen().getButtonBounds(1);
         click(gp, quickPlay.x + 20, quickPlay.y + 20);
         assert gp.gameState == GameState.PLAYING : "Quick play should enter PLAYING directly";
-        assert !gp.waveManager.isStoryMode() && gp.waveManager.getTotalWaves() == 10
-                : "Free play should run standard 10-wave mode";
+        assert !gp.waveManager.isStoryMode() && gp.waveManager.isEndlessMode()
+                : "Free play should run Endless mode";
     }
 
     static void storyChapter1FlowAndRendering() throws Exception {
