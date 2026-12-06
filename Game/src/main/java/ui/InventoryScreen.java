@@ -114,7 +114,10 @@ public class InventoryScreen {
             else if (selected == ItemType.BOMB && gp.isInCourtyard()) key(g, 320, 204, "E", "Đặt mìn");
             else if (selected.equipmentType() != null) key(g, 320, 204, "E", "Dùng");
         }
-        text(g, "A/D + ↑/↓   Chọn ô      Q   Thả món      Esc   Tạm dừng", 22, 271, 13, false, TEXT);
+        int controlsX = key(g, 22, 271, "A/D + ↑/↓", "Chọn ô");
+        controlsX = key(g, controlsX, 271, "Q", "Thả món");
+        controlsX = key(g, controlsX, 271, "Phím khác", "Đóng túi");
+        key(g, controlsX, 271, "Esc", "Tạm dừng");
         g.dispose();
     }
 }
