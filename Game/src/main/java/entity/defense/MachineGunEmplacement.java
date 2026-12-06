@@ -5,7 +5,7 @@ import game.GamePanel;
 import item.ItemType;
 import item.weapon.Weapons;
 
-import java.awt.BasicStroke;
+import java.awt.RenderingHints;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
@@ -63,7 +63,8 @@ public final class MachineGunEmplacement extends Defense {
             int spawnX = (int) Math.round(getCenterX() + dirX * 20 - gp.tileSize / 2.0);
             int spawnY = (int) Math.round(getCenterY() + dirY * 20 - gp.tileSize / 2.0);
             Projectile shot = new Projectile(gp, spawnX, spawnY, dirX, dirY,
-                    Projectile.Team.PLAYER_SIDE, "projectile/player_bullet_", true, 11, shotDamage);
+                    Projectile.Team.PLAYER_SIDE, "projectile/player_bullet_", true, 11,
+                    Weapons.MACHINE.volleyDamage(shotDamage, i, count));
             shot.setSourceWeapon(Weapons.MACHINE, weaponLevel);
             gp.projectiles.add(shot);
         }
@@ -90,18 +91,56 @@ public final class MachineGunEmplacement extends Defense {
     public void draw(Graphics2D g) {
         Graphics2D turret = (Graphics2D) g.create();
         int cx = (int) getCenterX();
-        int cy = (int) getCenterY();
-        turret.setColor(new Color(0, 0, 0, 85));
-        turret.fillOval(x + 2, y + 30, 44, 14);
-        turret.setColor(new Color(68, 77, 81));
-        turret.fillRoundRect(x + 9, y + 18, 30, 20, 6, 6);
-        turret.setColor(new Color(162, 174, 166));
-        turret.fillRect(x + 14, y + 21, 20, 8);
-        turret.setColor(new Color(36, 43, 49));
-        turret.setStroke(new BasicStroke(6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        int barrelX = cx + (int) Math.round(aimX() * 28);
-        int barrelY = cy + (int) Math.round(aimY() * 25);
-        turret.drawLine(cx, cy, barrelX, barrelY);
+        int ground = y + gp.tileSize - 6;
+        Graphics2D base = (Graphics2D) turret.create();
+        base.translate(cx, ground);
+        Graphics2D shadow = (Graphics2D) base.create();
+        shadow.scale(1, 0.30);
+        shadow.setPaint(new java.awt.RadialGradientPaint(0, 0, 30,
+                new float[]{0f, .52f, 1f},
+                new Color[]{new Color(9, 12, 22, 105), new Color(9, 12, 22, 65),
+                        new Color(9, 12, 22, 0)}));
+        shadow.fillRect(-30, -30, 60, 60);
+        shadow.dispose();
+
+        Color ink = new Color(0x101525);
+        Color steel = new Color(0x637798);
+        base.setColor(ink);
+        base.fillRect(-5, -21, 10, 16);
+        base.setColor(steel);
+        base.fillRect(-3, -20, 6, 13);
+        for (int side : new int[]{-1, 1}) {
+            Graphics2D foot = (Graphics2D) base.create();
+            foot.scale(side, 1);
+            foot.setColor(ink);
+            foot.fillPolygon(new int[]{0, 7, 21, 21, 13, 0},
+                    new int[]{-12, -12, -4, 0, 0, -6}, 6);
+            foot.fillRect(12, -4, 11, 6);
+            foot.setColor(steel);
+            foot.fillPolygon(new int[]{2, 7, 18, 13}, new int[]{-10, -10, -4, -4}, 4);
+            foot.fillRect(14, -3, 7, 2);
+            foot.setColor(new Color(0xFFBC48));
+            foot.fillRect(15, -3, 3, 2);
+            foot.dispose();
+        }
+        base.setColor(ink);
+        base.fillRect(-7, -14, 14, 9);
+        base.setColor(steel);
+        base.fillRect(-5, -12, 10, 5);
+        base.setColor(new Color(0xB6D7EB));
+        base.fillRect(-4, -12, 6, 2);
+        base.dispose();
+
+        Graphics2D sprite = (Graphics2D) turret.create();
+        sprite.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+        sprite.translate(cx, ground - 23);
+        sprite.rotate(Math.atan2(aimY(), aimX()));
+        if (aimX() < 0) sprite.scale(1, -1);
+        sprite.drawImage(gp.assets.getImage(ItemType.MACHINE_GUN.iconName()), -32, -29, 64, 64, null);
+        sprite.dispose();
+        int barrelX = cx + (int) Math.round(aimX() * 30);
+        int barrelY = ground - 23 + (int) Math.round(aimY() * 30);
         if (muzzleFrames > 0) {
             turret.setColor(new Color(255, 218, 98, 210));
             turret.fillOval(barrelX - 7, barrelY - 7, 14, 14);

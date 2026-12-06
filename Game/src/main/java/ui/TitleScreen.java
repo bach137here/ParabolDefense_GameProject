@@ -2,15 +2,11 @@ package ui;
 
 import game.GamePanel;
 import game.SoundEffect;
-import java.awt.BasicStroke;
 import java.awt.Color;
-import java.awt.Font;
-import java.awt.FontMetrics;
 import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
-import java.awt.geom.QuadCurve2D;
 import java.util.List;
 import static ui.MenuPanel.*;
 
@@ -18,20 +14,12 @@ import static ui.MenuPanel.*;
 public final class TitleScreen {
 
     private static final Color HUST_CRIMSON = new Color(184, 41, 47);
-    private static final Color HUST_CRIMSON_DARK = new Color(118, 25, 31);
+    private static final List<String> ITEMS = List.of(
+            "Chế độ cốt truyện", "Chế độ vô tận", "Hướng dẫn chơi", "Thoát game");
 
-    private record MenuItem(String label, String subtitle, String icon) { }
-
-    private static final List<MenuItem> ITEMS = List.of(
-            new MenuItem("Cốt truyện (14 Wave)", "Chiến dịch cùng Sanbaka · 5 hồi cốt truyện", "ui/play_btn"),
-            new MenuItem("Vào trận tự do (Endless)", "Chế độ vô tận · Đầy đủ Boss & Siêu Boss 23:59", "ui/arrow_right"),
-            new MenuItem("Hướng dẫn chơi", "Phím điều khiển, Xưởng Bách Khoa & mẹo sinh tồn", "items/magic_notebook"),
-            new MenuItem("Thoát game", "Đóng trò chơi", "ui/key_esc")
-    );
-
-    private static final int MENU_X = 342;
-    private static final int MENU_Y = 206;
-    private static final int MENU_W = 410;
+    private static final int MENU_X = 322;
+    private static final int MENU_Y = 174;
+    private static final int MENU_W = 380;
     private static final int ROW_H = 56;
     private static final int ROW_GAP = 10;
     private static final Rectangle GUIDE_CLOSE_BUTTON = new Rectangle(692, 456, 180, 34);
@@ -135,7 +123,6 @@ public final class TitleScreen {
         drawAnimatedBackdrop(g);
         drawHeroHeader(g);
         drawMenuCard(g);
-        drawFooterBar(g);
 
         if (guideOpen) {
             drawGuideModal(g);
@@ -186,91 +173,22 @@ public final class TitleScreen {
     }
 
     private void drawHeroHeader(Graphics2D g) {
-        int centerX = MENU_X + MENU_W / 2;
-
-        // Vòm Parabol trang trí phía sau tiêu đề
-        g.setColor(new Color(GOLD.getRed(), GOLD.getGreen(), GOLD.getBlue(), 145));
-        g.setStroke(new BasicStroke(3.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.draw(new QuadCurve2D.Float(centerX - 188, 128, centerX, 44, centerX + 188, 128));
-        g.setColor(new Color(HUST_CRIMSON.getRed(), HUST_CRIMSON.getGreen(), HUST_CRIMSON.getBlue(), 180));
-        g.setStroke(new BasicStroke(1.6f));
-        g.draw(new QuadCurve2D.Float(centerX - 168, 134, centerX, 58, centerX + 168, 134));
-
-        // Badge HUST đỏ son
-        String badge = "CỔNG PARABOL · HUST TOWER DEFENSE";
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
-        int bw = g.getFontMetrics().stringWidth(badge) + 28;
-        int bx = centerX - bw / 2;
-        fill(g, bx, 26, bw, 26, HUST_CRIMSON_DARK);
-        g.setColor(HUST_CRIMSON);
-        g.drawRect(bx, 26, bw, 26);
-        text(g, badge, bx + 14, 44, 12, true, GOLD);
-
-        // Tiêu đề chính
+        int cx = gp.screenWidth / 2;
         String title = "CỔNG PARABOL";
-        Font titleFont = new Font(Font.SANS_SERIF, Font.BOLD, 46);
-        g.setFont(titleFont);
-        FontMetrics fm = g.getFontMetrics();
-        int tx = centerX - fm.stringWidth(title) / 2;
-        int ty = 132;
-        g.setColor(new Color(0, 0, 0, 175));
-        g.drawString(title, tx + 3, ty + 3);
-        g.setPaint(new GradientPaint(0, ty - 38, new Color(255, 244, 214), 0, ty + 6, GOLD));
-        g.drawString(title, tx, ty);
-
-        // Dòng mô tả ngắn
-        String subtitle = "Bảo vệ cổng trường qua 14 đợt — Đừng để kẹt lại lúc 23:59!";
-        g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 15));
-        int sw = g.getFontMetrics().stringWidth(subtitle);
-        g.setColor(new Color(224, 232, 226));
-        g.drawString(subtitle, centerX - sw / 2, 166);
+        java.awt.Font font = new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 54);
+        if (font.canDisplayUpTo(title) != -1) font = new java.awt.Font("Arial", java.awt.Font.BOLD, 54);
+        g.setFont(font);
+        int x = cx - g.getFontMetrics().stringWidth(title) / 2;
+        g.setColor(new Color(0x101D20));
+        g.drawString(title, x + 3, 130);
+        g.setColor(GOLD);
+        g.drawString(title, x, 126);
+        fill(g, cx - 84, 160, 168, 3, GOLD);
     }
 
     private void drawMenuCard(Graphics2D g) {
-        int cardH = ITEMS.size() * ROW_H + (ITEMS.size() - 1) * ROW_GAP + 36;
-        fill(g, MENU_X + 5, MENU_Y + 6, MENU_W, cardH, new Color(0, 0, 0, 130));
-        fill(g, MENU_X, MENU_Y, MENU_W, cardH, LINE);
-        fill(g, MENU_X + 1, MENU_Y + 1, MENU_W - 2, cardH - 2, new Color(25, 35, 38, 240));
-        fill(g, MENU_X + 1, MENU_Y + 1, MENU_W - 2, 4, HUST_CRIMSON);
-
-        for (int i = 0; i < ITEMS.size(); i++) {
-            MenuItem item = ITEMS.get(i);
-            Rectangle r = getButtonBounds(i);
-            boolean selected = i == selectedIndex;
-
-            if (selected) {
-                glow(g, r.x, r.y, r.width, r.height);
-            }
-            slot(g, r.x, r.y, r.width, r.height, selected);
-
-            if (selected) {
-                fill(g, r.x + 2, r.y + 6, 4, r.height - 12, HUST_CRIMSON);
-            }
-
-            icon(g, gp, item.icon(), r.x + 14, r.y + 11, 34);
-            text(g, item.label(), r.x + 60, r.y + 25, 16, true, selected ? GOLD : TEXT);
-            text(g, item.subtitle(), r.x + 60, r.y + 44, 12, false, selected ? TEXT : MUTED);
-
-            if (selected) {
-                text(g, "▶", r.x + r.width - 24, r.y + 34, 14, true, GOLD);
-            }
-        }
-    }
-
-    private void drawFooterBar(Graphics2D g) {
-        fill(g, 0, gp.screenHeight - 40, gp.screenWidth, 40, new Color(14, 20, 22, 220));
-        fill(g, 0, gp.screenHeight - 40, gp.screenWidth, 1, LINE);
-
-        int x = 28;
-        int base = gp.screenHeight - 14;
-        x = key(g, x, base, "W/S · ↑↓", "Chọn mục");
-        x = key(g, x, base, "ENTER / Chuột trái", "Xác nhận");
-        key(g, x, base, "F11", "Toàn màn hình");
-
-        String version = "v1.0 · HUST OOP";
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
-        int vw = g.getFontMetrics().stringWidth(version);
-        text(g, version, gp.screenWidth - vw - 24, base, 12, true, MUTED);
+        for (int i = 0; i < ITEMS.size(); i++)
+            GameMenu.button(g, getButtonBounds(i), ITEMS.get(i), selectedIndex == i);
     }
 
     private void drawGuideModal(Graphics2D source) {
@@ -283,12 +201,12 @@ public final class TitleScreen {
 
         text(g, "Điều khiển cơ bản", 36, 95, 16, true, GOLD);
         String[][] controls = {
-                {"W A S D", "Di chuyển nhân vật"},
-                {"SPACE", "Bắn súng / Chém kiếm"},
-                {"1 - 3", "Đổi nhanh ô vũ khí"},
-                {"E", "Mở túi đồ / Đặt tháp / Vào bàn"},
-                {"G", "Đặt Súng máy xuống sân"},
-                {"R / U / T / X", "Sửa / Nâng cấp / Đổi ngắm / Tháo"},
+                {"WASD / ↑↓←→", "Di chuyển và điều hướng"},
+                {"SPACE", "Bắn / Chém / Đặt súng máy"},
+                {"1 - 6", "Đổi nhanh ô vũ khí"},
+                {"B / E", "Túi đồ / Tương tác"},
+                {"F / X", "Kích hoạt Ulti / Hủy đặt trụ"},
+                {"Shift / E", "Lướt né / Quản lý công trình"},
                 {"ESC", "Tạm dừng trò chơi"},
                 {"F11", "Bật / tắt toàn màn hình"}
         };

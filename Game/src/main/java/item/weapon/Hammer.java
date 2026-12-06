@@ -11,7 +11,7 @@ public final class Hammer extends Weapon {
     }
 
     @Override
-    public int windupFrames(int fps) { return Math.max(20, fps / 2); }
+    public int windupFrames(int fps) { return Math.max(1, Math.round(fps * 0.4f)); }
     @Override
     public String featureAtLevel(int level) {
         return switch (level) {

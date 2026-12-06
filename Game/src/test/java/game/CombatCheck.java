@@ -116,14 +116,12 @@ public class CombatCheck {
         assert gp.gameState == GameState.WORKSHOP;
     }
 
-    static void pauseMenuOffersDisplayModeWithoutBindingItToEscape() {
+    static void pauseMenuReturnsToTitle() {
         var gp = game();
         press(gp, java.awt.event.KeyEvent.VK_ESCAPE);
         press(gp, java.awt.event.KeyEvent.VK_DOWN);
         press(gp, java.awt.event.KeyEvent.VK_ENTER);
-        assert gp.gameState == GameState.PAUSED : "Selecting display mode should not auto-resume without a window";
-        press(gp, java.awt.event.KeyEvent.VK_ESCAPE);
-        assert gp.gameState == GameState.PLAYING;
+        assert gp.gameState == GameState.TITLE;
     }
 
     static void armoryVerticalKeysClose() {
@@ -143,9 +141,9 @@ public class CombatCheck {
     static void menuControls() {
         var gp=game();
         int x=gp.player.x, y=gp.player.y;
-        press(gp,69);
+        press(gp, KeyEvent.VK_B);
         assert gp.items.isInventoryOpen();
-        press(gp,java.awt.event.KeyEvent.VK_Z);
+        press(gp, KeyEvent.VK_B);
         selectQuickbarItem(gp, ItemType.SANDBAG);
         press(gp,69);
         assert gp.player.x==x && gp.player.y==y;
@@ -243,12 +241,12 @@ public class CombatCheck {
             var gp=game(); gp.gameState=map;
             var type=gp.player.inventory.orderedTypes().getFirst();
             int count=gp.player.inventory.count(type);
-            press(gp,69); press(gp,81);
+            press(gp, KeyEvent.VK_B); press(gp,81);
             assert gp.player.inventory.count(type)==count-1;
             assert gp.items.getDroppedItems().size()==1;
             for(int i=0;i<1000;i++) gp.items.update();
             assert gp.items.getDroppedItems().size()==1;
-            press(gp,27);
+            press(gp, KeyEvent.VK_B);
             gp.gameState=map==GameState.WORKSHOP?GameState.PLAYING:GameState.WORKSHOP;
             gp.items.update();
             assert gp.items.getDroppedItems().size()==1;
@@ -257,26 +255,68 @@ public class CombatCheck {
         }
     }
 
-    static void inventoryWAndSCloseWhileArrowsNavigate() {
-        var south = game();
-        south.player.inventory.clear();
-        south.player.inventory.add(ItemType.PAPER, 1);
-        press(south, KeyEvent.VK_E);
-        press(south, KeyEvent.VK_S);
-        if (south.items.isInventoryOpen()) throw new AssertionError("S should close the inventory");
+    static void inventoryCloseAndNavigation() {
+        var runner = game();
+        var keys = runner.keyH;
+        for (int code : new int[]{KeyEvent.VK_W, KeyEvent.VK_UP, KeyEvent.VK_RIGHT}) {
+            keys.keyPressed(new KeyEvent(runner, KeyEvent.KEY_PRESSED, 0, 0, code, KeyEvent.CHAR_UNDEFINED));
+        }
+        assert keys.movementX() == 1 && keys.movementY() == -1;
+        assert keys.navUpPressed && keys.navRightPressed;
+        keys.keyReleased(new KeyEvent(runner, KeyEvent.KEY_RELEASED, 0, 0, KeyEvent.VK_W, KeyEvent.CHAR_UNDEFINED));
+        assert keys.movementY() == -1;
+        keys.clearDirections();
+        assert keys.movementX() == 0 && keys.movementY() == 0;
+        keys.resetOneShotKeys();
+        press(runner, KeyEvent.VK_C);
+        assert !runner.player.isDashing();
+        press(runner, KeyEvent.VK_SHIFT);
+        assert runner.player.isDashing();
 
-        var north = game();
-        north.player.inventory.clear();
-        north.player.inventory.add(ItemType.PAPER, 1);
-        press(north, KeyEvent.VK_E);
-        press(north, KeyEvent.VK_W);
-        if (north.items.isInventoryOpen()) throw new AssertionError("W should close the inventory");
+        var world = game();
+        var tower = ItemType.SLOW_TOWER.createDefense(world, world.player.x + 32, world.player.y);
+        world.defenses.add(tower);
+        tower.hp -= 3;
+        world.player.inventory.add(ItemType.PAPER, 1);
+        press(world, KeyEvent.VK_E);
+        assert tower.hp < tower.maxHp;
+        press(world, KeyEvent.VK_E);
+        assert tower.hp == tower.maxHp;
+        press(world, KeyEvent.VK_E);
+        press(world, KeyEvent.VK_ESCAPE);
+        assert world.gameState == GameState.PLAYING;
+        press(world, KeyEvent.VK_E);
+        press(world, KeyEvent.VK_W);
+        press(world, KeyEvent.VK_E);
+        assert world.defenses.contains(tower);
+        press(world, KeyEvent.VK_E);
+        assert !world.defenses.contains(tower);
+
+        var gp = game();
+        gp.player.inventory.clear();
+        gp.player.inventory.add(ItemType.BACKPACK, 1);
+        for (int key : new int[]{KeyEvent.VK_W, KeyEvent.VK_ESCAPE}) {
+            press(gp, KeyEvent.VK_B);
+            assert gp.items.isInventoryOpen();
+            press(gp, KeyEvent.VK_W);
+            assert gp.items.isInventoryOpen();
+            press(gp, key);
+            assert gp.items.isInventoryOpen();
+            press(gp, KeyEvent.VK_B);
+            assert !gp.items.isInventoryOpen() && gp.gameState == GameState.PLAYING;
+            assert gp.player.inventory.count(ItemType.BACKPACK) == 1;
+        }
+        press(gp, KeyEvent.VK_B);
+        press(gp, KeyEvent.VK_E);
+        assert gp.player.inventory.capacity() == 8 && !gp.items.isInventoryOpen();
+        press(gp, KeyEvent.VK_ESCAPE);
+        assert gp.gameState == GameState.PAUSED;
 
         var arrows = game();
         arrows.player.inventory.clear();
         for (ItemType item : new ItemType[]{ItemType.PAPER, ItemType.CONCRETE, ItemType.RED_PEN,
                 ItemType.CIRCUIT, ItemType.DICE}) arrows.player.inventory.add(item, 1);
-        press(arrows, KeyEvent.VK_E);
+        press(arrows, KeyEvent.VK_B);
         press(arrows, KeyEvent.VK_DOWN);
         press(arrows, KeyEvent.VK_Q);
         if (arrows.player.inventory.count(ItemType.DICE) != 0) {
@@ -587,7 +627,22 @@ public class CombatCheck {
         gp.player.update();
         assert gp.projectiles.isEmpty() : "Carried machine gun cannot fire";
         gp.keyH.shootPressed = false;
-        press(gp, java.awt.event.KeyEvent.VK_G);
+        int machineSlot = gp.player.equipment.activeSlot();
+        press(gp, KeyEvent.VK_SPACE);
+        assert gp.isPlacingDefense() && gp.defenses.isEmpty() && gp.projectiles.isEmpty()
+                : "First Space press should enter machine gun placement preview";
+        press(gp, KeyEvent.VK_X);
+        assert !gp.isPlacingDefense() && gp.player.equipment.level(Weapons.MACHINE) == 1
+                : "X should cancel machine gun placement preview without consuming the gun";
+        press(gp, KeyEvent.VK_SPACE);
+        assert gp.isPlacingDefense();
+        press(gp, KeyEvent.VK_1);
+        assert !gp.isPlacingDefense() : "Switching weapon slot should cancel machine gun preview";
+        press(gp, KeyEvent.VK_1 + machineSlot);
+        press(gp, KeyEvent.VK_SPACE);
+        assert gp.isPlacingDefense();
+        press(gp, KeyEvent.VK_SPACE);
+        assert !gp.isPlacingDefense();
         var gun = gp.defenses.stream().filter(entity.defense.MachineGunEmplacement.class::isInstance)
                 .map(entity.defense.MachineGunEmplacement.class::cast).findFirst().orElseThrow();
         assert gp.player.equipment.level(Weapons.MACHINE) == 0;
@@ -623,9 +678,9 @@ public class CombatCheck {
         gp.waveManager.spawnMinion(nearby);
         gp.waveManager.spawnMinion(distant);
 
-        press(gp, java.awt.event.KeyEvent.VK_E);
+        press(gp, KeyEvent.VK_B);
         assert gp.items.isInventoryOpen();
-        press(gp, java.awt.event.KeyEvent.VK_E);
+        press(gp, KeyEvent.VK_ENTER);
         assert !gp.items.isInventoryOpen() && gp.player.inventory.count(ItemType.BOMB) == 0;
         assert gp.bombs.size() == 1;
         var bomb = gp.bombs.getFirst();
@@ -650,7 +705,8 @@ public class CombatCheck {
         gp.waveManager.spawnMinion(near);
         gp.waveManager.spawnMinion(far);
         gp.keyH.shootPressed = true;
-        for (int i = 0; i < 51; i++) gp.player.update();
+        int landingFrame = Weapons.HAMMER.windupFrames(gp.FPS) + 22;
+        for (int i = 1; i < landingFrame; i++) gp.player.update();
         assert near.hp == near.maxHp : "Hammer deals no damage while the player is airborne";
         gp.player.update();
         gp.keyH.shootPressed = false;
@@ -856,7 +912,9 @@ public class CombatCheck {
 
         var machine=game();
         machine.player.equipment.acquire(Weapons.MACHINE);
-        press(machine,java.awt.event.KeyEvent.VK_G);
+        press(machine,KeyEvent.VK_SPACE);
+        assert machine.isPlacingDefense();
+        press(machine,KeyEvent.VK_SPACE);
         assert machine.controlledMachineGun()!=null;
         charge(machine);
         machine.keyH.shootPressed=true;
@@ -1036,8 +1094,8 @@ public class CombatCheck {
             return;
         }
         if (args.length > 0 && args[0].equals("inventory")) {
-            inventoryWAndSCloseWhileArrowsNavigate();
-            System.out.println("PASS: W and S close the inventory; arrows navigate it");
+            inventoryCloseAndNavigation();
+            System.out.println("PASS: B toggles the inventory; arrows navigate it");
             return;
         }
         if (args.length > 0 && args[0].equals("bosses")) {
@@ -1061,8 +1119,8 @@ public class CombatCheck {
         craftedArtilleryIsPlaceableAndFragile(); craftedRelics(dir); craftedWorkshopGear();
         laserPullsAndDamagesNearbyTargets();laserProjectileIsLargeAndPierces();
         firearmUpgradesUnlockNewAttackPatterns();cornMonsterHoldsItsPositionAndDrawsCart();
-        droppingItems();inventoryWAndSCloseWhileArrowsNavigate();armory(dir);armoryVerticalKeysClose();
-        menuControls();escapePausesAndResumesCurrentMode();pauseMenuOffersDisplayModeWithoutBindingItToEscape();
+        droppingItems();inventoryCloseAndNavigation();armory(dir);armoryVerticalKeysClose();
+        menuControls();escapePausesAndResumesCurrentMode();pauseMenuReturnsToTitle();
         rangedWeaponsShootFaster();laserShowsReloadProgressBelowPlayerHealth();
         opposingMovementKeysPreferMostRecent();shotsFireWithoutCharge();shieldAndMelee();
         lootAndCraftingCostsAreReduced();buyAndEatBunBo();

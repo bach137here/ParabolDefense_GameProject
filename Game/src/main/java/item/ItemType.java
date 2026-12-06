@@ -10,6 +10,7 @@ import entity.defense.SniperTower;
 import entity.defense.SpikeBarricade;
 import entity.defense.TeslaTower;
 import game.GamePanel;
+import item.weapon.Weapons;
 
 /** Các loại vật phẩm rơi vào túi hoặc được cất trên thanh nhanh. */
 public enum ItemType {
@@ -93,7 +94,11 @@ public enum ItemType {
             case SANDBAG -> new Sandbag(gamePanel, x, y);
             case AUTOTURRET -> new Autoturret(gamePanel, x, y);
             case SPIKE_BARRICADE -> new SpikeBarricade(gamePanel, x, y);
-            case MACHINE_GUN -> new MachineGunEmplacement(gamePanel, x, y);
+            case MACHINE_GUN -> {
+                int level = Math.max(1, gamePanel.player.equipment.level(Weapons.MACHINE));
+                yield new MachineGunEmplacement(gamePanel, x, y,
+                        Weapons.MACHINE.damageAtLevel(level, gamePanel.player.equipment), level);
+            }
             case SLOW_TOWER -> new SlowTower(gamePanel, x, y);
             case TESLA_TOWER -> new TeslaTower(gamePanel, x, y);
             case SNIPER_TOWER -> new SniperTower(gamePanel, x, y);

@@ -29,6 +29,13 @@ public abstract class Weapon {
     public String projectileSprite() { return "projectile/player_bullet_"; }
     public int projectileSpeed() { return 9; }
     public int projectileSpeed(int level) { return projectileSpeed(); }
+    public int volleyDamage(int base, int index, int count) {
+        if (count != 3 || index == 1) return base;
+        return Math.max(1, Math.round(base * sideDamageFactor()));
+    }
+
+    protected float sideDamageFactor() { return 0.5f; }
+
     public int projectileCount(int level) { return 1; }
     public double projectileSpreadDegrees(int level) { return 0; }
     public int projectileRenderSize() { return 48; }

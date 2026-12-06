@@ -16,9 +16,9 @@ import item.weapon.Weapon;
 
 /** Screen-space status and keyboard hints. */
 public class HUD {
-    private static final double HINT_HOLD_SECONDS = 10.0;
-    private static final double HINT_BLINK_SECONDS = 2.0;
-    private static final double HINT_FADE_SECONDS = 1.2;
+    private static final double HINT_HOLD_SECONDS = 7.0;
+    private static final double HINT_BLINK_SECONDS = 3.0;
+    private static final float HINT_BLINK_LOW_FACTOR = 0.1f;
     private final GamePanel gp;
     private long hintsShownAt = -1;
     public HUD(GamePanel gp) { this.gp = gp; }
@@ -114,13 +114,14 @@ public class HUD {
                     rightX = key(hints, rightX, "Space", "Bắn liên tục");
                     key(hints, rightX, "E", "Rời súng");
                 } else {
-                    x = key(hints, 12, "E", "Dùng / túi đồ");
-                    x = key(hints, x, "WASD", "Di chuyển");
-                    key(hints, x, "C", "Lướt né");
+                    x = key(hints, 12, "B", "Túi đồ");
+                    x = key(hints, x, "WASD / ↑↓←→", "Di chuyển");
+                    key(hints, x, "Shift", "Lướt né");
                     rightX = Math.max(gp.screenWidth / 2 + 100, x + 8);
-                    rightX = key(hints, rightX, "Space", "Bắn / Chém");
                     if (gp.player.equipment.selectedWeapon() == item.weapon.Weapons.MACHINE) {
-                        key(hints, rightX, "G", "Đặt súng máy");
+                        key(hints, rightX, "Space", "Đặt súng máy");
+                    } else {
+                        key(hints, rightX, "Space", "Bắn / Chém");
                     }
                 }
                 hints.dispose();
@@ -206,10 +207,12 @@ public class HUD {
         double elapsed = (now - hintsShownAt) / 1_000_000_000.0;
         if (elapsed < HINT_HOLD_SECONDS) return 1f;
         if (elapsed < HINT_HOLD_SECONDS + HINT_BLINK_SECONDS) {
-            return ((int) ((elapsed - HINT_HOLD_SECONDS) * 4) % 2 == 0) ? 1f : 0.18f;
+            double blinkElapsed = elapsed - HINT_HOLD_SECONDS;
+            double maxOpacity = Math.max(0.0, 1.0 - blinkElapsed / HINT_BLINK_SECONDS);
+            boolean high = ((int) (blinkElapsed * 4) % 2 == 0);
+            return (float) (maxOpacity * (high ? 1.0 : HINT_BLINK_LOW_FACTOR));
         }
-        double fade = (elapsed - HINT_HOLD_SECONDS - HINT_BLINK_SECONDS) / HINT_FADE_SECONDS;
-        return (float) Math.max(0, 1 - fade);
+        return 0f;
     }
 
     private int key(Graphics2D g, int x, String key, String action) {

@@ -17,6 +17,10 @@ final class MenuPanel {
 
     // Vẽ một khung menu pixel-art, với tiêu đề và nền mờ
     static Graphics2D open(Graphics2D source, GamePanel game, int width, int height, String title) {
+        return open(source, game, width, height, title, true);
+    }
+
+    static Graphics2D open(Graphics2D source, GamePanel game, int width, int height, String title, boolean footer) {
         Graphics2D g = (Graphics2D) source.create();
         fill(g, 0, 0, game.screenWidth, game.screenHeight, new Color(10, 16, 18, 170));
         g.translate((game.screenWidth - width) / 2, (game.screenHeight - height) / 2);
@@ -28,7 +32,7 @@ final class MenuPanel {
         fill(g, 21, 21, 5, 23, GOLD);
         text(g, title, 37, 42, 25, true, TEXT);
         fill(g, 20, 59, width - 40, 1, LINE);
-        fill(g, 1, height - 49, width - 2, 48, new Color(22, 32, 34));
+        if (footer) fill(g, 1, height - 49, width - 2, 48, new Color(22, 32, 34));
         return g;
     }
 

@@ -15,8 +15,6 @@ public class KeyHandler implements KeyListener {
     public boolean debugDamagePressed;   // H: trừ 1 HP để thử
     public boolean debugTogglePressed;   // F1: bật/tắt debug
     public boolean anyKeyPressed;
-    public boolean machineDeployPressed;
-    private boolean machineDeployHeld;
     private boolean dropHeld;
     public boolean dropPressed;
     public boolean attackTapped;
@@ -29,21 +27,19 @@ public class KeyHandler implements KeyListener {
     private boolean enterHeld;
     public boolean interactPressed;      // E hoặc ENTER: đặt công trình / tương tác
     private boolean interactHeld;
+    public boolean inventoryPressed;
+    private boolean inventoryHeld;
 
     public boolean navLeftPressed;
     public boolean navRightPressed;
     public boolean navUpPressed;
     public boolean navDownPressed;
-    public boolean arrowUpPressed;
-    public boolean arrowDownPressed;
 
     // Phím quản lý công trình phòng thủ khi đứng cạnh công trình
-    public boolean repairPressed;        // R: sửa công trình (tốn Giấy nháp)
-    public boolean upgradePressed;       // U: nâng cấp công trình (tốn Mảnh bê tông)
-    public boolean dismantlePressed;     // X: tháo dỡ công trình
-    public boolean cycleTargetPressed;   // T: đổi chế độ ưu tiên ngắm của tháp pháo
+    public boolean dismantlePressed;     // X: hủy đặt công trình
 
     // Phím điều khiển Chiến Giáp Mecha
+    public boolean dodgePressed;
     public boolean focusPressed;         // SHIFT: giữ để bật Focus Mode né đạn Touhou
     public boolean dashPressed;          // C: lướt nhanh Thruster Dash (có i-frame)
     private boolean dashHeld;
@@ -68,39 +64,32 @@ public class KeyHandler implements KeyListener {
         int code = e.getKeyCode();
         if (code == KeyEvent.VK_F && !ultimateHeld) { ultimateHeld = true; ultimatePressed = true; }
         if (code == KeyEvent.VK_F11) return;
+        if (code == KeyEvent.VK_B && !inventoryHeld) {
+            inventoryPressed = true;
+            inventoryHeld = true;
+        }
         anyKeyPressed = true;
         if (code >= KeyEvent.VK_1 && code <= KeyEvent.VK_6) slotPressed = code - KeyEvent.VK_1;
-        if (code == KeyEvent.VK_W && !upPressed) { verticalPriority = code; upPressed = true; navUpPressed = true; }
-        if (code == KeyEvent.VK_A && !leftPressed) { horizontalPriority = code; leftPressed = true; navLeftPressed = true; }
-        if (code == KeyEvent.VK_S && !downPressed) { verticalPriority = code; downPressed = true; navDownPressed = true; }
-        if (code == KeyEvent.VK_D && !rightPressed) { horizontalPriority = code; rightPressed = true; navRightPressed = true; }
-        if (code == KeyEvent.VK_UP) { navUpPressed = true; arrowUpPressed = true; }
-        if (code == KeyEvent.VK_DOWN) { navDownPressed = true; arrowDownPressed = true; }
-        if (code == KeyEvent.VK_LEFT) navLeftPressed = true;
-        if (code == KeyEvent.VK_RIGHT) navRightPressed = true;
+        directionChanged(code, true);
         if (code == KeyEvent.VK_Q && !dropHeld) { dropPressed = true; empBombPressed = true; dropHeld = true; }
         if (code == KeyEvent.VK_SPACE && !shootPressed) { shootPressed = true; attackTapped = true; }
         if (code == KeyEvent.VK_H) debugDamagePressed = true;
         if (code == KeyEvent.VK_F1) debugTogglePressed = true;
         if (code == KeyEvent.VK_ESCAPE && !escapeHeld) { escapePressed = true; escapeHeld = true; }
-        if (code == KeyEvent.VK_G && !machineDeployHeld) { machineDeployPressed = true; machineDeployHeld = true; }
         if (code == KeyEvent.VK_E && !interactHeld) {
             interactPressed = true;
             interactHeld = true;
         }
 
         if (code == KeyEvent.VK_R) {
-            repairPressed = true;
             if (!missileHeld) {
                 missilePressed = true;
                 missileHeld = true;
             }
         }
         if (code == KeyEvent.VK_V && !shieldHeld) { shieldPressed = true; shieldHeld = true; }
-        if (code == KeyEvent.VK_U) upgradePressed = true;
         if (code == KeyEvent.VK_X) dismantlePressed = true;
-        if (code == KeyEvent.VK_T) cycleTargetPressed = true;
-        if (code == KeyEvent.VK_SHIFT) focusPressed = true;
+        if (code == KeyEvent.VK_SHIFT && !focusPressed) { focusPressed = true; dodgePressed = true; }
         if (code == KeyEvent.VK_C && !dashHeld) { dashPressed = true; dashHeld = true; }
         if (code == KeyEvent.VK_F && !cannonHeld) { cannonPressed = true; cannonHeld = true; }
         if (code == KeyEvent.VK_F6 && !demoMechaHeld) { demoMechaPressed = true; demoMechaHeld = true; }
@@ -110,6 +99,46 @@ public class KeyHandler implements KeyListener {
             restartPressed = true;
             enterHeld = true;
         }
+    }
+
+    private final java.util.BitSet directions = new java.util.BitSet();
+
+    private void directionChanged(int code, boolean pressed) {
+        int direction = switch (code) {
+            case KeyEvent.VK_W, KeyEvent.VK_UP -> KeyEvent.VK_W;
+            case KeyEvent.VK_S, KeyEvent.VK_DOWN -> KeyEvent.VK_S;
+            case KeyEvent.VK_A, KeyEvent.VK_LEFT -> KeyEvent.VK_A;
+            case KeyEvent.VK_D, KeyEvent.VK_RIGHT -> KeyEvent.VK_D;
+            default -> 0;
+        };
+        if (direction == 0 || directions.get(code) == pressed) return;
+        directions.set(code, pressed);
+        boolean horizontal = direction == KeyEvent.VK_A || direction == KeyEvent.VK_D;
+        if (pressed && horizontal) horizontalPriority = direction;
+        if (pressed && !horizontal) verticalPriority = direction;
+        switch (direction) {
+            case KeyEvent.VK_W -> {
+                navUpPressed |= pressed;
+                upPressed = directions.get(KeyEvent.VK_W) || directions.get(KeyEvent.VK_UP);
+            }
+            case KeyEvent.VK_S -> {
+                navDownPressed |= pressed;
+                downPressed = directions.get(KeyEvent.VK_S) || directions.get(KeyEvent.VK_DOWN);
+            }
+            case KeyEvent.VK_A -> {
+                navLeftPressed |= pressed;
+                leftPressed = directions.get(KeyEvent.VK_A) || directions.get(KeyEvent.VK_LEFT);
+            }
+            case KeyEvent.VK_D -> {
+                navRightPressed |= pressed;
+                rightPressed = directions.get(KeyEvent.VK_D) || directions.get(KeyEvent.VK_RIGHT);
+            }
+        }
+    }
+
+    public void clearDirections() {
+        directions.clear();
+        upPressed = downPressed = leftPressed = rightPressed = false;
     }
 
     public int movementX() {
@@ -126,13 +155,10 @@ public class KeyHandler implements KeyListener {
     public void keyReleased(KeyEvent e) {
         int code = e.getKeyCode();
         if (code == KeyEvent.VK_F) ultimateHeld = false;
-        if (code == KeyEvent.VK_W) upPressed = false;
-        if (code == KeyEvent.VK_A) leftPressed = false;
-        if (code == KeyEvent.VK_S) downPressed = false;
-        if (code == KeyEvent.VK_D) rightPressed = false;
+        directionChanged(code, false);
         if (code == KeyEvent.VK_Q) dropHeld = false;
-        if (code == KeyEvent.VK_G) machineDeployHeld = false;
         if (code == KeyEvent.VK_SPACE) shootPressed = false;
+        if (code == KeyEvent.VK_B) inventoryHeld = false;
         if (code == KeyEvent.VK_E) interactHeld = false;
         if (code == KeyEvent.VK_ENTER) enterHeld = false;
         if (code == KeyEvent.VK_ESCAPE) escapeHeld = false;
@@ -149,8 +175,8 @@ public class KeyHandler implements KeyListener {
     public void resetOneShotKeys() {
         debugDamagePressed = false;
         debugTogglePressed = false;
+        inventoryPressed = false;
         anyKeyPressed = false;
-        machineDeployPressed = false;
         slotPressed = -1;
         attackTapped = false;
         ultimatePressed = false;
@@ -159,15 +185,11 @@ public class KeyHandler implements KeyListener {
         navRightPressed = false;
         navUpPressed = false;
         navDownPressed = false;
-        arrowUpPressed = false;
-        arrowDownPressed = false;
         restartPressed = false;
         escapePressed = false;
         interactPressed = false;
-        repairPressed = false;
-        upgradePressed = false;
         dismantlePressed = false;
-        cycleTargetPressed = false;
+        dodgePressed = false;
         dashPressed = false;
         cannonPressed = false;
         empBombPressed = false;

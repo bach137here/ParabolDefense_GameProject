@@ -64,7 +64,7 @@ cd game; mvn clean compile exec:java
 
 ## Bản tích hợp để chơi thử
 
-Di chuyển bằng **WASD**, tấn công bằng **Space**, đổi ô vũ khí bằng **1–3**. Nhấn **E** để tương tác hoặc mở túi đồ. Chọn mìn rồi nhấn **E** để đặt dưới chân. Mìn nổ khi quái mặt đất giẫm lên. Đặt súng máy bằng **G** trước khi bắn.
+Di chuyển bằng **WASD**, tấn công bằng **Space**, đổi ô vũ khí bằng **1–3**. Nhấn **E** để tương tác hoặc mở túi đồ. Chọn mìn rồi nhấn **E** để đặt dưới chân. Mìn nổ khi quái mặt đất giẫm lên. Chọn súng máy rồi nhấn **Space** để mở khung đặt xuống sân, nhấn **Space** (hoặc **E**) lần nữa để xác nhận đặt và **X** để hủy.
 
 Hạ 12 quái để nạp đầy **Ulti**, rồi nhấn **F** ngoài sân. Súng ngắn bắn ba loạt đạn tỏa tròn. Kiếm cho 20 giây bất tử và khóa đổi vũ khí. Búa tạo sáu chấn động để lại lửa. Súng máy đặt sàn bắn năm tia mỗi phát trong 20 giây. Đạn súng điện có bán kính gấp ba và phóng điện dây chuyền trong 20 giây.
 
