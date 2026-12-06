@@ -413,7 +413,7 @@ public final class StoryIntroScreen {
         });
         drawShowcaseRow(g, "MẢNH KÝ ỨC CHẾ TẠO", 296, 224, new String[][]{
                 {"items/paper", "Giấy nháp"},
-                {"items/red_pen", "Bút đỏ"},
+                {"items/circuit", "Linh kiện điện tử"},
                 {"items/concrete", "Bê tông"}
         });
     }

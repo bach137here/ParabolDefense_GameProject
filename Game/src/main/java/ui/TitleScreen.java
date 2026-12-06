@@ -228,7 +228,7 @@ public final class TitleScreen {
                 "• Quái ngoài sân vẫn tấn công khi ở Xưởng!",
                 "• Gấu Băng ra ở Đợt 4 & 8; Đạn Vòng ở Đợt 5.",
                 "• Trùm cuối Giáo Trình Giải Tích I xuất hiện Đợt 10.",
-                "• Nhặt Giấy nháp, Bút đỏ, Bê tông để chế & nâng cấp."
+                "• Nhặt nguyên liệu để chế tạo và nâng cấp."
         };
         for (int i = 0; i < tips.length; i++) {
             text(g, tips[i], 411, 124 + i * 30, 13, false, i == 4 ? SHORT : TEXT);

@@ -27,10 +27,10 @@ public final class Equipment {
     public int mastery(Weapon weapon) { return practice.getOrDefault(weapon,0); }
     public int masteryRequired(Weapon weapon) { return 8 * level(weapon); }
     public ItemType catalyst(Weapon weapon) {
-        if (weapon == Weapons.SABRE) return ItemType.PENDANT;
+        if (weapon == Weapons.SABRE) return ItemType.CONCRETE;
         if (weapon == Weapons.HAMMER) return ItemType.CALCULUS_HEART;
         if (weapon == Weapons.ELECTRIC) return ItemType.GRADE_A;
-        return ItemType.DICE;
+        return ItemType.CIRCUIT;
     }
 
     public Equipment() {

@@ -76,5 +76,5 @@ Trong xưởng, **bàn vũ khí** cho mua bằng điểm. Để nâng cấp, đ�
 | --- | --- | --- |
 | Trái tim Bách khoa | 2 Trái tim giải tích + 1 Điểm A giải tích | Ba linh thú theo chân và đánh quái |
 | Sách phép thuật | 2 Điểm A giải tích + 2 Giấy nháp | Vòng độc làm chậm quái và gây sát thương mỗi nửa giây |
-| Người yêu Bách khoa | 2 Dây chuyền kì bí + 1 Trái tim giải tích | Đồng đội dùng kiếm và chặn một đòn mỗi ba giây khi đứng gần |
-| Pháo bắn | 2 Xúc sắc thống kê + 1 Linh kiện điện tử | Tự nhắm quái gần nhất trong tầm, đạn rơi sau một giây và để lại lửa |
+| Người yêu Bách khoa | 1 Trái tim giải tích + 2 Linh kiện điện tử | Đồng đội dùng kiếm và chặn một đòn mỗi ba giây khi đứng gần |
+| Pháo bắn | 3 Mảnh bê tông + 3 Linh kiện điện tử | Tự nhắm quái gần nhất trong tầm, đạn rơi sau một giây và để lại lửa |

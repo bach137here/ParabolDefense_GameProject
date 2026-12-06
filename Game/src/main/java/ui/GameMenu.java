@@ -39,23 +39,44 @@ public final class GameMenu {
         center(g, label, r.x + r.width / 2, r.y + r.height / 2 + 6, 19, active ? INK : TEXT);
     }
 
-    public static Rectangle pauseRow(int width, int height, int index) {
-        return new Rectangle(width / 2 - 160, height / 2 - 30 + 62 * index, 320, 50);
+    public static Rectangle row(int width, int height, int index, boolean result) {
+        return new Rectangle(width / 2 - 160, height / 2 + (result ? -4 : -30) + 62 * index, 320, 50);
     }
 
     public static void pause(Graphics2D source, int width, int height, int selected) {
+        draw(source, width, height, selected, "TẠM DỪNG", LIGHT, null, PAUSE[0]);
+    }
+
+    public static void result(Graphics2D source, int width, int height, int selected,
+                              boolean victory, String title, String score, String restart) {
+        Color accent = victory ? new Color(0x60DC84) : new Color(0xFF7878);
+        draw(source, width, height, selected, title, accent, score, restart);
+    }
+
+    private static void draw(Graphics2D source, int width, int height, int selected,
+                             String title, Color accent, String score, String firstOption) {
+        boolean result = score != null;
         Graphics2D g = (Graphics2D) source.create();
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         fill(g, 0, 0, width, height, new Color(5, 13, 16, 165));
         int cx = width / 2, cy = height / 2;
-        Rectangle panel = new Rectangle(cx - 186, cy - 120, 372, 240);
+        int halfWidth = result ? 240 : 186;
+        int halfHeight = result ? 146 : 120;
+        Rectangle panel = new Rectangle(cx - halfWidth, cy - halfHeight, halfWidth * 2, halfHeight * 2);
         cut(g, panel, 0, INK);
         cut(g, panel, 3, EDGE);
         cut(g, panel, 5, new Color(0x17272A));
-        center(g, "TẠM DỪNG", cx, cy - 61, 28, LIGHT);
-        for (int x : new int[]{cx - 156, cx + 100}) fill(g, x, cy - 73, 56, 3, GOLD);
+        int baseline = cy - halfHeight + 59;
+        int size = 28;
+        while (size > 16 && g.getFontMetrics(new Font(Font.SANS_SERIF, Font.BOLD, size))
+                .stringWidth(title) > panel.width - 120) size--;
+        center(g, title, cx, baseline, size, accent);
+        int line = Math.min(56, halfWidth - 44 - g.getFontMetrics().stringWidth(title) / 2);
+        fill(g, panel.x + 30, baseline - 12, line, 3, GOLD);
+        fill(g, panel.x + panel.width - 30 - line, baseline - 12, line, 3, GOLD);
+        if (result) center(g, score, cx, cy - 41, 18, LIGHT);
         for (int i = 0; i < PAUSE_COUNT; i++)
-            button(g, pauseRow(width, height, i), PAUSE[i], selected == i);
+            button(g, row(width, height, i, result), i == 0 ? firstOption : PAUSE[i], selected == i);
         g.dispose();
     }
 }

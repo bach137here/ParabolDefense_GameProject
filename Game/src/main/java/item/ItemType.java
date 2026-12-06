@@ -14,9 +14,7 @@ import item.weapon.Weapons;
 
 /** Các loại vật phẩm rơi vào túi hoặc được cất trên thanh nhanh. */
 public enum ItemType {
-    CORE("Lõi boss", "boss_core"),
     PAPER("Giấy nháp"),
-    RED_PEN("Bút đỏ"),
     ENERGY_CAN("Lon nước tăng lực"),
     CONCRETE("Mảnh bê tông"),
     CIRCUIT("Linh kiện điện tử"),
@@ -26,8 +24,6 @@ public enum ItemType {
     MACHINE_GUN("Súng máy đặt sàn", "machine"),
     CALCULUS_HEART("Trái tim giải tích"),
     GRADE_A("Điểm A giải tích"),
-    PENDANT("Dây chuyền kì bí"),
-    DICE("Xúc sắc thống kê"),
     BOMB("Mìn bẫy", "bomb"),
     SLOW_TOWER("Tháp làm chậm", "slow_tower_icon"),
     TESLA_TOWER("Tháp Tesla", "tesla_tower_icon"),

@@ -140,7 +140,7 @@ public class GamePanel extends JPanel implements Runnable {
     private StorySession activeStorySession = null;
     private boolean storyEpilogueShown = false;
     private boolean endlessMode = false;
-    private int pauseSelectedIndex = 0;
+    private int menuSelectedIndex = 0;
 
     /** Công trình đang được chọn để đặt theo chế độ preview trên sân (null nếu không ở chế độ đặt). */
     private ItemType pendingDefenseType = null;
@@ -245,7 +245,7 @@ public class GamePanel extends JPanel implements Runnable {
         storyEpilogueShown = false;
         clearTransientInputState();
         stateBeforePause = GameState.PLAYING;
-        pauseSelectedIndex = 0;
+        menuSelectedIndex = 0;
     }
 
     private void restartGame() {
@@ -258,6 +258,11 @@ public class GamePanel extends JPanel implements Runnable {
         resetWorldState();
         if (endlessMode) {
             waveManager = WaveManager.endless(this);
+            player.inventory.clear();
+            for (ItemType material : List.of(ItemType.PAPER, ItemType.CONCRETE, ItemType.CIRCUIT,
+                    ItemType.ENERGY_CAN, ItemType.CALCULUS_HEART, ItemType.GRADE_A)) {
+                player.inventory.add(material, 50);
+            }
         }
         gameState = GameState.PLAYING;
     }
@@ -277,7 +282,7 @@ public class GamePanel extends JPanel implements Runnable {
         clearTransientInputState();
         titleScreen.reset();
         stateBeforePause = GameState.PLAYING;
-        pauseSelectedIndex = 0;
+        menuSelectedIndex = 0;
         gameState = GameState.TITLE;
     }
 
@@ -451,9 +456,10 @@ public class GamePanel extends JPanel implements Runnable {
         if (keyH.escapePressed && !bossTestLocked) {
             if (gameState == GameState.PAUSED) {
                 gameState = stateBeforePause;
+                menuSelectedIndex = 0;
             } else if (isWorldRunning()) {
                 stateBeforePause = gameState;
-                pauseSelectedIndex = 0;
+                menuSelectedIndex = 0;
                 stations.close();
                 crafting.close();
                 items.closeInventory();
@@ -471,8 +477,8 @@ public class GamePanel extends JPanel implements Runnable {
             mouseH.resetOneShotClicks();
             return;
         }
-        if (gameState == GameState.PAUSED) {
-            updatePauseMenu();
+        if (gameState == GameState.PAUSED || gameState == GameState.GAME_OVER) {
+            updateGameMenu();
             keyH.resetOneShotKeys();
             mouseH.resetOneShotClicks();
             return;
@@ -527,9 +533,6 @@ public class GamePanel extends JPanel implements Runnable {
                 useSelectedQuickbarItem();
             }
             keyH.interactPressed = false;
-        }
-        if (keyH.restartPressed && gameState == GameState.GAME_OVER) {
-            restartGame();
         }
         if (keyH.dismantlePressed && isPlacingDefense()) cancelDefensePlacement();
         if (gameState == GameState.PLAYING && isInCourtyard() && !menuWasOpen) {
@@ -613,34 +616,38 @@ public class GamePanel extends JPanel implements Runnable {
         mouseH.resetOneShotClicks();
     }
 
-    private void updatePauseMenu() {
+    private void updateGameMenu() {
         if (keyH.navUpPressed) {
-            pauseSelectedIndex = Math.floorMod(pauseSelectedIndex - 1, GameMenu.PAUSE_COUNT);
+            menuSelectedIndex = Math.floorMod(menuSelectedIndex - 1, GameMenu.PAUSE_COUNT);
             SoundEffect.play("ui_click");
         } else if (keyH.navDownPressed) {
-            pauseSelectedIndex = Math.floorMod(pauseSelectedIndex + 1, GameMenu.PAUSE_COUNT);
+            menuSelectedIndex = Math.floorMod(menuSelectedIndex + 1, GameMenu.PAUSE_COUNT);
             SoundEffect.play("ui_click");
         }
 
         if (mouseH.leftClicked) {
             for (int i = 0; i < GameMenu.PAUSE_COUNT; i++) {
-                if (GameMenu.pauseRow(screenWidth, screenHeight, i).contains(mouseH.mouseX, mouseH.mouseY)) {
-                    pauseSelectedIndex = i;
-                    activatePauseOption();
+                if (GameMenu.row(screenWidth, screenHeight, i, gameState == GameState.GAME_OVER)
+                        .contains(mouseH.mouseX, mouseH.mouseY)) {
+                    menuSelectedIndex = i;
+                    activateMenuOption();
                     return;
                 }
             }
         }
 
         if (keyH.restartPressed || keyH.interactPressed || keyH.attackTapped) {
-            activatePauseOption();
+            activateMenuOption();
         }
     }
 
-    private void activatePauseOption() {
+    private void activateMenuOption() {
         SoundEffect.play("ui_click");
-        switch (pauseSelectedIndex) {
-            case 0 -> gameState = stateBeforePause;
+        switch (menuSelectedIndex) {
+            case 0 -> {
+                if (gameState == GameState.GAME_OVER) restartGame();
+                else gameState = stateBeforePause;
+            }
             case 1 -> openTitleScreen();
             default -> { }
         }
@@ -907,6 +914,10 @@ public class GamePanel extends JPanel implements Runnable {
         return nearest;
     }
 
+    private static int defenseUpgradeCost(Defense defense) {
+        return defense.getLevel() >= 2 ? 3 : 2;
+    }
+
     private enum Action { REPAIR, UPGRADE, SETTINGS, DISMANTLE }
     private Defense managedDefense;
     private int defenseIndex;
@@ -961,7 +972,7 @@ public class GamePanel extends JPanel implements Runnable {
         for (int i = 0; i < options.size(); i++) {
             String label = switch (options.get(i)) {
                 case REPAIR -> "Sửa chữa   ·   1 giấy nháp";
-                case UPGRADE -> "Nâng cấp   ·   2 bê tông" + (managedDefense.getLevel() >= 2 ? " + 1 bút đỏ" : "");
+                case UPGRADE -> "Nâng cấp   ·   " + defenseUpgradeCost(managedDefense) + " bê tông";
                 case SETTINGS -> "Đổi chế độ ưu tiên";
                 case DISMANTLE -> confirmRemoval ? "Nhấn E lần nữa để tháo dỡ" : "Tháo dỡ";
             };
@@ -984,18 +995,10 @@ public class GamePanel extends JPanel implements Runnable {
             }
         }
 
-        // Nâng cấp: Lv1->2 tốn 2 Mảnh bê tông; Lv2->3 tốn 2 Mảnh bê tông + 1 Bút đỏ
         if (action == Action.UPGRADE && target.canUpgrade()) {
-            int concreteCost = 2;
-            int penCost = (target.getLevel() >= 2) ? 1 : 0;
-            if (player.inventory.has(ItemType.CONCRETE, concreteCost)
-                    && (penCost == 0 || player.inventory.has(ItemType.RED_PEN, penCost))) {
-                if (target.upgrade()) {
-                    player.inventory.remove(ItemType.CONCRETE, concreteCost);
-                    if (penCost > 0) {
-                        player.inventory.remove(ItemType.RED_PEN, penCost);
-                    }
-                }
+            int concreteCost = defenseUpgradeCost(target);
+            if (player.inventory.has(ItemType.CONCRETE, concreteCost) && target.upgrade()) {
+                player.inventory.remove(ItemType.CONCRETE, concreteCost);
             }
         }
 
@@ -1022,19 +1025,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     // Hiển thị màn hình kết thúc
     private void drawGameOverScreen(Graphics2D g2) {
-        g2.setColor(new Color(0, 0, 0, 185));
-        g2.fillRect(0, 0, screenWidth, screenHeight);
-
-        int panelX = (screenWidth - 460) / 2;
-        int panelY = (screenHeight - 230) / 2;
-        g2.setColor(new Color(24, 31, 39, 245));
-        g2.fillRoundRect(panelX, panelY, 460, 230, 18, 18);
-
         boolean victory = waveManager.isCompleted() && gate.alive && player.alive;
-        Color accent = victory ? new Color(96, 220, 132) : new Color(224, 78, 78);
-        g2.setColor(accent);
-        g2.drawRoundRect(panelX, panelY, 460, 230, 18, 18);
-
         String text;
         String scoreText;
         String restartText;
@@ -1044,30 +1035,18 @@ public class GamePanel extends JPanel implements Runnable {
                     : "THẤT BẠI · CỐT TRUYỆN";
             scoreText = "ĐIỂM: " + waveManager.getScore() + "  ·  WAVE "
                     + waveManager.getWaveNumber() + "/" + waveManager.getTotalWaves();
-            restartText = "ENTER: Chơi lại cốt truyện     ESC: Về màn hình chính";
+            restartText = "Chơi lại cốt truyện";
         } else if (waveManager.isEndlessMode()) {
             text = "KẾT THÚC VÔ TẬN!";
             scoreText = "ĐIỂM: " + waveManager.getScore() + "  ·  ĐẠT ĐỢT " + waveManager.getWaveNumber();
-            restartText = "ENTER: Chơi lại Endless     ESC: Về màn hình chính";
+            restartText = "Chơi lại Endless";
         } else {
             text = victory ? "CHIẾN THẮNG!" : "THẤT BẠI!";
             scoreText = "ĐIỂM CUỐI TRẬN: " + waveManager.getScore() + "  ·  ĐỢT " + waveManager.getWaveNumber();
-            restartText = "ENTER: Chơi lại     ESC: Về màn hình chính";
+            restartText = "Chơi lại";
         }
-        g2.setColor(accent);
-        g2.setFont(g2.getFont().deriveFont(Font.BOLD, (activeStoryChapter != null || waveManager.isEndlessMode()) ? 32f : 42f));
-        int width = g2.getFontMetrics().stringWidth(text);
-        g2.drawString(text, (screenWidth - width) / 2, panelY + 68);
-
-        g2.setColor(new Color(249, 201, 118));
-        g2.setFont(g2.getFont().deriveFont(Font.BOLD, 20f));
-        int scoreWidth = g2.getFontMetrics().stringWidth(scoreText);
-        g2.drawString(scoreText, (screenWidth - scoreWidth) / 2, panelY + 114);
-
-        g2.setColor(Color.WHITE);
-        g2.setFont(g2.getFont().deriveFont(Font.PLAIN, 15f));
-        int restartWidth = g2.getFontMetrics().stringWidth(restartText);
-        g2.drawString(restartText, (screenWidth - restartWidth) / 2, panelY + 178);
+        GameMenu.result(g2, screenWidth, screenHeight, menuSelectedIndex,
+                victory, text, scoreText, restartText);
     }
 
     // Hiển thị các vùng va chạm để kiểm tra lỗi
@@ -1328,7 +1307,7 @@ public class GamePanel extends JPanel implements Runnable {
 
         if (!bossTestLocked) {
             if (gameState == GameState.PAUSED) {
-                GameMenu.pause(g2, screenWidth, screenHeight, pauseSelectedIndex);
+                GameMenu.pause(g2, screenWidth, screenHeight, menuSelectedIndex);
             } else if (gameState == GameState.GAME_OVER) {
                 drawGameOverScreen(g2);
             }

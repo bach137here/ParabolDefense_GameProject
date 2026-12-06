@@ -87,10 +87,11 @@ public class CombatCheck {
         press(gp,69);assert gp.stations.isOpen();
         press(gp,68);press(gp,69);assert gear.weapon()==Weapons.SABRE && gear.slot(4)==Weapons.SABRE;
         int points=gp.waveManager.getScore();
+        gp.player.inventory.clear();
         press(gp,69);assert gear.level(Weapons.SABRE)==1 && gp.waveManager.getScore()==points;
-        gp.player.inventory.clear();gp.player.inventory.add(ItemType.PENDANT,1);
+        gp.player.inventory.add(ItemType.CONCRETE,1);
         press(gp,69);assert gear.level(Weapons.SABRE)==2 && gp.waveManager.getScore()==points;
-        press(gp,69);assert gear.level(Weapons.SABRE)==2 && gp.player.inventory.count(ItemType.PENDANT)==0;
+        press(gp,69);assert gear.level(Weapons.SABRE)==2 && gp.player.inventory.count(ItemType.CONCRETE)==0;
         for(int i=0;i<gear.masteryRequired(Weapons.SABRE);i++) gear.practice(Weapons.SABRE);
         press(gp,69);
         assert gear.level(Weapons.SABRE)==3 && gear.level(Weapons.PISTOL)==1;
@@ -176,29 +177,47 @@ public class CombatCheck {
         press(gp,65);assert !gp.crafting.isOpen();
     }
 
-    static void alliesOrbitPlayerAndHelpLightly() {
+    static void alliesFollowPlayerAndHelpLightly() {
         var companionGame = game();
         companionGame.player.x = 100;
         companionGame.player.y = 100;
         companionGame.player.equipment.add(EquipmentType.COMPANION);
         companionGame.support.update();
-        checkAllyOrbitAndSupport(companionGame, companionGame.support.allies().getFirst());
+        checkAllyMovementAndSupport(companionGame, companionGame.support.allies().getFirst(), 20);
 
         var minionGame = game();
         minionGame.player.x = 100;
         minionGame.player.y = 100;
         minionGame.player.equipment.add(EquipmentType.HUST_HEART);
         minionGame.support.update();
-        checkAllyOrbitAndSupport(minionGame, minionGame.support.allies().getFirst());
+        checkAllyMovementAndSupport(minionGame, minionGame.support.allies().getFirst(), 4);
+
+        var game = game();
+        var companion = new Ally(game, 3, true);
+        for (int initialDistance : new int[]{10, 35, 65}) {
+            companion.x += (int) Math.round(game.player.getCenterX() + initialDistance - companion.getCenterX());
+            companion.y += (int) Math.round(game.player.getCenterY() - companion.getCenterY());
+            for (int i = 0; i < 30; i++) companion.update();
+            assert Math.abs(companion.getCenterX() - game.player.getCenterX() - 35) <= 0.75;
+            int x = companion.x, y = companion.y;
+            for (int i = 0; i < 30; i++) companion.update();
+            assert companion.x == x && companion.y == y : "Companion should hold its position at 35 px";
+        }
+        var target = new Specialist(game, Specialist.Role.SAPPER, companion.x + 70, companion.y);
+        target.x += (int) Math.round(companion.getCenterX() + 70 - target.getCenterX());
+        target.y += (int) Math.round(companion.getCenterY() - target.getCenterY());
+        game.waveManager.spawnMinion(target);
+        int hp = target.hp;
+        companion.update();
+        assert target.hp == hp - 2 : "Companion should attack from 70 px";
     }
 
-    private static void checkAllyOrbitAndSupport(GamePanel gp, Ally ally) {
-        int expectedHp = gp.player.equipment.count(EquipmentType.COMPANION) > 0 ? 6 : 4;
-        if (ally.maxHp != expectedHp) throw new AssertionError("Allies should stay fragile");
+    private static void checkAllyMovementAndSupport(GamePanel gp, Ally ally, int expectedHp) {
+        if (ally.maxHp != expectedHp) throw new AssertionError("Unexpected ally max HP");
         for (int i = 0; i < 30; i++) ally.update();
         double distance = Math.hypot(ally.getCenterX() - gp.player.getCenterX(),
                 ally.getCenterY() - gp.player.getCenterY());
-        if (distance > 65) throw new AssertionError("Allies should orbit near the player");
+        if (distance > 65) throw new AssertionError("Allies should stay near the player");
 
         var target = new Specialist(gp, Specialist.Role.SAPPER, ally.x, ally.y);
         target.maxHp = target.hp = 100;
@@ -314,12 +333,12 @@ public class CombatCheck {
 
         var arrows = game();
         arrows.player.inventory.clear();
-        for (ItemType item : new ItemType[]{ItemType.PAPER, ItemType.CONCRETE, ItemType.RED_PEN,
-                ItemType.CIRCUIT, ItemType.DICE}) arrows.player.inventory.add(item, 1);
+        for (ItemType item : new ItemType[]{ItemType.PAPER, ItemType.CONCRETE, ItemType.ENERGY_CAN,
+                ItemType.CIRCUIT, ItemType.GRADE_A}) arrows.player.inventory.add(item, 1);
         press(arrows, KeyEvent.VK_B);
         press(arrows, KeyEvent.VK_DOWN);
         press(arrows, KeyEvent.VK_Q);
-        if (arrows.player.inventory.count(ItemType.DICE) != 0) {
+        if (arrows.player.inventory.count(ItemType.GRADE_A) != 0) {
             throw new AssertionError("Arrow navigation should continue to select inventory items");
         }
     }
@@ -494,7 +513,6 @@ public class CombatCheck {
         gp.player.inventory.add(ItemType.CIRCUIT, 3);
         gp.player.inventory.add(ItemType.PAPER, 8);
         gp.player.inventory.add(ItemType.CONCRETE, 7);
-        gp.player.inventory.add(ItemType.RED_PEN, 1);
         for (var recipe : gp.crafting.getRecipes()) {
             if (recipe.getResult() == EquipmentType.BACKPACK
                     || recipe.getItemResult() == ItemType.SANDBAG
@@ -522,26 +540,26 @@ public class CombatCheck {
 
     static void lootAndCraftingCostsAreReduced() {
         Random random = new Random(7);
-        int ghostPaper = 0, ghostEnergy = 0, pointFPens = 0, pointFConcrete = 0, bossCircuits = 0;
+        int ghostPaper = 0, ghostEnergy = 0, pointFCircuits = 0, pointFConcrete = 0, bossCircuits = 0;
         for (int i = 0; i < 1000; i++) {
             var ghost = LootTable.GHOST.roll(random);
             var pointF = LootTable.POINT_F.roll(random);
             var boss = LootTable.BOSS.roll(random);
             long paper = ghost.stream().filter(item -> item == ItemType.PAPER).count();
             long energy = ghost.stream().filter(item -> item == ItemType.ENERGY_CAN).count();
-            long pens = pointF.stream().filter(item -> item == ItemType.RED_PEN).count();
+            long pointFCircuitDrops = pointF.stream().filter(item -> item == ItemType.CIRCUIT).count();
             long concrete = pointF.stream().filter(item -> item == ItemType.CONCRETE).count();
             long circuits = boss.stream().filter(item -> item == ItemType.CIRCUIT).count();
-            assert paper <= 1 && energy <= 1 && pens <= 1 && concrete <= 1 && circuits <= 1;
+            assert paper <= 1 && energy <= 1 && pointFCircuitDrops <= 1 && concrete <= 1 && circuits <= 1;
             if (paper > 0) ghostPaper++;
             if (energy > 0) ghostEnergy++;
-            if (pens > 0) pointFPens++;
+            if (pointFCircuitDrops > 0) pointFCircuits++;
             if (concrete > 0) pointFConcrete++;
             if (circuits > 0) bossCircuits++;
         }
         assert ghostPaper > 175 && ghostPaper < 300;
         assert ghostEnergy < 130;
-        assert pointFPens > 100 && pointFPens < 220;
+        assert pointFCircuits > 100 && pointFCircuits < 220;
         assert pointFConcrete > 175 && pointFConcrete < 300;
         assert bossCircuits > 120 && bossCircuits < 280;
 
@@ -556,7 +574,7 @@ public class CombatCheck {
                 && recipes.get(4).getIngredients().get(ItemType.PAPER) == 1;
         assert recipes.get(5).getItemResult() == ItemType.SPIKE_BARRICADE
                 && recipes.get(5).getIngredients().get(ItemType.CONCRETE) == 3
-                && recipes.get(5).getIngredients().get(ItemType.RED_PEN) == 2;
+                && recipes.get(5).getIngredients().get(ItemType.PAPER) == 1;
         assert recipes.get(6).getItemResult() == ItemType.SLOW_TOWER
                 && recipes.get(6).getIngredients().get(ItemType.CONCRETE) == 2
                 && recipes.get(6).getIngredients().get(ItemType.ENERGY_CAN) == 2;
@@ -573,11 +591,11 @@ public class CombatCheck {
                 && recipes.get(13).getIngredients().get(ItemType.CIRCUIT) == 2
                 && recipes.get(13).getIngredients().get(ItemType.GRADE_A) == 2;
         assert recipes.get(14).getResult() == EquipmentType.ARTILLERY
-                && recipes.get(14).getIngredients().get(ItemType.DICE) == 2
-                && recipes.get(14).getIngredients().get(ItemType.CIRCUIT) == 2;
+                && recipes.get(14).getIngredients().get(ItemType.CONCRETE) == 3
+                && recipes.get(14).getIngredients().get(ItemType.CIRCUIT) == 3;
         assert recipes.get(15).getItemResult() == ItemType.BATTLE_MECHA
-                && recipes.get(15).getIngredients().get(ItemType.CIRCUIT) == 3
-                && recipes.get(15).getIngredients().get(ItemType.CORE) == 2;
+                && recipes.get(15).getIngredients().get(ItemType.CIRCUIT) == 4
+                && recipes.get(15).getIngredients().get(ItemType.CALCULUS_HEART) == 2;
     }
 
     static void buyAndEatBunBo() {
@@ -1056,8 +1074,8 @@ public class CombatCheck {
                 Ally companion=gp.support.allies().getFirst();
                 double companionDistance=Math.hypot(companion.getCenterX()-gp.player.getCenterX(),
                         companion.getCenterY()-gp.player.getCenterY());
-                assert companion.x!=previous && companionDistance<=65
-                        : "Companion should return to its orbit around the player";
+                assert companion.x!=previous && Math.abs(companionDistance - 35) <= 0.75
+                        : "Companion should return to 35 px from the player";
             }
             gp.gameState=GameState.GAME_OVER;
             press(gp,java.awt.event.KeyEvent.VK_ENTER);
@@ -1084,8 +1102,8 @@ public class CombatCheck {
             return;
         }
         if (args.length > 0 && args[0].equals("companion")) {
-            alliesOrbitPlayerAndHelpLightly();
-            System.out.println("PASS: allies orbit the player, assist lightly, and can be attacked");
+            alliesFollowPlayerAndHelpLightly();
+            System.out.println("PASS: companion keeps 35 px, attacks at range, and has 20 HP");
             return;
         }
         if (args.length > 0 && args[0].equals("artillery")) {
@@ -1114,7 +1132,7 @@ public class CombatCheck {
             return;
         }
         File dir=new File(args.length==0?"target":args[0]);dir.mkdirs();
-        quickbarItemsUseTheAttackKey(); alliesOrbitPlayerAndHelpLightly();
+        quickbarItemsUseTheAttackKey(); alliesFollowPlayerAndHelpLightly();
         ultimateChargeIsPerWeapon(); ultimates(dir); craftedEquipmentWaitsInHotbar();
         craftedArtilleryIsPlaceableAndFragile(); craftedRelics(dir); craftedWorkshopGear();
         laserPullsAndDamagesNearbyTargets();laserProjectileIsLargeAndPierces();

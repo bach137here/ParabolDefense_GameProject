@@ -65,14 +65,12 @@ Tài liệu mô tả toàn bộ tài nguyên đồ hoạ pixel-art và âm thanh
 | Nhóm | File (`resources/items/...`) | Kích thước | Ánh xạ trong game |
 |---|---|---:|---|
 | Nguyên liệu (`ItemType`) | `paper.png` | `48x48` | `PAPER` (Giấy nháp) |
-| Nguyên liệu (`ItemType`) | `red_pen.png` | `48x48` | `RED_PEN` (Bút đỏ) |
 | Nguyên liệu (`ItemType`) | `energy_can.png` | `48x48` | `ENERGY_CAN` (Lon nước tăng lực) |
 | Nguyên liệu (`ItemType`) | `concrete.png` | `48x48` | `CONCRETE` (Mảnh bê tông) |
 | Nguyên liệu (`ItemType`) | `circuit.png` | `48x48` | `CIRCUIT` (Linh kiện điện tử) |
-| Tiền tệ | `coin.png`, `coin_1.png`, `coin_2.png` | `48x48` | Coin rơi từ quái (`_1`/`_2` dùng cho animation xoay) |
+| Tiền tệ | `coin.png` | `48x48` | Biểu tượng điểm trong kho vũ khí |
 | Đồ craft (`Workshop`) | `magic_notebook.png` | `48x48` | Sổ tay ma thuật |
 | Đồ craft (`Workshop`) | `reinforced_backpack.png` | `48x48` | Balo gia cố |
-| Đồ craft (`Workshop`) | `energy_drink.png` | `48x48` | Nước tăng lực (buff tốc độ bắn) |
 | Đồ craft (`Workshop`) | `gate_upgrade.png` | `48x48` | Nâng cấp cổng |
 | Đồ craft (`Workshop`) | `electric_gun.png` | `48x48` | Súng điện tử |
 | Biểu tượng Shop | `sandbag_icon.png`, `turret_icon.png` | `48x48` | Bao cát, Súng máy tự động trong `ShopScreen` |

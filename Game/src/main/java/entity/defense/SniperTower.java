@@ -108,11 +108,8 @@ public class SniperTower extends Defense {
         String imageKey = (flashTimer > 0) ? "defense/sniper_tower_2" : "defense/sniper_tower_1";
         BufferedImage image = gp.assets.getImage(imageKey);
 
-        if(facingLeft) {
-            g2.drawImage(image, x + gp.tileSize, y, -gp.tileSize, gp.tileSize, null); // Lật hình ảnh sang trái
-        } else {
-            g2.drawImage(image, x, y, gp.tileSize, gp.tileSize, null); // Vẽ hình ảnh bình thường
-        }
+        int spriteSize = 72;
+        drawTowerSprite(g2, image, spriteSize, facingLeft);
 
         if(flashTimer == 0 && aimTarget != null && aimTarget.alive) {
             drawAimLaser(g2);
@@ -122,7 +119,7 @@ public class SniperTower extends Defense {
             drawShotTracer(g2);
         }
 
-        drawHpBar(g2);
+        drawHpBar(g2, towerSpriteY(spriteSize) + 16);
     }
 
     private void drawAimLaser(Graphics2D g2) {

@@ -123,7 +123,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.0,
-      "breakSeconds": 15,
+      "breakSeconds": 30,
       "dialogue": [
         {
           "badge": "HỒI I · WAVE 1",
@@ -163,7 +163,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.0,
-      "breakSeconds": 15,
+      "breakSeconds": 30,
       "dialogue": []
     },
     {
@@ -177,7 +177,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.0,
-      "breakSeconds": 18,
+      "breakSeconds": 30,
       "dialogue": []
     },
     {
@@ -191,7 +191,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.0,
-      "breakSeconds": 15,
+      "breakSeconds": 30,
       "dialogue": [
         {
           "badge": "HỒI II · WAVE 4",
@@ -242,7 +242,7 @@
       "hasBulletHellBoss": true,
       "hasCalculusBoss": false,
       "hpScale": 1.0,
-      "breakSeconds": 15,
+      "breakSeconds": 30,
       "dialogue": []
     },
     {
@@ -256,7 +256,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.08,
-      "breakSeconds": 18,
+      "breakSeconds": 30,
       "dialogue": []
     },
     {
@@ -270,7 +270,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.12,
-      "breakSeconds": 15,
+      "breakSeconds": 30,
       "dialogue": [
         {
           "badge": "HỒI III · WAVE 7",
@@ -343,7 +343,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.18,
-      "breakSeconds": 15,
+      "breakSeconds": 30,
       "dialogue": []
     },
     {
@@ -357,7 +357,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.24,
-      "breakSeconds": 15,
+      "breakSeconds": 30,
       "dialogue": []
     },
     {
@@ -371,7 +371,7 @@
       "hasBulletHellBoss": true,
       "hasCalculusBoss": false,
       "hpScale": 1.30,
-      "breakSeconds": 18,
+      "breakSeconds": 30,
       "dialogue": []
     },
     {
@@ -385,7 +385,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.38,
-      "breakSeconds": 15,
+      "breakSeconds": 30,
       "dialogue": [
         {
           "badge": "HỒI IV · WAVE 11",
@@ -436,7 +436,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.45,
-      "breakSeconds": 15,
+      "breakSeconds": 30,
       "dialogue": []
     },
     {
@@ -450,7 +450,7 @@
       "hasBulletHellBoss": true,
       "hasCalculusBoss": false,
       "hpScale": 1.52,
-      "breakSeconds": 18,
+      "breakSeconds": 30,
       "dialogue": []
     },
     {
