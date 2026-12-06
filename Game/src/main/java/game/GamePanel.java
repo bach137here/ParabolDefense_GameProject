@@ -373,6 +373,12 @@ public class GamePanel extends JPanel implements Runnable {
 
     private void toggleDisplayMode() {
         if (bossTestLocked) return;
+        // Pause menu is updated by the game loop, while Swing components must
+        // only be reparented/disposed on the Event Dispatch Thread.
+        if (!SwingUtilities.isEventDispatchThread()) {
+            SwingUtilities.invokeLater(this::toggleDisplayMode);
+            return;
+        }
         if (!(SwingUtilities.getWindowAncestor(this) instanceof JFrame frame)) return;
         if (windowedFrame == null) {
             var display = frame.getGraphicsConfiguration();
