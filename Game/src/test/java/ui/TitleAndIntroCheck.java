@@ -194,6 +194,10 @@ public final class TitleAndIntroCheck {
 
         pressKey(gp, KeyEvent.VK_ENTER); // Close Wave 1 dialogue
         assert !gp.getStoryOverlay().isActive() : "Advancing past final beat closes overlay";
+        assert gp.tutorial.isActive() && gp.tutorial.isBlockingWaveSpawn()
+                : "Tutorial should hold Wave 1 spawn until basic controls or skip";
+        pressKey(gp, KeyEvent.VK_G); // Skip tutorial
+        assert !gp.tutorial.isActive() : "G key should skip tutorial";
         for (int t = 0; t < 130; t++) {
             gp.update();
         }

@@ -52,6 +52,7 @@ public class WaveManager {
     private boolean iceBearSpawned = false;
     private int spawnTimer = 0;
     private int waveDelay = 0;
+    private int customBreakSeconds = 0;
     private int score = 1000;
 
     private boolean bulletHellBossSpawned = false;
@@ -122,6 +123,16 @@ public class WaveManager {
         return storyChapter != null ? storyChapter.stages().size() : MAX_WAVES;
     }
 
+    public void setNextBreakSeconds(int seconds) {
+        this.customBreakSeconds = Math.max(1, seconds);
+    }
+
+    public boolean isCurrentWaveCleared() {
+        ChapterStage stage = getCurrentStage();
+        int targetCount = stage != null ? stage.monsterCount() : currentWave.getMonsterCount();
+        return spawnedCount >= targetCount && monsters.isEmpty();
+    }
+
     public List<StoryBeat> consumePendingDialogue() {
         List<StoryBeat> dialogueList = pendingDialogue;
         pendingDialogue = List.of();
@@ -148,6 +159,9 @@ public class WaveManager {
         }
 
         if (sandboxMode) {
+            return;
+        }
+        if (gp.tutorial != null && gp.tutorial.isBlockingWaveSpawn()) {
             return;
         }
 
@@ -224,8 +238,14 @@ public class WaveManager {
 
         // Chỉ chuyển wave khi đã tiêu diệt hết quái trên sân
         if (monsters.isEmpty()) {
+            if (gp.tutorial != null && gp.tutorial.isHoldingWaveBreak()) {
+                waveDelay = 0;
+                return;
+            }
             waveDelay++;
-            int delaySeconds = stage != null ? stage.breakSeconds() : WAVE_DELAY_SECONDS;
+            int delaySeconds = customBreakSeconds > 0
+                    ? customBreakSeconds
+                    : (stage != null ? stage.breakSeconds() : WAVE_DELAY_SECONDS);
 
             if (waveDelay >= gp.FPS * delaySeconds) {
 
@@ -420,6 +440,7 @@ public class WaveManager {
         iceBearSpawned = false;
         spawnTimer = 0;
         waveDelay = 0;
+        customBreakSeconds = 0;
         bulletHellBossSpawned = false;
         ChapterStage stage = getCurrentStage();
         if (stage != null && stage.hasDialogue()) {
@@ -441,14 +462,26 @@ public class WaveManager {
         return currentWave.getWaveNumber();
     }
 
-    public int getNextWaveCountdownSeconds() {
+    public int getNextWaveRemainingFrames() {
+        if (gp.tutorial != null && gp.tutorial.isHoldingWaveBreak()) {
+            return 0;
+        }
         if (waveDelay <= 0 || (!endlessMode && currentWave.getWaveNumber() >= getTotalWaves()) || completed) {
             return 0;
         }
 
         ChapterStage stage = getCurrentStage();
-        int delaySeconds = stage != null ? stage.breakSeconds() : WAVE_DELAY_SECONDS;
-        int remainingFrames = gp.FPS * delaySeconds - waveDelay;
+        int delaySeconds = customBreakSeconds > 0
+                ? customBreakSeconds
+                : (stage != null ? stage.breakSeconds() : WAVE_DELAY_SECONDS);
+        return Math.max(0, gp.FPS * delaySeconds - waveDelay);
+    }
+
+    public int getNextWaveCountdownSeconds() {
+        int remainingFrames = getNextWaveRemainingFrames();
+        if (remainingFrames <= 0) {
+            return 0;
+        }
         return Math.max(1, (remainingFrames + gp.FPS - 1) / gp.FPS);
     }
 

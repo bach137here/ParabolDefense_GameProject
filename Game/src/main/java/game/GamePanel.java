@@ -132,6 +132,7 @@ public class GamePanel extends JPanel implements Runnable {
             new CopyOnWriteArrayList<>();
 
     public final BaseStations stations = new BaseStations(this);
+    public final TutorialManager tutorial = new TutorialManager(this);
     private final HUD hud = new HUD(this);
     private final TitleScreen titleScreen = new TitleScreen(this);
     private final StoryIntroScreen storyIntro = new StoryIntroScreen(this);
@@ -243,6 +244,7 @@ public class GamePanel extends JPanel implements Runnable {
         items = new ItemManager(this);
         storyOverlay.close();
         storyEpilogueShown = false;
+        tutorial.reset();
         clearTransientInputState();
         stateBeforePause = GameState.PLAYING;
         menuSelectedIndex = 0;
@@ -267,6 +269,7 @@ public class GamePanel extends JPanel implements Runnable {
             }
         }
         gameState = GameState.PLAYING;
+        tutorial.startIfNeeded();
     }
 
     /** Mở màn hình chính vào game (Title Screen). */
@@ -283,6 +286,7 @@ public class GamePanel extends JPanel implements Runnable {
         player.cancelAttackCharge();
         clearTransientInputState();
         titleScreen.reset();
+        tutorial.reset();
         stateBeforePause = GameState.PLAYING;
         menuSelectedIndex = 0;
         gameState = GameState.TITLE;
@@ -315,6 +319,7 @@ public class GamePanel extends JPanel implements Runnable {
             storyOverlay.show(initialDialogue, activeStorySession);
         }
         gameState = GameState.PLAYING;
+        tutorial.startIfNeeded();
     }
 
     /** Chuyển từ phần kết cốt truyện sang màn hình tổng kết chương. */
@@ -376,6 +381,7 @@ public class GamePanel extends JPanel implements Runnable {
         Rectangle opening = gate.getInteractZone();
         player.x = opening.x + player.solidArea.width - player.solidArea.x;
         player.y = opening.y + (opening.height - player.solidArea.height) / 2 - player.solidArea.y;
+        tutorial.onReturnedToCourtyard();
     }
 
     private void toggleDisplayMode() {
@@ -554,6 +560,9 @@ public class GamePanel extends JPanel implements Runnable {
             if (!inMenu && !bossTestLocked && player.pilotedMecha() == null && map.reachesExit(startingHitbox, horizontalStep)) {
                 if (map == courtyard) {
                     enterWorkshop();
+                } else if (tutorial.isWorkshopExitLocked()) {
+                    tutorial.notifyExitBlocked();
+                    player.x = Math.min(player.x, 860 - player.solidArea.x);
                 } else {
                     leaveWorkshop();
                 }
@@ -593,6 +602,7 @@ public class GamePanel extends JPanel implements Runnable {
 
             // Cập nhật đạn và kiểm tra va chạm
             updateProjectiles();
+            tutorial.update();
             ultimate.finishFrame();
 
             // Kiểm tra điều kiện kết thúc
@@ -1246,6 +1256,7 @@ public class GamePanel extends JPanel implements Runnable {
 
             // Vẽ vòng tầm bắn nếu đang preview hoặc đứng cạnh tháp
             support.draw(g2);
+            tutorial.drawWorldHints(g2);
             drawPlacementPreview(g2);
 
             // Y-sorting 2.5D cho toàn bộ thực thể đứng trên sân: Cổng, Công trình, Người chơi, Quái
@@ -1291,6 +1302,7 @@ public class GamePanel extends JPanel implements Runnable {
             // Trong xưởng chỉ vẽ người chơi và đạn trong xưởng trên nền xưởng
             stations.drawLabels(g2);
             bench.draw(g2);
+            tutorial.drawWorldHints(g2);
             player.draw(g2);
             for (Projectile p : projectiles) {
                 if (p.alive && p.inWorkshop) {
@@ -1302,6 +1314,9 @@ public class GamePanel extends JPanel implements Runnable {
         // Vẽ giao diện HUD và lớp phủ túi đồ
         g2.setTransform(camera);
         hud.draw(g2);
+        if (!bossTestLocked) {
+            tutorial.drawHudOverlay(g2);
+        }
         if (isInCourtyard()) {
             for (Monster monster : waveManager.getMonsters()) {
                 if (!monster.alive) continue;

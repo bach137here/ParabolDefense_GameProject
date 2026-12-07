@@ -687,6 +687,7 @@ public final class MechaBossSuiteCheck {
     static void endlessModeBossesAndInfiniteWaves() {
         GamePanel gp = new GamePanel();
         gp.startGameplay();
+        gp.tutorial.skip();
         assert gp.gameState == GameState.PLAYING && gp.waveManager.isEndlessMode();
 
         boolean sawIceBear = false;

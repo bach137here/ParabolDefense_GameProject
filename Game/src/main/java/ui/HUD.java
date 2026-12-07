@@ -16,11 +16,7 @@ import item.weapon.Weapon;
 
 /** Screen-space status and keyboard hints. */
 public class HUD {
-    private static final double HINT_HOLD_SECONDS = 7.0;
-    private static final double HINT_BLINK_SECONDS = 3.0;
-    private static final float HINT_BLINK_LOW_FACTOR = 0.1f;
     private final GamePanel gp;
-    private long hintsShownAt = -1;
     public HUD(GamePanel gp) { this.gp = gp; }
 
     public void draw(Graphics2D g) {
@@ -47,6 +43,8 @@ public class HUD {
         var chapter = gp.waveManager.getStoryChapter();
         var stage = gp.waveManager.getCurrentStage();
         int countdown = bossTestLocked ? 0 : gp.waveManager.getNextWaveCountdownSeconds();
+        int remainingBreakFrames = bossTestLocked ? 0 : gp.waveManager.getNextWaveRemainingFrames();
+        String breakBanner = bossTestLocked || gp.tutorial == null ? null : gp.tutorial.hudBreakBanner();
         if (countdown > 0) {
             String timer = storyMode && chapter != null
                     ? "Wave " + (gp.waveManager.getWaveNumber() + 1) + "/" + gp.waveManager.getTotalWaves()
@@ -58,6 +56,14 @@ public class HUD {
             g.fillRoundRect(timerX - 8, 47, timerWidth + 16, 23, 6, 6);
             g.setColor(Color.WHITE);
             g.drawString(timer, timerX, 64);
+            drawWaveWarningPopup(g, countdown, remainingBreakFrames);
+        } else if (breakBanner != null) {
+            int bannerW = g.getFontMetrics().stringWidth(breakBanner);
+            int bannerX = (gp.screenWidth - bannerW) / 2;
+            g.setColor(new Color(18, 24, 33, 232));
+            g.fillRoundRect(bannerX - 10, 47, bannerW + 20, 23, 6, 6);
+            g.setColor(new Color(249, 201, 118));
+            g.drawString(breakBanner, bannerX, 64);
         }
         String score = bossTestLocked
                 ? "PHÒNG TEST BOSS   •   BẤT TỬ"
@@ -102,34 +108,6 @@ public class HUD {
                 drawMechaSkillBar(g, mecha);
                 return;
             }
-            float hintOpacity = controlHintOpacity();
-            if (hintOpacity > 0) {
-                Graphics2D hints = (Graphics2D) g.create();
-                hints.setComposite(AlphaComposite.SrcOver.derive(hintOpacity));
-                int x;
-                int rightX;
-                if (mountedGun != null) {
-                    x = key(hints, 12, "W/S", "Ngắm súng");
-                    rightX = Math.max(gp.screenWidth / 2 + 100, x + 8);
-                    rightX = key(hints, rightX, "Space", "Bắn liên tục");
-                    key(hints, rightX, "E", "Rời súng");
-                } else {
-                    x = key(hints, 12, "B", "Túi đồ");
-                    x = key(hints, x, "WASD / ↑↓←→", "Di chuyển");
-                    key(hints, x, "Shift", "Lướt né");
-                    rightX = Math.max(gp.screenWidth / 2 + 100, x + 8);
-                    if (gp.player.equipment.quickItem(gp.player.equipment.activeSlot()) == item.ItemType.BUN_BO) {
-                        key(hints, rightX, "Space", "Giữ để ăn");
-                    } else if (gp.player.equipment.quickItem(gp.player.equipment.activeSlot()) == item.ItemType.MEDICAL_KIT) {
-                        key(hints, rightX, "Space / E", "Hồi 100% máu");
-                    } else if (gp.player.equipment.selectedWeapon() == item.weapon.Weapons.MACHINE) {
-                        key(hints, rightX, "Space", "Đặt súng máy");
-                    } else {
-                        key(hints, rightX, "Space", "Bắn / Chém");
-                    }
-                }
-                hints.dispose();
-            }
             var equipment = gp.player.equipment;
             var active = equipment.weapon();
             Object selected = equipment.entry(equipment.activeSlot());
@@ -172,6 +150,65 @@ public class HUD {
         }
     }
 
+    /**
+     * Hiện popup cảnh báo lớn giữa màn hình, nhấp nháy trong đúng 3 giây (10/9/8 giây) mà không chặn di chuyển.
+     */
+    private void drawWaveWarningPopup(Graphics2D source, int countdown, int remainingFrames) {
+        int upperFrames = 10 * gp.FPS;
+        int lowerFrames = 7 * gp.FPS;
+        if (remainingFrames <= lowerFrames || remainingFrames > upperFrames) {
+            return;
+        }
+        int elapsed = upperFrames - remainingFrames;
+        int totalWindow = upperFrames - lowerFrames;
+        float edgeFade = 1.0f;
+        if (elapsed < 10) {
+            edgeFade = Math.clamp(elapsed / 10.0f, 0.1f, 1.0f);
+        } else if (elapsed > totalWindow - 12) {
+            edgeFade = Math.clamp((totalWindow - elapsed) / 12.0f, 0.1f, 1.0f);
+        }
+        // Nhấp nháy rõ nhịp mỗi ~0.35 giây
+        double pulse = 0.5 + 0.5 * Math.sin(elapsed * 0.28);
+        float alpha = (float) Math.clamp(edgeFade * (0.58 + 0.40 * pulse), 0.12, 0.98);
+        boolean brightBeat = pulse > 0.45;
+
+        Graphics2D g = (Graphics2D) source.create();
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g.setComposite(AlphaComposite.SrcOver.derive(alpha));
+
+        String header = "⚠   CẢNH BÁO · ĐỢT " + (gp.waveManager.getWaveNumber() + 1) + "   ⚠";
+        String body = "Quái vật xuất hiện trong " + countdown + " giây";
+
+        Font headerFont = new Font(Font.SANS_SERIF, Font.BOLD, 16);
+        Font bodyFont = new Font(Font.SANS_SERIF, Font.BOLD, 27);
+        int headerW = g.getFontMetrics(headerFont).stringWidth(header);
+        int bodyW = g.getFontMetrics(bodyFont).stringWidth(body);
+        int boxW = Math.max(540, Math.max(headerW, bodyW) + 84);
+        int boxH = 112;
+        int boxX = (gp.screenWidth - boxW) / 2;
+        int boxY = (gp.screenHeight - boxH) / 2 - 14;
+
+        Color borderColor = brightBeat ? new Color(255, 118, 96) : new Color(249, 201, 118);
+        MenuPanel.cut(g, boxX, boxY + 4, boxW, boxH, 0, MenuPanel.INK);
+        MenuPanel.cut(g, boxX, boxY, boxW, boxH, 0, MenuPanel.INK);
+        MenuPanel.cut(g, boxX, boxY, boxW, boxH, 3, borderColor);
+        MenuPanel.cut(g, boxX, boxY, boxW, boxH, 6, new Color(23, 39, 42, 232));
+        MenuPanel.fill(g, boxX + 26, boxY + 44, boxW - 52, 2,
+                brightBeat ? new Color(255, 132, 108, 175) : new Color(120, 147, 136, 140));
+
+        g.setFont(headerFont);
+        g.setColor(brightBeat ? new Color(255, 142, 118) : MenuPanel.GOLD);
+        g.drawString(header, boxX + (boxW - headerW) / 2, boxY + 32);
+
+        g.setFont(bodyFont);
+        int bodyX = boxX + (boxW - bodyW) / 2;
+        g.setColor(MenuPanel.INK);
+        g.drawString(body, bodyX + 2, boxY + 86);
+        g.setColor(brightBeat ? new Color(255, 240, 186) : MenuPanel.TEXT);
+        g.drawString(body, bodyX, boxY + 84);
+        g.dispose();
+    }
+
     private void drawUltimate(Graphics2D source) {
         Weapon weapon = gp.ultimate.currentWeapon();
         int charge = gp.ultimate.charge(weapon);
@@ -205,20 +242,6 @@ public class HUD {
         String label = gp.ultimate.active(weapon) ? gp.ultimate.seconds() + "s" : "ULTI";
         g.drawString(label, x - g.getFontMetrics().stringWidth(label) - 9, y + 27);
         g.dispose();
-    }
-
-    private float controlHintOpacity() {
-        long now = System.nanoTime();
-        if (hintsShownAt < 0) hintsShownAt = now;
-        double elapsed = (now - hintsShownAt) / 1_000_000_000.0;
-        if (elapsed < HINT_HOLD_SECONDS) return 1f;
-        if (elapsed < HINT_HOLD_SECONDS + HINT_BLINK_SECONDS) {
-            double blinkElapsed = elapsed - HINT_HOLD_SECONDS;
-            double maxOpacity = Math.max(0.0, 1.0 - blinkElapsed / HINT_BLINK_SECONDS);
-            boolean high = ((int) (blinkElapsed * 4) % 2 == 0);
-            return (float) (maxOpacity * (high ? 1.0 : HINT_BLINK_LOW_FACTOR));
-        }
-        return 0f;
     }
 
     private int key(Graphics2D g, int x, String key, String action) {
