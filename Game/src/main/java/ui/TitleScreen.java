@@ -8,6 +8,7 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.util.List;
+import story.StoryRegistry;
 import static ui.MenuPanel.*;
 
 /** Màn hình chính vào game mang chủ đề Đại học Bách khoa Hà Nội (HUST) và Cổng Parabol. */
@@ -25,6 +26,8 @@ public final class TitleScreen {
     private final GamePanel gp;
     private int selectedIndex;
     private boolean guideOpen;
+    private boolean chapterSelectOpen;
+    private int chapterSelectedIndex;
     private int tick;
     private int prevMouseX = -1;
     private int prevMouseY = -1;
@@ -40,6 +43,8 @@ public final class TitleScreen {
     public void reset() {
         selectedIndex = 0;
         guideOpen = false;
+        chapterSelectOpen = false;
+        chapterSelectedIndex = 0;
         tick = 0;
     }
 
@@ -49,6 +54,21 @@ public final class TitleScreen {
 
     public boolean isGuideOpen() {
         return guideOpen;
+    }
+
+    public boolean isChapterSelectOpen() {
+        return chapterSelectOpen;
+    }
+
+    public int getChapterSelectedIndex() {
+        return chapterSelectedIndex;
+    }
+
+    public Rectangle getChapterOptionBounds(int index) {
+        if (index < 0 || index >= StoryRegistry.catalog().size()) {
+            return new Rectangle();
+        }
+        return GameMenu.chapterRow(gp.screenWidth, gp.screenHeight, index);
     }
 
     public Rectangle getButtonBounds(int index) {
@@ -74,6 +94,51 @@ public final class TitleScreen {
             }
             prevMouseX = mx;
             prevMouseY = my;
+            return;
+        }
+
+        if (chapterSelectOpen) {
+            List<StoryRegistry.ChapterMeta> chapters = StoryRegistry.catalog();
+            boolean closeClicked = clicked && (GameMenu.chapterCloseButton(gp.screenWidth, gp.screenHeight).contains(mx, my)
+                    || !GameMenu.chapterPanel(gp.screenWidth, gp.screenHeight).contains(mx, my));
+            if (gp.keyH.escapePressed || closeClicked) {
+                chapterSelectOpen = false;
+                SoundEffect.play("ui_click");
+                prevMouseX = mx;
+                prevMouseY = my;
+                return;
+            }
+            if (gp.keyH.navUpPressed) {
+                chapterSelectedIndex = Math.floorMod(chapterSelectedIndex - 1, chapters.size());
+                SoundEffect.play("ui_click");
+            } else if (gp.keyH.navDownPressed) {
+                chapterSelectedIndex = Math.floorMod(chapterSelectedIndex + 1, chapters.size());
+                SoundEffect.play("ui_click");
+            }
+            if (gp.keyH.slotPressed >= 0 && gp.keyH.slotPressed < chapters.size()) {
+                chapterSelectedIndex = gp.keyH.slotPressed;
+                launchSelectedChapter(chapters);
+                prevMouseX = mx;
+                prevMouseY = my;
+                return;
+            }
+            for (int i = 0; i < chapters.size(); i++) {
+                if (getChapterOptionBounds(i).contains(mx, my)) {
+                    if (clicked) {
+                        chapterSelectedIndex = i;
+                        launchSelectedChapter(chapters);
+                        return;
+                    }
+                    if (hasMovedMouse(mx, my)) {
+                        chapterSelectedIndex = i;
+                    }
+                }
+            }
+            prevMouseX = mx;
+            prevMouseY = my;
+            if (gp.keyH.restartPressed || gp.keyH.attackTapped || gp.keyH.interactPressed) {
+                launchSelectedChapter(chapters);
+            }
             return;
         }
 
@@ -106,10 +171,26 @@ public final class TitleScreen {
         }
     }
 
+    private void launchSelectedChapter(List<StoryRegistry.ChapterMeta> chapters) {
+        if (chapterSelectedIndex < 0 || chapterSelectedIndex >= chapters.size()) {
+            return;
+        }
+        StoryRegistry.ChapterMeta meta = chapters.get(chapterSelectedIndex);
+        if (!meta.unlocked()) {
+            return;
+        }
+        chapterSelectOpen = false;
+        SoundEffect.play("ui_click");
+        gp.startStoryIntro(meta.id());
+    }
+
     private void activateSelected() {
         SoundEffect.play("ui_click");
         switch (selectedIndex) {
-            case 0 -> gp.startStoryIntro();
+            case 0 -> {
+                chapterSelectOpen = true;
+                chapterSelectedIndex = 0;
+            }
             case 1 -> gp.startGameplay();
             case 2 -> guideOpen = true;
             case 3 -> gp.exitGame();
@@ -128,6 +209,9 @@ public final class TitleScreen {
 
         if (guideOpen) {
             drawGuideModal(g);
+        } else if (chapterSelectOpen) {
+            GameMenu.chapterSelect(g, gp.screenWidth, gp.screenHeight,
+                    StoryRegistry.catalog(), gp.getStoryProgress(), chapterSelectedIndex);
         }
         g.dispose();
     }
@@ -176,7 +260,7 @@ public final class TitleScreen {
 
     private void drawHeroHeader(Graphics2D g) {
         int cx = gp.screenWidth / 2;
-        String title = "CỔNG PARABOL";
+        String title = "ECHOES";
         java.awt.Font font = new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 54);
         if (font.canDisplayUpTo(title) != -1) font = new java.awt.Font("Arial", java.awt.Font.BOLD, 54);
         g.setFont(font);
