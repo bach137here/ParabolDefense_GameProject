@@ -5,15 +5,30 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.util.List;
+import java.util.Locale;
 import static ui.MenuPanel.*;
 
 public final class GameMenu {
     private GameMenu() {}
-    private static final Color INK = new Color(0x101D20);
-    private static final Color EDGE = new Color(0x789388);
-    private static final Color LIGHT = new Color(0xFFE7A6);
     private static final String[] PAUSE = {"Tiếp tục", "Thoát về màn hình chính"};
     public static final int PAUSE_COUNT = PAUSE.length;
+
+    private static final int GUIDE_HALF_W = 228;
+    private static final int GUIDE_HALF_H = 240;
+    private static final int DEFENSE_HALF_W = 224;
+    private static final String[][] GUIDE_CONTROLS = {
+            {"WASD / ↑↓←→", "Di chuyển và điều hướng"},
+            {"SPACE", "Bắn / Chém / Đặt súng máy"},
+            {"1 - 6", "Đổi nhanh ô vũ khí / vật phẩm"},
+            {"SHIFT", "Lướt né"},
+            {"E", "Tương tác / Quản lý công trình"},
+            {"B", "Mở túi đồ"},
+            {"F", "Kích hoạt chiêu cuối (Ulti)"},
+            {"X", "Hủy đặt công trình"},
+            {"ESC", "Tạm dừng trò chơi"},
+            {"F11", "Bật / tắt toàn màn hình"}
+    };
 
     static void center(Graphics2D g, String label, int cx, int baseline, int size, Color color) {
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, size));
@@ -21,26 +36,49 @@ public final class GameMenu {
         g.drawString(label, cx - g.getFontMetrics().stringWidth(label) / 2, baseline);
     }
 
-    private static void cut(Graphics2D g, Rectangle r, int inset, Color color) {
-        int x = r.x + inset, y = r.y + inset;
-        int w = r.width - 2 * inset, h = r.height - 2 * inset;
-        fill(g, x + 6, y, w - 12, h, color);
-        fill(g, x + 3, y + 3, w - 6, h - 6, color);
-        fill(g, x, y + 6, w, h - 12, color);
+    static void button(Graphics2D g, Rectangle r, String label, boolean active) {
+        cut(g, r.x, r.y + 4, r.width, r.height, 0, INK);
+        cut(g, r.x, r.y, r.width, r.height, 0, INK);
+        cut(g, r.x, r.y, r.width, r.height, 2, active ? LIGHT : EDGE);
+        cut(g, r.x, r.y, r.width, r.height, 4, active ? GOLD : PANEL);
+        fill(g, r.x + 8, r.y + r.height - 7, r.width - 16, 3, active ? BEVEL : INK);
+        int size = 19;
+        while (size > 14 && g.getFontMetrics(new Font(Font.SANS_SERIF, Font.BOLD, size))
+                .stringWidth(label) > r.width - 28) size--;
+        center(g, label, r.x + r.width / 2, r.y + r.height / 2 + size / 3, size, active ? INK : TEXT);
     }
 
-    static void button(Graphics2D g, Rectangle r, String label, boolean active) {
-        cut(g, new Rectangle(r.x, r.y + 4, r.width, r.height), 0, INK);
-        cut(g, r, 0, INK);
-        cut(g, r, 2, active ? LIGHT : EDGE);
-        cut(g, r, 4, active ? GOLD : PANEL);
-        fill(g, r.x + 8, r.y + r.height - 7, r.width - 16, 3,
-                active ? new Color(0xCD803C) : INK);
-        center(g, label, r.x + r.width / 2, r.y + r.height / 2 + 6, 19, active ? INK : TEXT);
+    public static void tooltipBox(Graphics2D g, int x, int y, int w, int h, boolean alert) {
+        cutSmall(g, x, y + 2, w, h, INK);
+        cutSmall(g, x, y, w, h, INK);
+        cutSmall(g, x + 1, y + 1, w - 2, h - 2, alert ? SHORT : EDGE);
+        cutSmall(g, x + 2, y + 2, w - 4, h - 4, BG);
     }
 
     public static Rectangle row(int width, int height, int index, boolean result) {
         return new Rectangle(width / 2 - 160, height / 2 + (result ? -4 : -30) + 62 * index, 320, 50);
+    }
+
+    public static Rectangle guidePanel(int width, int height) {
+        return new Rectangle(width / 2 - GUIDE_HALF_W, height / 2 - GUIDE_HALF_H,
+                GUIDE_HALF_W * 2, GUIDE_HALF_H * 2);
+    }
+
+    public static Rectangle guideCloseButton(int width, int height) {
+        Rectangle panel = guidePanel(width, height);
+        int bw = 240, bh = 48;
+        return new Rectangle(width / 2 - bw / 2, panel.y + panel.height - 28 - bh, bw, bh);
+    }
+
+    public static Rectangle defensePanel(int width, int height, int optionCount) {
+        int panelH = 98 + optionCount * 54 + 54;
+        return new Rectangle(width / 2 - DEFENSE_HALF_W, (height - panelH) / 2, DEFENSE_HALF_W * 2, panelH);
+    }
+
+    public static Rectangle defenseRow(int width, int height, int optionCount, int index) {
+        Rectangle panel = defensePanel(width, height, optionCount);
+        int bw = 384, bh = 44;
+        return new Rectangle(width / 2 - bw / 2, panel.y + 96 + index * 54, bw, bh);
     }
 
     public static void pause(Graphics2D source, int width, int height, int selected) {
@@ -53,27 +91,88 @@ public final class GameMenu {
         draw(source, width, height, selected, title, accent, score, restart);
     }
 
+    public static void defenseMenu(Graphics2D source, int width, int height,
+                                   String title, String status, List<String> options, int selected) {
+        Graphics2D g = (Graphics2D) source.create();
+        Rectangle panel = defensePanel(width, height, options.size());
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        fill(g, 0, 0, width, height, new Color(5, 13, 16, 165));
+        popupFrame(g, panel.x, panel.y, panel.width, panel.height);
+        popupHeader(g, panel.x, panel.width, panel.y + 52, 26, title.toUpperCase(Locale.ROOT), LIGHT);
+
+        int subSize = 14;
+        while (subSize > 10 && g.getFontMetrics(new Font(Font.SANS_SERIF, Font.PLAIN, subSize))
+                .stringWidth(status) > panel.width - 44) subSize--;
+        g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, subSize));
+        g.setColor(MUTED);
+        g.drawString(status, width / 2 - g.getFontMetrics().stringWidth(status) / 2, panel.y + 78);
+
+        for (int i = 0; i < options.size(); i++) {
+            button(g, defenseRow(width, height, options.size(), i), options.get(i), selected == i);
+        }
+
+        int footerY = panel.y + panel.height - 46;
+        fill(g, panel.x + 28, footerY, panel.width - 56, 1, DIVIDER);
+        String[][] hints = {{"W/S", "Chọn"}, {"E", "Xác nhận"}, {"ESC", "Đóng"}};
+        int totalW = 0;
+        for (int i = 0; i < hints.length; i++) {
+            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
+            int kw = Math.max(26, g.getFontMetrics().stringWidth(hints[i][0]) + 16);
+            g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
+            int aw = g.getFontMetrics().stringWidth(hints[i][1]);
+            totalW += kw + 8 + aw + (i < hints.length - 1 ? 20 : 0);
+        }
+        int kx = width / 2 - totalW / 2;
+        int baseline = panel.y + panel.height - 19;
+        for (String[] hint : hints) {
+            kx = key(g, kx, baseline, hint[0], hint[1]);
+        }
+        g.dispose();
+    }
+
+    public static void guide(Graphics2D source, int width, int height) {
+        Graphics2D g = (Graphics2D) source.create();
+        Rectangle panel = openPopup(g, width, height, GUIDE_HALF_W, GUIDE_HALF_H, 54, "HƯỚNG DẪN CHƠI", LIGHT);
+
+        int badgeX = panel.x + 36;
+        int badgeW = 122;
+        int badgeH = 24;
+        int descX = badgeX + badgeW + 18;
+        int rowPitch = 31;
+        int startY = panel.y + 74;
+
+        for (int i = 0; i < GUIDE_CONTROLS.length; i++) {
+            int ry = startY + i * rowPitch;
+            if (i > 0) {
+                fill(g, panel.x + 30, ry - 4, panel.width - 60, 1, DIVIDER);
+            }
+            keycap(g, badgeX, ry, badgeW, badgeH, GUIDE_CONTROLS[i][0]);
+            text(g, GUIDE_CONTROLS[i][1], descX, ry + badgeH / 2 + 4, 15, false, TEXT);
+        }
+
+        button(g, guideCloseButton(width, height), "Đóng", true);
+        g.dispose();
+    }
+
+    private static Rectangle openPopup(Graphics2D g, int width, int height, int halfWidth, int halfHeight,
+                                       int titleOffset, String title, Color accent) {
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        fill(g, 0, 0, width, height, new Color(5, 13, 16, 165));
+        int cx = width / 2, cy = height / 2;
+        Rectangle panel = new Rectangle(cx - halfWidth, cy - halfHeight, halfWidth * 2, halfHeight * 2);
+        popupFrame(g, panel.x, panel.y, panel.width, panel.height);
+        popupHeader(g, panel.x, panel.width, panel.y + titleOffset, 28, title, accent);
+        return panel;
+    }
+
     private static void draw(Graphics2D source, int width, int height, int selected,
                              String title, Color accent, String score, String firstOption) {
         boolean result = score != null;
         Graphics2D g = (Graphics2D) source.create();
-        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        fill(g, 0, 0, width, height, new Color(5, 13, 16, 165));
         int cx = width / 2, cy = height / 2;
         int halfWidth = result ? 240 : 186;
         int halfHeight = result ? 146 : 120;
-        Rectangle panel = new Rectangle(cx - halfWidth, cy - halfHeight, halfWidth * 2, halfHeight * 2);
-        cut(g, panel, 0, INK);
-        cut(g, panel, 3, EDGE);
-        cut(g, panel, 5, new Color(0x17272A));
-        int baseline = cy - halfHeight + 59;
-        int size = 28;
-        while (size > 16 && g.getFontMetrics(new Font(Font.SANS_SERIF, Font.BOLD, size))
-                .stringWidth(title) > panel.width - 120) size--;
-        center(g, title, cx, baseline, size, accent);
-        int line = Math.min(56, halfWidth - 44 - g.getFontMetrics().stringWidth(title) / 2);
-        fill(g, panel.x + 30, baseline - 12, line, 3, GOLD);
-        fill(g, panel.x + panel.width - 30 - line, baseline - 12, line, 3, GOLD);
+        openPopup(g, width, height, halfWidth, halfHeight, 59, title, accent);
         if (result) center(g, score, cx, cy - 41, 18, LIGHT);
         for (int i = 0; i < PAUSE_COUNT; i++)
             button(g, row(width, height, i, result), i == 0 ? firstOption : PAUSE[i], selected == i);

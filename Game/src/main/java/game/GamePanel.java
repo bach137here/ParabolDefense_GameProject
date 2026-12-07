@@ -762,7 +762,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     private boolean useSelectedQuickbarItem() {
         ItemType item = player.equipment.quickItem(player.equipment.activeSlot());
-        if (item == null) return false;
+        if (item == null || item == ItemType.BUN_BO) return false;
         if (item.isDefense()) {
             startDefensePlacement(item);
             return isPlacingDefense();
@@ -938,53 +938,63 @@ public class GamePanel extends JPanel implements Runnable {
             return;
         }
         var options = defenseOptions(target);
+        if (options.isEmpty()) {
+            managedDefense = null;
+            return;
+        }
+        defenseIndex = Math.clamp(defenseIndex, 0, options.size() - 1);
         if (keyH.navUpPressed || keyH.navDownPressed) {
             confirmRemoval = false;
             defenseIndex = Math.floorMod(defenseIndex + (keyH.navUpPressed ? -1 : 1), options.size());
+            SoundEffect.play("ui_click");
         }
-        if (keyH.interactPressed || keyH.restartPressed) {
-            Action action = options.get(defenseIndex);
-            if (action == Action.DISMANTLE && !confirmRemoval) {
-                confirmRemoval = true;
+        if (mouseH.leftClicked) {
+            for (int i = 0; i < options.size(); i++) {
+                if (GameMenu.defenseRow(screenWidth, screenHeight, options.size(), i)
+                        .contains(mouseH.mouseX, mouseH.mouseY)) {
+                    if (defenseIndex != i) confirmRemoval = false;
+                    defenseIndex = i;
+                    confirmDefenseOption(target, options.get(i));
+                    return;
+                }
+            }
+            if (!GameMenu.defensePanel(screenWidth, screenHeight, options.size())
+                    .contains(mouseH.mouseX, mouseH.mouseY)) {
+                managedDefense = null;
+                SoundEffect.play("ui_click");
                 return;
             }
-            applyDefenseAction(target, action);
-            managedDefense = null;
         }
+        if (keyH.interactPressed || keyH.restartPressed) {
+            confirmDefenseOption(target, options.get(defenseIndex));
+        }
+    }
+
+    private void confirmDefenseOption(Defense target, Action action) {
+        SoundEffect.play("ui_click");
+        if (action == Action.DISMANTLE && !confirmRemoval) {
+            confirmRemoval = true;
+            return;
+        }
+        applyDefenseAction(target, action);
+        managedDefense = null;
     }
 
     private boolean confirmRemoval;
 
     private void drawDefenseMenu(Graphics2D source) {
-        Graphics2D g = (Graphics2D) source.create();
         var options = defenseOptions(managedDefense);
-        int height = 100 + options.size() * 38;
-        g.setColor(new Color(0, 0, 0, 110));
-        g.fillRect(0, 0, screenWidth, screenHeight);
-        g.translate((screenWidth - 400) / 2, (screenHeight - height) / 2);
-        Color gold = new Color(249, 201, 118);
-        g.setColor(new Color(29, 41, 43));
-        g.fillRect(0, 0, 400, height);
-        g.setColor(gold);
-        g.drawRect(0, 0, 399, height - 1);
-        g.setFont(new Font("SansSerif", Font.BOLD, 16));
-        g.drawString(managedDefense.getStatusText(), 18, 30);
-        for (int i = 0; i < options.size(); i++) {
-            String label = switch (options.get(i)) {
-                case REPAIR -> "Sửa chữa   ·   1 giấy nháp";
-                case UPGRADE -> "Nâng cấp   ·   " + defenseUpgradeCost(managedDefense) + " bê tông";
+        List<String> labels = new ArrayList<>(options.size());
+        for (Action action : options) {
+            labels.add(switch (action) {
+                case REPAIR -> "Sửa chữa  ·  1 giấy nháp";
+                case UPGRADE -> "Nâng cấp  ·  " + defenseUpgradeCost(managedDefense) + " bê tông";
                 case SETTINGS -> "Đổi chế độ ưu tiên";
                 case DISMANTLE -> confirmRemoval ? "Nhấn E lần nữa để tháo dỡ" : "Tháo dỡ";
-            };
-            g.setColor(i == defenseIndex ? gold : new Color(43, 57, 58));
-            g.fillRect(16, 46 + i * 38, 368, 34);
-            g.setColor(i == defenseIndex ? Color.BLACK : Color.WHITE);
-            g.drawString(label, 28, 69 + i * 38);
+            });
         }
-        g.setColor(Color.LIGHT_GRAY);
-        g.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        g.drawString("W/S   Chọn       E   Xác nhận       Esc   Đóng", 20, height - 18);
-        g.dispose();
+        GameMenu.defenseMenu(source, screenWidth, screenHeight,
+                managedDefense.getDisplayName(), managedDefense.getStatusText(), labels, defenseIndex);
     }
 
     private void applyDefenseAction(Defense target, Action action) {
@@ -1124,17 +1134,18 @@ public class GamePanel extends JPanel implements Runnable {
 
         // Thanh hướng dẫn đặt công trình
         Graphics2D hintG = (Graphics2D) g2.create();
-        hintG.setFont(new Font("SansSerif", Font.BOLD, 13));
+        hintG.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING,
+                java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        hintG.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
         String msg = "Đang đặt: " + preview.getDisplayName()
-                + " | [Space / E] Xác nhận  [X] Hủy"
-                + (valid ? "" : " (Vị trí không hợp lệ)");
+                + "  ·  [Space / E] Xác nhận   [X] Hủy"
+                + (valid ? "" : "  (Vị trí không hợp lệ)");
         int msgW = hintG.getFontMetrics().stringWidth(msg);
-        int bx = (screenWidth - msgW) / 2 - 10;
-        int by = screenHeight - 36;
-        hintG.setColor(new Color(15, 18, 28, 200));
-        hintG.fillRoundRect(bx, by, msgW + 20, 24, 8, 8);
-        hintG.setColor(valid ? new Color(145, 245, 165) : new Color(255, 130, 130));
-        hintG.drawString(msg, bx + 10, by + 17);
+        int bx = (screenWidth - msgW) / 2 - 14;
+        int by = screenHeight - 38;
+        GameMenu.tooltipBox(hintG, bx, by, msgW + 28, 28, !valid);
+        hintG.setColor(valid ? new Color(249, 201, 118) : new Color(255, 158, 139));
+        hintG.drawString(msg, bx + 14, by + 19);
         hintG.dispose();
     }
 
@@ -1165,23 +1176,21 @@ public class GamePanel extends JPanel implements Runnable {
         String line2 = actions.toString().trim();
 
         Graphics2D uiG = (Graphics2D) g2.create();
-        uiG.setFont(new Font("SansSerif", Font.BOLD, 12));
+        uiG.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING,
+                java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        uiG.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
         int w1 = uiG.getFontMetrics().stringWidth(line1);
         int w2 = uiG.getFontMetrics().stringWidth(line2);
-        int boxW = Math.max(w1, w2) + 16;
-        int boxH = 38;
+        int boxW = Math.max(w1, w2) + 22;
+        int boxH = 42;
         int boxX = Math.max(8, Math.min(screenWidth - boxW - 8, (int) target.getCenterX() - boxW / 2));
         int boxY = Math.max(66, target.y - boxH - 14);
 
-        uiG.setColor(new Color(14, 18, 28, 205));
-        uiG.fillRoundRect(boxX, boxY, boxW, boxH, 8, 8);
-        uiG.setColor(new Color(120, 190, 255, 180));
-        uiG.drawRoundRect(boxX, boxY, boxW, boxH, 8, 8);
-
-        uiG.setColor(new Color(255, 225, 120));
-        uiG.drawString(line1, boxX + 8, boxY + 15);
-        uiG.setColor(Color.WHITE);
-        uiG.drawString(line2, boxX + 8, boxY + 31);
+        GameMenu.tooltipBox(uiG, boxX, boxY, boxW, boxH, false);
+        uiG.setColor(new Color(249, 201, 118));
+        uiG.drawString(line1, boxX + 11, boxY + 17);
+        uiG.setColor(new Color(247, 241, 221));
+        uiG.drawString(line2, boxX + 11, boxY + 33);
         uiG.dispose();
     }
 

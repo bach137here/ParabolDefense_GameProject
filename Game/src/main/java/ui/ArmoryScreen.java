@@ -15,8 +15,15 @@ public final class ArmoryScreen {
                              int selected, String feedback) {
         Graphics2D g = MenuPanel.open(source, gp, 744, 384, "Bàn vũ khí");
         Equipment gear = gp.player.equipment;
-        icon(g, gp, "items/coin", 606, 19, 25);
-        text(g, String.valueOf(gp.waveManager.getScore()), 638, 39, 16, true, GOLD);
+        String scoreText = String.valueOf(gp.waveManager.getScore());
+        g.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 16));
+        int coinBoxW = Math.max(88, 42 + g.getFontMetrics().stringWidth(scoreText) + 14);
+        int coinBoxX = 744 - 24 - coinBoxW;
+        cutSmall(g, coinBoxX, 20, coinBoxW, 28, INK);
+        cutSmall(g, coinBoxX + 1, 21, coinBoxW - 2, 26, EDGE);
+        cutSmall(g, coinBoxX + 2, 22, coinBoxW - 4, 24, PANEL);
+        icon(g, gp, "items/coin", coinBoxX + 8, 22, 23);
+        text(g, scoreText, coinBoxX + 36, 40, 16, true, GOLD);
         int first = Math.max(0, selected - 4);
         for (int i = first; i < Math.min(first + 5, offers.size()); i++) {
             Weapon weapon = offers.get(i);
@@ -25,7 +32,7 @@ public final class ArmoryScreen {
             icon(g, gp, weapon.icon, x + 40, 82, 52);
             text(g, weapon.label, x + 10, 153, 15, true, TEXT);
             for (int n = 0; n < Equipment.MAX_WEAPON_LEVEL; n++) {
-                fill(g, x + 10 + n * 28, 165, 24, 4, n < gear.level(weapon) ? GOLD : LINE);
+                fill(g, x + 10 + n * 28, 165, 24, 4, n < gear.level(weapon) ? GOLD : DIVIDER);
             }
         }
         Weapon weapon = offers.get(selected);
@@ -42,7 +49,7 @@ public final class ArmoryScreen {
             ItemType catalyst = gear.catalyst(weapon);
             int hits = gear.mastery(weapon), need = gear.masteryRequired(weapon);
             text(g, "Đòn trúng  " + hits + " / " + need, 23, 265, 15, true, hits >= need ? GOLD : MUTED);
-            fill(g, 23, 272, 160, 4, LINE);
+            fill(g, 23, 272, 160, 4, DIVIDER);
             fill(g, 23, 272, Math.min(160, 160 * hits / need), 4, GOLD);
             text(g, "hoặc", 212, 265, 14, false, MUTED);
             icon(g, gp, catalyst.iconName(), 260, 244, 29);

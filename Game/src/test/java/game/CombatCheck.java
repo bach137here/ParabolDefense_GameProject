@@ -600,7 +600,7 @@ public class CombatCheck {
 
     static void buyAndEatBunBo() {
         var gp = game();
-        while (gp.waveManager.getScore() < BaseStations.BUN_BO_PRICE) {
+        while (gp.waveManager.getScore() < BaseStations.BUN_BO_PRICE * 3) {
             var ghost = new DeadlineGhost(gp, 900, 300);
             gp.waveManager.spawnMinion(ghost);
             ghost.takeDamage(ghost.maxHp);
@@ -611,13 +611,46 @@ public class CombatCheck {
         gp.player.x = BaseStations.foodCounter().x;
         gp.player.y = BaseStations.foodCounter().y - 48;
         gp.player.hp = 10;
+
+        // Mua bat 1 -> chiem 1 o tren thanh 6 o (slot index 4)
         press(gp, java.awt.event.KeyEvent.VK_E);
         assert gp.waveManager.getScore() == scoreBeforePurchase - BaseStations.BUN_BO_PRICE
                 && gp.stations.mealsAvailable() == 1;
+        assert gp.player.equipment.quickItem(4) == ItemType.BUN_BO
+                && gp.player.equipment.quickItemCount(4) == 1;
+
+        // Mua bat 2 -> khong cong don, chiem o rieng tiep theo (slot index 5)
+        press(gp, java.awt.event.KeyEvent.VK_E);
+        assert gp.waveManager.getScore() == scoreBeforePurchase - BaseStations.BUN_BO_PRICE * 2
+                && gp.stations.mealsAvailable() == 2;
+        assert gp.player.equipment.quickItem(4) == ItemType.BUN_BO
+                && gp.player.equipment.quickItem(5) == ItemType.BUN_BO
+                && gp.player.equipment.quickItemCount(4) == 1
+                && gp.player.equipment.quickItemCount(5) == 1;
+
+        // Khi ca 6 o da day -> khong tru diem va khong them bun bo
+        int scoreWhenFull = gp.waveManager.getScore();
+        press(gp, java.awt.event.KeyEvent.VK_E);
+        assert gp.waveManager.getScore() == scoreWhenFull && gp.stations.mealsAvailable() == 2
+                : "Full hotbar must reject buying another non-stackable bun bo";
+
+        // Mang ra san chon o 5 (index 4), nha SPACE giua chung khong mat bat
+        gp.gameState = GameState.PLAYING;
+        gp.player.equipment.select(4);
+        gp.keyH.shootPressed = true;
+        for (int i = 0; i < gp.FPS / 2; i++) gp.update();
+        gp.keyH.shootPressed = false;
+        gp.update();
+        assert gp.player.hp == 10 && gp.stations.mealsAvailable() == 2
+                : "Releasing Space early cancels eating without losing the bowl";
+
+        // Giu SPACE du 1 giay de an o ngoai san -> hoi 6 HP, chi xoa o dang chon
         gp.keyH.shootPressed = true;
         for (int i = 0; i < gp.FPS; i++) gp.update();
         gp.keyH.shootPressed = false;
-        assert gp.player.hp == 16 : "One purchased bun bo heals six HP while Space is held";
+        assert gp.player.hp == 16 : "One purchased bun bo heals six HP while Space is held anywhere";
+        assert gp.stations.mealsAvailable() == 1 && gp.player.equipment.quickItem(4) == null
+                && gp.player.equipment.quickItem(5) == ItemType.BUN_BO;
         assert gp.projectiles.isEmpty() : "Eating consumes Space instead of firing";
     }
 

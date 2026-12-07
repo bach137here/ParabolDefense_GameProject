@@ -13,7 +13,6 @@ import static ui.MenuPanel.*;
 /** Màn hình chính vào game mang chủ đề Đại học Bách khoa Hà Nội (HUST) và Cổng Parabol. */
 public final class TitleScreen {
 
-    private static final Color HUST_CRIMSON = new Color(184, 41, 47);
     private static final List<String> ITEMS = List.of(
             "Chế độ cốt truyện", "Chế độ vô tận", "Hướng dẫn chơi", "Thoát game");
 
@@ -22,7 +21,6 @@ public final class TitleScreen {
     private static final int MENU_W = 380;
     private static final int ROW_H = 56;
     private static final int ROW_GAP = 10;
-    private static final Rectangle GUIDE_CLOSE_BUTTON = new Rectangle(692, 456, 180, 34);
 
     private final GamePanel gp;
     private int selectedIndex;
@@ -67,11 +65,15 @@ public final class TitleScreen {
         boolean clicked = gp.mouseH.leftClicked;
 
         if (guideOpen) {
+            boolean closeClicked = clicked && (GameMenu.guideCloseButton(gp.screenWidth, gp.screenHeight).contains(mx, my)
+                    || !GameMenu.guidePanel(gp.screenWidth, gp.screenHeight).contains(mx, my));
             if (gp.keyH.escapePressed || gp.keyH.restartPressed || gp.keyH.attackTapped
-                    || gp.keyH.interactPressed || clicked) {
+                    || gp.keyH.interactPressed || closeClicked) {
                 guideOpen = false;
                 SoundEffect.play("ui_click");
             }
+            prevMouseX = mx;
+            prevMouseY = my;
             return;
         }
 
@@ -192,57 +194,6 @@ public final class TitleScreen {
     }
 
     private void drawGuideModal(Graphics2D source) {
-        Graphics2D g = MenuPanel.open(source, gp, 780, 440, "Hướng dẫn chơi");
-        fill(g, 20, 68, 355, 304, SURFACE);
-        fill(g, 395, 68, 365, 304, SURFACE);
-        g.setColor(LINE);
-        g.drawRect(20, 68, 355, 304);
-        g.drawRect(395, 68, 365, 304);
-
-        text(g, "Điều khiển cơ bản", 36, 95, 16, true, GOLD);
-        String[][] controls = {
-                {"WASD / ↑↓←→", "Di chuyển và điều hướng"},
-                {"SPACE", "Bắn / Chém / Đặt súng máy"},
-                {"1 - 6", "Đổi nhanh ô vũ khí"},
-                {"B / E", "Túi đồ / Tương tác"},
-                {"F / X", "Kích hoạt Ulti / Hủy đặt trụ"},
-                {"Shift / E", "Lướt né / Quản lý công trình"},
-                {"ESC", "Tạm dừng trò chơi"},
-                {"F11", "Bật / tắt toàn màn hình"}
-        };
-        for (int i = 0; i < controls.length; i++) {
-            int ry = 122 + i * 31;
-            fill(g, 34, ry - 15, 96, 22, new Color(28, 38, 40));
-            g.setColor(LINE);
-            g.drawRect(34, ry - 15, 96, 22);
-            text(g, controls[i][0], 41, ry, 12, true, GOLD);
-            text(g, controls[i][1], 140, ry, 13, false, TEXT);
-        }
-
-        text(g, "Mẹo sinh tồn Bách Khoa", 411, 95, 16, true, GOLD);
-        String[] tips = {
-                "• Bảo vệ Cổng Parabol qua trọn 10 đợt quái.",
-                "• Đi qua khe cổng bên trái để vào Xưởng.",
-                "• Ở Xưởng: chế tạo tháp, mua vũ khí, ăn Bún Bò.",
-                "• Bún Bò giá 50 điểm: giữ SPACE để hồi máu.",
-                "• Quái ngoài sân vẫn tấn công khi ở Xưởng!",
-                "• Gấu Băng ra ở Đợt 4 & 8; Đạn Vòng ở Đợt 5.",
-                "• Trùm cuối Giáo Trình Giải Tích I xuất hiện Đợt 10.",
-                "• Nhặt nguyên liệu để chế tạo và nâng cấp."
-        };
-        for (int i = 0; i < tips.length; i++) {
-            text(g, tips[i], 411, 124 + i * 30, 13, false, i == 4 ? SHORT : TEXT);
-        }
-
-        text(g, "Credit: Nhân vật Sanbaka — Cốt truyện hoàn toàn hư cấu, không liên hệ tổ chức hay cá nhân có thật.",
-                24, 386, 11, false, MUTED);
-
-        // Nút Đóng ở thanh chân modal (trong hệ tọa độ gốc panel 780x440)
-        int x = key(g, 22, 422, "ESC / ENTER / Click", "Đóng hướng dẫn");
-        fill(g, Math.max(x + 20, 588), 399, 172, 32, HUST_CRIMSON);
-        g.setColor(GOLD);
-        g.drawRect(Math.max(x + 20, 588), 399, 172, 32);
-        text(g, "Đã hiểu · Đóng", Math.max(x + 20, 588) + 34, 420, 13, true, TEXT);
-        g.dispose();
+        GameMenu.guide(source, gp.screenWidth, gp.screenHeight);
     }
 }

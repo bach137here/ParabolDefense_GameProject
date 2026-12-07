@@ -1,13 +1,17 @@
 package game;
 
 import item.Equipment;
+import item.EquipmentType;
+import item.ItemType;
 import item.weapon.Weapon;
 import item.weapon.Weapons;
+import ui.GameMenu;
 import java.util.List;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.RenderingHints;
 
 /** Physical stations on the workshop floor. The wave clock keeps running while shopping. */
 public final class BaseStations {
@@ -18,10 +22,10 @@ public final class BaseStations {
     private final GamePanel gp;
     private boolean open;
     private int selected;
-    private int mealCount;
     private int eatingTicks;
-    private int eatingHealed;
+    private int eatingSlot = -1;
     private int mealMessageTicks;
+    private boolean mealAlert;
     private boolean eating;
     private String mealMessage = "";
     private String feedback = "";
@@ -35,7 +39,9 @@ public final class BaseStations {
     void reset() {
         open = false;
         selected = 0;
-        mealCount = eatingTicks = eatingHealed = mealMessageTicks = 0;
+        eatingTicks = mealMessageTicks = 0;
+        eatingSlot = -1;
+        mealAlert = false;
         eating = false;
         mealMessage = feedback = "";
     }
@@ -48,34 +54,55 @@ public final class BaseStations {
 
     void updateFood() {
         if (mealMessageTicks > 0) mealMessageTicks--;
-        if (gp.gameState != GameState.WORKSHOP || !gp.player.alive || !nearFoodStall()
-                || !gp.keyH.shootPressed) return;
+        int activeSlot = gp.player.equipment.activeSlot();
+        boolean holdingBunBo = gp.player.equipment.quickItem(activeSlot) == ItemType.BUN_BO;
+        boolean canEatNow = gp.player.alive
+                && !isOpen() && !gp.crafting.isOpen() && !gp.items.isInventoryOpen()
+                && !gp.isPlacingDefense()
+                && gp.player.pilotedMecha() == null && gp.player.mannedMachineGun() == null
+                && !gp.player.isStunned() && !gp.player.isAirborne()
+                && holdingBunBo;
 
-        if (!eating) {
-            if (mealCount == 0 || gp.player.hp >= gp.player.maxHp) return;
-            mealCount--;
-            eating = true;
-            eatingTicks = eatingHealed = 0;
-        }
-
-        int totalHealing = 6 + gp.player.equipment.count(item.EquipmentType.MEDICAL_KIT);
-        int healingTarget = ++eatingTicks * totalHealing / gp.FPS;
-        while (eatingHealed < healingTarget && gp.player.hp < gp.player.maxHp) {
-            gp.player.hp++;
-            eatingHealed++;
-        }
-        if (eatingTicks >= gp.FPS || gp.player.hp >= gp.player.maxHp) {
+        if (!canEatNow || !gp.keyH.shootPressed || gp.player.hp >= gp.player.maxHp) {
             eating = false;
-            eatingTicks = eatingHealed = 0;
+            eatingTicks = 0;
+            eatingSlot = -1;
+            return;
         }
+
+        if (!eating || eatingSlot != activeSlot) {
+            eating = true;
+            eatingSlot = activeSlot;
+            eatingTicks = 0;
+        }
+
+        if (++eatingTicks >= gp.FPS) {
+            int totalHealing = 6 + gp.player.equipment.count(EquipmentType.MEDICAL_KIT);
+            if (gp.player.equipment.removeQuickItemAt(eatingSlot, 1)) {
+                gp.player.hp = Math.min(gp.player.maxHp, gp.player.hp + totalHealing);
+                SoundEffect.play("ui_click");
+            }
+            eating = false;
+            eatingTicks = 0;
+            eatingSlot = -1;
+        }
+    }
+
+    public boolean isEating() { return eating; }
+
+    public double eatingProgress() {
+        return eating ? Math.clamp((double) eatingTicks / gp.FPS, 0.0, 1.0) : 0.0;
     }
 
     public boolean isFoodInputActive() {
-        return gp.gameState == GameState.WORKSHOP && nearFoodStall() && gp.keyH.shootPressed
-                && (eating || mealCount > 0);
+        return eating || (gp.player.alive
+                && gp.player.equipment.quickItem(gp.player.equipment.activeSlot()) == ItemType.BUN_BO
+                && gp.keyH.shootPressed);
     }
 
-    public int mealsAvailable() { return mealCount; }
+    public int mealsAvailable() {
+        return gp.player.equipment.quickCount(ItemType.BUN_BO);
+    }
 
     private boolean nearFoodStall() {
         Rectangle reach = foodCounter();
@@ -84,11 +111,21 @@ public final class BaseStations {
     }
 
     private void buyMeal() {
+        if (!gp.player.equipment.canAddQuickItem(ItemType.BUN_BO)) {
+            mealMessage = "Thanh đồ đã đầy";
+            mealAlert = true;
+            mealMessageTicks = 120;
+            SoundEffect.play("ui_click");
+            return;
+        }
         if (gp.waveManager.spendScore(BUN_BO_PRICE)) {
-            mealCount++;
-            mealMessage = "Đã mua bún bò - giữ SPACE để ăn";
+            gp.player.equipment.addQuickItem(ItemType.BUN_BO, 1);
+            mealMessage = "Đã mua bún bò!";
+            mealAlert = false;
+            SoundEffect.play("ui_click");
         } else {
-            mealMessage = "Cần 300 điểm để mua bún bò";
+            mealMessage = "Cần 300 điểm";
+            mealAlert = true;
         }
         mealMessageTicks = 120;
     }
@@ -148,50 +185,27 @@ public final class BaseStations {
     }
 
     void drawLabels(Graphics2D g) {
-        label(g, nearBench() ? "[E] Khu nâng cấp" : "Khu nâng cấp", BENCH.x + BENCH.width / 2, BENCH.y - 7);
+        label(g, nearBench() ? "[E] Khu nâng cấp" : "Khu nâng cấp", BENCH.x + BENCH.width / 2, BENCH.y - 8, false);
         int foodCenter = FOOD_COUNTER.x + FOOD_COUNTER.width / 2;
-        foodLabel(g, nearFoodStall() ? "[E] Mua bún bò · 300 điểm" : "Bún bò · hồi máu",
-                foodCenter, FOOD_COUNTER.y - 5);
-        if (nearFoodStall() || mealCount > 0 || mealMessageTicks > 0) {
-            String status = mealMessageTicks > 0 ? mealMessage
-                    : eating ? "Đang ăn · giữ SPACE" : "Phần: " + mealCount + " · giữ SPACE để ăn";
-            label(g, status, foodCenter, FOOD_COUNTER.y + FOOD_COUNTER.height + 19);
-        }
-
-        label(g, "Về sân →", 890, 242);
+        String foodText = mealMessageTicks > 0 ? mealMessage
+                : nearFoodStall() ? "[E] Mua bún bò · 300 điểm" : "Bún bò · hồi máu";
+        label(g, foodText, foodCenter, FOOD_COUNTER.y + FOOD_COUNTER.height - 16, mealMessageTicks > 0 && mealAlert);
+        label(g, "Về sân →", 890, 242, false);
     }
 
-    private void foodLabel(Graphics2D g, String text, int centerX, int baseline) {
-        Font font = new Font(Font.SANS_SERIF, Font.BOLD, 14);
-        int textWidth = g.getFontMetrics(font).stringWidth(text);
-        int boxWidth = textWidth + 12;
-        Rectangle player = gp.player.getHitbox();
-        player.grow(8, 8);
-        Rectangle labelBounds = new Rectangle(centerX - boxWidth / 2, baseline - 16, boxWidth, 21);
-
-        if (labelBounds.intersects(player)) {
-            int rightCenter = player.x + player.width + boxWidth / 2 + 8;
-            int leftCenter = player.x - boxWidth / 2 - 8;
-            boolean rightFits = rightCenter + boxWidth / 2 <= gp.screenWidth - 4;
-            boolean leftFits = leftCenter - boxWidth / 2 >= 4;
-            if (rightFits && (!leftFits || Math.abs(rightCenter - centerX) <= Math.abs(leftCenter - centerX))) {
-                centerX = rightCenter;
-            } else if (leftFits) {
-                centerX = leftCenter;
-            } else {
-                baseline = player.y - 8;
-            }
-        }
-        label(g, text, centerX, baseline);
-    }
-
-    private void label(Graphics2D g, String text, int cx, int baseline) {
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
+    private void label(Graphics2D source, String text, int cx, int baseline, boolean alert) {
+        Graphics2D g = (Graphics2D) source.create();
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
         int width = g.getFontMetrics().stringWidth(text);
-        g.setColor(new Color(24, 28, 34, 220));
-        g.fillRect(cx - width / 2 - 6, baseline - 16, width + 12, 21);
-        g.setColor(Color.WHITE);
+        int boxW = width + 20;
+        int boxH = 24;
+        int boxX = cx - boxW / 2;
+        int boxY = baseline - 17;
+        GameMenu.tooltipBox(g, boxX, boxY, boxW, boxH, alert);
+        g.setColor(alert ? new Color(255, 158, 139) : new Color(249, 201, 118));
         g.drawString(text, cx - width / 2, baseline);
+        g.dispose();
     }
 
     void drawShop(Graphics2D g) {

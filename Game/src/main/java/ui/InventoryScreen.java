@@ -100,16 +100,9 @@ public class InventoryScreen {
             int y = 78 + i / COLUMNS * 100;
             boolean active = i == selectedIndex;
             slot(g, x, y, CELL, 88, active);
-            fill(g, x + 4, y + 4, CELL - 8, 3, PANEL);
-            if (active) {
-                for (int dx : new int[]{0, CELL - 12}) {
-                    fill(g, x + dx, y, 12, 5, GOLD);
-                    fill(g, x + dx, y + 83, 12, 5, GOLD);
-                }
-            }
             if (i >= items.size()) {
-                fill(g, x + 53, y + 43, 14, 2, LINE);
-                fill(g, x + 59, y + 37, 2, 14, LINE);
+                fill(g, x + 53, y + 43, 14, 2, DIVIDER);
+                fill(g, x + 59, y + 37, 2, 14, DIVIDER);
                 continue;
             }
             ItemType item = items.get(i);
@@ -117,8 +110,8 @@ public class InventoryScreen {
             String count = "×" + inventory.count(item);
             g.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 14));
             int badge = g.getFontMetrics().stringWidth(count) + 12;
-            fill(g, x + CELL - badge - 6, y + 60, badge, 21, PANEL);
-            text(g, count, x + CELL - badge, y + 76, 14, true, active ? GOLD : TEXT);
+            cutSmall(g, x + CELL - badge - 7, y + 58, badge, 21, INK);
+            text(g, count, x + CELL - badge - 1, y + 74, 14, true, active ? GOLD : TEXT);
         }
         if (capacity == 6) {
             icon(g, gp, EquipmentType.BACKPACK.iconName(), 300, 198, 48);
@@ -126,7 +119,7 @@ public class InventoryScreen {
             text(g, "Mở thêm 2 ô", 360, 240, 14, false, MUTED);
         }
 
-        fill(g, 24, 285, width - 48, 1, LINE);
+        fill(g, 24, 285, width - 48, 1, DIVIDER);
         ItemType selected = selectedIndex < items.size() ? items.get(selectedIndex) : null;
         text(g, selected == null ? "Ô trống" : selected.getDisplayName(), 24, 317, 20, true, GOLD);
         if (selected != null) {

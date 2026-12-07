@@ -45,6 +45,8 @@ public class Player extends Entity {
     );
     private static final int SWORD_DASH_FRAMES = 8;
     private static final int SWORD_DASH_SPEED = 11;
+    private static final int SWORD_CHARGE_COUNT = 2;
+    private static final double SWORD_CHARGE_RECHARGE_SECONDS = 1.5;
     private static final int DODGE_DASH_FRAMES = 10;
     private static final double DODGE_DASH_SPEED = 9.5;
     private static final int DODGE_DASH_COOLDOWN = 45;
@@ -98,7 +100,7 @@ public class Player extends Entity {
         mannedGun = null;
         pilotedMecha = null;
         shootCooldown = 0;
-        swordEnergyFrames = 2 * gp.FPS;
+        swordEnergyFrames = SWORD_CHARGE_COUNT * swordChargeFrames();
         dashFrames = hammerAirFrames = impactFrames = recoil = muzzleFlashFrames = 0;
         dodgeDashFrames = 0;
         dodgeDashCooldown = 0;
@@ -285,7 +287,7 @@ public class Player extends Entity {
 
     public void update(boolean inMenu) {
         menuInput = inMenu;
-        swordEnergyFrames = Math.min(2 * gp.FPS, swordEnergyFrames + 1);
+        swordEnergyFrames = Math.min(SWORD_CHARGE_COUNT * swordChargeFrames(), swordEnergyFrames + 1);
         if (recoil > 0) recoil--;
         if (impactFrames > 0) impactFrames--;
         if (hammerAirFrames > 0 && --hammerAirFrames == 0) landHammer();
@@ -414,8 +416,9 @@ public class Player extends Entity {
         if (!wantsAttack || shootCooldown > 0) return;
 
         if (weapon instanceof Sabre) {
-            if (swordEnergyFrames < gp.FPS || isDashing()) return;
-            swordEnergyFrames -= gp.FPS;
+            int chargeFrames = swordChargeFrames();
+            if (swordEnergyFrames < chargeFrames || isDashing()) return;
+            swordEnergyFrames -= chargeFrames;
             startSwordDash(equipment.damage());
             return;
         }
@@ -426,6 +429,10 @@ public class Player extends Entity {
     private void startHammerLeap(int damage) {
         hammerDamage = damage;
         hammerAirFrames = LEAP_FRAMES;
+    }
+
+    private int swordChargeFrames() {
+        return (int) Math.round(gp.FPS * SWORD_CHARGE_RECHARGE_SECONDS);
     }
 
     private void startSwordDash(int damage) {
@@ -560,15 +567,16 @@ public class Player extends Entity {
         g2.fillRect(barX, barY, (int) (40 * Math.clamp((double) hp / maxHp, 0, 1)), 5);
         if (equipment.selectedWeapon() instanceof Sabre) {
             int yBar = barY + 7;
-            for (int i = 0; i < 2; i++) {
+            int chargeFrames = swordChargeFrames();
+            for (int i = 0; i < SWORD_CHARGE_COUNT; i++) {
                 int xBar = barX + i * 21;
-                int filled = Math.clamp(swordEnergyFrames - i * gp.FPS, 0, gp.FPS);
+                int filled = Math.clamp(swordEnergyFrames - i * chargeFrames, 0, chargeFrames);
                 g2.setColor(new java.awt.Color(18, 24, 33));
                 g2.fillRect(xBar - 1, yBar - 1, 21, 5);
                 g2.setColor(new java.awt.Color(63, 76, 94));
                 g2.fillRect(xBar, yBar, 19, 3);
-                g2.setColor(filled == gp.FPS ? java.awt.Color.CYAN : new java.awt.Color(72, 166, 209));
-                g2.fillRect(xBar, yBar, 19 * filled / gp.FPS, 3);
+                g2.setColor(filled == chargeFrames ? java.awt.Color.CYAN : new java.awt.Color(72, 166, 209));
+                g2.fillRect(xBar, yBar, 19 * filled / chargeFrames, 3);
             }
         } else if (equipment.selectedWeapon() instanceof item.weapon.ElectricGun laser) {
             int reloadY = barY + 7;
@@ -579,6 +587,24 @@ public class Player extends Entity {
             g2.fillRect(barX, reloadY, 40, 3);
             g2.setColor(new java.awt.Color(91, 225, 255));
             g2.fillRect(barX, reloadY, (int) (40 * loaded), 3);
+        } else if (gp.stations.isEating()) {
+            int eatY = barY + 7;
+            double progress = gp.stations.eatingProgress();
+            g2.setColor(new java.awt.Color(18, 24, 33));
+            g2.fillRect(barX - 1, eatY - 1, 42, 5);
+            g2.setColor(new java.awt.Color(69, 64, 52));
+            g2.fillRect(barX, eatY, 40, 3);
+            g2.setColor(new java.awt.Color(249, 201, 118));
+            g2.fillRect(barX, eatY, (int) Math.round(40 * progress), 3);
+            Graphics2D eatLabel = (Graphics2D) g2.create();
+            eatLabel.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 11));
+            String eatText = "Đang ăn...";
+            int tw = eatLabel.getFontMetrics().stringWidth(eatText);
+            eatLabel.setColor(new java.awt.Color(16, 29, 32));
+            eatLabel.drawString(eatText, barX + (40 - tw) / 2 + 1, barY - 3);
+            eatLabel.setColor(new java.awt.Color(249, 201, 118));
+            eatLabel.drawString(eatText, barX + (40 - tw) / 2, barY - 4);
+            eatLabel.dispose();
         }
         if (isStunned()) {
             drawStunIndicator(g2, getCenterX(), drawY);
@@ -604,7 +630,17 @@ public class Player extends Entity {
     private void drawHeldWeapon(Graphics2D playerG, int drawX, int drawY) {
         if (gp.controlledMachineGun() != null) return;
         Weapon weapon = equipment.selectedWeapon();
-        if (weapon == null) return;
+        if (weapon == null) {
+            if (equipment.quickItem(equipment.activeSlot()) == ItemType.BUN_BO) {
+                int bx = drawX + DRAW_SIZE / 2 + (int) Math.round(facingX * 14) - 11;
+                int by = drawY + DRAW_SIZE / 2 + (int) Math.round(facingY * 10) - 6;
+                if (gp.stations.isEating()) {
+                    by += (int) Math.round(Math.sin(gp.stations.eatingProgress() * Math.PI * 6) * 2);
+                }
+                playerG.drawImage(gp.assets.getImage(ItemType.BUN_BO.iconName()), bx, by, 22, 22, null);
+            }
+            return;
+        }
         int handX = drawX + DRAW_SIZE / 2 + (int) Math.round(facingX * WEAPON_HAND_OFFSET);
         int handY = drawY + DRAW_SIZE / 2 + (int) Math.round(facingY * WEAPON_HAND_OFFSET);
         Graphics2D hand = (Graphics2D) playerG.create();

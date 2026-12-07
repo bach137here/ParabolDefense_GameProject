@@ -29,6 +29,7 @@ public enum ItemType {
     TESLA_TOWER("Tháp Tesla", "tesla_tower_icon"),
     SNIPER_TOWER("Tháp bắn tỉa", "sniper_tower_icon"),
     BATTLE_MECHA("Chiến Giáp Mecha", "mecha_icon"),
+    BUN_BO("Bún bò", "bun_bo"),
     HUST_HEART(EquipmentType.HUST_HEART),
     SPELLBOOK(EquipmentType.SPELLBOOK),
     COMPANION(EquipmentType.COMPANION),
@@ -68,7 +69,12 @@ public enum ItemType {
     public EquipmentType equipmentType() { return equipmentType; }
 
     public String description() {
+        if (this == BUN_BO) return "Giữ SPACE để ăn hồi máu";
         return equipmentType == null ? null : equipmentType.getDescription();
+    }
+
+    public boolean isStackableOnHotbar() {
+        return this != BUN_BO;
     }
 
     /** Trả về tên ảnh biểu tượng theo quy ước của AssetManager.*/

@@ -118,7 +118,9 @@ public class HUD {
                     x = key(hints, x, "WASD / ↑↓←→", "Di chuyển");
                     key(hints, x, "Shift", "Lướt né");
                     rightX = Math.max(gp.screenWidth / 2 + 100, x + 8);
-                    if (gp.player.equipment.selectedWeapon() == item.weapon.Weapons.MACHINE) {
+                    if (gp.player.equipment.quickItem(gp.player.equipment.activeSlot()) == item.ItemType.BUN_BO) {
+                        key(hints, rightX, "Space", "Giữ để ăn");
+                    } else if (gp.player.equipment.selectedWeapon() == item.weapon.Weapons.MACHINE) {
                         key(hints, rightX, "Space", "Đặt súng máy");
                     } else {
                         key(hints, rightX, "Space", "Bắn / Chém");
@@ -131,7 +133,9 @@ public class HUD {
             Object selected = equipment.entry(equipment.activeSlot());
             String label = mountedGun != null ? "Súng máy đặt sàn"
                     : selected instanceof item.ItemType item
-                    ? item.getDisplayName() + " ×" + equipment.quickCount(item)
+                    ? (item.isStackableOnHotbar()
+                        ? item.getDisplayName() + " ×" + equipment.quickCount(item)
+                        : item.getDisplayName() + "  ·  Giữ SPACE để ăn")
                     : active.label + "  ·  Cấp " + equipment.level(active);
             int labelWidth = g.getFontMetrics().stringWidth(label);
             int weaponLabelX = (gp.screenWidth - labelWidth)/2;
