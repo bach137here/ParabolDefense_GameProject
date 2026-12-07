@@ -27,7 +27,7 @@ Tài liệu này tổng hợp toàn bộ những lỗi đã sửa, cơ chế m�
    - **Tách đàn nhẹ (`applySeparation`)** và **chạm Player gây sát thương** (`checkPlayerContact`).
 2. **Quản lý Công trình Phòng thủ (`Defense`, `Sandbag`, `Autoturret`, `GamePanel`)**:
    - **Chế độ Preview lưới 48×48**: chọn công trình trong túi đồ (`TAB` → `E`) để bật bóng mờ xanh/đỏ trước mặt nhân vật + vòng tầm bắn → bấm `E` đặt hoặc `ESC` hủy.
-   - **Nâng cấp Lv.1 → Lv.3 (`U`)**: tốn 2 Mảnh bê tông (Lv2→3 thêm 1 Bút đỏ). `Sandbag` tăng HP (25→40→60) và giáp giảm sát thương (`0 → -1 → -2`); `Autoturret` tăng sát thương (`3→5→7`), tầm (`240→275→310`) và tốc độ bắn.
+   - **Nâng cấp Lv.1 → Lv.3 (`U`)**: tốn 2 Mảnh bê tông ở Lv.1→2 và 3 Mảnh bê tông ở Lv.2→3. `Sandbag` tăng HP (25→40→60) và giáp giảm sát thương (`0 → -1 → -2`); `Autoturret` tăng sát thương (`3→5→7`), tầm (`240→275→310`) và tốc độ bắn.
    - **Sửa chữa (`R`)**: tốn 1 Giấy nháp hồi 12 HP.
    - **Đổi chế độ ngắm (`T`)**: chuyển qua lại giữa `Gần cổng nhất` / `Gần tháp nhất` / `Máu cao nhất` cho `Autoturret`.
    - **Tháo dỡ (`X`)**: hoàn lại công trình nếu HP >= 50%, ngược lại hoàn 1 Mảnh bê tông.
@@ -168,7 +168,7 @@ public class SlowTower extends Defense {
 3. **Boss Phase 3 (khi HP <= 20%)**: trong `BulletHellBoss.java`, thêm đòn lao nhẹ hoặc bắn 2 vòng đạn ngược chiều nhau.
 
 ### Việc 3: Hệ thống Kinh tế Coin, Shop & Âm thanh (M5–M7)
-1. Thêm `private int coins` vào `Player` và cộng `monster.getCoinReward()` khi quái chết trong `WaveManager.update()` (hoặc rơi đồng xu `items/coin_1..2.png` ra sân).
+1. Thêm `private int coins` vào `Player` và cộng `monster.getCoinReward()` khi quái chết trong `WaveManager.update()` (hoặc dùng `items/coin.png` cho đồng xu rơi ra sân).
 2. Xây dựng `ShopScreen` + `WorkshopScreen` (nơi Xưởng đã có sẵn bản đồ `GameMap.workshop()`): cho mua `SANDBAG`, `AUTOTURRET`, `BARRICADE`, `SLOW_TOWER`, `TESLA_TOWER`, `SNIPER_TOWER` bằng coin thay cho việc cấp sẵn trong `Player.setDefaultValue()`.
 3. Tạo `SoundManager` theo mẫu trong `docs/ASSETS.md` để phát `turret_shoot.wav`, `place.wav`, `gate_hit.wav`, `boss_spawn.wav`, `monster_die.wav`.
 4. Thêm **hiệu ứng nổ/trúng đạn** (`effects/hit_1..3.png`, `effects/explosion_1..4.png`) thông qua một danh sách `VisualEffect` nhỏ trong `GamePanel`.

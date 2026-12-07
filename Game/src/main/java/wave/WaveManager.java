@@ -156,7 +156,7 @@ public class WaveManager {
                     // Drops at the last walkable lane if a ranged hit killed a boss at the map edge.
                     int dropX=Math.clamp(monster.x,175,gp.screenWidth-55);
                     int dropY=Math.clamp(monster.y,205,350);
-                    gp.items.spawn(ItemType.CORE,dropX,dropY);
+                    gp.items.spawn(ItemType.CALCULUS_HEART,dropX,dropY);
                     gp.items.spawn(ItemType.CIRCUIT,dropX+12,dropY);
                 }
                 score += monster.getCoinReward() * 10;

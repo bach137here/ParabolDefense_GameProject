@@ -171,7 +171,7 @@ public final class StoryLoader {
         boolean hasBulletHellBoss = false;
         boolean hasCalculusBoss = false;
         double hpScale = 1.0;
-        int breakSeconds = 15;
+        int breakSeconds = 30;
         List<StoryBeat> dialogue = List.of();
         List<StoryBeat> cutscene = List.of();
 

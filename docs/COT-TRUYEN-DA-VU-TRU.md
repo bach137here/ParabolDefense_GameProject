@@ -35,7 +35,7 @@ Mỗi lựa chọn sử dụng `StorySession.recordChoice(beat, chosen)` (gỡ c
 
 1. **Mở đầu — Cảnh 4 (`introScenes`)**:
    - `log_data` (*Ghi số liệu BTL*): `+150 điểm`, `+2 Giấy nháp`; mở nhánh thoại thực nghiệm ở Wave 3, 5, 13; điều kiện cần để mở **Tuyến Ẩn Neo Lượng Tử** và cảnh `08:00` sáng hôm sau.
-   - `ask_origin` (*Hỏi nguồn gốc Sanbaka*): `+1 Dây chuyền kì bí`, `+1 Trái tim giải tích`; mở nhánh thoại ký ức ở Wave 3, 5, 7 (Sanbaka giữ lời kể), Wave 13 và cảnh `08:05` tra hồ sơ phòng Lab.
+   - `ask_origin` (*Hỏi nguồn gốc Sanbaka*): `+1 Linh kiện điện tử`, `+1 Trái tim giải tích`; mở nhánh thoại ký ức ở Wave 3, 5, 7 (Sanbaka giữ lời kể), Wave 13 và cảnh `08:05` tra hồ sơ phòng Lab.
 2. **Giữa trận — Cutscene Wave 4 (`stages[3].cutscene`)**:
    - `overclock_core` (*Ép xung máy gia tốc*): `HP cổng -15` (tối thiểu 20), `+200 điểm`, `+1 Linh kiện điện tử`, `+1 Lon nước tăng lực`; làm dư chấn nhiệt ở Wave 6 và gọi thêm 1 `Specialist.ROCKET` hộ vệ Gấu Băng ở Wave 8.
    - `steady_shield` (*Ổn định từ trường cổng*): `maxHp cổng +35`, `HP cổng +35`, `+2 Mảnh bê tông`; thoại phòng tuyến vững vàng ở Wave 6 và Wave 8 tiêu chuẩn.

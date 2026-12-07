@@ -64,6 +64,18 @@ public class BattleMecha extends Defense {
     protected Player pilot;
 
     protected double aimAngle = 0.0;
+    private double lastMouseX, lastMouseY;
+
+    private void updateFacing() {
+        double x = gp.mouseH.mouseX, y = gp.mouseH.mouseY;
+        if (x != lastMouseX || y != lastMouseY || gp.mouseH.leftClicked || gp.mouseH.rightClicked) {
+            aimAngle = Math.atan2(y - getCenterY(), x - getCenterX());
+        } else if (gp.keyH.movementX() != 0 || gp.keyH.movementY() != 0) {
+            aimAngle = Math.atan2(gp.keyH.movementY(), gp.keyH.movementX());
+        }
+        lastMouseX = x;
+        lastMouseY = y;
+    }
     protected boolean focusMode = false;
 
     protected int dashFrames = 0;
@@ -193,8 +205,8 @@ public class BattleMecha extends Defense {
                 || gp.getStoryOverlay().isActive()) {
             return false;
         }
-        int mx = (gp.keyH.rightPressed ? 1 : 0) - (gp.keyH.leftPressed ? 1 : 0);
-        int my = (gp.keyH.downPressed ? 1 : 0) - (gp.keyH.upPressed ? 1 : 0);
+        int mx = gp.keyH.movementX();
+        int my = gp.keyH.movementY();
         tryDash(mx, my);
         return true;
     }
@@ -235,7 +247,9 @@ public class BattleMecha extends Defense {
         }
         this.pilot = player;
         this.piloted = true;
-        this.aimAngle = Math.atan2(gp.mouseH.mouseY - getCenterY(), gp.mouseH.mouseX - getCenterX());
+        lastMouseX = gp.mouseH.mouseX;
+        lastMouseY = gp.mouseH.mouseY;
+        aimAngle = Math.atan2(player.facingY, player.facingX);
         player.mountMecha(this);
         SoundEffect.play("place");
     }
@@ -320,7 +334,7 @@ public class BattleMecha extends Defense {
             dashTrail[0][0] = getCenterX();
             dashTrail[0][1] = getCenterY();
             dashTrailCount = Math.min(dashTrail.length, dashTrailCount + 1);
-            aimAngle = Math.atan2(gp.mouseH.mouseY - getCenterY(), gp.mouseH.mouseX - getCenterX());
+            updateFacing();
             dx = dashDirX;
             dy = dashDirY;
             moving = true;
@@ -359,13 +373,13 @@ public class BattleMecha extends Defense {
             return;
         }
 
-        aimAngle = Math.atan2(gp.mouseH.mouseY - getCenterY(), gp.mouseH.mouseX - getCenterX());
+        updateFacing();
         pilot.facingX = Math.cos(aimAngle);
         pilot.facingY = Math.sin(aimAngle);
         focusMode = gp.keyH.focusPressed;
 
-        int mx = (gp.keyH.rightPressed ? 1 : 0) - (gp.keyH.leftPressed ? 1 : 0);
-        int my = (gp.keyH.downPressed ? 1 : 0) - (gp.keyH.upPressed ? 1 : 0);
+        int mx = gp.keyH.movementX();
+        int my = gp.keyH.movementY();
         if (mx != 0 || my != 0) {
             double len = Math.hypot(mx, my);
             dx = mx / len;

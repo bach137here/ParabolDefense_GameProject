@@ -124,7 +124,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.0,
-      "breakSeconds": 15,
+      "breakSeconds": 30,
       "dialogue": [
         {
           "badge": "HỒI I · WAVE 1",
@@ -164,7 +164,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.0,
-      "breakSeconds": 15,
+      "breakSeconds": 30,
       "dialogue": [
         {
           "badge": "WAVE 2",
@@ -191,7 +191,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.0,
-      "breakSeconds": 18,
+      "breakSeconds": 30,
       "dialogue": [
         {
           "badge": "WAVE 3 · TUYẾN KÝ ỨC",
@@ -232,7 +232,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.0,
-      "breakSeconds": 15,
+      "breakSeconds": 30,
       "cutscene": [
         {
           "badge": "VŨ TRỤ #-273",
@@ -344,7 +344,7 @@
       "hasBulletHellBoss": true,
       "hasCalculusBoss": false,
       "hpScale": 1.0,
-      "breakSeconds": 15,
+      "breakSeconds": 30,
       "dialogue": [
         {
           "badge": "WAVE 5 · TUYẾN KÝ ỨC",
@@ -385,7 +385,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.08,
-      "breakSeconds": 18,
+      "breakSeconds": 30,
       "dialogue": [
         {
           "badge": "WAVE 6 · HỆ QUẢ ÉP XUNG",
@@ -426,7 +426,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.12,
-      "breakSeconds": 15,
+      "breakSeconds": 30,
       "cutscene": [
         {
           "badge": "HỒI III · LỜI HỨA",
@@ -543,7 +543,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.18,
-      "breakSeconds": 15,
+      "breakSeconds": 30,
       "dialogue": [
         {
           "badge": "WAVE 8 · HỆ QUẢ ÉP XUNG",
@@ -584,7 +584,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.24,
-      "breakSeconds": 15,
+      "breakSeconds": 30,
       "dialogue": [
         {
           "badge": "WAVE 9 · ĐỒNG ĐỘI",
@@ -625,7 +625,7 @@
       "hasBulletHellBoss": true,
       "hasCalculusBoss": false,
       "hpScale": 1.30,
-      "breakSeconds": 18,
+      "breakSeconds": 30,
       "dialogue": [
         {
           "badge": "WAVE 10 · CỘNG HƯỞNG TÂM LÝ",
@@ -666,7 +666,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.38,
-      "breakSeconds": 15,
+      "breakSeconds": 30,
       "cutscene": [
         {
           "badge": "HỒI IV · ???",
@@ -747,7 +747,7 @@
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
       "hpScale": 1.45,
-      "breakSeconds": 15,
+      "breakSeconds": 30,
       "dialogue": [
         {
           "badge": "WAVE 12",
@@ -774,7 +774,7 @@
       "hasBulletHellBoss": true,
       "hasCalculusBoss": false,
       "hpScale": 1.52,
-      "breakSeconds": 18,
+      "breakSeconds": 30,
       "dialogue": [
         {
           "badge": "WAVE 13",

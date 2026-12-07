@@ -27,10 +27,10 @@ public final class Equipment {
     public int mastery(Weapon weapon) { return practice.getOrDefault(weapon,0); }
     public int masteryRequired(Weapon weapon) { return 8 * level(weapon); }
     public ItemType catalyst(Weapon weapon) {
-        if (weapon == Weapons.SABRE) return ItemType.PENDANT;
+        if (weapon == Weapons.SABRE) return ItemType.CONCRETE;
         if (weapon == Weapons.HAMMER) return ItemType.CALCULUS_HEART;
         if (weapon == Weapons.ELECTRIC) return ItemType.GRADE_A;
-        return ItemType.DICE;
+        return ItemType.CIRCUIT;
     }
 
     public Equipment() {
@@ -96,21 +96,33 @@ public final class Equipment {
     }
 
     public boolean canAddQuickItem(ItemType item) {
-        return item != null && (quickCount(item) > 0 || firstEmptySlot() >= 0);
+        if (item == null) return false;
+        return (item.isStackableOnHotbar() && quickCount(item) > 0) || firstEmptySlot() >= 0;
     }
 
     public boolean addQuickItem(ItemType item, int amount) {
         if (item == null || amount <= 0) return false;
-        for (int i = 0; i < slots.length; i++) {
-            if (slots[i] == item) {
-                itemCounts[i] += amount;
-                return true;
+        if (item.isStackableOnHotbar()) {
+            for (int i = 0; i < slots.length; i++) {
+                if (slots[i] == item) {
+                    itemCounts[i] += amount;
+                    return true;
+                }
             }
+            int index = firstEmptySlot();
+            if (index < 0) return false;
+            slots[index] = item;
+            itemCounts[index] = amount;
+            return true;
         }
-        int index = firstEmptySlot();
-        if (index < 0) return false;
-        slots[index] = item;
-        itemCounts[index] = amount;
+        int freeSlots = 0;
+        for (Object slot : slots) if (slot == null) freeSlots++;
+        if (freeSlots < amount) return false;
+        for (int n = 0; n < amount; n++) {
+            int index = firstEmptySlot();
+            slots[index] = item;
+            itemCounts[index] = 1;
+        }
         return true;
     }
 
@@ -120,16 +132,23 @@ public final class Equipment {
         return count;
     }
 
+    public boolean removeQuickItemAt(int index, int amount) {
+        if (index < 0 || index >= slots.length || !(slots[index] instanceof ItemType)
+                || amount <= 0 || itemCounts[index] < amount) return false;
+        itemCounts[index] -= amount;
+        if (itemCounts[index] == 0) {
+            slots[index] = null;
+            if (active == index) active = activeWeapon;
+        }
+        return true;
+    }
+
     public boolean removeQuickItem(ItemType item, int amount) {
         if (item == null || amount <= 0) return false;
         for (int i = 0; i < slots.length; i++) {
-            if (slots[i] != item || itemCounts[i] < amount) continue;
-            itemCounts[i] -= amount;
-            if (itemCounts[i] == 0) {
-                slots[i] = null;
-                if (active == i) active = activeWeapon;
+            if (slots[i] == item && itemCounts[i] >= amount) {
+                return removeQuickItemAt(i, amount);
             }
-            return true;
         }
         return false;
     }

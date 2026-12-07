@@ -8,7 +8,7 @@ import java.util.Map;
 
 /** Túi đồ lưu số lượng của từng loại vật phẩm. */
 public class Inventory {
-    public static final int SLOTS = 5;
+    public static final int SLOTS = 6;
     private final Map<ItemType, Integer> items = new EnumMap<>(ItemType.class);
     private final List<ItemType> itemOrder = new ArrayList<>();
     private int bonusSlots;

@@ -14,6 +14,9 @@ public final class MachineGun extends Weapon {
     }
 
     @Override
+    protected float sideDamageFactor() { return 0.65f; }
+
+    @Override
     public boolean automatic() { return true; }
 
     @Override

@@ -2,9 +2,16 @@ package ui;
 
 import game.GamePanel;
 import java.awt.*;
+import java.util.Locale;
 
-/** Shared frame, pixel-art slots and keyboard legend for the in-game menus. */
+/** Shared pixel-art frame, slots, keycaps and palette matching the Pause pop-up. */
 final class MenuPanel {
+    static final Color INK = new Color(0x101D20);
+    static final Color EDGE = new Color(0x789388);
+    static final Color BG = new Color(0x17272A);
+    static final Color DIVIDER = new Color(0x23383B);
+    static final Color LIGHT = new Color(0xFFE7A6);
+    static final Color BEVEL = new Color(0xCD803C);
     static final Color PANEL = new Color(29, 41, 43);
     static final Color SURFACE = new Color(43, 57, 58);
     static final Color LINE = new Color(77, 93, 90);
@@ -15,20 +22,69 @@ final class MenuPanel {
 
     private MenuPanel() { }
 
-    // Vẽ một khung menu pixel-art, với tiêu đề và nền mờ
+    static void cut(Graphics2D g, int x, int y, int w, int h, int inset, Color color) {
+        int rx = x + inset, ry = y + inset;
+        int rw = w - 2 * inset, rh = h - 2 * inset;
+        fill(g, rx + 6, ry, rw - 12, rh, color);
+        fill(g, rx + 3, ry + 3, rw - 6, rh - 6, color);
+        fill(g, rx, ry + 6, rw, rh - 12, color);
+    }
+
+    static void cutSmall(Graphics2D g, int x, int y, int w, int h, Color color) {
+        fill(g, x + 2, y, w - 4, h, color);
+        fill(g, x, y + 2, w, h - 4, color);
+    }
+
+    static void popupFrame(Graphics2D g, int x, int y, int w, int h) {
+        cut(g, x, y, w, h, 0, INK);
+        cut(g, x, y, w, h, 3, EDGE);
+        cut(g, x, y, w, h, 5, BG);
+    }
+
+    static void popupHeader(Graphics2D g, int x, int w, int baseline, int maxFontSize, String title, Color accent) {
+        int size = maxFontSize;
+        while (size > 16 && g.getFontMetrics(new Font(Font.SANS_SERIF, Font.BOLD, size))
+                .stringWidth(title) > w - 120) size--;
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, size));
+        int titleW = g.getFontMetrics().stringWidth(title);
+        int cx = x + w / 2;
+        g.setColor(accent);
+        g.drawString(title, cx - titleW / 2, baseline);
+        int gap = 18;
+        int line = Math.min(56, w / 2 - titleW / 2 - gap - 28);
+        if (line > 0) {
+            int barY = baseline - Math.max(9, size * 2 / 5);
+            fill(g, cx - titleW / 2 - gap - line, barY, line, 3, GOLD);
+            fill(g, cx + titleW / 2 + gap, barY, line, 3, GOLD);
+        }
+    }
+
+    static void keycap(Graphics2D g, int x, int y, int w, int h, String label) {
+        cutSmall(g, x, y + 2, w, h, INK);
+        cutSmall(g, x, y, w, h, INK);
+        cutSmall(g, x + 1, y + 1, w - 2, h - 2, EDGE);
+        cutSmall(g, x + 2, y + 2, w - 4, h - 4, PANEL);
+        fill(g, x + 4, y + h - 4, w - 8, 2, INK);
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
+        g.setColor(GOLD);
+        g.drawString(label, x + (w - g.getFontMetrics().stringWidth(label)) / 2, y + h / 2 + 4);
+    }
+
+    // Vẽ một khung menu pixel-art đồng bộ với pop-up Pause
     static Graphics2D open(Graphics2D source, GamePanel game, int width, int height, String title) {
+        return open(source, game, width, height, title, true);
+    }
+
+    static Graphics2D open(Graphics2D source, GamePanel game, int width, int height, String title, boolean footer) {
         Graphics2D g = (Graphics2D) source.create();
-        fill(g, 0, 0, game.screenWidth, game.screenHeight, new Color(10, 16, 18, 170));
+        fill(g, 0, 0, game.screenWidth, game.screenHeight, new Color(5, 13, 16, 165));
         g.translate((game.screenWidth - width) / 2, (game.screenHeight - height) / 2);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-        fill(g, 5, 6, width, height, new Color(0, 0, 0, 115));
-        fill(g, 0, 0, width, height, LINE);
-        fill(g, 1, 1, width - 2, height - 2, PANEL);
-        fill(g, 21, 21, 5, 23, GOLD);
-        text(g, title, 37, 42, 25, true, TEXT);
-        fill(g, 20, 59, width - 40, 1, LINE);
-        fill(g, 1, height - 49, width - 2, 48, new Color(22, 32, 34));
+        popupFrame(g, 0, 0, width, height);
+        popupHeader(g, 0, width, 44, 24, title.toUpperCase(Locale.ROOT), LIGHT);
+        fill(g, 24, 60, width - 48, 1, DIVIDER);
+        if (footer) fill(g, 24, height - 49, width - 48, 1, DIVIDER);
         return g;
     }
 
@@ -55,26 +111,25 @@ final class MenuPanel {
         g.dispose();
     }
 
-    // Vẽ một slot pixel-art, với màu sắc khác nhau nếu được chọn
+    // Vẽ một slot pixel-art vát góc, nổi bật khi được chọn
     static void slot(Graphics2D g, int x, int y, int w, int h, boolean selected) {
-        fill(g, x, y, w, h, selected ? GOLD : LINE);
-        int edge = selected ? 2 : 1;
-        fill(g, x + edge, y + edge, w - 2 * edge, h - 2 * edge,
-                selected ? new Color(68, 70, 54) : SURFACE);
-        if (selected) fill(g, x + 2, y + h - 5, w - 4, 3, GOLD);
+        cutSmall(g, x, y + 3, w, h, INK);
+        cutSmall(g, x, y, w, h, INK);
+        cutSmall(g, x + 2, y + 2, w - 4, h - 4, selected ? LIGHT : EDGE);
+        cutSmall(g, x + 3, y + 3, w - 6, h - 6, selected ? new Color(56, 61, 46) : PANEL);
+        fill(g, x + 5, y + h - 6, w - 10, 3, selected ? GOLD : INK);
     }
 
     static void icon(Graphics2D g, GamePanel game, String asset, int x, int y, int size) {
         g.drawImage(game.assets.getImage(asset), x, y, size, size, null);
     }
 
-    // Vẽ một phím và hành động tương ứng trong hướng dẫn bàn phím
+    // Vẽ một phím vát góc và hành động tương ứng trong thanh hướng dẫn
     static int key(Graphics2D g, int x, int baseline, String key, String action) {
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
-        int width = g.getFontMetrics().stringWidth(key) + 14;
-        fill(g, x, baseline - 17, width, 23, new Color(206, 215, 198));
-        text(g, key, x + 7, baseline, 13, true, PANEL);
-        text(g, action, x + width + 7, baseline, 14, false, TEXT);
-        return x + width + 7 + g.getFontMetrics().stringWidth(action) + 19;
+        int width = Math.max(26, g.getFontMetrics().stringWidth(key) + 16);
+        keycap(g, x, baseline - 16, width, 22, key);
+        text(g, action, x + width + 8, baseline, 14, false, TEXT);
+        return x + width + 8 + g.getFontMetrics().stringWidth(action) + 20;
     }
 }

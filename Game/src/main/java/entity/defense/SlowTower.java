@@ -95,8 +95,9 @@ public class SlowTower extends Defense {
         }
         String imageKey = (flashTimer > 0) ? "defense/slow_tower_2" : "defense/slow_tower_1";
         BufferedImage image = gp.assets.getImage(imageKey);
-        g2.drawImage(image, x, y, gp.tileSize, gp.tileSize, null);
-        drawHpBar(g2);
+        int spriteSize = 62;
+        drawTowerSprite(g2, image, spriteSize, false);
+        drawHpBar(g2, towerSpriteY(spriteSize));
     }
 
     private Monster findTarget() {

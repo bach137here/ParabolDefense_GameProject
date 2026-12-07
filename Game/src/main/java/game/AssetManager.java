@@ -37,8 +37,6 @@ public class AssetManager {
     }
 
     private BufferedImage loadFromDisk(String name) {
-        BufferedImage relic = RelicIcons.create(name);
-        if (relic != null) return relic;
         String path = "/" + name + ".png";
         try (InputStream input = getClass().getResourceAsStream(path)) {
             if (input == null) throw new IOException("Không tìm thấy " + path);

@@ -47,16 +47,15 @@ public final class MechaBossSuiteCheck {
         GamePanel gp = newPlayingGame();
         gp.gameState = GameState.WORKSHOP;
         gp.player.inventory.clear();
-        gp.player.inventory.add(ItemType.CIRCUIT, 2);
-        gp.player.inventory.add(ItemType.CORE, 1);
+        gp.player.inventory.add(ItemType.CIRCUIT, 4);
+        gp.player.inventory.add(ItemType.CALCULUS_HEART, 1);
 
         var mechaRecipe = gp.crafting.getRecipes().stream()
                 .filter(r -> r.getItemResult() == ItemType.BATTLE_MECHA)
                 .findFirst()
                 .orElseThrow();
         assert gp.crafting.craft(mechaRecipe) == CraftingManager.Result.MISSING_ITEMS;
-        gp.player.inventory.add(ItemType.CIRCUIT, 1);
-        gp.player.inventory.add(ItemType.CORE, 1);
+        gp.player.inventory.add(ItemType.CALCULUS_HEART, 1);
         assert gp.crafting.craft(mechaRecipe) == CraftingManager.Result.OK;
         assert gp.player.equipment.quickCount(ItemType.BATTLE_MECHA) == 1;
 
@@ -270,16 +269,16 @@ public final class MechaBossSuiteCheck {
         assert !mecha.alive && !mecha.isPiloted() && gp.player.pilotedMecha() == null && gp.player.alive;
         assert gp.player.invincibleCounter >= 60 : "Destroying piloted Mecha must safely eject pilot with i-frames";
 
-        // Player on-foot Dash (C) also phases through enemy danmaku cleanly
+        // Player on-foot Dash (SHIFT) also phases through enemy danmaku cleanly
         gp.player.invincibleCounter = 0;
         int playerHpBefore = gp.player.hp;
         gp.projectiles.clear();
         gp.projectiles.add(new DanmakuProjectile(
                 gp, gp.player.getCenterX(), gp.player.getCenterY(), Math.PI, 0.5,
                 Projectile.Team.ENEMY_SIDE, "projectile/danmaku_orb_blue", false, 4));
-        pressKey(gp, KeyEvent.VK_C);
+        pressKey(gp, KeyEvent.VK_SHIFT);
         assert gp.player.isDashing() && gp.player.hp == playerHpBefore
-                : "Player on-foot Dash (C) must phase through enemy danmaku cleanly";
+                : "Player on-foot Dash (SHIFT) must phase through enemy danmaku cleanly";
 
         // Post-dash lingering invulnerability frames right after Player on-foot Dash finishes
         for (int i = 0; i < 15 && gp.player.isDashing(); i++) gp.update();
@@ -642,13 +641,15 @@ public final class MechaBossSuiteCheck {
     static void rebalancedCraftingRecipes() {
         var recipes = RecipeBook.defaults();
         assert recipes.size() == 16 : "Expected 16 crafting recipes (all defenses + equipment)";
+        assert recipes.stream().flatMap(recipe -> recipe.getIngredients().keySet().stream())
+                .distinct().count() == 6 : "Expected six crafting ingredients in total";
         for (var r : recipes) {
             assert r.getIngredients().size() <= 2 : "Workshop UI layout fits at most 2 ingredients";
         }
         assert recipes.get(4).getItemResult() == ItemType.SANDBAG
                 && recipes.get(4).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 2, ItemType.PAPER, 1));
         assert recipes.get(5).getItemResult() == ItemType.SPIKE_BARRICADE
-                && recipes.get(5).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 3, ItemType.RED_PEN, 2));
+                && recipes.get(5).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 3, ItemType.PAPER, 1));
         assert recipes.get(6).getItemResult() == ItemType.SLOW_TOWER
                 && recipes.get(6).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 2, ItemType.ENERGY_CAN, 2));
         assert recipes.get(7).getItemResult() == ItemType.AUTOTURRET
@@ -658,9 +659,9 @@ public final class MechaBossSuiteCheck {
         assert recipes.get(13).getItemResult() == ItemType.TESLA_TOWER
                 && recipes.get(13).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 2, ItemType.GRADE_A, 2));
         assert recipes.get(14).getResult() == EquipmentType.ARTILLERY
-                && recipes.get(14).getIngredients().equals(java.util.Map.of(ItemType.DICE, 2, ItemType.CIRCUIT, 2));
+                && recipes.get(14).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 3, ItemType.CIRCUIT, 3));
         assert recipes.get(15).getItemResult() == ItemType.BATTLE_MECHA
-                && recipes.get(15).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 3, ItemType.CORE, 2));
+                && recipes.get(15).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 4, ItemType.CALCULUS_HEART, 2));
 
         GamePanel gp = newPlayingGame();
         gp.gameState = GameState.WORKSHOP;

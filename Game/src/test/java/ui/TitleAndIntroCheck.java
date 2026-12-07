@@ -226,8 +226,8 @@ public final class TitleAndIntroCheck {
 
         assert gp.gameState == GameState.PLAYING : "Advancing past opening should start 14-wave gameplay";
         assert gp.waveManager.isStoryMode() && gp.waveManager.getTotalWaves() == 14;
-        assert gp.player.inventory.count(item.ItemType.PENDANT) == 1
-                : "ask_origin opening choice should grant Pendant at Wave 1";
+        assert gp.player.inventory.count(item.ItemType.CIRCUIT) == 1
+                : "ask_origin opening choice should grant Circuit at Wave 1";
         assert gp.player.inventory.count(item.ItemType.CALCULUS_HEART) == 1
                 : "ask_origin opening choice should grant Calculus Heart at Wave 1";
         assert gp.getStoryOverlay().isActive() : "Wave 1 multi-beat overlay should open";
@@ -395,8 +395,10 @@ public final class TitleAndIntroCheck {
         pressKey(gp, KeyEvent.VK_ESCAPE);
         assert gp.gameState == GameState.PAUSED;
 
-        pressKey(gp, KeyEvent.VK_DOWN);
         pressKey(gp, KeyEvent.VK_ENTER);
+        assert gp.gameState == GameState.PLAYING;
+
+        pressKey(gp, KeyEvent.VK_ESCAPE);
         assert gp.gameState == GameState.PAUSED;
 
         pressKey(gp, KeyEvent.VK_DOWN);

@@ -12,6 +12,9 @@ import java.util.List;
 /** Màn hình hiển thị vật phẩm trong túi và kích hoạt chế độ đặt công trình phòng thủ. */
 public class InventoryScreen {
 
+    private static final int COLUMNS = 4;
+    private static final int CELL = 120;
+    private static final int GAP = 12;
     private final GamePanel gp;
     private boolean open;
     private int selectedIndex = 0;
@@ -24,6 +27,7 @@ public class InventoryScreen {
     /** Đảo trạng thái mở/đóng túi đồ. */
     public void toggle() {
         open = !open;
+        if (open) selectedIndex = Math.min(selectedIndex, gp.player.inventory.capacity() - 1);
     }
 
     /** Đóng túi đồ. */
@@ -43,18 +47,19 @@ public class InventoryScreen {
         if (gp.keyH.navLeftPressed || gp.keyH.navRightPressed) {
             selectedIndex = Math.floorMod(selectedIndex + (gp.keyH.navLeftPressed ? -1 : 1), gp.player.inventory.capacity());
         }
-        if (gp.keyH.arrowUpPressed || gp.keyH.arrowDownPressed) {
-            int step = gp.keyH.arrowUpPressed ? -5 : 5;
-            selectedIndex = Math.clamp(selectedIndex + step, 0, gp.player.inventory.capacity()-1);
+        if (gp.keyH.navUpPressed || gp.keyH.navDownPressed) {
+            int next = selectedIndex + (gp.keyH.navUpPressed ? -COLUMNS : COLUMNS);
+            if (next >= 0 && next < gp.player.inventory.capacity()) selectedIndex = next;
         }
         ItemType type = selectedIndex < items.size() ? items.get(selectedIndex) : null;
+        boolean confirm = gp.keyH.interactPressed || gp.keyH.restartPressed;
         boolean place = type != null && type.isDefense() && gp.isInCourtyard();
         if (type == null) return;
         if (gp.keyH.dropPressed) gp.items.dropOne(type);
-        else if (gp.keyH.interactPressed && type == ItemType.BOMB && gp.isInCourtyard()) {
+        else if (confirm && type == ItemType.BOMB && gp.isInCourtyard()) {
             if (gp.placeMine()) close();
-        } else if (gp.keyH.interactPressed && place) placeSelectedDefense();
-        else if (gp.keyH.interactPressed && type.equipmentType() != null) useEquipment(type);
+        } else if (confirm && place) placeSelectedDefense();
+        else if (confirm && type.equipmentType() != null) useEquipment(type);
     }
 
     private void useEquipment(ItemType item) {
@@ -85,36 +90,47 @@ public class InventoryScreen {
     /** Vẽ túi đồ nếu đang mở. */
     public void draw(Graphics2D graphics) {
         if (!isOpen()) return;
-        int capacity = gp.player.inventory.capacity();
-        int columns = Math.min(5, capacity);
-        int extraHeight = ((capacity - 1) / columns) * 96;
-        int width = 48 + columns * 114;
-        Graphics2D g = MenuPanel.open(graphics, gp, width, 289 + extraHeight, "Túi đồ");
-        List<ItemType> items = gp.player.inventory.orderedTypes();
-        text(g, items.size() + " / " + capacity + " ô", width - 118, 39, 15, true, MUTED);
+        var inventory = gp.player.inventory;
+        int capacity = inventory.capacity();
+        int width = 48 + COLUMNS * CELL + (COLUMNS - 1) * GAP;
+        Graphics2D g = MenuPanel.open(graphics, gp, width, 368, "Túi đồ", false);
+        List<ItemType> items = inventory.orderedTypes();
         for (int i = 0; i < capacity; i++) {
-            int x = 22 + i % columns * 114;
-            int y = i / columns * 96;
-            slot(g, x, 77+y, 105, 88, i == selectedIndex);
-            if (i >= items.size()) continue;
+            int x = 24 + i % COLUMNS * (CELL + GAP);
+            int y = 78 + i / COLUMNS * 100;
+            boolean active = i == selectedIndex;
+            slot(g, x, y, CELL, 88, active);
+            if (i >= items.size()) {
+                fill(g, x + 53, y + 43, 14, 2, DIVIDER);
+                fill(g, x + 59, y + 37, 2, 14, DIVIDER);
+                continue;
+            }
             ItemType item = items.get(i);
-            icon(g, gp, item.iconName(), x + 24, 83+y, 57);
-            text(g, "×" + gp.player.inventory.count(item), x + 9, 155+y, 14, true, TEXT);
+            icon(g, gp, item.iconName(), x + 28, y + 10, 64);
+            String count = "×" + inventory.count(item);
+            g.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 14));
+            int badge = g.getFontMetrics().stringWidth(count) + 12;
+            cutSmall(g, x + CELL - badge - 7, y + 58, badge, 21, INK);
+            text(g, count, x + CELL - badge - 1, y + 74, 14, true, active ? GOLD : TEXT);
+        }
+        if (capacity == 6) {
+            icon(g, gp, EquipmentType.BACKPACK.iconName(), 300, 198, 48);
+            text(g, "Ba lô xịn", 360, 218, 16, true, GOLD);
+            text(g, "Mở thêm 2 ô", 360, 240, 14, false, MUTED);
         }
 
-        g.translate(0, extraHeight);
+        fill(g, 24, 285, width - 48, 1, DIVIDER);
         ItemType selected = selectedIndex < items.size() ? items.get(selectedIndex) : null;
-        text(g, selected == null ? "Ô trống" : selected.getDisplayName(), 22, 199, 21, true, TEXT);
+        text(g, selected == null ? "Ô trống" : selected.getDisplayName(), 24, 317, 20, true, GOLD);
         if (selected != null) {
             String description = selected.description() != null ? selected.description()
                     : selected == ItemType.BOMB ? "Nổ khi quái giẫm lên"
                     : selected.isDefense() ? "Công trình phòng thủ" : "Nguyên liệu chế tạo";
-            text(g, description, 22, 222, 14, false, MUTED);
-            if (selected.isDefense() && gp.isInCourtyard()) key(g, 320, 204, "E", "Đặt công trình");
-            else if (selected == ItemType.BOMB && gp.isInCourtyard()) key(g, 320, 204, "E", "Đặt mìn");
-            else if (selected.equipmentType() != null) key(g, 320, 204, "E", "Dùng");
+            text(g, description, 24, 345, 14, false, MUTED);
+            if (selected.isDefense() && gp.isInCourtyard()) key(g, 354, 316, "E", "Đặt công trình");
+            else if (selected == ItemType.BOMB && gp.isInCourtyard()) key(g, 354, 316, "E", "Đặt mìn");
+            else if (selected.equipmentType() != null) key(g, 354, 316, "E", "Dùng");
         }
-        text(g, "A/D + ↑/↓   Chọn ô      Q   Thả món      Esc   Tạm dừng", 22, 271, 13, false, TEXT);
         g.dispose();
     }
 }

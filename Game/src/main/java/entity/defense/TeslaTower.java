@@ -62,11 +62,13 @@ public class TeslaTower extends Defense {
     public void draw(Graphics2D g2) {
         String imageKey = (flashTimer > 0) ? "defense/tesla_tower_2" : "defense/tesla_tower_1";
         BufferedImage image = gp.assets.getImage(imageKey);
-        g2.drawImage(image, x, y, gp.tileSize, gp.tileSize, null);
+        int spriteSize = 62;
+        int spriteTop = towerSpriteY(spriteSize);
+        drawTowerSprite(g2, image, spriteSize, false);
         if(flashTimer >0 && !activeArcs.isEmpty()) {
             Graphics2D arcG = (Graphics2D) g2.create();
             int  startX =(int) Math.round(getCenterX());
-            int  startY = y + 10; // Đỉnh của tháp Tesla
+            int startY = spriteTop + Math.round(spriteSize * 10 / (float) gp.tileSize);
             for(int[] target : activeArcs) {
                 int midX = (startX + target[0]) / 2 + ((flashTimer % 2 == 0) ? 5 : -5); // Tạo hiệu ứng nhấp nháy
                 int midY = (startY + target[1]) / 2 + ((flashTimer % 2 == 0) ? 5 : -5);
@@ -83,7 +85,7 @@ public class TeslaTower extends Defense {
 
             arcG.dispose();
         }
-        drawHpBar(g2);
+        drawHpBar(g2, spriteTop);
     }
 
     @Override
