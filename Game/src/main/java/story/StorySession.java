@@ -13,7 +13,21 @@ public final class StorySession {
     private final Set<String> appliedEffects = new LinkedHashSet<>();
 
     public StorySession(StoryChapter chapter) {
+        this(chapter, Set.of());
+    }
+
+    /** Khởi tạo phiên chơi cốt truyện kèm các cờ kế thừa từ những chương trước (không kích hoạt lại phần thưởng cũ). */
+    public StorySession(StoryChapter chapter, Set<String> carriedFlags) {
         this.chapter = Objects.requireNonNull(chapter, "chapter must not be null");
+        if (carriedFlags != null) {
+            for (String raw : carriedFlags) {
+                if (raw != null && !raw.isBlank()) {
+                    String key = raw.strip();
+                    flags.add(key);
+                    appliedEffects.add(key);
+                }
+            }
+        }
     }
 
     public StoryChapter getChapter() {

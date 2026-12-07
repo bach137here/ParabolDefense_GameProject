@@ -51,6 +51,7 @@ public final class StoryIntroScreen {
 
     private final GamePanel gp;
     private StoryChapter chapter = StoryCampaign.chapter1();
+    private List<StoryBeat> sourceBeats = List.of();
     private final List<StoryBeat> scenes = new ArrayList<>();
     private StorySession session = new StorySession(chapter);
     private Mode mode = Mode.OPENING;
@@ -65,7 +66,8 @@ public final class StoryIntroScreen {
 
     public StoryIntroScreen(GamePanel gp) {
         this.gp = gp;
-        this.scenes.addAll(chapter.introScenes());
+        this.sourceBeats = List.copyOf(chapter.introScenes());
+        this.scenes.addAll(StoryBeat.filterVisible(this.sourceBeats, this.session));
     }
 
     public void reset() {
@@ -80,8 +82,9 @@ public final class StoryIntroScreen {
     public void openOpening(StoryChapter storyChapter, StorySession storySession) {
         this.chapter = storyChapter;
         this.session = storySession != null ? storySession : new StorySession(storyChapter);
+        this.sourceBeats = List.copyOf(storyChapter.introScenes());
         this.scenes.clear();
-        this.scenes.addAll(StoryBeat.filterVisible(storyChapter.introScenes(), this.session));
+        this.scenes.addAll(StoryBeat.filterVisible(this.sourceBeats, this.session));
         this.mode = Mode.OPENING;
         this.sceneIndex = 0;
         this.selectedChoice = 0;
@@ -93,8 +96,9 @@ public final class StoryIntroScreen {
     public void openCutscene(StoryChapter storyChapter, StorySession storySession, List<StoryBeat> cutsceneBeats) {
         this.chapter = storyChapter;
         this.session = storySession != null ? storySession : new StorySession(storyChapter);
+        this.sourceBeats = cutsceneBeats == null ? List.of() : List.copyOf(cutsceneBeats);
         this.scenes.clear();
-        this.scenes.addAll(StoryBeat.filterVisible(cutsceneBeats, this.session));
+        this.scenes.addAll(StoryBeat.filterVisible(this.sourceBeats, this.session));
         this.mode = Mode.CUTSCENE;
         this.sceneIndex = 0;
         this.selectedChoice = 0;
@@ -110,8 +114,9 @@ public final class StoryIntroScreen {
     public void openEpilogue(StoryChapter storyChapter, StorySession storySession) {
         this.chapter = storyChapter;
         this.session = storySession != null ? storySession : new StorySession(storyChapter);
+        this.sourceBeats = List.copyOf(storyChapter.epilogueScenes());
         this.scenes.clear();
-        this.scenes.addAll(StoryBeat.filterVisible(storyChapter.epilogueScenes(), this.session));
+        this.scenes.addAll(StoryBeat.filterVisible(this.sourceBeats, this.session));
         this.mode = Mode.EPILOGUE;
         this.sceneIndex = 0;
         this.selectedChoice = 0;
@@ -179,8 +184,8 @@ public final class StoryIntroScreen {
 
     private Rectangle getDotBounds(int index) {
         int count = scenes.size();
-        int dotSize = 18;
-        int gap = 8;
+        int dotSize = count > 10 ? 16 : 18;
+        int gap = count > 10 ? 4 : 8;
         int startX = 856 - count * (dotSize + gap);
         return new Rectangle(startX + index * (dotSize + gap), 18, dotSize, dotSize);
     }
@@ -202,6 +207,15 @@ public final class StoryIntroScreen {
         }
     }
 
+    private int findSourceBeatIndex(StoryBeat beat) {
+        for (int i = 0; i < sourceBeats.size(); i++) {
+            if (sourceBeats.get(i) == beat) {
+                return i;
+            }
+        }
+        return sourceBeats.indexOf(beat);
+    }
+
     private void confirmChoice(int choiceIdx) {
         StoryBeat beat = currentScene();
         if (choiceIdx < 0 || choiceIdx >= beat.choices().size()) {
@@ -211,7 +225,21 @@ public final class StoryIntroScreen {
         if (session != null) {
             session.recordChoice(beat, chosen);
         }
-        if (chosen.reaction() != null) {
+        int sourceIdx = findSourceBeatIndex(beat);
+        if (sourceIdx >= 0) {
+            List<StoryBeat> rebuilt = new ArrayList<>(scenes.subList(0, sceneIndex + 1));
+            if (chosen.reaction() != null) {
+                rebuilt.add(chosen.reaction());
+            }
+            for (int i = sourceIdx + 1; i < sourceBeats.size(); i++) {
+                StoryBeat candidate = sourceBeats.get(i);
+                if (candidate != null && candidate.isVisibleFor(session)) {
+                    rebuilt.add(candidate);
+                }
+            }
+            scenes.clear();
+            scenes.addAll(rebuilt);
+        } else if (chosen.reaction() != null) {
             StoryDialogueOverlay.insertOrReplaceReaction(scenes, sceneIndex, beat, chosen.reaction());
         }
         if (sceneIndex < scenes.size() - 1) {
@@ -349,10 +377,18 @@ public final class StoryIntroScreen {
             case CHRONOS_TEASER -> drawChronosTeaserScene(g);
             case SANBAKA_FAREWELL -> drawSanbakaFarewellScene(g);
             case MORNING_YARD -> drawMorningYardScene(g);
+            case DANMAKU_REALM -> drawDanmakuRealmScene(g);
+            case DEEP_WITCH_ARENA -> drawDeepWitchArenaScene(g);
+            case CHRONOS_AMBUSH -> drawChronosAmbushScene(g);
+            case TIME_CITADEL -> drawTimeCitadelScene(g);
+            case MECHA_AWAKENING -> drawMechaAwakeningScene(g);
+            case CHRONOS_FINAL_BATTLE -> drawChronosFinalBattleScene(g);
+            case TRUE_DAWN -> drawTrueDawnScene(g);
             case FINAL_BOSS_TEASER, IN_GAME_OVERLAY -> drawFinalBossTeaserScene(g);
         }
 
-        if (beat.sceneKey() != StoryBeat.SceneKey.MORNING_YARD) {
+        if (beat.sceneKey() != StoryBeat.SceneKey.MORNING_YARD
+                && beat.sceneKey() != StoryBeat.SceneKey.TRUE_DAWN) {
             g.setPaint(new GradientPaint(520, 0, new Color(10, 14, 18, 0),
                     gp.screenWidth, 0, new Color(10, 14, 18, 175)));
             g.fillRect(520, 54, gp.screenWidth - 520, 340);
@@ -618,7 +654,7 @@ public final class StoryIntroScreen {
         Color clockColor = ((tick / 10) % 2 == 0) ? new Color(235, 86, 86) : GOLD;
         text(g, "23:59", 410 + jitter, 120, 28, true, clockColor);
 
-        drawBanner(g, 24, "CHƯƠNG III (SẮP MỞ) · CHÚA TỂ 23:59",
+        drawBanner(g, 24, "CHƯƠNG III · CHÚA TỂ 23:59",
                 new Color(30, 20, 60, 225), new Color(255, 215, 120));
     }
 
@@ -731,8 +767,274 @@ public final class StoryIntroScreen {
             g.drawImage(bullet, bx, by, 32, 32, null);
         }
 
-        drawBanner(g, 322, "CHƯƠNG II (SẮP MỞ) · VŨ TRỤ ĐẠN VÒNG",
+        drawBanner(g, 322, "CHƯƠNG II · VŨ TRỤ ĐẠN VÒNG",
                 new Color(72, 20, 48, 225), new Color(220, 145, 255));
+    }
+
+    private void drawDanmakuRealmScene(Graphics2D g) {
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        g.setPaint(new GradientPaint(0, 54, new Color(34, 16, 68, 175),
+                gp.screenWidth, 380, new Color(14, 10, 34, 215)));
+        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+
+        g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
+        int pFrame = (tick / 12) % 4 + 1;
+        g.drawImage(gp.assets.getImage("player/player_right_" + pFrame), 182, 256, 48, 48, null);
+
+        int cx = 474;
+        int cy = 214;
+        Graphics2D rotG = (Graphics2D) g.create();
+        rotG.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        rotG.rotate(tick * 0.022, cx, cy);
+        rotG.drawImage(gp.assets.getImage("monster/touhou_magic_circle"), cx - 108, cy - 108, 216, 216, null);
+        rotG.dispose();
+
+        int famBob = (int) Math.round(Math.sin(tick * 0.08) * 6);
+        g.drawImage(gp.assets.getImage("monster/touhou_familiar"), cx - 96, cy - 64 + famBob, 42, 42, null);
+        g.drawImage(gp.assets.getImage("monster/touhou_familiar"), cx + 54, cy + 16 - famBob, 42, 42, null);
+
+        BufferedImage star = gp.assets.getImage("projectile/danmaku_star_gold");
+        BufferedImage knife = gp.assets.getImage("projectile/danmaku_knife_purple");
+        for (int i = 0; i < 10; i++) {
+            double angle = tick * 0.035 + i * (Math.PI / 5.0);
+            int bx = cx + (int) Math.round(Math.cos(angle) * 124) - 14;
+            int by = cy + (int) Math.round(Math.sin(angle) * 92) - 14;
+            g.drawImage(i % 2 == 0 ? star : knife, bx, by, 28, 28, null);
+        }
+
+        drawBanner(g, 24, "VŨ TRỤ ĐẠN VÒNG · MA TRẬN XÁC SUẤT",
+                new Color(52, 22, 86, 225), new Color(218, 160, 255));
+    }
+
+    private void drawDeepWitchArenaScene(Graphics2D g) {
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        g.setPaint(new GradientPaint(0, 54, new Color(68, 12, 36, 185),
+                gp.screenWidth, 380, new Color(18, 8, 28, 220)));
+        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+
+        g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
+        int pFrame = (tick / 10) % 4 + 1;
+        g.drawImage(gp.assets.getImage("defense/tesla_tower_2"), 238, 174, 48, 48, null);
+        g.drawImage(gp.assets.getImage("player/player_right_" + pFrame), 184, 248, 48, 48, null);
+
+        int bossX = 482;
+        int bossY = 208;
+        int bossBob = (int) Math.round(Math.sin(tick * 0.08) * 5);
+
+        Graphics2D rotG = (Graphics2D) g.create();
+        rotG.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        rotG.rotate(-tick * 0.03, bossX, bossY + bossBob);
+        rotG.drawImage(gp.assets.getImage("monster/touhou_magic_circle"), bossX - 122, bossY + bossBob - 122, 244, 244, null);
+        rotG.dispose();
+
+        int bossFrame = (tick / 14) % 2 + 1;
+        g.drawImage(gp.assets.getImage("monster/touhou_boss_p3_" + bossFrame),
+                bossX - 72, bossY + bossBob - 72, 144, 144, null);
+        g.drawImage(gp.assets.getImage("monster/touhou_familiar"), bossX - 134, bossY - 22 - bossBob, 38, 38, null);
+        g.drawImage(gp.assets.getImage("monster/touhou_familiar"), bossX + 96, bossY - 22 + bossBob, 38, 38, null);
+
+        BufferedImage orbRed = gp.assets.getImage("projectile/danmaku_orb_red");
+        BufferedImage starGold = gp.assets.getImage("projectile/danmaku_star_gold");
+        for (int i = 0; i < 12; i++) {
+            double angle = tick * 0.045 + i * (Math.PI / 6.0);
+            int bx = bossX + (int) Math.round(Math.cos(angle) * 136) - 13;
+            int by = bossY + bossBob + (int) Math.round(Math.sin(angle) * 102) - 13;
+            g.drawImage(i % 2 == 0 ? orbRed : starGold, bx, by, 26, 26, null);
+        }
+
+        drawBanner(g, 24, "CHƯƠNG II · PHÙ THỦY TẦNG SÂU",
+                new Color(98, 20, 52, 230), new Color(255, 165, 205));
+    }
+
+    private void drawChronosAmbushScene(Graphics2D g) {
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        fill(g, 0, 0, gp.screenWidth, gp.screenHeight, new Color(8, 8, 22, 210));
+
+        g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
+        int pFrame = (tick / 10) % 4 + 1;
+        g.drawImage(gp.assets.getImage("player/player_right_" + pFrame), 182, 254, 48, 48, null);
+
+        int riftCx = 368;
+        int riftCy = 216;
+        Graphics2D rotG = (Graphics2D) g.create();
+        rotG.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        rotG.rotate(tick * 0.04, riftCx, riftCy);
+        rotG.drawImage(gp.assets.getImage("monster/chronos_teleport_rift"), riftCx - 76, riftCy - 76, 152, 152, null);
+        rotG.dispose();
+
+        int pylonFrame = (tick / 12) % 2 + 1;
+        int anchorFrame = (tick / 16) % 2 + 1;
+        int dropOffset = (int) Math.round(Math.sin(tick * 0.09) * 4);
+        g.drawImage(gp.assets.getImage("monster/chronos_pylon_" + pylonFrame), 282, 108 + dropOffset, 72, 72, null);
+        g.drawImage(gp.assets.getImage("monster/chronos_pylon_" + pylonFrame), 532, 114 - dropOffset, 72, 72, null);
+        g.drawImage(gp.assets.getImage("monster/chronos_anchor_" + anchorFrame), 300, 246 - dropOffset, 64, 64, null);
+        g.drawImage(gp.assets.getImage("monster/chronos_anchor_" + anchorFrame), 516, 248 + dropOffset, 64, 64, null);
+
+        int expFrame = (tick / 10) % 4 + 1;
+        g.drawImage(gp.assets.getImage("effects/explosion_" + expFrame), 344, 192, 48, 48, null);
+
+        drawBanner(g, 24, "⚠ TRỤ THỜI GIAN · ĐƯỜNG VỀ BỊ CẮT ĐỨT",
+                new Color(108, 22, 32, 230), new Color(255, 196, 120));
+    }
+
+    private void drawTimeCitadelScene(Graphics2D g) {
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        fill(g, 0, 0, gp.screenWidth, gp.screenHeight, new Color(6, 8, 24, 218));
+
+        for (int i = 0; i < 30; i++) {
+            int sx = (i * 59 + tick / 2) % 660;
+            int sy = 62 + (i * 41) % 305;
+            g.setColor(new Color(185, 210, 255, 140));
+            int sz = 2 + (i % 3);
+            g.fillOval(sx, sy, sz, sz);
+        }
+
+        g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
+        int pFrame = (tick / 12) % 4 + 1;
+        g.drawImage(gp.assets.getImage("player/player_right_" + pFrame), 182, 260, 44, 44, null);
+
+        int cx = 472;
+        int cy = 214;
+        Graphics2D rotG = (Graphics2D) g.create();
+        rotG.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        AffineTransform old = rotG.getTransform();
+        rotG.rotate(tick * 0.015, cx, cy);
+        rotG.drawImage(gp.assets.getImage("monster/chronos_clock_halo"), cx - 134, cy - 134, 268, 268, null);
+        rotG.setTransform(old);
+        rotG.rotate(-tick * 0.025, cx, cy);
+        rotG.drawImage(gp.assets.getImage("monster/chronos_warp_zone"), cx - 86, cy - 86, 172, 172, null);
+        rotG.dispose();
+
+        int anchorFrame = (tick / 14) % 2 + 1;
+        g.drawImage(gp.assets.getImage("monster/chronos_anchor_" + anchorFrame), 302, 148, 56, 56, null);
+        g.drawImage(gp.assets.getImage("monster/chronos_anchor_" + anchorFrame), 584, 152, 56, 56, null);
+
+        int meteorFrame = (tick / 10) % 2 + 1;
+        for (int i = 0; i < 3; i++) {
+            int my = 70 + (tick * 2 + i * 95) % 270;
+            int mx = 330 + i * 110;
+            g.drawImage(gp.assets.getImage("projectile/chronos_meteor_" + meteorFrame), mx, my, 36, 36, null);
+        }
+
+        Color clockColor = ((tick / 10) % 2 == 0) ? new Color(240, 96, 96) : GOLD;
+        text(g, "23:59", 432, 224, 28, true, clockColor);
+
+        drawBanner(g, 24, "CHƯƠNG III · VŨ TRỤ THỜI GIAN 23:59",
+                new Color(28, 22, 68, 230), new Color(255, 215, 120));
+    }
+
+    private void drawMechaAwakeningScene(Graphics2D g) {
+        g.drawImage(gp.assets.getImage("maps/workshop"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        fill(g, 0, 0, gp.screenWidth, gp.screenHeight, new Color(10, 22, 32, 175));
+
+        g.setColor(new Color(80, 180, 220, 42));
+        for (int gx = 32; gx < 650; gx += 36) {
+            g.drawLine(gx, 64, gx, 360);
+        }
+        for (int gy = 72; gy < 360; gy += 36) {
+            g.drawLine(24, gy, 650, gy);
+        }
+
+        int mFrame = (tick / 14) % 2 + 1;
+        int sFrame = (tick / 10) % 2 + 1;
+        int pFrame = (tick / 12) % 4 + 1;
+        int bob = (int) Math.round(Math.sin(tick * 0.08) * 3);
+
+        fill(g, 114, 114, 168, 220, new Color(18, 34, 46, 230));
+        g.setColor(new Color(110, 215, 245));
+        g.drawRect(114, 114, 168, 220);
+        text(g, "ĐỒ ÁN TỐT NGHIỆP", 132, 138, 13, true, GOLD);
+
+        g.drawImage(gp.assets.getImage("defense/mecha_idle_" + mFrame), 144, 156 + bob, 108, 108, null);
+        g.drawImage(gp.assets.getImage("defense/mecha_turret"), 182, 150 + bob, 44, 44, null);
+        g.drawImage(gp.assets.getImage("effects/sparkle_" + sFrame), 126, 148, 30, 30, null);
+        g.drawImage(gp.assets.getImage("effects/sparkle_" + sFrame), 238, 232, 30, 30, null);
+        g.drawImage(gp.assets.getImage("projectile/mecha_plasma_" + sFrame), 248, 188, 32, 32, null);
+        g.drawImage(gp.assets.getImage("player/player_right_" + pFrame), 46, 240, 52, 52, null);
+
+        drawShowcaseRow(g, "LÕI HỢP NHẤT 3 CHƯƠNG", 296, 132, new String[][]{
+                {"items/calculus_heart", "Giải Tích"},
+                {"items/circuit", "Linh Kiện"},
+                {"items/grade_a", "Điểm A"}
+        });
+
+        drawBanner(g, 24, "ĐỒ ÁN TỐT NGHIỆP · CHIẾN GIÁP MECHA",
+                new Color(18, 58, 76, 230), new Color(135, 235, 255));
+    }
+
+    private void drawChronosFinalBattleScene(Graphics2D g) {
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        g.setPaint(new GradientPaint(0, 54, new Color(24, 12, 38, 195),
+                gp.screenWidth, 380, new Color(10, 6, 20, 225)));
+        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+
+        g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
+
+        int mFrame = (tick / 14) % 2 + 1;
+        int pFrame = (tick / 10) % 4 + 1;
+        g.drawImage(gp.assets.getImage("defense/mecha_idle_" + mFrame), 192, 222, 84, 84, null);
+        g.drawImage(gp.assets.getImage("player/player_right_" + pFrame), 156, 272, 44, 44, null);
+
+        int cannonFrame = (tick / 8) % 2 + 1;
+        int shotX = 282 + (tick * 4) % 130;
+        g.drawImage(gp.assets.getImage("projectile/mecha_cannon_" + cannonFrame), shotX, 244, 34, 34, null);
+
+        int cx = 492;
+        int cy = 212;
+        int bossBob = (int) Math.round(Math.sin(tick * 0.08) * 4);
+        Graphics2D rotG = (Graphics2D) g.create();
+        rotG.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        rotG.rotate(tick * 0.02, cx, cy);
+        rotG.drawImage(gp.assets.getImage("monster/chronos_clock_halo"), cx - 134, cy - 134, 268, 268, null);
+        rotG.dispose();
+
+        int pylonFrame = (tick / 14) % 2 + 1;
+        g.drawImage(gp.assets.getImage("monster/chronos_pylon_" + pylonFrame), 356, 110, 64, 64, null);
+        g.drawImage(gp.assets.getImage("monster/chronos_pylon_" + pylonFrame), 584, 118, 64, 64, null);
+
+        int bossFrame = (tick / 14) % 2 + 1;
+        g.drawImage(gp.assets.getImage("monster/chronos_shield"), cx - 96, cy - 96 + bossBob, 192, 192, null);
+        g.drawImage(gp.assets.getImage("monster/chronos_boss_p2_" + bossFrame),
+                cx - 84, cy - 84 + bossBob, 168, 168, null);
+
+        int meteorFrame = (tick / 10) % 2 + 1;
+        g.drawImage(gp.assets.getImage("projectile/chronos_meteor_" + meteorFrame), 392, 74 + (tick * 2) % 190, 32, 32, null);
+        g.drawImage(gp.assets.getImage("projectile/chronos_meteor_" + meteorFrame), 558, 92 + (tick * 2 + 90) % 180, 32, 32, null);
+
+        drawBanner(g, 24, "CHƯƠNG III · QUYẾT CHIẾN CHÚA TỂ 23:59",
+                new Color(74, 20, 40, 230), GOLD);
+    }
+
+    private void drawTrueDawnScene(Graphics2D g) {
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        g.setPaint(new GradientPaint(0, 54, new Color(255, 230, 165, 92),
+                gp.screenWidth, 380, new Color(255, 200, 130, 52)));
+        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+
+        g.setColor(new Color(255, 248, 210, 42));
+        for (int i = 0; i < 4; i++) {
+            int baseX = 140 + i * 155;
+            int[] xs = {baseX, baseX + 82, baseX - 18, baseX - 100};
+            int[] ys = {54, 54, 376, 376};
+            g.fillPolygon(xs, ys, 4);
+        }
+
+        g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
+        g.drawImage(gp.assets.getImage("defense/mecha_idle_1"), 158, 238, 64, 64, null);
+        int pFrame = (tick / 14) % 4 + 1;
+        g.drawImage(gp.assets.getImage("player/player_right_" + pFrame), 238, 256, 48, 48, null);
+
+        for (int i = 0; i < 24; i++) {
+            int px = (i * 41 + tick) % 660;
+            int py = 68 + (i * 29 + (int) Math.round(Math.sin(tick * 0.04 + i) * 12) + 280) % 280;
+            int size = 2 + (i % 3);
+            g.setColor(new Color(255, 240, 175, 165));
+            g.fillOval(px, py, size, size);
+        }
+
+        text(g, "00:01", 560, 104, 24, true, GOLD);
+        drawBanner(g, 24, "00:01 · BÌNH MINH HỌC KỲ MỚI",
+                new Color(120, 78, 26, 224), new Color(255, 228, 148));
     }
 
     private void drawTopHeader(Graphics2D g, StoryBeat beat) {

@@ -72,23 +72,23 @@ Mỗi lựa chọn sử dụng `StorySession.recordChoice(beat, chosen)` (gỡ c
 
 ---
 
-## 3. Dàn ý Chương II: `Bóng Mờ Sau Bình Minh` (Vũ trụ Đạn Vòng)
+## 3. Chương II: `Bóng Mờ Sau Bình Minh` (Vũ trụ Đạn Vòng — Đã triển khai trong `chapter2.json`)
 
-- **Bối cảnh & Tiền đề**: Sau khi đăng ký học lại xong, nhân vật chính hiệu chỉnh lại máy gia tốc trong phòng Lab để dò theo tín hiệu chập chờn của Sanbaka ở cuối Chương I, chủ động mở một cổng dịch chuyển có kiểm soát sang **Vũ trụ Đạn Vòng**.
-- **Quy luật vũ trụ mới**: Mọi bài kiểm tra và áp lực điểm số ở đây vận hành dưới dạng mạng lưới đạn vòng trắc nghiệm dày đặc — chỉ có một khe hở đúng trong ma trận xác suất.
-- **Nhánh từ Chương I**:
-  - Tuyến Ẩn (`hold_rift,log_data,face_debt`): dò thẳng tới tọa độ Neo Lượng Tử đang phát tín hiệu từ tâm vũ trụ.
-  - Tuyến Liều Mạng (`hold_rift` nhưng thiếu dữ liệu/lời thề): Sanbaka bị phong ấn trong lồng thời gian của Chúa Tể 23:59 và phải lần dấu từ đầu.
-  - Tuyến Lý Trí (`close_rift` hoặc mặc định): Sanbaka trôi dạt giữa các mảnh ký ức và dần mất dấu vết hàm sóng.
-- **Trùm chính (`TouhouBoss` — 3 Phase)**: **Phù Thủy Tầng Sâu**, thực chất là một phiên bản Sanbaka từ vũ trụ khác đã chọn ở lại mãi trong 23:59 và khuất phục trước áp lực so sánh ("con nhà người ta").
-- **Kết mở (Cliffhanger)**: Đánh bại Phù Thủy Tầng Sâu giúp thu hồi được neo lượng tử của Sanbaka, nhưng ngay lúc chuẩn bị rút về, các trụ `chronos_pylon` và `chronos_anchor` giáng xuống cắt đứt đường về — mở thẳng sang Chương III.
+- **Bối cảnh & Tiền đề**: Sau khi đăng ký học lại xong, nhân vật chính hiệu chỉnh lại máy gia tốc trong phòng Lab để dò theo tín hiệu của Sanbaka ở cuối Chương I, chủ động mở cổng dịch chuyển sang **Vũ trụ Đạn Vòng**.
+- **Kế thừa cờ từ Chương I**: `StoryCampaignProgress` mang cờ `hold_rift` / `log_data` sang `StorySession` của Chương II để mở các nhánh thoại đặc thù ở `introScenes` và Wave 8.
+- **Các lựa chọn chiến thuật mới**:
+  - Mở đầu (`introScenes`): `ch2_resonance_tune` (`+200 điểm`, `+2 Linh kiện điện tử`, `+1 Điểm A giải tích`) vs `ch2_heavy_gear` (`maxHp cổng +40`, `+2 Mảnh bê tông`, `+1 Bún bò`).
+  - Wave 5 (`DEEP_WITCH_ARENA` cutscene): `ch2_listen_shadow` (hồi đầy máu, `+2 Lon nước tăng lực`, `+1 Trái tim giải tích`) vs `ch2_reject_comparison` (`+250 điểm`, `+2 Linh kiện điện tử`, `+1 Điểm A giải tích`).
+  - Wave 10 (`DEEP_WITCH_ARENA` cutscene): `ch2_break_seal` (`HP cổng -15`, hồi đầy máu, `+300 điểm`, `+2 Trái tim giải tích`, kèm 1 `Specialist.PILOT` hộ vệ) vs `ch2_stabilize_anchor` (`maxHp cổng +50`, `+3 Mảnh bê tông`, `+1 Linh kiện điện tử`).
+- **Trùm chính (`TouhouBoss` — 4 Phase ở Wave 10)**: **Phù Thủy Tầng Sâu**, bản thể Sanbaka từ vũ trụ khác đã khuất phục trước áp lực so sánh ("con nhà người ta").
+- **Kết mở (`CHRONOS_AMBUSH` -> `MECHA_AWAKENING`)**: Thu hồi được Neo Lượng Tử, nhưng các trụ `chronos_pylon` và `chronos_anchor` giáng xuống cắt đứt đường về — mở thẳng sang Chương III.
 
 ---
 
-## 4. Dàn ý Chương III: `Chúa Tể 23:59` (Vũ trụ Thời Gian)
+## 4. Chương III: `Chúa Tể 23:59` (Vũ trụ Thời Gian — Đã triển khai trong `chapter3.json`)
 
-- **Bối cảnh & Tiền đề**: Vũ trụ lõi nơi mọi chiếc đồng hồ bị bẻ cong quanh tiêu điểm `23:59`. Đây là trận quyết chiến với **Chúa Tể 23:59** (`ChronosOverlordBoss`) cùng cơ chế phá hủy các `ChronoMinionNode`, né Mưa Thiên Thạch và Vùng Bẻ Cong Thời Gian.
-- **Điểm nhấn công nghệ Bách Khoa**: **Chiến Giáp Mecha** (`BattleMecha`) được giới thiệu là **đồ án tốt nghiệp** hoàn chỉnh mà cả hai cùng kích hoạt từ những mảnh vật liệu thu thập qua hai chương trước.
-- **Chủ đề cốt lõi**: Đối diện trực tiếp với thói quen trì hoãn — mọi lời tự nhủ "để mai làm", "kỳ sau học bù". Khi người chơi phá tan khiên thời gian của Chronos, đồng hồ thực sự chạm ngưỡng bình minh mới.
-- **Lựa chọn cuối cùng**: Quyết định cách ổn định hàm sóng của Sanbaka — giúp cô quay về thực tại để trở thành một sinh viên bình thường đồng hành cùng nhân vật chính ở học kỳ mới, hay để cô tiếp tục giữ vai trò người dẫn đường giữa các khe nứt đa vũ trụ.
-- **Gợi ý kỹ thuật cho bản mở rộng (chưa cài đặt)**: Bổ sung cơ chế lưu/chuyển `Set<String> flags` của `StorySession` (ví dụ lưu vào `StoryCampaignProgress` hoặc file JSON cục bộ) để các flag `hold_rift`, `close_rift`, `face_debt`, `log_data`, `ask_origin` từ Chương I tự động truyền sang `StorySession` khi bắt đầu Chương II và Chương III.
+- **Bối cảnh & Tiền đề**: Vũ trụ lõi nơi mọi chiếc đồng hồ bị bẻ cong quanh tiêu điểm `23:59`. Đây là trận quyết chiến với **Chúa Tể 23:59** (`ChronosOverlordBoss` ở Wave 10) cùng `CalculusBookBoss` (Wave 7) và `TouhouBoss` (Wave 8).
+- **Điểm nhấn công nghệ Bách Khoa**: **Chiến Giáp Mecha** (`BattleMecha`) được hoàn thiện trong cutscene `MECHA_AWAKENING` ở Wave 5 như **đồ án tốt nghiệp** hợp nhất từ vật liệu 2 chương trước, với 2 cấu hình `ch3_overload_mecha` (cấp `BATTLE_MECHA`, `+350 điểm`, `+2 Trái tim giải tích`, `HP cổng -20`, thêm hộ vệ `BulletHellBoss` ở Wave 10) và `ch3_sync_mecha` (cấp `BATTLE_MECHA`, hồi đầy máu, `maxHp cổng +40`, `+2 Điểm A giải tích`).
+- **Các lựa chọn chiến thuật & Kết thúc rẽ nhánh (`TRUE_DAWN`)**:
+  - Mở đầu (`introScenes`): `ch3_rush_pylons` (`+250 điểm`, `+2 Linh kiện điện tử`, `+2 Lon nước tăng lực`) vs `ch3_fortify_gate` (`maxHp cổng +60`, `+3 Mảnh bê tông`, `+2 Giấy nháp`).
+  - Kết thúc ngay trong `epilogueScenes`: `ch3_ending_return` (Sanbaka quay về HUST học tiếp kỳ mới cùng nhân vật chính) vs `ch3_ending_guide` (Sanbaka giữ vai trò Người Dẫn Đường Đa Vũ Trụ); cộng thêm cảnh thưởng **Tuyến Ẩn Neo Lượng Tử** nếu tích đủ `hold_rift,log_data,face_debt` từ Chương I.

@@ -28,8 +28,15 @@ public final class StoryRegistry {
                     "chapter2",
                     2,
                     "Bóng Mờ Sau Bình Minh",
-                    "Sắp mở khóa · Vũ trụ Đạn Vòng",
-                    false
+                    "10 đợt · Vũ trụ Đạn Vòng · Phù Thủy Tầng Sâu",
+                    true
+            ),
+            new ChapterMeta(
+                    "chapter3",
+                    3,
+                    "Chúa Tể 23:59",
+                    "10 đợt · Vũ trụ Thời Gian · Chiến Giáp Mecha",
+                    true
             )
     );
 
@@ -40,6 +47,16 @@ public final class StoryRegistry {
 
     public static List<ChapterMeta> catalog() {
         return CATALOG;
+    }
+
+    public static String nextChapterId(String currentId) {
+        if ("chapter1".equals(currentId)) {
+            return "chapter2";
+        }
+        if ("chapter2".equals(currentId)) {
+            return "chapter3";
+        }
+        return null;
     }
 
     public static StoryChapter loadChapter(String id) {

@@ -18,7 +18,9 @@ import item.ItemManager;
 import item.ItemType;
 import story.StoryBeat;
 import story.StoryCampaign;
+import story.StoryCampaignProgress;
 import story.StoryChapter;
+import story.StoryRegistry;
 import story.StorySession;
 import ui.HUD;
 import ui.GameMenu;
@@ -138,6 +140,7 @@ public class GamePanel extends JPanel implements Runnable {
     private final StoryDialogueOverlay storyOverlay = new StoryDialogueOverlay(this);
     private StoryChapter activeStoryChapter = null;
     private StorySession activeStorySession = null;
+    private final StoryCampaignProgress storyProgress = new StoryCampaignProgress();
     private boolean storyEpilogueShown = false;
     private GameState stateBeforeCutscene = GameState.PLAYING;
     private boolean endlessMode = false;
@@ -252,7 +255,7 @@ public class GamePanel extends JPanel implements Runnable {
     private void restartGame() {
         if (bossTestLocked) return;
         if (activeStoryChapter != null) {
-            activeStorySession = new StorySession(activeStoryChapter);
+            activeStorySession = new StorySession(activeStoryChapter, storyProgress.getCarriedFlags());
             startStoryChapter(activeStoryChapter);
             return;
         }
@@ -287,16 +290,25 @@ public class GamePanel extends JPanel implements Runnable {
         gameState = GameState.TITLE;
     }
 
-    /** Bắt đầu phần dẫn chuyện cốt truyện trước khi vào Chương 1. */
+    /** Bắt đầu phần dẫn chuyện cốt truyện từ Chương 1. */
     public void startStoryIntro() {
+        startStoryIntro("chapter1");
+    }
+
+    /** Bắt đầu phần dẫn chuyện cho một chương cốt truyện theo id (kế thừa cờ từ các chương trước). */
+    public void startStoryIntro(String chapterId) {
         if (bossTestLocked) return;
         endlessMode = false;
         resetWorldState();
-        StoryChapter chapter = StoryCampaign.chapter1();
+        StoryChapter chapter = StoryRegistry.loadChapter(chapterId);
         activeStoryChapter = chapter;
-        activeStorySession = new StorySession(chapter);
+        activeStorySession = new StorySession(chapter, storyProgress.getCarriedFlags());
         storyIntro.openOpening(chapter, activeStorySession);
         gameState = GameState.INTRO;
+    }
+
+    public StoryCampaignProgress getStoryProgress() {
+        return storyProgress;
     }
 
     /** Khởi động chiến dịch cho một chương cốt truyện cụ thể. */
@@ -306,7 +318,7 @@ public class GamePanel extends JPanel implements Runnable {
         resetWorldState();
         activeStoryChapter = chapter;
         if (activeStorySession == null || activeStorySession.getChapter() != chapter) {
-            activeStorySession = new StorySession(chapter);
+            activeStorySession = new StorySession(chapter, storyProgress.getCarriedFlags());
         }
         waveManager = new WaveManager(this, chapter);
         applyPendingStoryEffects();
@@ -361,6 +373,73 @@ public class GamePanel extends JPanel implements Runnable {
             waveManager.addBonusScore(250);
             giveStoryItem(ItemType.CIRCUIT, 2);
         }
+        if (activeStorySession.tryMarkEffectApplied("ch2_resonance_tune")) {
+            waveManager.addBonusScore(200);
+            giveStoryItem(ItemType.CIRCUIT, 2);
+            giveStoryItem(ItemType.GRADE_A, 1);
+        }
+        if (activeStorySession.tryMarkEffectApplied("ch2_heavy_gear")) {
+            gate.maxHp += 40;
+            gate.hp = Math.min(gate.maxHp, gate.hp + 40);
+            giveStoryItem(ItemType.CONCRETE, 2);
+            giveQuickStoryItem(ItemType.BUN_BO, 1);
+        }
+        if (activeStorySession.tryMarkEffectApplied("ch2_listen_shadow")) {
+            player.hp = player.maxHp;
+            giveStoryItem(ItemType.ENERGY_CAN, 2);
+            giveStoryItem(ItemType.CALCULUS_HEART, 1);
+        }
+        if (activeStorySession.tryMarkEffectApplied("ch2_reject_comparison")) {
+            waveManager.addBonusScore(250);
+            giveStoryItem(ItemType.CIRCUIT, 2);
+            giveStoryItem(ItemType.GRADE_A, 1);
+        }
+        if (activeStorySession.tryMarkEffectApplied("ch2_break_seal")) {
+            gate.hp = Math.max(25, gate.hp - 15);
+            player.hp = player.maxHp;
+            waveManager.addBonusScore(300);
+            giveStoryItem(ItemType.CALCULUS_HEART, 2);
+        }
+        if (activeStorySession.tryMarkEffectApplied("ch2_stabilize_anchor")) {
+            gate.maxHp += 50;
+            gate.hp = Math.min(gate.maxHp, gate.hp + 50);
+            giveStoryItem(ItemType.CONCRETE, 3);
+            giveStoryItem(ItemType.CIRCUIT, 1);
+        }
+        if (activeStorySession.tryMarkEffectApplied("ch3_rush_pylons")) {
+            waveManager.addBonusScore(250);
+            giveStoryItem(ItemType.CIRCUIT, 2);
+            giveStoryItem(ItemType.ENERGY_CAN, 2);
+        }
+        if (activeStorySession.tryMarkEffectApplied("ch3_fortify_gate")) {
+            gate.maxHp += 60;
+            gate.hp = Math.min(gate.maxHp, gate.hp + 60);
+            giveStoryItem(ItemType.CONCRETE, 3);
+            giveStoryItem(ItemType.PAPER, 2);
+        }
+        if (activeStorySession.tryMarkEffectApplied("ch3_overload_mecha")) {
+            giveQuickStoryItem(ItemType.BATTLE_MECHA, 1);
+            waveManager.addBonusScore(350);
+            giveStoryItem(ItemType.CALCULUS_HEART, 2);
+            gate.hp = Math.max(30, gate.hp - 20);
+        }
+        if (activeStorySession.tryMarkEffectApplied("ch3_sync_mecha")) {
+            giveQuickStoryItem(ItemType.BATTLE_MECHA, 1);
+            player.hp = player.maxHp;
+            gate.maxHp += 40;
+            gate.hp = Math.min(gate.maxHp, gate.hp + 40);
+            giveStoryItem(ItemType.GRADE_A, 2);
+        }
+    }
+
+    private void giveQuickStoryItem(ItemType type, int amount) {
+        int dropX = Math.clamp(player.x + 24, 180, screenWidth - 64);
+        int dropY = Math.clamp(player.y, 180, 350);
+        for (int i = 0; i < amount; i++) {
+            if (!player.equipment.addQuickItem(type, 1)) {
+                items.spawn(type, dropX, dropY);
+            }
+        }
     }
 
     private void giveStoryItem(ItemType type, int amount) {
@@ -399,6 +478,9 @@ public class GamePanel extends JPanel implements Runnable {
     /** Chuyển từ phần kết cốt truyện sang màn hình tổng kết chương. */
     public void finishStoryEpilogue() {
         if (bossTestLocked) return;
+        if (activeStorySession != null) {
+            storyProgress.absorb(activeStorySession);
+        }
         clearTransientInputState();
         gameState = GameState.GAME_OVER;
     }
@@ -684,6 +766,8 @@ public class GamePanel extends JPanel implements Runnable {
                 if (activeStoryChapter != null && waveManager.isCompleted()
                         && gate.alive && player.alive && !storyEpilogueShown) {
                     storyEpilogueShown = true;
+                    storyProgress.absorb(activeStorySession);
+                    storyProgress.markCompleted(activeStoryChapter.id());
                     clearTransientInputState();
                     storyIntro.openEpilogue(activeStoryChapter, activeStorySession);
                     gameState = GameState.INTRO;
@@ -730,8 +814,19 @@ public class GamePanel extends JPanel implements Runnable {
         SoundEffect.play("ui_click");
         switch (menuSelectedIndex) {
             case 0 -> {
-                if (gameState == GameState.GAME_OVER) restartGame();
-                else gameState = stateBeforePause;
+                if (gameState == GameState.GAME_OVER) {
+                    boolean victory = waveManager.isCompleted() && gate.alive && player.alive;
+                    String nextId = (activeStoryChapter != null && victory)
+                            ? StoryRegistry.nextChapterId(activeStoryChapter.id())
+                            : null;
+                    if (nextId != null) {
+                        startStoryIntro(nextId);
+                    } else {
+                        restartGame();
+                    }
+                } else {
+                    gameState = stateBeforePause;
+                }
             }
             case 1 -> openTitleScreen();
             default -> { }
@@ -1125,12 +1220,19 @@ public class GamePanel extends JPanel implements Runnable {
         String scoreText;
         String restartText;
         if (activeStoryChapter != null) {
-            text = victory
-                    ? "HOÀN THÀNH CỐT TRUYỆN!"
-                    : "THẤT BẠI · CỐT TRUYỆN";
+            String nextId = victory ? StoryRegistry.nextChapterId(activeStoryChapter.id()) : null;
+            if (!victory) {
+                text = "THẤT BẠI · CHƯƠNG " + activeStoryChapter.number();
+                restartText = "Chơi lại Chương " + activeStoryChapter.number();
+            } else if (nextId != null) {
+                text = "HOÀN THÀNH CHƯƠNG " + activeStoryChapter.number() + "!";
+                restartText = "Tiếp tục Chương " + (activeStoryChapter.number() + 1);
+            } else {
+                text = "HOÀN THÀNH CHIẾN DỊCH ECHOES!";
+                restartText = "Chơi lại Chương " + activeStoryChapter.number();
+            }
             scoreText = "ĐIỂM: " + waveManager.getScore() + "  ·  WAVE "
                     + waveManager.getWaveNumber() + "/" + waveManager.getTotalWaves();
-            restartText = "Chơi lại cốt truyện";
         } else if (waveManager.isEndlessMode()) {
             text = "KẾT THÚC VÔ TẬN!";
             scoreText = "ĐIỂM: " + waveManager.getScore() + "  ·  ĐẠT ĐỢT " + waveManager.getWaveNumber();

@@ -36,7 +36,14 @@ public record StoryBeat(
         RIFT_OPEN,
         CHRONOS_TEASER,
         SANBAKA_FAREWELL,
-        MORNING_YARD
+        MORNING_YARD,
+        DANMAKU_REALM,
+        DEEP_WITCH_ARENA,
+        CHRONOS_AMBUSH,
+        TIME_CITADEL,
+        MECHA_AWAKENING,
+        CHRONOS_FINAL_BATTLE,
+        TRUE_DAWN
     }
 
     public StoryBeat(

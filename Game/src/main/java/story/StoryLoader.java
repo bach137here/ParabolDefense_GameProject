@@ -170,6 +170,8 @@ public final class StoryLoader {
         boolean hasIceBearBoss = false;
         boolean hasBulletHellBoss = false;
         boolean hasCalculusBoss = false;
+        boolean hasTouhouBoss = false;
+        boolean hasChronosBoss = false;
         double hpScale = 1.0;
         int breakSeconds = 30;
         List<StoryBeat> dialogue = List.of();
@@ -188,6 +190,8 @@ public final class StoryLoader {
                 case "hasIceBearBoss" -> hasIceBearBoss = p.getBooleanValue();
                 case "hasBulletHellBoss" -> hasBulletHellBoss = p.getBooleanValue();
                 case "hasCalculusBoss" -> hasCalculusBoss = p.getBooleanValue();
+                case "hasTouhouBoss" -> hasTouhouBoss = p.getBooleanValue();
+                case "hasChronosBoss" -> hasChronosBoss = p.getBooleanValue();
                 case "hpScale" -> hpScale = p.getDoubleValue();
                 case "breakSeconds" -> breakSeconds = p.getIntValue();
                 case "dialogue" -> dialogue = parseBeatList(p, src);
@@ -199,6 +203,7 @@ public final class StoryLoader {
                 stageNumber, title, monsterCount, spawnInterval,
                 monsterPool, specialistRoles,
                 hasIceBearBoss, hasBulletHellBoss, hasCalculusBoss,
+                hasTouhouBoss, hasChronosBoss,
                 hpScale, breakSeconds, dialogue, cutscene
         );
     }

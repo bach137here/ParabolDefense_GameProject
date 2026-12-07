@@ -354,8 +354,9 @@ public final class StoryDialogueOverlay {
             return;
         }
 
-        // Giữ Sanbaka mờ nhẹ ở bên phải khi nhân vật phía trái đang lên tiếng (trừ cảnh sáng hôm sau)
-        if (beat.sceneKey() != StoryBeat.SceneKey.MORNING_YARD) {
+        // Giữ Sanbaka mờ nhẹ ở bên phải khi nhân vật phía trái đang lên tiếng (trừ cảnh bình minh)
+        if (beat.sceneKey() != StoryBeat.SceneKey.MORNING_YARD
+                && beat.sceneKey() != StoryBeat.SceneKey.TRUE_DAWN) {
             drawPortrait(source, gp, "story/sanbaka_confident",
                     rightX + 12, rightY + 6, rightW, rightH, tick, transitionFrames, transitionFrames, 0.36f);
         }
@@ -384,8 +385,25 @@ public final class StoryDialogueOverlay {
         g.setColor(enemy ? HUST_CRIMSON : GOLD);
         g.drawRect(x, drawY, w, h);
         fill(g, x + 1, drawY + 1, w - 2, 24, enemy ? HUST_CRIMSON_DARK : new Color(44, 58, 60));
-        String cardLabel = enemy ? "DƯ ẢNH 23:59"
-                : (beat.sceneKey() == StoryBeat.SceneKey.MORNING_YARD ? "SÁNG HÔM SAU" : "SINH VIÊN LẠC LỐI");
+        String portrait = beat.portraitAsset() == null ? "" : beat.portraitAsset();
+        String cardLabel;
+        if (enemy) {
+            if (portrait.startsWith("monster/touhou")) {
+                cardLabel = "PHÙ THỦY TẦNG SÂU";
+            } else if (portrait.startsWith("monster/chronos")) {
+                cardLabel = "CHÚA TỂ 23:59";
+            } else {
+                cardLabel = "DƯ ẢNH 23:59";
+            }
+        } else if (beat.sceneKey() == StoryBeat.SceneKey.MORNING_YARD) {
+            cardLabel = "SÁNG HÔM SAU";
+        } else if (beat.sceneKey() == StoryBeat.SceneKey.TRUE_DAWN) {
+            cardLabel = "BÌNH MINH MỚI";
+        } else if (portrait.startsWith("defense/mecha")) {
+            cardLabel = "CHIẾN GIÁP MECHA";
+        } else {
+            cardLabel = "SINH VIÊN BÁCH KHOA";
+        }
         text(g, cardLabel,
                 x + 12, drawY + 17, 11, true, enemy ? GOLD : TEXT);
 
