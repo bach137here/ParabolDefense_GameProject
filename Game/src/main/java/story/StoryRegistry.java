@@ -20,8 +20,8 @@ public final class StoryRegistry {
             new ChapterMeta(
                     "chapter1",
                     1,
-                    "23:59 · Đêm Không Ngày Mai",
-                    "14 đợt trước bình minh · Câu chuyện cùng Sanbaka",
+                    "Cổng Parabol: Năm 3636",
+                    "14 đợt giữ cổng · Đại học Bách khoa trong vết nứt không gian",
                     true
             ),
             new ChapterMeta(
@@ -43,6 +43,7 @@ public final class StoryRegistry {
     }
 
     public static StoryChapter loadChapter(String id) {
-        return CACHE.computeIfAbsent(id, key -> StoryLoader.load("/story/" + key + ".json"));
+        return CACHE.computeIfAbsent(id, key -> StoryLoader.load(
+                "chapter1".equals(key) ? "/story/story.json" : "/story/" + key + ".json"));
     }
 }
