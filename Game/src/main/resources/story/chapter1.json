@@ -156,8 +156,8 @@
     {
       "stageNumber": 2,
       "title": "Định Luật Bảo Toàn Deadline",
-      "monsterCount": 11,
-      "spawnInterval": 88,
+      "monsterCount": 10,
+      "spawnInterval": 90,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_1", "DAI_SO", "GIAI_TICH_2"],
       "specialistRoles": ["ROCKET", "MINER"],
       "hasIceBearBoss": false,
@@ -183,14 +183,14 @@
     {
       "stageNumber": 3,
       "title": "Vũ Trụ Toàn Điểm F",
-      "monsterCount": 14,
-      "spawnInterval": 82,
+      "monsterCount": 13,
+      "spawnInterval": 85,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_2", "DAI_SO", "POINT_F"],
       "specialistRoles": ["ROCKET", "MINER", "PILOT"],
       "hasIceBearBoss": false,
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
-      "hpScale": 1.0,
+      "hpScale": 1.05,
       "breakSeconds": 30,
       "dialogue": [
         {
@@ -224,14 +224,14 @@
     {
       "stageNumber": 4,
       "title": "Hồi II · Vũ Trụ Không Độ Tuyệt Đối",
-      "monsterCount": 17,
-      "spawnInterval": 76,
+      "monsterCount": 15,
+      "spawnInterval": 80,
       "monsterPool": ["GIAI_TICH_2", "POINT_F", "MIDTERM", "DEADLINE_GHOST"],
       "specialistRoles": ["ROCKET", "SAPPER"],
       "hasIceBearBoss": true,
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
-      "hpScale": 1.0,
+      "hpScale": 1.10,
       "breakSeconds": 30,
       "cutscene": [
         {
@@ -336,14 +336,14 @@
     {
       "stageNumber": 5,
       "title": "Giao Thoa Đạn Vòng",
-      "monsterCount": 20,
-      "spawnInterval": 72,
+      "monsterCount": 18,
+      "spawnInterval": 76,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_3", "MIDTERM", "POINT_F"],
       "specialistRoles": ["ROCKET", "SAPPER", "PILOT"],
       "hasIceBearBoss": false,
       "hasBulletHellBoss": true,
       "hasCalculusBoss": false,
-      "hpScale": 1.0,
+      "hpScale": 1.15,
       "breakSeconds": 30,
       "dialogue": [
         {
@@ -377,14 +377,14 @@
     {
       "stageNumber": 6,
       "title": "Nhiễu Xạ Giữa Kỳ",
-      "monsterCount": 24,
-      "spawnInterval": 66,
+      "monsterCount": 20,
+      "spawnInterval": 72,
       "monsterPool": ["GIAI_TICH_2", "GIAI_TICH_3", "DAI_SO", "MIDTERM", "BTL"],
       "specialistRoles": ["MINER", "SAPPER", "CORN"],
       "hasIceBearBoss": false,
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
-      "hpScale": 1.08,
+      "hpScale": 1.25,
       "breakSeconds": 30,
       "dialogue": [
         {
@@ -418,14 +418,14 @@
     {
       "stageNumber": 7,
       "title": "Hồi III · Con Mèo Của Schrödinger",
-      "monsterCount": 28,
-      "spawnInterval": 62,
+      "monsterCount": 23,
+      "spawnInterval": 68,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
       "specialistRoles": ["CORN", "SHIELD", "SAPPER"],
       "hasIceBearBoss": false,
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
-      "hpScale": 1.12,
+      "hpScale": 1.36,
       "breakSeconds": 30,
       "cutscene": [
         {
@@ -535,14 +535,14 @@
     {
       "stageNumber": 8,
       "title": "Băng Hà Tái Lập",
-      "monsterCount": 31,
-      "spawnInterval": 58,
+      "monsterCount": 25,
+      "spawnInterval": 64,
       "monsterPool": ["GIAI_TICH_2", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
       "specialistRoles": ["ROCKET", "PILOT", "SHIELD"],
       "hasIceBearBoss": true,
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
-      "hpScale": 1.18,
+      "hpScale": 1.48,
       "breakSeconds": 30,
       "dialogue": [
         {
@@ -576,14 +576,14 @@
     {
       "stageNumber": 9,
       "title": "Entropy Tăng Dần",
-      "monsterCount": 35,
-      "spawnInterval": 54,
+      "monsterCount": 28,
+      "spawnInterval": 60,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
       "specialistRoles": ["CORN", "MINER", "SAPPER", "SHIELD"],
       "hasIceBearBoss": false,
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
-      "hpScale": 1.24,
+      "hpScale": 1.60,
       "breakSeconds": 30,
       "dialogue": [
         {
@@ -617,14 +617,14 @@
     {
       "stageNumber": 10,
       "title": "Cộng Hưởng Đạn Vòng",
-      "monsterCount": 38,
-      "spawnInterval": 50,
+      "monsterCount": 30,
+      "spawnInterval": 56,
       "monsterPool": ["GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
       "specialistRoles": ["ROCKET", "CORN", "SHIELD"],
       "hasIceBearBoss": false,
       "hasBulletHellBoss": true,
       "hasCalculusBoss": false,
-      "hpScale": 1.30,
+      "hpScale": 1.72,
       "breakSeconds": 30,
       "dialogue": [
         {
@@ -658,14 +658,14 @@
     {
       "stageNumber": 11,
       "title": "Hồi IV · Chân Trời Sự Kiện",
-      "monsterCount": 42,
-      "spawnInterval": 46,
+      "monsterCount": 33,
+      "spawnInterval": 53,
       "monsterPool": ["DAI_SO", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
       "specialistRoles": ["ROCKET", "PILOT", "SAPPER", "CORN", "SHIELD"],
       "hasIceBearBoss": false,
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
-      "hpScale": 1.38,
+      "hpScale": 1.86,
       "breakSeconds": 30,
       "cutscene": [
         {
@@ -739,14 +739,14 @@
     {
       "stageNumber": 12,
       "title": "Nhiệt Độ Không Tuyệt Đối",
-      "monsterCount": 46,
-      "spawnInterval": 43,
+      "monsterCount": 35,
+      "spawnInterval": 50,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
       "specialistRoles": ["ROCKET", "PILOT", "CORN", "SHIELD"],
       "hasIceBearBoss": true,
       "hasBulletHellBoss": false,
       "hasCalculusBoss": false,
-      "hpScale": 1.45,
+      "hpScale": 2.00,
       "breakSeconds": 30,
       "dialogue": [
         {
@@ -766,14 +766,14 @@
     {
       "stageNumber": 13,
       "title": "Bức Tường Trước Tiêu Điểm",
-      "monsterCount": 50,
-      "spawnInterval": 40,
+      "monsterCount": 38,
+      "spawnInterval": 48,
       "monsterPool": ["GIAI_TICH_2", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
       "specialistRoles": ["SAPPER", "CORN", "SHIELD", "ROCKET"],
       "hasIceBearBoss": false,
       "hasBulletHellBoss": true,
       "hasCalculusBoss": false,
-      "hpScale": 1.52,
+      "hpScale": 2.15,
       "breakSeconds": 30,
       "dialogue": [
         {
@@ -819,14 +819,14 @@
     {
       "stageNumber": 14,
       "title": "Hồi V · Giới Hạn Khi t Tiến Tới 00:00",
-      "monsterCount": 54,
-      "spawnInterval": 38,
+      "monsterCount": 40,
+      "spawnInterval": 46,
       "monsterPool": ["GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
       "specialistRoles": ["ROCKET", "SAPPER", "SHIELD", "CORN"],
       "hasIceBearBoss": false,
       "hasBulletHellBoss": false,
       "hasCalculusBoss": true,
-      "hpScale": 1.60,
+      "hpScale": 2.30,
       "breakSeconds": 2,
       "cutscene": [
         {

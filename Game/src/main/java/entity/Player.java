@@ -28,6 +28,8 @@ import java.util.Set;
 
 public class Player extends Entity {
 
+    public static final int BASE_MAX_HP = 20;
+    public static final int HUST_ARMOR_HP_BONUS = 6;
     public final Inventory inventory = new Inventory();
     public final Equipment equipment = new Equipment();
 
@@ -79,6 +81,11 @@ public class Player extends Entity {
         this.keyH = keyH;
     }
 
+    public void applyArmorUpgrade() {
+        maxHp += HUST_ARMOR_HP_BONUS;
+        hp = Math.min(maxHp, hp + HUST_ARMOR_HP_BONUS);
+    }
+
     public void setDefaultValue() {
         x = 352;
         y = 256;
@@ -87,7 +94,7 @@ public class Player extends Entity {
         spriteCounter = 0;
         spriteNum = 1;
 
-        maxHp = 20;
+        maxHp = BASE_MAX_HP;
         hp = maxHp;
         attackPower = 1;
         alive = true;

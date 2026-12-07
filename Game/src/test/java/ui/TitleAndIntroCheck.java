@@ -105,7 +105,7 @@ public final class TitleAndIntroCheck {
             assert st.monsterCount() > prevMonsterCount : "Wave " + waveNum + " should increase normal monster count";
             assert st.spawnInterval() < prevSpawnInterval : "Wave " + waveNum + " should tighten spawn interval";
             if (waveNum == 1) assert st.monsterCount() == 8;
-            if (waveNum == 14) assert st.monsterCount() >= 50;
+            if (waveNum == 14) assert st.monsterCount() >= 40;
             prevMonsterCount = st.monsterCount();
             prevSpawnInterval = st.spawnInterval();
             int expectedBeats = switch (waveNum) {

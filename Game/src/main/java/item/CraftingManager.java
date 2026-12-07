@@ -47,6 +47,8 @@ public final class CraftingManager {
         close();
         gp.player.equipment.clear();
         gp.player.inventory.setBonusSlots(0);
+        gp.player.maxHp = entity.Player.BASE_MAX_HP;
+        gp.player.hp = Math.min(gp.player.hp, gp.player.maxHp);
         gp.gate.maxHp = baseGateMaxHp;
     }
 

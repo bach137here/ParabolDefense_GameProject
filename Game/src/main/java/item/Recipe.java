@@ -55,6 +55,7 @@ public final class Recipe {
             case TESLA_TOWER -> "Phóng tia sét lan tấn công tối đa 3 quái cùng lúc ở tầm gần";
             case SNIPER_TOWER -> "Tầm bắn rất xa, đạn xuyên mục tiêu và có tỉ lệ chí mạng cao";
             case BOMB -> "Đặt ở chân. Quái giẫm lên sẽ kích nổ diện rộng";
+            case MEDICAL_KIT -> "Dùng lập tức để hồi đầy 100% máu cho nhân vật";
             case BATTLE_MECHA -> "Chiến giáp cơ động: đặt sân, nhấn [E] lái, né đạn & bắn pháo";
             default -> "Dùng để đặt công trình phòng thủ";
         };

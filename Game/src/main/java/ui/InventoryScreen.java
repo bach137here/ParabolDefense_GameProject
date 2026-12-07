@@ -58,6 +58,8 @@ public class InventoryScreen {
         if (gp.keyH.dropPressed) gp.items.dropOne(type);
         else if (confirm && type == ItemType.BOMB && gp.isInCourtyard()) {
             if (gp.placeMine()) close();
+        } else if (confirm && type == ItemType.MEDICAL_KIT) {
+            if (gp.useMedicalKit()) close();
         } else if (confirm && place) placeSelectedDefense();
         else if (confirm && type.equipmentType() != null) useEquipment(type);
     }
@@ -71,6 +73,8 @@ public class InventoryScreen {
         } else if (type == EquipmentType.GATE_UPGRADE) {
             gp.gate.maxHp += 50;
             gp.gate.hp = Math.min(gp.gate.maxHp, gp.gate.hp + 50);
+        } else if (type == EquipmentType.HUST_ARMOR) {
+            gp.player.applyArmorUpgrade();
         }
         close();
     }
@@ -129,7 +133,7 @@ public class InventoryScreen {
             text(g, description, 24, 345, 14, false, MUTED);
             if (selected.isDefense() && gp.isInCourtyard()) key(g, 354, 316, "E", "Đặt công trình");
             else if (selected == ItemType.BOMB && gp.isInCourtyard()) key(g, 354, 316, "E", "Đặt mìn");
-            else if (selected.equipmentType() != null) key(g, 354, 316, "E", "Dùng");
+            else if (selected == ItemType.MEDICAL_KIT || selected.equipmentType() != null) key(g, 354, 316, "E", "Dùng");
         }
         g.dispose();
     }

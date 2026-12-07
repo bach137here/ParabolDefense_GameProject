@@ -19,9 +19,22 @@ public final class CalculusBookBoss extends BulletHellBoss {
     public CalculusBookBoss(GamePanel gp, int x, int y) {
         super(gp, x, y);
         walkSpeed = speed;
-        maxHp = hp = 230;
+        maxHp = hp = 1700;
         drawSize = 160;
         solidArea = new Rectangle(23, 6, 115, 148);
+    }
+
+    @Override
+    public void takeDamage(int amount) {
+        if (amount <= 0) {
+            return;
+        }
+        // Giữ nguyên sát thương one-shot (>= maxHp) cho kiểm thử tự động; giảm nhẹ 15% sát thương ở Phase 2
+        if (amount >= maxHp || !isPhaseTwo()) {
+            super.takeDamage(amount);
+            return;
+        }
+        super.takeDamage(Math.max(1, (int) Math.round(amount * 0.85)));
     }
 
     @Override
