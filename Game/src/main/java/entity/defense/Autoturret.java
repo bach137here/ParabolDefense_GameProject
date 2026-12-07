@@ -186,8 +186,9 @@ public class Autoturret extends Defense {
         }
         int frame = (fireFlashTimer > 0) ? 2 : 1;
         BufferedImage image = gp.assets.getImage("defense/turret_" + direction + "_" + frame);
-        g2.drawImage(image, x, y, gp.tileSize, gp.tileSize, null);
-        drawHpBar(g2);
+        int spriteSize = 76;
+        drawTowerSprite(g2, image, spriteSize, false);
+        drawHpBar(g2, towerSpriteY(spriteSize) + 9);
     }
 
     @Override

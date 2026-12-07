@@ -8,25 +8,31 @@ import java.util.Map;
 public final class RecipeBook {
     private RecipeBook() { }
 
-    /** Trả về các công thức theo thứ tự hiển thị trong Xưởng. */
+    /**
+     * Trả về các công thức theo bậc sức mạnh thực tế:
+     * - Lõi Boss: chỉ dùng cho Bạn trai Bách Khoa và Chiến Giáp Mecha.
+     * - Trái tim giải tích: chỉ dùng cho Trái tim Bách khoa, Bạn trai Bách Khoa và Chiến Giáp Mecha.
+     * - 6 nguyên liệu thường còn lại được phân bổ đều (8-9 đơn vị mỗi loại).
+     */
     public static List<Recipe> defaults() {
         return List.of(
-                new Recipe(EquipmentType.GATE_UPGRADE, ingredients(ItemType.CONCRETE, 4)),
-                new Recipe(EquipmentType.AUTO_CARD, ingredients(ItemType.CIRCUIT, 1, ItemType.PAPER, 2)),
-                new Recipe(EquipmentType.MEDICAL_KIT, ingredients(ItemType.ENERGY_CAN, 2)),
-                new Recipe(EquipmentType.BACKPACK, ingredients(ItemType.PAPER, 3)),
-                new Recipe(ItemType.SANDBAG, ingredients(ItemType.CONCRETE, 2, ItemType.PAPER, 1)),
-                new Recipe(ItemType.SPIKE_BARRICADE, ingredients(ItemType.CONCRETE, 3, ItemType.RED_PEN, 2)),
-                new Recipe(ItemType.SLOW_TOWER, ingredients(ItemType.CONCRETE, 2, ItemType.ENERGY_CAN, 2)),
-                new Recipe(ItemType.AUTOTURRET, ingredients(ItemType.CIRCUIT, 1, ItemType.CONCRETE, 2)),
-                new Recipe(ItemType.BOMB, ingredients(ItemType.PAPER, 1, ItemType.CONCRETE, 1)),
-                new Recipe(EquipmentType.HUST_HEART, ingredients(ItemType.CALCULUS_HEART, 2, ItemType.GRADE_A, 1)),
-                new Recipe(EquipmentType.SPELLBOOK, ingredients(ItemType.GRADE_A, 2, ItemType.PAPER, 2)),
-                new Recipe(EquipmentType.COMPANION, ingredients(ItemType.PENDANT, 2, ItemType.CALCULUS_HEART, 1)),
-                new Recipe(ItemType.SNIPER_TOWER, ingredients(ItemType.CIRCUIT, 2, ItemType.CONCRETE, 2)),
-                new Recipe(ItemType.TESLA_TOWER, ingredients(ItemType.CIRCUIT, 2, ItemType.GRADE_A, 2)),
-                new Recipe(EquipmentType.ARTILLERY, ingredients(ItemType.DICE, 2, ItemType.CIRCUIT, 2)),
-                new Recipe(ItemType.BATTLE_MECHA, ingredients(ItemType.CIRCUIT, 3, ItemType.CORE, 2)));
+                new Recipe(EquipmentType.GATE_UPGRADE, ingredients(ItemType.CONCRETE, 2, ItemType.PAPER, 2)),
+                new Recipe(EquipmentType.HUST_ARMOR, ingredients(ItemType.PAPER, 2, ItemType.GRADE_A, 1)),
+                new Recipe(EquipmentType.AUTO_CARD, ingredients(ItemType.CIRCUIT, 2, ItemType.RED_PEN, 1)),
+                new Recipe(ItemType.MEDICAL_KIT, ingredients(ItemType.ENERGY_CAN, 1, ItemType.RED_PEN, 1)),
+                new Recipe(EquipmentType.BACKPACK, ingredients(ItemType.PAPER, 2, ItemType.RED_PEN, 1)),
+                new Recipe(ItemType.SANDBAG, ingredients(ItemType.CONCRETE, 1, ItemType.PAPER, 1)),
+                new Recipe(ItemType.SPIKE_BARRICADE, ingredients(ItemType.CONCRETE, 2, ItemType.RED_PEN, 2)),
+                new Recipe(ItemType.SLOW_TOWER, ingredients(ItemType.ENERGY_CAN, 2, ItemType.GRADE_A, 1)),
+                new Recipe(ItemType.AUTOTURRET, ingredients(ItemType.CIRCUIT, 2, ItemType.CONCRETE, 2)),
+                new Recipe(ItemType.BOMB, ingredients(ItemType.ENERGY_CAN, 1, ItemType.CIRCUIT, 1)),
+                new Recipe(EquipmentType.HUST_HEART, ingredients(ItemType.CALCULUS_HEART, 2, ItemType.ENERGY_CAN, 2)),
+                new Recipe(EquipmentType.SPELLBOOK, ingredients(ItemType.PAPER, 3, ItemType.GRADE_A, 2)),
+                new Recipe(EquipmentType.COMPANION, ingredients(ItemType.BOSS_CORE, 1, ItemType.CALCULUS_HEART, 2)),
+                new Recipe(ItemType.SNIPER_TOWER, ingredients(ItemType.RED_PEN, 3, ItemType.GRADE_A, 2)),
+                new Recipe(ItemType.TESLA_TOWER, ingredients(ItemType.ENERGY_CAN, 3, ItemType.GRADE_A, 3)),
+                new Recipe(EquipmentType.ARTILLERY, ingredients(ItemType.CIRCUIT, 3, ItemType.CONCRETE, 2)),
+                new Recipe(ItemType.BATTLE_MECHA, ingredients(ItemType.BOSS_CORE, 2, ItemType.CALCULUS_HEART, 4)));
     }
 
     private static Map<ItemType, Integer> ingredients(ItemType first, int firstCount) {

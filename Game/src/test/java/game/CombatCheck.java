@@ -86,14 +86,34 @@ public class CombatCheck {
         capture(gp,new File(dir,"workshop.png"));
         press(gp,69);assert gp.stations.isOpen();
         press(gp,68);press(gp,69);assert gear.weapon()==Weapons.SABRE && gear.slot(4)==Weapons.SABRE;
+        assert gear.masteryRequired(Weapons.PISTOL) == 20 && gear.upgradeCost(Weapons.PISTOL) == 250;
+        assert gear.masteryRequired(Weapons.SABRE) == 10 && gear.upgradeCost(Weapons.SABRE) == 350;
         int points=gp.waveManager.getScore();
-        press(gp,69);assert gear.level(Weapons.SABRE)==1 && gp.waveManager.getScore()==points;
-        gp.player.inventory.clear();gp.player.inventory.add(ItemType.PENDANT,1);
-        press(gp,69);assert gear.level(Weapons.SABRE)==2 && gp.waveManager.getScore()==points;
-        press(gp,69);assert gear.level(Weapons.SABRE)==2 && gp.player.inventory.count(ItemType.PENDANT)==0;
+        gp.player.inventory.clear();
+        gp.player.inventory.add(ItemType.CONCRETE,5);
+        // Without enough hits, even having CONCRETE and plenty of points must NOT upgrade Sabre
+        press(gp,69);assert gear.level(Weapons.SABRE)==1 && gp.waveManager.getScore()==points
+                && gp.player.inventory.count(ItemType.CONCRETE)==5;
+        // Landing 10 hits + enough points upgrades Sabre Lv.1 -> Lv.2 and deducts 350 points
         for(int i=0;i<gear.masteryRequired(Weapons.SABRE);i++) gear.practice(Weapons.SABRE);
+        int costLv2 = gear.upgradeCost(Weapons.SABRE);
         press(gp,69);
-        assert gear.level(Weapons.SABRE)==3 && gear.level(Weapons.PISTOL)==1;
+        assert gear.level(Weapons.SABRE)==2 && gp.waveManager.getScore()==points-costLv2
+                && gear.mastery(Weapons.SABRE)==0 && gear.masteryRequired(Weapons.SABRE)==20
+                && gear.upgradeCost(Weapons.SABRE)==700;
+        // Landing 20 hits + enough points upgrades Sabre Lv.2 -> Lv.3 and deducts 700 points
+        int pointsAfterLv2 = gp.waveManager.getScore();
+        for(int i=0;i<gear.masteryRequired(Weapons.SABRE);i++) gear.practice(Weapons.SABRE);
+        int costLv3 = gear.upgradeCost(Weapons.SABRE);
+        press(gp,69);
+        assert gear.level(Weapons.SABRE)==3 && gp.waveManager.getScore()==pointsAfterLv2-costLv3
+                && gear.level(Weapons.PISTOL)==1 && gp.player.inventory.count(ItemType.CONCRETE)==5;
+        // Landing 30 hits with insufficient points must NOT upgrade Lv.3 -> Lv.4
+        for(int i=0;i<gear.masteryRequired(Weapons.SABRE);i++) gear.practice(Weapons.SABRE);
+        gp.waveManager.spendScore(gp.waveManager.getScore());
+        press(gp,69);
+        assert gear.level(Weapons.SABRE)==3 && gear.mastery(Weapons.SABRE)==30
+                : "Upgrading must require points even when hit mastery is full";
         capture(gp,new File(dir,"armory.png"));
         press(gp,51);assert gear.slot(2)==Weapons.SABRE && gear.quickItem(5)==ItemType.AUTOTURRET;
         press(gp,java.awt.event.KeyEvent.VK_Z);press(gp,49);assert gear.weapon()==Weapons.PISTOL;
@@ -161,7 +181,7 @@ public class CombatCheck {
         }
         gp.gameState=GameState.WORKSHOP;
         gp.player.x=385; gp.player.y=220;
-        gp.player.inventory.clear();gp.player.inventory.add(ItemType.CONCRETE,7);
+        gp.player.inventory.clear();gp.player.inventory.add(ItemType.CONCRETE,7);gp.player.inventory.add(ItemType.PAPER,2);
         press(gp,69);assert gp.crafting.isOpen() && !gp.items.isInventoryOpen();
         var frame = new BufferedImage(gp.screenWidth, gp.screenHeight, BufferedImage.TYPE_INT_ARGB);
         var graphics = frame.createGraphics(); gp.paintComponent(graphics); graphics.dispose();
@@ -176,29 +196,47 @@ public class CombatCheck {
         press(gp,65);assert !gp.crafting.isOpen();
     }
 
-    static void alliesOrbitPlayerAndHelpLightly() {
+    static void alliesFollowPlayerAndHelpLightly() {
         var companionGame = game();
         companionGame.player.x = 100;
         companionGame.player.y = 100;
         companionGame.player.equipment.add(EquipmentType.COMPANION);
         companionGame.support.update();
-        checkAllyOrbitAndSupport(companionGame, companionGame.support.allies().getFirst());
+        checkAllyMovementAndSupport(companionGame, companionGame.support.allies().getFirst(), 20);
 
         var minionGame = game();
         minionGame.player.x = 100;
         minionGame.player.y = 100;
         minionGame.player.equipment.add(EquipmentType.HUST_HEART);
         minionGame.support.update();
-        checkAllyOrbitAndSupport(minionGame, minionGame.support.allies().getFirst());
+        checkAllyMovementAndSupport(minionGame, minionGame.support.allies().getFirst(), 4);
+
+        var game = game();
+        var companion = new Ally(game, 3, true);
+        for (int initialDistance : new int[]{10, 35, 65}) {
+            companion.x += (int) Math.round(game.player.getCenterX() + initialDistance - companion.getCenterX());
+            companion.y += (int) Math.round(game.player.getCenterY() - companion.getCenterY());
+            for (int i = 0; i < 30; i++) companion.update();
+            assert Math.abs(companion.getCenterX() - game.player.getCenterX() - 35) <= 0.75;
+            int x = companion.x, y = companion.y;
+            for (int i = 0; i < 30; i++) companion.update();
+            assert companion.x == x && companion.y == y : "Companion should hold its position at 35 px";
+        }
+        var target = new Specialist(game, Specialist.Role.SAPPER, companion.x + 70, companion.y);
+        target.x += (int) Math.round(companion.getCenterX() + 70 - target.getCenterX());
+        target.y += (int) Math.round(companion.getCenterY() - target.getCenterY());
+        game.waveManager.spawnMinion(target);
+        int hp = target.hp;
+        companion.update();
+        assert target.hp == hp - 2 : "Companion should attack from 70 px";
     }
 
-    private static void checkAllyOrbitAndSupport(GamePanel gp, Ally ally) {
-        int expectedHp = gp.player.equipment.count(EquipmentType.COMPANION) > 0 ? 6 : 4;
-        if (ally.maxHp != expectedHp) throw new AssertionError("Allies should stay fragile");
+    private static void checkAllyMovementAndSupport(GamePanel gp, Ally ally, int expectedHp) {
+        if (ally.maxHp != expectedHp) throw new AssertionError("Unexpected ally max HP");
         for (int i = 0; i < 30; i++) ally.update();
         double distance = Math.hypot(ally.getCenterX() - gp.player.getCenterX(),
                 ally.getCenterY() - gp.player.getCenterY());
-        if (distance > 65) throw new AssertionError("Allies should orbit near the player");
+        if (distance > 65) throw new AssertionError("Allies should stay near the player");
 
         var target = new Specialist(gp, Specialist.Role.SAPPER, ally.x, ally.y);
         target.maxHp = target.hp = 100;
@@ -314,12 +352,12 @@ public class CombatCheck {
 
         var arrows = game();
         arrows.player.inventory.clear();
-        for (ItemType item : new ItemType[]{ItemType.PAPER, ItemType.CONCRETE, ItemType.RED_PEN,
-                ItemType.CIRCUIT, ItemType.DICE}) arrows.player.inventory.add(item, 1);
+        for (ItemType item : new ItemType[]{ItemType.PAPER, ItemType.CONCRETE, ItemType.ENERGY_CAN,
+                ItemType.CIRCUIT, ItemType.GRADE_A}) arrows.player.inventory.add(item, 1);
         press(arrows, KeyEvent.VK_B);
         press(arrows, KeyEvent.VK_DOWN);
         press(arrows, KeyEvent.VK_Q);
-        if (arrows.player.inventory.count(ItemType.DICE) != 0) {
+        if (arrows.player.inventory.count(ItemType.GRADE_A) != 0) {
             throw new AssertionError("Arrow navigation should continue to select inventory items");
         }
     }
@@ -472,8 +510,8 @@ public class CombatCheck {
         var gp = game();
         gp.gameState = GameState.WORKSHOP;
         gp.player.inventory.clear();
-        gp.player.inventory.add(ItemType.CIRCUIT, 2);
-        gp.player.inventory.add(ItemType.CONCRETE, 2);
+        gp.player.inventory.add(ItemType.RED_PEN, 3);
+        gp.player.inventory.add(ItemType.GRADE_A, 2);
         var recipe = gp.crafting.getRecipes().stream()
                 .filter(r -> r.getItemResult() == ItemType.SNIPER_TOWER).findFirst().orElseThrow();
         var result = gp.crafting.craft(recipe);
@@ -492,15 +530,16 @@ public class CombatCheck {
         gp.gameState = GameState.WORKSHOP;
         gp.player.inventory.clear();
         gp.player.inventory.add(ItemType.CIRCUIT, 3);
-        gp.player.inventory.add(ItemType.PAPER, 8);
-        gp.player.inventory.add(ItemType.CONCRETE, 7);
-        gp.player.inventory.add(ItemType.RED_PEN, 1);
+        gp.player.inventory.add(ItemType.PAPER, 3);
+        gp.player.inventory.add(ItemType.CONCRETE, 3);
+        gp.player.inventory.add(ItemType.RED_PEN, 4);
+        gp.player.inventory.add(ItemType.ENERGY_CAN, 1);
+        gp.player.inventory.add(ItemType.GRADE_A, 2);
         for (var recipe : gp.crafting.getRecipes()) {
             if (recipe.getResult() == EquipmentType.BACKPACK
                     || recipe.getItemResult() == ItemType.SANDBAG
                     || recipe.getItemResult() == ItemType.AUTOTURRET
-                    || recipe.getItemResult() == ItemType.BOMB
-                    || recipe.getItemResult() == ItemType.SNIPER_TOWER) {
+                    || recipe.getItemResult() == ItemType.BOMB) {
                 assert gp.crafting.craft(recipe) == CraftingManager.Result.OK;
             }
         }
@@ -511,78 +550,104 @@ public class CombatCheck {
         press(gp, KeyEvent.VK_E);
         assert gp.player.inventory.capacity() == Inventory.SLOTS + 2;
         assert gp.player.equipment.count(EquipmentType.BACKPACK) == 1;
+        gp.gameState = GameState.WORKSHOP;
+        var sniperRecipe = gp.crafting.getRecipes().stream()
+                .filter(r -> r.getItemResult() == ItemType.SNIPER_TOWER).findFirst().orElseThrow();
+        assert gp.crafting.craft(sniperRecipe) == CraftingManager.Result.OK;
         assert gp.player.equipment.quickCount(ItemType.SANDBAG) == 3;
         assert gp.player.equipment.quickCount(ItemType.AUTOTURRET) == 2;
         assert gp.player.equipment.quickCount(ItemType.BOMB) == 1;
         assert gp.player.equipment.quickCount(ItemType.SNIPER_TOWER) == 2;
-        assert gp.crafting.getRecipes().size() == 16 : "All 16 workshop recipes are available";
+        assert gp.crafting.getRecipes().size() == 17 : "All 17 workshop recipes are available";
         var sniper = new entity.defense.SniperTower(gp, 0, 0);
         assert sniper.attackPower == 7 && sniper.getRange() == 450 : "Sniper Tower should have reduced base power";
     }
 
     static void lootAndCraftingCostsAreReduced() {
         Random random = new Random(7);
-        int ghostPaper = 0, ghostEnergy = 0, pointFPens = 0, pointFConcrete = 0, bossCircuits = 0;
-        for (int i = 0; i < 1000; i++) {
+        var commonCounts = new java.util.EnumMap<ItemType, Integer>(ItemType.class);
+        var commonMaterials = java.util.List.of(ItemType.PAPER, ItemType.CONCRETE, ItemType.CIRCUIT,
+                ItemType.ENERGY_CAN, ItemType.RED_PEN, ItemType.GRADE_A);
+        for (ItemType m : commonMaterials) commonCounts.put(m, 0);
+        int heartDrops = 0, bossCores = 0;
+        var seenAllDrops = EnumSet.noneOf(ItemType.class);
+        for (int i = 0; i < 2000; i++) {
             var ghost = LootTable.GHOST.roll(random);
             var pointF = LootTable.POINT_F.roll(random);
+            var specialist = LootTable.SPECIALIST.roll(random);
             var boss = LootTable.BOSS.roll(random);
-            long paper = ghost.stream().filter(item -> item == ItemType.PAPER).count();
-            long energy = ghost.stream().filter(item -> item == ItemType.ENERGY_CAN).count();
-            long pens = pointF.stream().filter(item -> item == ItemType.RED_PEN).count();
-            long concrete = pointF.stream().filter(item -> item == ItemType.CONCRETE).count();
-            long circuits = boss.stream().filter(item -> item == ItemType.CIRCUIT).count();
-            assert paper <= 1 && energy <= 1 && pens <= 1 && concrete <= 1 && circuits <= 1;
-            if (paper > 0) ghostPaper++;
-            if (energy > 0) ghostEnergy++;
-            if (pens > 0) pointFPens++;
-            if (concrete > 0) pointFConcrete++;
-            if (circuits > 0) bossCircuits++;
+            assert ghost.size() <= 1 && pointF.size() <= 1 && specialist.size() <= 1 && boss.size() == 1
+                    : "Every monster must drop at most 1 material";
+            seenAllDrops.addAll(ghost);
+            seenAllDrops.addAll(pointF);
+            seenAllDrops.addAll(specialist);
+            seenAllDrops.addAll(boss);
+            assert !ghost.contains(ItemType.BOSS_CORE) && !pointF.contains(ItemType.BOSS_CORE)
+                    && !specialist.contains(ItemType.BOSS_CORE)
+                    : "BOSS_CORE must only drop from bosses";
+            assert boss.getFirst() == ItemType.BOSS_CORE : "Boss must always drop 1 BOSS_CORE";
+            bossCores++;
+            for (var drop : java.util.List.of(ghost, pointF, specialist)) {
+                if (drop.isEmpty()) continue;
+                ItemType item = drop.getFirst();
+                if (commonCounts.containsKey(item)) commonCounts.merge(item, 1, Integer::sum);
+                if (item == ItemType.CALCULUS_HEART) heartDrops++;
+            }
         }
-        assert ghostPaper > 175 && ghostPaper < 300;
-        assert ghostEnergy < 130;
-        assert pointFPens > 100 && pointFPens < 220;
-        assert pointFConcrete > 175 && pointFConcrete < 300;
-        assert bossCircuits > 120 && bossCircuits < 280;
+        assert seenAllDrops.size() == 8 : "All 8 crafting materials must be droppable across monsters and bosses";
+        assert bossCores == 2000;
+        assert heartDrops > 250 && heartDrops < 420;
+        // Expected drops per common material over 2000*(0.09+0.07+0.06) = 440 each
+        for (ItemType m : commonMaterials) {
+            int count = commonCounts.get(m);
+            assert count > 360 && count < 520 : "Common material " + m + " drop rate skewed: " + count;
+        }
 
         var recipes = RecipeBook.defaults();
-        assert recipes.size() == 16;
-        assert recipes.get(0).getIngredients().get(ItemType.CONCRETE) == 4;
-        assert recipes.get(1).getIngredients().get(ItemType.CIRCUIT) == 1
-                && recipes.get(1).getIngredients().get(ItemType.PAPER) == 2;
-        assert recipes.get(2).getIngredients().get(ItemType.ENERGY_CAN) == 2;
-        assert recipes.get(3).getIngredients().get(ItemType.PAPER) == 3;
-        assert recipes.get(4).getIngredients().get(ItemType.CONCRETE) == 2
-                && recipes.get(4).getIngredients().get(ItemType.PAPER) == 1;
-        assert recipes.get(5).getItemResult() == ItemType.SPIKE_BARRICADE
-                && recipes.get(5).getIngredients().get(ItemType.CONCRETE) == 3
-                && recipes.get(5).getIngredients().get(ItemType.RED_PEN) == 2;
-        assert recipes.get(6).getItemResult() == ItemType.SLOW_TOWER
-                && recipes.get(6).getIngredients().get(ItemType.CONCRETE) == 2
-                && recipes.get(6).getIngredients().get(ItemType.ENERGY_CAN) == 2;
-        assert recipes.get(7).getItemResult() == ItemType.AUTOTURRET
-                && recipes.get(7).getIngredients().get(ItemType.CIRCUIT) == 1
-                && recipes.get(7).getIngredients().get(ItemType.CONCRETE) == 2;
-        assert recipes.get(8).getItemResult() == ItemType.BOMB
-                && recipes.get(8).getIngredients().get(ItemType.PAPER) == 1
-                && recipes.get(8).getIngredients().get(ItemType.CONCRETE) == 1;
-        assert recipes.get(12).getItemResult() == ItemType.SNIPER_TOWER
-                && recipes.get(12).getIngredients().get(ItemType.CIRCUIT) == 2
-                && recipes.get(12).getIngredients().get(ItemType.CONCRETE) == 2;
-        assert recipes.get(13).getItemResult() == ItemType.TESLA_TOWER
-                && recipes.get(13).getIngredients().get(ItemType.CIRCUIT) == 2
-                && recipes.get(13).getIngredients().get(ItemType.GRADE_A) == 2;
-        assert recipes.get(14).getResult() == EquipmentType.ARTILLERY
-                && recipes.get(14).getIngredients().get(ItemType.DICE) == 2
-                && recipes.get(14).getIngredients().get(ItemType.CIRCUIT) == 2;
-        assert recipes.get(15).getItemResult() == ItemType.BATTLE_MECHA
-                && recipes.get(15).getIngredients().get(ItemType.CIRCUIT) == 3
-                && recipes.get(15).getIngredients().get(ItemType.CORE) == 2;
+        assert recipes.size() == 17;
+        assert recipes.stream().filter(r -> r.getIngredients().containsKey(ItemType.BOSS_CORE))
+                .map(Recipe::outputType).collect(java.util.stream.Collectors.toSet())
+                .equals(EnumSet.of(ItemType.COMPANION, ItemType.BATTLE_MECHA))
+                : "BOSS_CORE must only be used for Companion and Battle Mecha";
+        assert recipes.stream().filter(r -> r.getIngredients().containsKey(ItemType.CALCULUS_HEART))
+                .map(Recipe::outputType).collect(java.util.stream.Collectors.toSet())
+                .equals(EnumSet.of(ItemType.HUST_HEART, ItemType.COMPANION, ItemType.BATTLE_MECHA))
+                : "CALCULUS_HEART must only be used for HUST Heart, Companion and Battle Mecha";
+        assert recipes.get(0).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 2, ItemType.PAPER, 2));
+        assert recipes.get(1).getResult() == EquipmentType.HUST_ARMOR
+                && recipes.get(1).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 2, ItemType.GRADE_A, 1));
+        assert recipes.get(2).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 2, ItemType.RED_PEN, 1));
+        assert recipes.get(3).getItemResult() == ItemType.MEDICAL_KIT
+                && recipes.get(3).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 1, ItemType.RED_PEN, 1));
+        assert recipes.get(4).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 2, ItemType.RED_PEN, 1));
+        assert recipes.get(5).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 1, ItemType.PAPER, 1));
+        assert recipes.get(6).getItemResult() == ItemType.SPIKE_BARRICADE
+                && recipes.get(6).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 2, ItemType.RED_PEN, 2));
+        assert recipes.get(7).getItemResult() == ItemType.SLOW_TOWER
+                && recipes.get(7).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 2, ItemType.GRADE_A, 1));
+        assert recipes.get(8).getItemResult() == ItemType.AUTOTURRET
+                && recipes.get(8).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 2, ItemType.CONCRETE, 2));
+        assert recipes.get(9).getItemResult() == ItemType.BOMB
+                && recipes.get(9).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 1, ItemType.CIRCUIT, 1));
+        assert recipes.get(10).getResult() == EquipmentType.HUST_HEART
+                && recipes.get(10).getIngredients().equals(java.util.Map.of(ItemType.CALCULUS_HEART, 2, ItemType.ENERGY_CAN, 2));
+        assert recipes.get(11).getResult() == EquipmentType.SPELLBOOK
+                && recipes.get(11).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 3, ItemType.GRADE_A, 2));
+        assert recipes.get(12).getResult() == EquipmentType.COMPANION
+                && recipes.get(12).getIngredients().equals(java.util.Map.of(ItemType.BOSS_CORE, 1, ItemType.CALCULUS_HEART, 2));
+        assert recipes.get(13).getItemResult() == ItemType.SNIPER_TOWER
+                && recipes.get(13).getIngredients().equals(java.util.Map.of(ItemType.RED_PEN, 3, ItemType.GRADE_A, 2));
+        assert recipes.get(14).getItemResult() == ItemType.TESLA_TOWER
+                && recipes.get(14).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 3, ItemType.GRADE_A, 3));
+        assert recipes.get(15).getResult() == EquipmentType.ARTILLERY
+                && recipes.get(15).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 3, ItemType.CONCRETE, 2));
+        assert recipes.get(16).getItemResult() == ItemType.BATTLE_MECHA
+                && recipes.get(16).getIngredients().equals(java.util.Map.of(ItemType.BOSS_CORE, 2, ItemType.CALCULUS_HEART, 4));
     }
 
     static void buyAndEatBunBo() {
         var gp = game();
-        while (gp.waveManager.getScore() < BaseStations.BUN_BO_PRICE) {
+        while (gp.waveManager.getScore() < BaseStations.BUN_BO_PRICE * 3) {
             var ghost = new DeadlineGhost(gp, 900, 300);
             gp.waveManager.spawnMinion(ghost);
             ghost.takeDamage(ghost.maxHp);
@@ -592,15 +657,88 @@ public class CombatCheck {
         gp.gameState = GameState.WORKSHOP;
         gp.player.x = BaseStations.foodCounter().x;
         gp.player.y = BaseStations.foodCounter().y - 48;
-        gp.player.hp = 10;
+        gp.player.hp = 8;
+
+        // Mua bat 1 -> chiem 1 o tren thanh 6 o (slot index 4)
         press(gp, java.awt.event.KeyEvent.VK_E);
         assert gp.waveManager.getScore() == scoreBeforePurchase - BaseStations.BUN_BO_PRICE
                 && gp.stations.mealsAvailable() == 1;
+        assert gp.player.equipment.quickItem(4) == ItemType.BUN_BO
+                && gp.player.equipment.quickItemCount(4) == 1;
+
+        // Mua bat 2 -> khong cong don, chiem o rieng tiep theo (slot index 5)
+        press(gp, java.awt.event.KeyEvent.VK_E);
+        assert gp.waveManager.getScore() == scoreBeforePurchase - BaseStations.BUN_BO_PRICE * 2
+                && gp.stations.mealsAvailable() == 2;
+        assert gp.player.equipment.quickItem(4) == ItemType.BUN_BO
+                && gp.player.equipment.quickItem(5) == ItemType.BUN_BO
+                && gp.player.equipment.quickItemCount(4) == 1
+                && gp.player.equipment.quickItemCount(5) == 1;
+
+        // Khi ca 6 o da day -> khong tru diem va khong them bun bo
+        int scoreWhenFull = gp.waveManager.getScore();
+        press(gp, java.awt.event.KeyEvent.VK_E);
+        assert gp.waveManager.getScore() == scoreWhenFull && gp.stations.mealsAvailable() == 2
+                : "Full hotbar must reject buying another non-stackable bun bo";
+
+        // Mang ra san chon o 5 (index 4), nha SPACE giua chung khong mat bat
+        gp.gameState = GameState.PLAYING;
+        gp.player.equipment.select(4);
+        gp.keyH.shootPressed = true;
+        for (int i = 0; i < gp.FPS / 2; i++) gp.update();
+        gp.keyH.shootPressed = false;
+        gp.update();
+        assert gp.player.hp == 8 && gp.stations.mealsAvailable() == 2
+                : "Releasing Space early cancels eating without losing the bowl";
+
+        // Giu SPACE du 1 giay de an o ngoai san -> hoi 50% mau toi da (10 HP o muc 20 maxHp), chi xoa o dang chon
         gp.keyH.shootPressed = true;
         for (int i = 0; i < gp.FPS; i++) gp.update();
         gp.keyH.shootPressed = false;
-        assert gp.player.hp == 16 : "One purchased bun bo heals six HP while Space is held";
+        assert gp.player.hp == 18 : "One purchased bun bo heals 50% max HP (10 HP at 20 maxHp)";
+        assert gp.stations.mealsAvailable() == 1 && gp.player.equipment.quickItem(4) == null
+                && gp.player.equipment.quickItem(5) == ItemType.BUN_BO;
         assert gp.projectiles.isEmpty() : "Eating consumes Space instead of firing";
+
+        // Trang bi 1 Ao giap Bach Khoa (+6 maxHp -> 26) -> bun bo hoi 50% cua 26 = 13 HP
+        gp.player.applyArmorUpgrade();
+        gp.player.equipment.add(EquipmentType.HUST_ARMOR);
+        assert gp.player.maxHp == 26 && gp.stations.bunBoHealAmount() == 13;
+        gp.player.hp = 10;
+        gp.player.equipment.select(5);
+        gp.keyH.shootPressed = true;
+        for (int i = 0; i < gp.FPS; i++) gp.update();
+        gp.keyH.shootPressed = false;
+        assert gp.player.hp == 23 && gp.stations.mealsAvailable() == 0
+                : "Bun bo must scale with max HP (50% of 26 = 13 HP -> 23)";
+
+        // Bo hoi suc: che tao duoc nhieu lan, dung lap tuc hoi 100% mau (khong ton neu dang day mau)
+        gp.gameState = GameState.WORKSHOP;
+        gp.player.inventory.clear();
+        gp.player.inventory.add(ItemType.ENERGY_CAN, 2);
+        gp.player.inventory.add(ItemType.RED_PEN, 2);
+        var medRecipe = gp.crafting.getRecipes().stream()
+                .filter(r -> r.getItemResult() == ItemType.MEDICAL_KIT).findFirst().orElseThrow();
+        assert gp.crafting.craft(medRecipe) == CraftingManager.Result.OK;
+        assert gp.crafting.craft(medRecipe) == CraftingManager.Result.OK;
+        assert gp.player.equipment.quickCount(ItemType.MEDICAL_KIT) == 2;
+
+        gp.gameState = GameState.PLAYING;
+        selectQuickbarItem(gp, ItemType.MEDICAL_KIT);
+        gp.player.hp = gp.player.maxHp;
+        press(gp, KeyEvent.VK_SPACE);
+        assert gp.player.equipment.quickCount(ItemType.MEDICAL_KIT) == 2
+                : "Full-HP player must not waste a medical kit";
+
+        gp.player.hp = 4;
+        press(gp, KeyEvent.VK_SPACE);
+        assert gp.player.hp == 26 && gp.player.equipment.quickCount(ItemType.MEDICAL_KIT) == 1
+                : "Medical kit must heal 100% max HP instantly on Space";
+
+        gp.player.hp = 5;
+        press(gp, KeyEvent.VK_E);
+        assert gp.player.hp == 26 && gp.player.equipment.quickCount(ItemType.MEDICAL_KIT) == 0
+                : "Medical kit must also heal 100% max HP instantly on E";
     }
 
     static void machineGunMustBePlanted() {
@@ -961,6 +1099,9 @@ public class CombatCheck {
             var recipe = gp.crafting.getRecipes().stream().filter(r -> r.getResult() == type).findFirst().orElseThrow();
             recipe.getIngredients().forEach((ingredient, count) -> gp.player.inventory.add(ingredient, count));
             int gateHp = gp.gate.maxHp;
+            int playerMaxHp = gp.player.maxHp;
+            gp.player.hp = Math.max(1, gp.player.maxHp - 8);
+            int playerHpBefore = gp.player.hp;
             assert gp.crafting.craft(recipe) == CraftingManager.Result.OK;
             assert gp.player.equipment.count(type) == 0;
             assert gp.player.equipment.quickCount(type.inventoryType()) == 1;
@@ -978,6 +1119,10 @@ public class CombatCheck {
             assert gp.player.equipment.quickCount(type.inventoryType()) == 0;
             assert gp.player.equipment.count(type) == 1;
             if (type == EquipmentType.GATE_UPGRADE) assert gp.gate.maxHp == gateHp + 50;
+            if (type == EquipmentType.HUST_ARMOR) {
+                assert gp.player.maxHp == playerMaxHp + entity.Player.HUST_ARMOR_HP_BONUS
+                        && gp.player.hp == playerHpBefore + entity.Player.HUST_ARMOR_HP_BONUS;
+            }
         }
     }
 
@@ -1056,8 +1201,8 @@ public class CombatCheck {
                 Ally companion=gp.support.allies().getFirst();
                 double companionDistance=Math.hypot(companion.getCenterX()-gp.player.getCenterX(),
                         companion.getCenterY()-gp.player.getCenterY());
-                assert companion.x!=previous && companionDistance<=65
-                        : "Companion should return to its orbit around the player";
+                assert companion.x!=previous && Math.abs(companionDistance - 35) <= 0.75
+                        : "Companion should return to 35 px from the player";
             }
             gp.gameState=GameState.GAME_OVER;
             press(gp,java.awt.event.KeyEvent.VK_ENTER);
@@ -1084,8 +1229,8 @@ public class CombatCheck {
             return;
         }
         if (args.length > 0 && args[0].equals("companion")) {
-            alliesOrbitPlayerAndHelpLightly();
-            System.out.println("PASS: allies orbit the player, assist lightly, and can be attacked");
+            alliesFollowPlayerAndHelpLightly();
+            System.out.println("PASS: companion keeps 35 px, attacks at range, and has 20 HP");
             return;
         }
         if (args.length > 0 && args[0].equals("artillery")) {
@@ -1114,7 +1259,7 @@ public class CombatCheck {
             return;
         }
         File dir=new File(args.length==0?"target":args[0]);dir.mkdirs();
-        quickbarItemsUseTheAttackKey(); alliesOrbitPlayerAndHelpLightly();
+        quickbarItemsUseTheAttackKey(); alliesFollowPlayerAndHelpLightly();
         ultimateChargeIsPerWeapon(); ultimates(dir); craftedEquipmentWaitsInHotbar();
         craftedArtilleryIsPlaceableAndFragile(); craftedRelics(dir); craftedWorkshopGear();
         laserPullsAndDamagesNearbyTargets();laserProjectileIsLargeAndPierces();

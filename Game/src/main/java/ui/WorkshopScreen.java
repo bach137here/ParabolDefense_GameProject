@@ -13,8 +13,13 @@ import static ui.MenuPanel.*;
 
 public final class WorkshopScreen {
     private static final Color READY = new Color(112, 220, 142);
+    private static final int VISIBLE_ROWS = 4;
+    private static final int ROW_TOP = 74;
+    private static final int ROW_H = 54;
+    private static final int ROW_PITCH = 62;
     private final GamePanel gp;
     private int selectedIndex;
+    private int scrollTop;
     private String statusMessage = "";
     private Color statusColor = TEXT;
     private int statusFrames;
@@ -25,13 +30,16 @@ public final class WorkshopScreen {
         if (!gp.crafting.isOpen()) return;
         Graphics2D g = MenuPanel.open(graphics, gp, 818, 380, "Bàn chế tạo");
         List<Recipe> recipes = orderedRecipes();
-        int visibleCount = Math.min(3, recipes.size());
+        int visibleCount = Math.min(VISIBLE_ROWS, recipes.size());
         int maxFirst = Math.max(0, recipes.size() - visibleCount);
-        int first = Math.clamp(selectedIndex - 2, 0, maxFirst);
+        if (selectedIndex < scrollTop) scrollTop = selectedIndex;
+        else if (selectedIndex >= scrollTop + visibleCount) scrollTop = selectedIndex - visibleCount + 1;
+        scrollTop = Math.clamp(scrollTop, 0, maxFirst);
+        int first = scrollTop;
         for (int i = first; i < Math.min(first + visibleCount, recipes.size()); i++) {
             Recipe recipe = recipes.get(i);
-            int y = 78 + (i - first) * 63;
-            slot(g, 20, y, 276, 55, i == selectedIndex);
+            int y = ROW_TOP + (i - first) * ROW_PITCH;
+            slot(g, 20, y, 276, ROW_H, i == selectedIndex);
             if (canCraftNow(recipe)) drawReadyRing(g, 29, y + 7, 40);
             icon(g, gp, recipe.iconName(), 29, y + 7, 40);
             text(g, recipe.getDisplayName(), 77, y + 21, 14, true, TEXT);
@@ -39,7 +47,7 @@ public final class WorkshopScreen {
         }
         if (recipes.size() > visibleCount) drawScrollbar(g, first, maxFirst, visibleCount, recipes.size());
         Recipe recipe = recipes.get(selectedIndex);
-        fill(g, 314, 77, 1, 232, LINE);
+        fill(g, 314, ROW_TOP, 1, (VISIBLE_ROWS - 1) * ROW_PITCH + ROW_H + 2, DIVIDER);
         icon(g, gp, recipe.iconName(), 332, 76, 58);
         text(g, recipe.getDisplayName(), 403, 106, 22, true, TEXT);
         text(g, "Đã có " + recipe.ownedCount(gp.player.equipment), 404, 131, 14, false, MUTED);
@@ -139,13 +147,14 @@ public final class WorkshopScreen {
     }
 
     private void drawScrollbar(Graphics2D g, int first, int maxFirst, int visibleCount, int total) {
-        int trackY = 78;
-        int trackHeight = 181;
+        int trackY = ROW_TOP;
+        int trackHeight = (VISIBLE_ROWS - 1) * ROW_PITCH + ROW_H;
         int thumbHeight = Math.max(28, trackHeight * visibleCount / total);
         int thumbY = trackY + (maxFirst == 0 ? 0 : (trackHeight - thumbHeight) * first / maxFirst);
-        fill(g, 303, trackY, 4, trackHeight, new Color(77, 93, 90, 150));
-        fill(g, 300, thumbY, 10, thumbHeight, GOLD);
-        fill(g, 302, thumbY + 2, 6, Math.max(1, thumbHeight - 4), new Color(255, 230, 156));
+        fill(g, 303, trackY, 4, trackHeight, DIVIDER);
+        cutSmall(g, 300, thumbY, 10, thumbHeight, INK);
+        fill(g, 301, thumbY + 1, 8, Math.max(1, thumbHeight - 2), GOLD);
+        fill(g, 302, thumbY + 2, 6, Math.max(1, thumbHeight - 4), LIGHT);
     }
 
 }

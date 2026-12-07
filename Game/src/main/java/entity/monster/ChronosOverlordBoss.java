@@ -93,7 +93,7 @@ public class ChronosOverlordBoss extends Monster {
     }
 
     public static final int DRAW_SIZE = 168;
-    public static final int DEFAULT_MAX_HP = 2400;
+    public static final int DEFAULT_MAX_HP = 1800;
     protected static final int ARENA_HOME_X = 720;
     private static final double CLEAVE_RANGE = 140.0;
     private static final double SLAM_RADIUS = 155.0;
@@ -301,7 +301,7 @@ public class ChronosOverlordBoss extends Monster {
 
     @Override
     protected void dropLoot() {
-        gp.items.spawnAll(LootTable.BOSS.roll(), x, y);
+        dropBossLoot();
     }
 
     @Override

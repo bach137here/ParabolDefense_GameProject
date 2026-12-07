@@ -20,14 +20,20 @@ public class UpgradeBench extends Items {
     }
 
     @Override
-    public void draw(Graphics2D g2) {
-        g2.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 14));
+    public void draw(Graphics2D source) {
+        Graphics2D g2 = (Graphics2D) source.create();
+        g2.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING,
+                java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g2.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 13));
         String text = nearPlayer() ? "[E] Bàn chế tạo" : "Bàn chế tạo";
         int textWidth = g2.getFontMetrics().stringWidth(text);
-        g2.setColor(new java.awt.Color(26, 34, 32, 220));
-        g2.fillRoundRect(x + WIDTH / 2 - textWidth / 2 - 7, y - 17, textWidth + 14, 20, 6, 6);
-        g2.setColor(java.awt.Color.WHITE);
-        g2.drawString(text, x + WIDTH / 2 - textWidth / 2, y - 3);
+        int boxW = textWidth + 20;
+        int boxH = 24;
+        int cx = x + WIDTH / 2;
+        ui.GameMenu.tooltipBox(g2, cx - boxW / 2, y - 22, boxW, boxH, false);
+        g2.setColor(new java.awt.Color(249, 201, 118));
+        g2.drawString(text, cx - textWidth / 2, y - 5);
+        g2.dispose();
     }
 
     public boolean nearPlayer() {

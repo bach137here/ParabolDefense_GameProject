@@ -38,7 +38,7 @@ public class BulletHellBoss extends Monster {
 
     public BulletHellBoss(GamePanel gp, int x, int y) {
         super(gp, MonsterType.BOSS, x, y);
-        maxHp = hp = 200;
+        maxHp = hp = 380;
     }
 
     public boolean isPhaseTwo() {
@@ -52,7 +52,7 @@ public class BulletHellBoss extends Monster {
 
     @Override
     protected void dropLoot() {
-        gp.items.spawnAll(LootTable.BOSS.roll(), x, y);
+        dropBossLoot();
     }
 
     @Override

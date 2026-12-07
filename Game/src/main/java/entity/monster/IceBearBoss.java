@@ -35,7 +35,7 @@ public final class IceBearBoss extends Monster {
 
     public IceBearBoss(GamePanel gp, int x, int y) {
         super(gp, x, y);
-        maxHp = hp = 155;
+        maxHp = hp = 260;
         speed = 1;
         attackPower = 3;
         spriteName = "ice_bear";
@@ -48,7 +48,7 @@ public final class IceBearBoss extends Monster {
 
     @Override
     protected void dropLoot() {
-        gp.items.spawnAll(LootTable.BOSS.roll(), x, y);
+        dropBossLoot();
     }
 
     @Override

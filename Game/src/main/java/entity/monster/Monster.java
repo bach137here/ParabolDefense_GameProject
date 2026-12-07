@@ -67,6 +67,13 @@ public abstract class Monster extends Entity {
     protected void dropLoot() {
     }
 
+    /** Đảm bảo Boss luôn rơi tối đa 1 vật phẩm (Lõi Boss) trong vùng sân đi lại được. */
+    protected final void dropBossLoot() {
+        int dropX = Math.clamp(x, 175, gp.screenWidth - 55);
+        int dropY = Math.clamp(y, 205, 350);
+        gp.items.spawnAll(item.LootTable.BOSS.roll(), dropX, dropY);
+    }
+
     public Monster(GamePanel gp, int x, int y) {
         super(gp);
         this.x = x;

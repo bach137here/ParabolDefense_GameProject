@@ -104,7 +104,7 @@ public final class IceBearBossCheck {
         bear.takeDamage(bear.maxHp);
         int lootAfter = gp.items.getDroppedItems().size();
         int dropped = lootAfter - lootBefore;
-        assert dropped >= 0 && dropped <= 3 : "Boss rolls a circuit, a pendant and a die once each";
+        assert dropped >= 0 && dropped <= 3 : "Boss rolls a circuit, a calculus heart and a grade A once each";
         bear.takeDamage(bear.maxHp);
         assert gp.items.getDroppedItems().size() == lootAfter : "Boss loot only drops once";
         int deadX = bear.x;

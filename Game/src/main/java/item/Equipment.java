@@ -23,14 +23,31 @@ public final class Equipment {
     private final Map<Weapon,Integer> practice = new HashMap<>();
     public void setSelectionLocked(boolean locked) { selectionLocked = locked; }
     public boolean selectionLocked() { return selectionLocked; }
-    public void practice(Weapon weapon) { practice.merge(weapon, 1, (a,b) -> Math.min(24,a+b)); }
-    public int mastery(Weapon weapon) { return practice.getOrDefault(weapon,0); }
-    public int masteryRequired(Weapon weapon) { return 8 * level(weapon); }
-    public ItemType catalyst(Weapon weapon) {
-        if (weapon == Weapons.SABRE) return ItemType.PENDANT;
-        if (weapon == Weapons.HAMMER) return ItemType.CALCULUS_HEART;
-        if (weapon == Weapons.ELECTRIC) return ItemType.GRADE_A;
-        return ItemType.DICE;
+    public void practice(Weapon weapon) {
+        int cap = masteryRequired(weapon);
+        if (cap <= 0) return;
+        practice.merge(weapon, 1, (a, b) -> Math.min(cap, a + b));
+    }
+
+    public int mastery(Weapon weapon) { return practice.getOrDefault(weapon, 0); }
+
+    public int masteryRequired(Weapon weapon) {
+        int lvl = level(weapon);
+        if (lvl <= 0 || lvl >= MAX_WEAPON_LEVEL) return 0;
+        int baseStep = (weapon == Weapons.PISTOL || weapon == Weapons.MACHINE) ? 20
+                : (weapon == Weapons.SABRE || weapon == Weapons.ELECTRIC) ? 10 : 8;
+        return baseStep * lvl;
+    }
+
+    public int upgradeCost(Weapon weapon) {
+        int lvl = level(weapon);
+        if (lvl <= 0 || lvl >= MAX_WEAPON_LEVEL) return 0;
+        if (weapon == Weapons.PISTOL) return switch (lvl) { case 1 -> 250; case 2 -> 500; default -> 900; };
+        if (weapon == Weapons.SABRE) return switch (lvl) { case 1 -> 350; case 2 -> 700; default -> 1200; };
+        if (weapon == Weapons.HAMMER) return switch (lvl) { case 1 -> 500; case 2 -> 950; default -> 1500; };
+        if (weapon == Weapons.MACHINE) return switch (lvl) { case 1 -> 650; case 2 -> 1200; default -> 1900; };
+        if (weapon == Weapons.ELECTRIC) return switch (lvl) { case 1 -> 850; case 2 -> 1500; default -> 2400; };
+        return 300 * lvl;
     }
 
     public Equipment() {
@@ -96,21 +113,33 @@ public final class Equipment {
     }
 
     public boolean canAddQuickItem(ItemType item) {
-        return item != null && (quickCount(item) > 0 || firstEmptySlot() >= 0);
+        if (item == null) return false;
+        return (item.isStackableOnHotbar() && quickCount(item) > 0) || firstEmptySlot() >= 0;
     }
 
     public boolean addQuickItem(ItemType item, int amount) {
         if (item == null || amount <= 0) return false;
-        for (int i = 0; i < slots.length; i++) {
-            if (slots[i] == item) {
-                itemCounts[i] += amount;
-                return true;
+        if (item.isStackableOnHotbar()) {
+            for (int i = 0; i < slots.length; i++) {
+                if (slots[i] == item) {
+                    itemCounts[i] += amount;
+                    return true;
+                }
             }
+            int index = firstEmptySlot();
+            if (index < 0) return false;
+            slots[index] = item;
+            itemCounts[index] = amount;
+            return true;
         }
-        int index = firstEmptySlot();
-        if (index < 0) return false;
-        slots[index] = item;
-        itemCounts[index] = amount;
+        int freeSlots = 0;
+        for (Object slot : slots) if (slot == null) freeSlots++;
+        if (freeSlots < amount) return false;
+        for (int n = 0; n < amount; n++) {
+            int index = firstEmptySlot();
+            slots[index] = item;
+            itemCounts[index] = 1;
+        }
         return true;
     }
 
@@ -120,16 +149,23 @@ public final class Equipment {
         return count;
     }
 
+    public boolean removeQuickItemAt(int index, int amount) {
+        if (index < 0 || index >= slots.length || !(slots[index] instanceof ItemType)
+                || amount <= 0 || itemCounts[index] < amount) return false;
+        itemCounts[index] -= amount;
+        if (itemCounts[index] == 0) {
+            slots[index] = null;
+            if (active == index) active = activeWeapon;
+        }
+        return true;
+    }
+
     public boolean removeQuickItem(ItemType item, int amount) {
         if (item == null || amount <= 0) return false;
         for (int i = 0; i < slots.length; i++) {
-            if (slots[i] != item || itemCounts[i] < amount) continue;
-            itemCounts[i] -= amount;
-            if (itemCounts[i] == 0) {
-                slots[i] = null;
-                if (active == i) active = activeWeapon;
+            if (slots[i] == item && itemCounts[i] >= amount) {
+                return removeQuickItemAt(i, amount);
             }
-            return true;
         }
         return false;
     }
@@ -173,9 +209,9 @@ public final class Equipment {
     public boolean upgrade(Weapon weapon, GamePanel game) {
         int currentLevel = level(weapon);
         if (currentLevel == 0 || currentLevel >= MAX_WEAPON_LEVEL) return false;
-
-        if (mastery(weapon) < masteryRequired(weapon)
-                && !game.player.inventory.remove(catalyst(weapon), currentLevel)) return false;
+        if (mastery(weapon) < masteryRequired(weapon)) return false;
+        int cost = upgradeCost(weapon);
+        if (!game.waveManager.spendAtArmory(cost, weapon.melee())) return false;
         practice.remove(weapon);
         levels.put(weapon, currentLevel + 1);
         return true;

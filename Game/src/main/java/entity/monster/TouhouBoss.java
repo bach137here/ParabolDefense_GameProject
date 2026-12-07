@@ -163,11 +163,15 @@ public class TouhouBoss extends Monster {
         this.maxPhaseCount = finalWave ? 4 : 3;
         this.drawSize = DRAW_SIZE;
         this.solidArea = new Rectangle(34, 24, 100, 124);
-        this.maxHp = this.hp = finalWave ? 1800 : 1050;
+        this.maxHp = this.hp = finalWave ? 1150 : 720;
         this.speed = 2;
         this.attackPower = 3;
         this.coinReward = finalWave ? 180 : 110;
         this.animationRate = 16;
+    }
+
+    public boolean isFinalWave() {
+        return finalWave;
     }
 
     public Phase getCurrentPhase() {
@@ -237,7 +241,7 @@ public class TouhouBoss extends Monster {
 
     @Override
     protected void dropLoot() {
-        gp.items.spawnAll(LootTable.BOSS.roll(), x, y);
+        dropBossLoot();
     }
 
     @Override
@@ -262,7 +266,7 @@ public class TouhouBoss extends Monster {
             super.takeDamage(amount);
             return;
         }
-        double mult = (currentPhase.ordinal() >= Phase.PHASE_3.ordinal()) ? 0.68 : 0.75;
+        double mult = (currentPhase.ordinal() >= Phase.PHASE_3.ordinal()) ? 0.80 : 0.85;
         if (activeBuff == SpellBuff.IRON_BARRIER) {
             mult = 0.38;
         } else if (recoveryTicks > 0) {

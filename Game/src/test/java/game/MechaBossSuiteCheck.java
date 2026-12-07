@@ -47,16 +47,15 @@ public final class MechaBossSuiteCheck {
         GamePanel gp = newPlayingGame();
         gp.gameState = GameState.WORKSHOP;
         gp.player.inventory.clear();
-        gp.player.inventory.add(ItemType.CIRCUIT, 2);
-        gp.player.inventory.add(ItemType.CORE, 1);
+        gp.player.inventory.add(ItemType.BOSS_CORE, 2);
+        gp.player.inventory.add(ItemType.CALCULUS_HEART, 3);
 
         var mechaRecipe = gp.crafting.getRecipes().stream()
                 .filter(r -> r.getItemResult() == ItemType.BATTLE_MECHA)
                 .findFirst()
                 .orElseThrow();
         assert gp.crafting.craft(mechaRecipe) == CraftingManager.Result.MISSING_ITEMS;
-        gp.player.inventory.add(ItemType.CIRCUIT, 1);
-        gp.player.inventory.add(ItemType.CORE, 1);
+        gp.player.inventory.add(ItemType.CALCULUS_HEART, 1);
         assert gp.crafting.craft(mechaRecipe) == CraftingManager.Result.OK;
         assert gp.player.equipment.quickCount(ItemType.BATTLE_MECHA) == 1;
 
@@ -270,16 +269,16 @@ public final class MechaBossSuiteCheck {
         assert !mecha.alive && !mecha.isPiloted() && gp.player.pilotedMecha() == null && gp.player.alive;
         assert gp.player.invincibleCounter >= 60 : "Destroying piloted Mecha must safely eject pilot with i-frames";
 
-        // Player on-foot Dash (C) also phases through enemy danmaku cleanly
+        // Player on-foot Dash (SHIFT) also phases through enemy danmaku cleanly
         gp.player.invincibleCounter = 0;
         int playerHpBefore = gp.player.hp;
         gp.projectiles.clear();
         gp.projectiles.add(new DanmakuProjectile(
                 gp, gp.player.getCenterX(), gp.player.getCenterY(), Math.PI, 0.5,
                 Projectile.Team.ENEMY_SIDE, "projectile/danmaku_orb_blue", false, 4));
-        pressKey(gp, KeyEvent.VK_C);
+        pressKey(gp, KeyEvent.VK_SHIFT);
         assert gp.player.isDashing() && gp.player.hp == playerHpBefore
-                : "Player on-foot Dash (C) must phase through enemy danmaku cleanly";
+                : "Player on-foot Dash (SHIFT) must phase through enemy danmaku cleanly";
 
         // Post-dash lingering invulnerability frames right after Player on-foot Dash finishes
         for (int i = 0; i < 15 && gp.player.isDashing(); i++) gp.update();
@@ -310,7 +309,7 @@ public final class MechaBossSuiteCheck {
         mecha.mount(gp.player);
 
         TouhouBoss boss = new TouhouBoss(gp, 860, 210, true);
-        assert boss.maxHp >= 1500 : "TouhouBoss EX should have high Raid-tier HP";
+        assert boss.maxHp >= 1100 : "TouhouBoss EX should have high Raid-tier HP";
         for (int p = 1; p <= 3; p++) {
             for (int f = 1; f <= 4; f++) {
                 assert gp.assets.getImage("monster/touhou_boss_p" + p + "_fly_" + f).getWidth() == 168;
@@ -357,7 +356,7 @@ public final class MechaBossSuiteCheck {
 
         // Transition Phase 1 -> Phase 2 triggers Bullet Clear of enemy danmaku & SpellBuff
         assert gp.projectiles.stream().anyMatch(p -> p instanceof DanmakuProjectile dp && dp.isEnemyDanmaku());
-        boss.takeDamage(540);
+        boss.takeDamage(320);
         gp.update();
         assert boss.getCurrentPhase() == TouhouBoss.Phase.PHASE_2;
         assert boss.getActiveBuff() != TouhouBoss.SpellBuff.NONE
@@ -367,11 +366,11 @@ public final class MechaBossSuiteCheck {
 
         // Let transition finish and advance into Phase 3 & Phase 4
         for (int t = 0; t < 70; t++) gp.update();
-        boss.takeDamage(1250);
+        boss.takeDamage(850);
         gp.update();
         assert boss.getCurrentPhase() == TouhouBoss.Phase.PHASE_3;
         for (int t = 0; t < 70; t++) gp.update();
-        boss.takeDamage(950);
+        boss.takeDamage(370);
         gp.update();
         assert boss.getCurrentPhase() == TouhouBoss.Phase.PHASE_4_FINAL;
 
@@ -422,7 +421,7 @@ public final class MechaBossSuiteCheck {
         mecha.mount(gp.player);
 
         ChronosOverlordBoss chronos = new ChronosOverlordBoss(gp, 740, 195);
-        assert chronos.maxHp >= 2000 : "ChronosOverlordBoss should have high Raid-tier HP";
+        assert chronos.maxHp >= 1800 : "ChronosOverlordBoss should have high Raid-tier HP";
         for (int p = 1; p <= 2; p++) {
             for (int f = 1; f <= 6; f++) {
                 assert gp.assets.getImage("monster/chronos_boss_p" + p + "_walk_" + f).getWidth() == 168;
@@ -641,26 +640,32 @@ public final class MechaBossSuiteCheck {
 
     static void rebalancedCraftingRecipes() {
         var recipes = RecipeBook.defaults();
-        assert recipes.size() == 16 : "Expected 16 crafting recipes (all defenses + equipment)";
+        assert recipes.size() == 17 : "Expected 17 crafting recipes (all defenses + equipment)";
+        assert recipes.stream().flatMap(recipe -> recipe.getIngredients().keySet().stream())
+                .distinct().count() == 8 : "Expected eight crafting ingredients in total";
         for (var r : recipes) {
             assert r.getIngredients().size() <= 2 : "Workshop UI layout fits at most 2 ingredients";
         }
-        assert recipes.get(4).getItemResult() == ItemType.SANDBAG
-                && recipes.get(4).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 2, ItemType.PAPER, 1));
-        assert recipes.get(5).getItemResult() == ItemType.SPIKE_BARRICADE
-                && recipes.get(5).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 3, ItemType.RED_PEN, 2));
-        assert recipes.get(6).getItemResult() == ItemType.SLOW_TOWER
-                && recipes.get(6).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 2, ItemType.ENERGY_CAN, 2));
-        assert recipes.get(7).getItemResult() == ItemType.AUTOTURRET
-                && recipes.get(7).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 1, ItemType.CONCRETE, 2));
-        assert recipes.get(12).getItemResult() == ItemType.SNIPER_TOWER
-                && recipes.get(12).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 2, ItemType.CONCRETE, 2));
-        assert recipes.get(13).getItemResult() == ItemType.TESLA_TOWER
-                && recipes.get(13).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 2, ItemType.GRADE_A, 2));
-        assert recipes.get(14).getResult() == EquipmentType.ARTILLERY
-                && recipes.get(14).getIngredients().equals(java.util.Map.of(ItemType.DICE, 2, ItemType.CIRCUIT, 2));
-        assert recipes.get(15).getItemResult() == ItemType.BATTLE_MECHA
-                && recipes.get(15).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 3, ItemType.CORE, 2));
+        assert recipes.get(1).getResult() == EquipmentType.HUST_ARMOR
+                && recipes.get(1).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 2, ItemType.GRADE_A, 1));
+        assert recipes.get(5).getItemResult() == ItemType.SANDBAG
+                && recipes.get(5).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 1, ItemType.PAPER, 1));
+        assert recipes.get(6).getItemResult() == ItemType.SPIKE_BARRICADE
+                && recipes.get(6).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 2, ItemType.RED_PEN, 2));
+        assert recipes.get(7).getItemResult() == ItemType.SLOW_TOWER
+                && recipes.get(7).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 2, ItemType.GRADE_A, 1));
+        assert recipes.get(8).getItemResult() == ItemType.AUTOTURRET
+                && recipes.get(8).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 2, ItemType.CONCRETE, 2));
+        assert recipes.get(12).getResult() == EquipmentType.COMPANION
+                && recipes.get(12).getIngredients().equals(java.util.Map.of(ItemType.BOSS_CORE, 1, ItemType.CALCULUS_HEART, 2));
+        assert recipes.get(13).getItemResult() == ItemType.SNIPER_TOWER
+                && recipes.get(13).getIngredients().equals(java.util.Map.of(ItemType.RED_PEN, 3, ItemType.GRADE_A, 2));
+        assert recipes.get(14).getItemResult() == ItemType.TESLA_TOWER
+                && recipes.get(14).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 3, ItemType.GRADE_A, 3));
+        assert recipes.get(15).getResult() == EquipmentType.ARTILLERY
+                && recipes.get(15).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 3, ItemType.CONCRETE, 2));
+        assert recipes.get(16).getItemResult() == ItemType.BATTLE_MECHA
+                && recipes.get(16).getIngredients().equals(java.util.Map.of(ItemType.BOSS_CORE, 2, ItemType.CALCULUS_HEART, 4));
 
         GamePanel gp = newPlayingGame();
         gp.gameState = GameState.WORKSHOP;
@@ -698,7 +703,7 @@ public final class MechaBossSuiteCheck {
                 if (m instanceof BulletHellBoss) sawBulletHell = true;
                 if (m instanceof CalculusBookBoss) sawCalculus = true;
                 if (m instanceof TouhouBoss t) {
-                    if (t.maxHp >= 1800) sawTouhouEx = true;
+                    if (t.isFinalWave()) sawTouhouEx = true;
                     else sawTouhouNormal = true;
                 }
                 if (m instanceof ChronosOverlordBoss) sawChronos = true;
