@@ -9,11 +9,9 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import javax.imageio.ImageIO;
 import story.ChapterStage;
-import story.StoryBeat;
 import story.StoryCampaign;
 import story.StoryChapter;
 import story.StoryRegistry;
-import story.StorySession;
 
 /** Kiểm thử TitleScreen, chuyển state INTRO, Pause menu và Game Over. Run with -ea -Djava.awt.headless=true. */
 public final class TitleAndIntroCheck {
@@ -83,17 +81,11 @@ public final class TitleAndIntroCheck {
 
         // Registry catalog & JSON schema assertions
         var catalog = StoryRegistry.catalog();
-        assert catalog.size() == 3
-                && catalog.get(0).unlocked()
-                && catalog.get(1).unlocked()
-                && catalog.get(2).unlocked() : "All 3 chapters must be unlocked";
-        assert "chapter2".equals(StoryRegistry.nextChapterId("chapter1"));
-        assert "chapter3".equals(StoryRegistry.nextChapterId("chapter2"));
-        assert StoryRegistry.nextChapterId("chapter3") == null;
+        assert catalog.size() == 2 && catalog.get(0).unlocked() && !catalog.get(1).unlocked();
 
         StoryChapter ch1 = StoryCampaign.chapter1();
         assert ch1.introScenes().size() == 5 : "Expected 5 opening scenes in chapter1.json";
-        assert ch1.epilogueScenes().size() == 14 : "Expected 14 epilogue beats in chapter1.json";
+        assert ch1.epilogueScenes().size() == 3 : "Expected 3 epilogue scenes in chapter1.json";
         var stages = ch1.stages();
         assert stages.size() == 14 : "Story campaign must have 14 waves";
         int prevMonsterCount = 0;
@@ -109,80 +101,24 @@ public final class TitleAndIntroCheck {
             prevMonsterCount = st.monsterCount();
             prevSpawnInterval = st.spawnInterval();
             int expectedBeats = switch (waveNum) {
-                case 2, 12 -> 1;
-                case 13, 14 -> 3;
-                default -> 2;
+                case 1 -> 2;
+                case 4, 11, 14 -> 3;
+                case 7 -> 2;
+                default -> 0;
             };
             assert st.dialogue().size() == expectedBeats
                     : "Unexpected dialogue beat count on wave " + waveNum + ": " + st.dialogue().size();
-            int expectedCut = switch (waveNum) {
-                case 4, 7, 11 -> 3;
-                case 14 -> 2;
-                default -> 0;
-            };
-            assert st.cutscene().size() == expectedCut
-                    : "Unexpected cutscene beat count on wave " + waveNum + ": " + st.cutscene().size();
-            int expectedVisibleCut = switch (waveNum) {
-                case 4 -> 3;
-                case 7, 11, 14 -> 2;
-                default -> 0;
-            };
-            assert StoryBeat.filterVisible(st.cutscene(), null).size() == expectedVisibleCut;
             assert st.hasIceBearBoss() == (waveNum == 4 || waveNum == 8 || waveNum == 12);
             assert st.hasBulletHellBoss() == (waveNum == 5 || waveNum == 10 || waveNum == 13);
             assert st.hasCalculusBoss() == (waveNum == 14);
         }
-        assert stages.get(3).cutscene().get(2).hasChoices() : "Wave 4 cutscene beat 2 should have choices";
-        assert stages.get(6).dialogue().get(1).hasChoices() : "Wave 7 dialogue beat 1 should have choices";
-        assert stages.get(13).cutscene().get(1).hasChoices() : "Wave 14 cutscene beat 1 should have choices";
-
-        StoryBeat openingChoiceBeat = ch1.introScenes().get(3);
-        StorySession switchSession = new StorySession(ch1);
-        switchSession.recordChoice(openingChoiceBeat, openingChoiceBeat.choices().get(0));
-        assert switchSession.hasFlag("log_data");
-        switchSession.recordChoice(openingChoiceBeat, openingChoiceBeat.choices().get(1));
-        assert !switchSession.hasFlag("log_data") && switchSession.hasFlag("ask_origin")
-                : "Re-choosing on same beat must clear sibling flag";
-
-        assert StoryBeat.filterVisible(ch1.epilogueScenes(), null).size() == 6;
-        StorySession debtSession = new StorySession(ch1);
-        debtSession.recordFlag("ask_origin");
-        debtSession.recordFlag("face_debt");
-        debtSession.recordFlag("close_rift");
-        var debtEpilogue = StoryBeat.filterVisible(ch1.epilogueScenes(), debtSession);
-        assert debtEpilogue.size() == 8;
-        assert debtEpilogue.stream().anyMatch(b -> "Dây Chuyền Lệch Pha & Hồ Sơ Cũ".equals(b.title()));
-        assert debtEpilogue.stream().anyMatch(b -> "Hàm Sóng Sụp Đổ".equals(b.title()));
-
-        StorySession holdSession = new StorySession(ch1);
-        holdSession.recordFlag("hold_rift");
-        var holdEpilogue = StoryBeat.filterVisible(ch1.epilogueScenes(), holdSession);
-        assert holdEpilogue.size() == 6;
-        assert holdEpilogue.stream().anyMatch(b -> "Bàn Tay Từ Tiêu Điểm".equals(b.title()));
-        assert holdEpilogue.stream().anyMatch(b -> "Chạy Trước Đi, Đồ Ngốc".equals(b.title()));
-
-        StorySession secretSession = new StorySession(ch1);
-        secretSession.recordFlag("log_data");
-        secretSession.recordFlag("face_debt");
-        secretSession.recordFlag("hold_rift");
-        var secretEpilogue = StoryBeat.filterVisible(ch1.epilogueScenes(), secretSession);
-        assert secretEpilogue.size() == 8;
-        assert secretEpilogue.stream().anyMatch(b -> "Tọa Độ Khóa Chặt".equals(b.title()));
-        assert secretEpilogue.stream().noneMatch(b -> "Chạy Trước Đi, Đồ Ngốc".equals(b.title()));
-        assert secretEpilogue.stream().noneMatch(b -> "Chưa Kịp Khóa Tần Số".equals(b.title()));
 
         GamePanel gp = new GamePanel();
         gp.openTitleScreen();
 
         Rectangle startStory = gp.getTitleScreen().getButtonBounds(0);
         click(gp, startStory.x + 20, startStory.y + 20);
-        assert gp.gameState == GameState.TITLE && gp.getTitleScreen().isChapterSelectOpen()
-                : "Story mode button should open Chapter Select modal";
-        renderPng(gp, new File(dir, "title_chapters.png"));
-
-        Rectangle ch1Row = gp.getTitleScreen().getChapterOptionBounds(0);
-        click(gp, ch1Row.x + 20, ch1Row.y + 20);
-        assert gp.gameState == GameState.INTRO && !gp.getTitleScreen().isChapterSelectOpen();
+        assert gp.gameState == GameState.INTRO;
         StoryIntroScreen story = gp.getStoryIntro();
         assert story.getMode() == StoryIntroScreen.Mode.OPENING;
         assert story.getSceneIndex() == 0;
@@ -215,11 +151,11 @@ public final class TitleAndIntroCheck {
         assert story.hasActiveChoices() : "Scene 3 should present interactive choices once text finishes";
         renderPng(gp, new File(dir, "story_choice_opening.png"));
 
-        // Select second choice (ask_origin) and confirm
+        // Select second choice (sense_sadness) and confirm
         pressKey(gp, KeyEvent.VK_DOWN);
         assert story.getSelectedChoice() == 1;
         pressKey(gp, KeyEvent.VK_ENTER);
-        assert gp.getStorySession().hasFlag("ask_origin")
+        assert gp.getStorySession().hasFlag("sense_sadness")
                 : "Confirming choice must record its flag in StorySession";
         assert story.getSceneCount() == 6 : "Choice reaction should be inserted into opening sequence";
 
@@ -238,10 +174,6 @@ public final class TitleAndIntroCheck {
 
         assert gp.gameState == GameState.PLAYING : "Advancing past opening should start 14-wave gameplay";
         assert gp.waveManager.isStoryMode() && gp.waveManager.getTotalWaves() == 14;
-        assert gp.player.inventory.count(item.ItemType.CIRCUIT) == 1
-                : "ask_origin opening choice should grant Circuit at Wave 1";
-        assert gp.player.inventory.count(item.ItemType.CALCULUS_HEART) == 1
-                : "ask_origin opening choice should grant Calculus Heart at Wave 1";
         assert gp.getStoryOverlay().isActive() : "Wave 1 multi-beat overlay should open";
         assert gp.getStoryOverlay().getBeatCount() == 2;
         assert gp.projectiles.isEmpty();
@@ -286,104 +218,24 @@ public final class TitleAndIntroCheck {
         }
         assert gp.getStoryOverlay().hasActiveChoices();
         renderPng(gp, new File(dir, "story_wave7_choice.png"));
-        pressKey(gp, KeyEvent.VK_ENTER); // pick choice 0 (face_debt)
-        assert gp.getStorySession().hasFlag("face_debt");
+        pressKey(gp, KeyEvent.VK_ENTER); // pick choice 0 (tease_back)
+        assert gp.getStorySession().hasFlag("tease_back");
         pressKey(gp, KeyEvent.VK_ESCAPE);
         assert !gp.getStoryOverlay().isActive();
 
         // ESC during OPENING skips straight into playable 14-wave story
         gp.openTitleScreen();
         click(gp, startStory.x + 20, startStory.y + 20);
-        click(gp, ch1Row.x + 20, ch1Row.y + 20);
         assert gp.gameState == GameState.INTRO;
         pressKey(gp, KeyEvent.VK_ESCAPE);
         assert gp.gameState == GameState.PLAYING && gp.waveManager.isStoryMode()
                 : "ESC should skip intro into story gameplay";
 
-        // Mid-game cutscene Wave 4 (3 beats, tactical choice at beat 2)
-        int gateMaxBeforeW4 = gp.gate.maxHp;
-        gp.playStoryCutscene(stages.get(3).cutscene());
-        assert gp.gameState == GameState.INTRO;
-        assert story.getMode() == StoryIntroScreen.Mode.CUTSCENE;
-        assert story.getSceneCount() == 3;
-        for (int n = 0; n < 2; n++) {
-            for (int t = 0; t < 15; t++) {
-                gp.update();
-            }
-            if (!story.isTextFullyRevealed()) {
-                pressKey(gp, KeyEvent.VK_ENTER);
-            }
-            renderPng(gp, new File(dir, "story_cutscene_w4_" + (n + 1) + ".png"));
-            pressKey(gp, KeyEvent.VK_ENTER);
-        }
-        for (int t = 0; t < 15; t++) {
-            gp.update();
-        }
-        if (!story.isTextFullyRevealed()) {
-            pressKey(gp, KeyEvent.VK_ENTER);
-        }
-        assert story.hasActiveChoices() : "Wave 4 cutscene beat 2 should present tactical choices";
-        renderPng(gp, new File(dir, "story_cutscene_w4_choice.png"));
-        pressKey(gp, KeyEvent.VK_DOWN); // steady_shield
-        pressKey(gp, KeyEvent.VK_ENTER);
-        assert gp.getStorySession().hasFlag("steady_shield");
-        for (int t = 0; t < 15; t++) {
-            gp.update();
-        }
-        if (!story.isTextFullyRevealed()) {
-            pressKey(gp, KeyEvent.VK_ENTER);
-        }
-        pressKey(gp, KeyEvent.VK_ENTER);
-        assert gp.gameState == GameState.PLAYING : "Finishing Wave 4 cutscene should resume PLAYING";
-        assert gp.gate.maxHp > gateMaxBeforeW4 : "steady_shield choice should reinforce ParabolGate maxHp";
-
-        // Mid-game cutscene Wave 14 with choice (hold_rift)
-        gp.playStoryCutscene(stages.get(13).cutscene());
-        assert gp.gameState == GameState.INTRO && story.getMode() == StoryIntroScreen.Mode.CUTSCENE;
-        pressKey(gp, KeyEvent.VK_ENTER); // reveal beat 0
-        pressKey(gp, KeyEvent.VK_ENTER); // advance to scene 1 (choice)
-        for (int t = 0; t < 15; t++) {
-            gp.update();
-        }
-        if (!story.isTextFullyRevealed()) {
-            pressKey(gp, KeyEvent.VK_ENTER);
-        }
-        assert story.hasActiveChoices();
-        renderPng(gp, new File(dir, "story_cutscene_w14_choice.png"));
-        pressKey(gp, KeyEvent.VK_DOWN);
-        pressKey(gp, KeyEvent.VK_ENTER);
-        assert gp.getStorySession().hasFlag("hold_rift");
-        assert story.getSceneCount() == 3;
-        for (int t = 0; t < 15; t++) {
-            gp.update();
-        }
-        if (!story.isTextFullyRevealed()) {
-            pressKey(gp, KeyEvent.VK_ENTER);
-        }
-        renderPng(gp, new File(dir, "story_cutscene_w14_reaction.png"));
-        pressKey(gp, KeyEvent.VK_ENTER);
-        assert gp.gameState == GameState.PLAYING : "Finishing Wave 14 cutscene should resume PLAYING";
-
-        // Mid-game cutscene Wave 11 (Chronos teaser) & ESC skip
-        gp.playStoryCutscene(stages.get(10).cutscene());
-        assert gp.gameState == GameState.INTRO;
-        for (int t = 0; t < 20; t++) {
-            gp.update();
-        }
-        if (!story.isTextFullyRevealed()) {
-            pressKey(gp, KeyEvent.VK_ENTER);
-        }
-        renderPng(gp, new File(dir, "story_cutscene_w11_chronos.png"));
-        pressKey(gp, KeyEvent.VK_ESCAPE);
-        assert gp.gameState == GameState.PLAYING : "ESC should skip mid-game cutscene back to PLAYING";
-
-        // Epilogue flow and renders (8 scenes for hold_rift + ask_origin + face_debt branch)
-        gp.getStorySession().recordFlag("ask_origin");
-        gp.getStorySession().recordFlag("face_debt");
+        // Epilogue flow and renders (3 scenes)
         gp.gameState = GameState.INTRO;
         story.openEpilogue(ch1, gp.getStorySession());
         assert story.getMode() == StoryIntroScreen.Mode.EPILOGUE;
-        assert story.getSceneCount() == 8;
+        assert story.getSceneCount() == 3;
         for (int s = 0; s < story.getSceneCount(); s++) {
             for (int t = 0; t < 15; t++) {
                 gp.update();
@@ -392,243 +244,9 @@ public final class TitleAndIntroCheck {
                 pressKey(gp, KeyEvent.VK_ENTER);
             }
             renderPng(gp, new File(dir, "story_epilogue_" + (s + 1) + ".png"));
-            if (s == 3) {
-                renderPng(gp, new File(dir, "story_epilogue_morning.png"));
-            }
             pressKey(gp, KeyEvent.VK_ENTER);
         }
         assert gp.gameState == GameState.GAME_OVER : "Finishing epilogue should enter summary screen";
-    }
-
-    static void storyChapter2FlowAndRendering() throws Exception {
-        File dir = new File("target/ui-preview");
-        dir.mkdirs();
-
-        StoryChapter ch2 = StoryCampaign.chapter2();
-        assert ch2.number() == 2 && ch2.stages().size() == 10 : "Chapter 2 must have 10 stages";
-        int prevCount = 0;
-        int prevInterval = Integer.MAX_VALUE;
-        for (int i = 0; i < ch2.stages().size(); i++) {
-            ChapterStage st = ch2.stages().get(i);
-            assert st.stageNumber() == i + 1;
-            assert st.monsterCount() > prevCount : "Ch2 wave " + (i + 1) + " should increase monsterCount";
-            assert st.spawnInterval() < prevInterval : "Ch2 wave " + (i + 1) + " should decrease spawnInterval";
-            prevCount = st.monsterCount();
-            prevInterval = st.spawnInterval();
-            assert st.hasTouhouBoss() == (st.stageNumber() == 10);
-        }
-
-        GamePanel gp = new GamePanel();
-        StorySession ch1Done = new StorySession(StoryCampaign.chapter1());
-        ch1Done.recordFlag("hold_rift");
-        gp.getStoryProgress().absorb(ch1Done);
-        gp.getStoryProgress().markCompleted("chapter1");
-        gp.startStoryIntro("chapter2");
-        assert gp.gameState == GameState.INTRO;
-        assert gp.getStorySession().hasFlag("hold_rift") : "Chapter 2 must inherit hold_rift from progress";
-
-        StoryIntroScreen story = gp.getStoryIntro();
-        assert story.getMode() == StoryIntroScreen.Mode.OPENING;
-        assert story.getSceneCount() == 5 : "Expected 5 visible opening scenes for Chapter 2";
-
-        // Advance to scene 3 (DANMAKU_REALM + Choice #1)
-        for (int s = 0; s < 3; s++) {
-            pressKey(gp, KeyEvent.VK_ENTER);
-            pressKey(gp, KeyEvent.VK_ENTER);
-        }
-        for (int t = 0; t < 20; t++) gp.update();
-        if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
-        assert story.hasActiveChoices() : "Ch2 opening scene 3 must present choices";
-        renderPng(gp, new File(dir, "story_ch2_danmaku_choice.png"));
-        pressKey(gp, KeyEvent.VK_ENTER); // ch2_resonance_tune
-        assert gp.getStorySession().hasFlag("ch2_resonance_tune");
-        assert story.getSceneCount() == 6;
-
-        // Finish reaction + final opening scene -> Wave 1
-        pressKey(gp, KeyEvent.VK_ENTER);
-        pressKey(gp, KeyEvent.VK_ENTER);
-        pressKey(gp, KeyEvent.VK_ENTER);
-        pressKey(gp, KeyEvent.VK_ENTER);
-        assert gp.gameState == GameState.PLAYING;
-        assert gp.waveManager.isStoryMode() && gp.waveManager.getTotalWaves() == 10;
-        assert gp.player.inventory.count(item.ItemType.CIRCUIT) >= 2
-                : "ch2_resonance_tune should grant 2 Circuits";
-        assert gp.player.inventory.count(item.ItemType.GRADE_A) >= 1
-                : "ch2_resonance_tune should grant 1 Grade A";
-        if (gp.getStoryOverlay().isActive()) {
-            pressKey(gp, KeyEvent.VK_ENTER);
-            pressKey(gp, KeyEvent.VK_ENTER);
-            pressKey(gp, KeyEvent.VK_ENTER);
-            pressKey(gp, KeyEvent.VK_ENTER);
-        }
-
-        // Wave 5 DEEP_WITCH_ARENA cutscene + choice (ch2_listen_shadow)
-        gp.playStoryCutscene(ch2.stages().get(4).cutscene());
-        assert gp.gameState == GameState.INTRO && story.getMode() == StoryIntroScreen.Mode.CUTSCENE;
-        for (int s = 0; s < 2; s++) {
-            for (int t = 0; t < 20; t++) gp.update();
-            if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
-            pressKey(gp, KeyEvent.VK_ENTER);
-        }
-        for (int t = 0; t < 20; t++) gp.update();
-        if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
-        assert story.hasActiveChoices();
-        renderPng(gp, new File(dir, "story_ch2_witch_cutscene.png"));
-        pressKey(gp, KeyEvent.VK_ENTER); // ch2_listen_shadow
-        assert gp.getStorySession().hasFlag("ch2_listen_shadow");
-        pressKey(gp, KeyEvent.VK_ENTER);
-        pressKey(gp, KeyEvent.VK_ENTER);
-        assert gp.gameState == GameState.PLAYING;
-
-        // Wave 10 TouhouBoss cutscene
-        gp.playStoryCutscene(ch2.stages().get(9).cutscene());
-        assert gp.gameState == GameState.INTRO;
-        for (int t = 0; t < 20; t++) gp.update();
-        if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
-        renderPng(gp, new File(dir, "story_ch2_boss_cutscene.png"));
-        pressKey(gp, KeyEvent.VK_ESCAPE);
-        assert gp.gameState == GameState.PLAYING;
-
-        // Epilogue flow (7 visible scenes for ch2_listen_shadow)
-        gp.gameState = GameState.INTRO;
-        story.openEpilogue(ch2, gp.getStorySession());
-        assert story.getMode() == StoryIntroScreen.Mode.EPILOGUE;
-        assert story.getSceneCount() == 7 : "Expected 7 visible epilogue beats in Chapter 2";
-        for (int s = 0; s < story.getSceneCount(); s++) {
-            for (int t = 0; t < 15; t++) gp.update();
-            if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
-            if (s == 3) renderPng(gp, new File(dir, "story_ch2_chronos_ambush.png"));
-            if (s == 5) renderPng(gp, new File(dir, "story_ch2_mecha_teaser.png"));
-            pressKey(gp, KeyEvent.VK_ENTER);
-        }
-        assert gp.gameState == GameState.GAME_OVER;
-
-        // Victory on Chapter 2 offers "Tiếp tục Chương 3" and advances directly into Chapter 3 opening
-        var completedField = gp.waveManager.getClass().getDeclaredField("completed");
-        completedField.setAccessible(true);
-        completedField.setBoolean(gp.waveManager, true);
-        gp.getStoryProgress().absorb(gp.getStorySession());
-        pressKey(gp, KeyEvent.VK_ENTER);
-        assert gp.gameState == GameState.INTRO : "Victory option 0 on Ch2 should launch Ch3 intro";
-        assert gp.getStorySession().getChapter().number() == 3;
-        assert gp.getStorySession().hasFlag("ch2_listen_shadow")
-                : "Chapter 3 must inherit ch2_listen_shadow from Chapter 2";
-    }
-
-    static void storyChapter3FlowAndRendering() throws Exception {
-        File dir = new File("target/ui-preview");
-        dir.mkdirs();
-
-        StoryChapter ch3 = StoryCampaign.chapter3();
-        assert ch3.number() == 3 && ch3.stages().size() == 10 : "Chapter 3 must have 10 stages";
-        int prevCount = 0;
-        int prevInterval = Integer.MAX_VALUE;
-        for (int i = 0; i < ch3.stages().size(); i++) {
-            ChapterStage st = ch3.stages().get(i);
-            assert st.stageNumber() == i + 1;
-            assert st.monsterCount() > prevCount;
-            assert st.spawnInterval() < prevInterval;
-            prevCount = st.monsterCount();
-            prevInterval = st.spawnInterval();
-            assert st.hasCalculusBoss() == (st.stageNumber() == 7);
-            assert st.hasTouhouBoss() == (st.stageNumber() == 8);
-            assert st.hasChronosBoss() == (st.stageNumber() == 10);
-        }
-
-        GamePanel gp = new GamePanel();
-        StorySession prevProgress = new StorySession(StoryCampaign.chapter1());
-        prevProgress.recordFlag("hold_rift");
-        prevProgress.recordFlag("log_data");
-        prevProgress.recordFlag("face_debt");
-        prevProgress.recordFlag("ch2_listen_shadow");
-        gp.getStoryProgress().absorb(prevProgress);
-        gp.startStoryIntro("chapter3");
-
-        StoryIntroScreen story = gp.getStoryIntro();
-        assert story.getMode() == StoryIntroScreen.Mode.OPENING;
-        assert story.getSceneCount() == 5;
-
-        // Render TIME_CITADEL opening scene 1
-        pressKey(gp, KeyEvent.VK_ENTER);
-        pressKey(gp, KeyEvent.VK_ENTER);
-        for (int t = 0; t < 20; t++) gp.update();
-        if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
-        renderPng(gp, new File(dir, "story_ch3_time_citadel.png"));
-
-        // Skip opening straight into Chapter 3 Wave 1
-        pressKey(gp, KeyEvent.VK_ESCAPE);
-        assert gp.gameState == GameState.PLAYING;
-        assert gp.waveManager.isStoryMode() && gp.waveManager.getTotalWaves() == 10;
-        if (gp.getStoryOverlay().isActive()) {
-            pressKey(gp, KeyEvent.VK_ESCAPE);
-        }
-
-        // Wave 5 MECHA_AWAKENING cutscene + choice granting BATTLE_MECHA on quickbar
-        gp.playStoryCutscene(ch3.stages().get(4).cutscene());
-        assert gp.gameState == GameState.INTRO && story.getMode() == StoryIntroScreen.Mode.CUTSCENE;
-        for (int s = 0; s < 2; s++) {
-            for (int t = 0; t < 20; t++) gp.update();
-            if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
-            if (s == 0) renderPng(gp, new File(dir, "story_ch3_mecha_awakening.png"));
-            pressKey(gp, KeyEvent.VK_ENTER);
-        }
-        for (int t = 0; t < 20; t++) gp.update();
-        if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
-        assert story.hasActiveChoices();
-        pressKey(gp, KeyEvent.VK_DOWN); // ch3_sync_mecha
-        pressKey(gp, KeyEvent.VK_ENTER);
-        assert gp.getStorySession().hasFlag("ch3_sync_mecha");
-        pressKey(gp, KeyEvent.VK_ENTER);
-        pressKey(gp, KeyEvent.VK_ENTER);
-        assert gp.gameState == GameState.PLAYING;
-        assert gp.player.equipment.quickCount(item.ItemType.BATTLE_MECHA) == 1
-                : "Wave 5 Mecha cutscene choice must grant BattleMecha on quickbar";
-
-        // Wave 10 CHRONOS_FINAL_BATTLE cutscene
-        gp.playStoryCutscene(ch3.stages().get(9).cutscene());
-        assert gp.gameState == GameState.INTRO && story.getSceneCount() == 3;
-        for (int t = 0; t < 20; t++) gp.update();
-        if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
-        renderPng(gp, new File(dir, "story_ch3_chronos_final.png"));
-        pressKey(gp, KeyEvent.VK_ESCAPE);
-        assert gp.gameState == GameState.PLAYING;
-
-        // Epilogue dynamic choice test: choose Ending A, then step back and switch to Ending B!
-        gp.gameState = GameState.INTRO;
-        story.openEpilogue(ch3, gp.getStorySession());
-        assert story.getMode() == StoryIntroScreen.Mode.EPILOGUE;
-        assert story.getSceneCount() == 5 : "Before final choice, 2 non-choice endings are hidden";
-
-        // Advance to Beat 2 (Final Choice)
-        for (int s = 0; s < 2; s++) {
-            pressKey(gp, KeyEvent.VK_ENTER);
-            pressKey(gp, KeyEvent.VK_ENTER);
-        }
-        for (int t = 0; t < 20; t++) gp.update();
-        if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
-        assert story.hasActiveChoices();
-        pressKey(gp, KeyEvent.VK_ENTER); // ch3_ending_return
-        assert gp.getStorySession().hasFlag("ch3_ending_return");
-        assert story.getSceneCount() == 7 : "Dynamic epilogue tail must reveal Ending A + Secret + Finale";
-
-        // Step back with VK_LEFT to Beat 2 and switch to ch3_ending_guide
-        pressKey(gp, KeyEvent.VK_LEFT);
-        for (int t = 0; t < 20; t++) gp.update();
-        if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
-        pressKey(gp, KeyEvent.VK_DOWN);
-        pressKey(gp, KeyEvent.VK_ENTER); // ch3_ending_guide
-        assert !gp.getStorySession().hasFlag("ch3_ending_return")
-                && gp.getStorySession().hasFlag("ch3_ending_guide");
-        assert story.getSceneCount() == 7 : "Switching final choice must replace tail with Ending B";
-
-        // Walk through reaction -> Ending B -> Secret True Dawn -> Finale
-        for (int s = 3; s < story.getSceneCount(); s++) {
-            for (int t = 0; t < 15; t++) gp.update();
-            if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
-            if (s == 4) renderPng(gp, new File(dir, "story_ch3_true_dawn.png"));
-            pressKey(gp, KeyEvent.VK_ENTER);
-        }
-        assert gp.gameState == GameState.GAME_OVER;
     }
 
     static void pauseAndGameOverReturnToTitle() {
@@ -639,10 +257,8 @@ public final class TitleAndIntroCheck {
         pressKey(gp, KeyEvent.VK_ESCAPE);
         assert gp.gameState == GameState.PAUSED;
 
+        pressKey(gp, KeyEvent.VK_DOWN);
         pressKey(gp, KeyEvent.VK_ENTER);
-        assert gp.gameState == GameState.PLAYING;
-
-        pressKey(gp, KeyEvent.VK_ESCAPE);
         assert gp.gameState == GameState.PAUSED;
 
         pressKey(gp, KeyEvent.VK_DOWN);
@@ -658,9 +274,7 @@ public final class TitleAndIntroCheck {
     public static void main(String[] args) throws Exception {
         titleFreezesWorldAndOpensGuide();
         storyChapter1FlowAndRendering();
-        storyChapter2FlowAndRendering();
-        storyChapter3FlowAndRendering();
         pauseAndGameOverReturnToTitle();
-        System.out.println("PASS: TitleScreen, Story Chapters 1-3 (Select, Cutscenes, Branching Endings), Pause & Game Over");
+        System.out.println("PASS: TitleScreen, Story Chapter 1 (Intro, Stage Briefing, Epilogue), Pause & Game Over");
     }
 }

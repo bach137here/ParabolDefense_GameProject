@@ -9,16 +9,4 @@ public final class StoryCampaign {
     public static StoryChapter chapter1() {
         return StoryRegistry.loadChapter("chapter1");
     }
-
-    public static StoryChapter chapter2() {
-        return StoryRegistry.loadChapter("chapter2");
-    }
-
-    public static StoryChapter chapter3() {
-        return StoryRegistry.loadChapter("chapter3");
-    }
-
-    public static StoryChapter chapter(String id) {
-        return StoryRegistry.loadChapter(id);
-    }
 }

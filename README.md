@@ -1,4 +1,4 @@
-# Echoes (HUST Tower Defense)
+HUST Tower Defense (Game Thủ Thành Sinh Viên Bách Khoa)
 
 Một tựa game Tower Defense (Thủ thành) 2D được lập trình hoàn toàn bằng ngôn ngữ Java, lấy cảm hứng từ hành trình học tập đầy thử thách nhưng cũng không kém phần thú vị của sinh viên Đại học Bách khoa Hà Nội (HUST).
 
@@ -42,7 +42,7 @@ Hệ thống phân tầng quái vật và Boss với các kỹ năng riêng bi�
 
 Tích hợp hệ thống lưu trữ và hiển thị Bảng xếp hạng thành tích (Leaderboard).
 
-## Chạy dự án Echoes
+# Cổng Parabol
 
 Game phòng thủ top-down theo wave (bài tập nhóm OOP, Java Swing + Maven).
 

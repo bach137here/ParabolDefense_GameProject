@@ -59,13 +59,12 @@ public final class StoryDialogueOverlay {
 
     public void show(List<StoryBeat> beats, StorySession session) {
         queue.clear();
-        List<StoryBeat> visible = StoryBeat.filterVisible(beats, session);
-        if (visible.isEmpty()) {
+        if (beats == null || beats.isEmpty()) {
             this.session = null;
             beatIndex = 0;
             return;
         }
-        queue.addAll(visible);
+        queue.addAll(beats);
         this.session = session;
         this.beatIndex = 0;
         this.selectedChoice = 0;
@@ -75,7 +74,6 @@ public final class StoryDialogueOverlay {
     }
 
     public void close() {
-        StorySession closedSession = this.session;
         queue.clear();
         session = null;
         beatIndex = 0;
@@ -83,9 +81,6 @@ public final class StoryDialogueOverlay {
         tick = 0;
         transitionTicks = 0;
         revealedChars = 0;
-        if (closedSession != null && closedSession == gp.getStorySession()) {
-            gp.applyPendingStoryEffects();
-        }
     }
 
     public boolean isActive() {
@@ -146,7 +141,7 @@ public final class StoryDialogueOverlay {
         }
         StoryChoice chosen = beat.choices().get(choiceIdx);
         if (session != null) {
-            session.recordChoice(beat, chosen);
+            session.recordFlag(chosen.flagKey());
         }
         if (chosen.reaction() != null) {
             insertOrReplaceReaction(queue, beatIndex, beat, chosen.reaction());
@@ -354,12 +349,9 @@ public final class StoryDialogueOverlay {
             return;
         }
 
-        // Giữ Sanbaka mờ nhẹ ở bên phải khi nhân vật phía trái đang lên tiếng (trừ cảnh bình minh)
-        if (beat.sceneKey() != StoryBeat.SceneKey.MORNING_YARD
-                && beat.sceneKey() != StoryBeat.SceneKey.TRUE_DAWN) {
-            drawPortrait(source, gp, "story/sanbaka_confident",
-                    rightX + 12, rightY + 6, rightW, rightH, tick, transitionFrames, transitionFrames, 0.36f);
-        }
+        // Giữ Sanbaka mờ nhẹ ở bên phải khi nhân vật phía trái đang lên tiếng
+        drawPortrait(source, gp, "story/sanbaka_confident",
+                rightX + 12, rightY + 6, rightW, rightH, tick, transitionFrames, transitionFrames, 0.36f);
 
         boolean isEnemy = beat.speakerSide() == StoryBeat.SpeakerSide.LEFT_ENEMY;
         drawLeftPortraitCard(source, gp, beat, 34, leftCardY, 144, 152, isEnemy, tick);
@@ -385,26 +377,7 @@ public final class StoryDialogueOverlay {
         g.setColor(enemy ? HUST_CRIMSON : GOLD);
         g.drawRect(x, drawY, w, h);
         fill(g, x + 1, drawY + 1, w - 2, 24, enemy ? HUST_CRIMSON_DARK : new Color(44, 58, 60));
-        String portrait = beat.portraitAsset() == null ? "" : beat.portraitAsset();
-        String cardLabel;
-        if (enemy) {
-            if (portrait.startsWith("monster/touhou")) {
-                cardLabel = "PHÙ THỦY TẦNG SÂU";
-            } else if (portrait.startsWith("monster/chronos")) {
-                cardLabel = "CHÚA TỂ 23:59";
-            } else {
-                cardLabel = "DƯ ẢNH 23:59";
-            }
-        } else if (beat.sceneKey() == StoryBeat.SceneKey.MORNING_YARD) {
-            cardLabel = "SÁNG HÔM SAU";
-        } else if (beat.sceneKey() == StoryBeat.SceneKey.TRUE_DAWN) {
-            cardLabel = "BÌNH MINH MỚI";
-        } else if (portrait.startsWith("defense/mecha")) {
-            cardLabel = "CHIẾN GIÁP MECHA";
-        } else {
-            cardLabel = "SINH VIÊN BÁCH KHOA";
-        }
-        text(g, cardLabel,
+        text(g, enemy ? "DƯ ẢNH 23:59" : "SINH VIÊN LẠC LỐI",
                 x + 12, drawY + 17, 11, true, enemy ? GOLD : TEXT);
 
         if ("story/ice_bear".equals(beat.portraitAsset())) {
