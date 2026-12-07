@@ -120,6 +120,8 @@ public class HUD {
                     rightX = Math.max(gp.screenWidth / 2 + 100, x + 8);
                     if (gp.player.equipment.quickItem(gp.player.equipment.activeSlot()) == item.ItemType.BUN_BO) {
                         key(hints, rightX, "Space", "Giữ để ăn");
+                    } else if (gp.player.equipment.quickItem(gp.player.equipment.activeSlot()) == item.ItemType.MEDICAL_KIT) {
+                        key(hints, rightX, "Space / E", "Hồi 100% máu");
                     } else if (gp.player.equipment.selectedWeapon() == item.weapon.Weapons.MACHINE) {
                         key(hints, rightX, "Space", "Đặt súng máy");
                     } else {

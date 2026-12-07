@@ -24,19 +24,22 @@ public enum ItemType {
     MACHINE_GUN("Súng máy đặt sàn", "machine"),
     CALCULUS_HEART("Trái tim giải tích"),
     GRADE_A("Điểm A giải tích"),
+    RED_PEN("Bút đỏ"),
+    BOSS_CORE("Lõi Boss"),
     BOMB("Mìn bẫy", "bomb"),
     SLOW_TOWER("Tháp làm chậm", "slow_tower_icon"),
     TESLA_TOWER("Tháp Tesla", "tesla_tower_icon"),
     SNIPER_TOWER("Tháp bắn tỉa", "sniper_tower_icon"),
     BATTLE_MECHA("Chiến Giáp Mecha", "mecha_icon"),
     BUN_BO("Bún bò", "bun_bo"),
+    MEDICAL_KIT("Bộ hồi sức", "med_kit"),
     HUST_HEART(EquipmentType.HUST_HEART),
     SPELLBOOK(EquipmentType.SPELLBOOK),
     COMPANION(EquipmentType.COMPANION),
     ARTILLERY(EquipmentType.ARTILLERY),
     AUTO_CARD(EquipmentType.AUTO_CARD),
-    MEDICAL_KIT(EquipmentType.MEDICAL_KIT),
     GATE_UPGRADE(EquipmentType.GATE_UPGRADE),
+    HUST_ARMOR(EquipmentType.HUST_ARMOR),
     BACKPACK(EquipmentType.BACKPACK);
 
     private final String displayName;
@@ -69,7 +72,9 @@ public enum ItemType {
     public EquipmentType equipmentType() { return equipmentType; }
 
     public String description() {
-        if (this == BUN_BO) return "Giữ SPACE để ăn hồi máu";
+        if (this == BUN_BO) return "Giữ SPACE để ăn · hồi 50% máu tối đa";
+        if (this == MEDICAL_KIT) return "Dùng lập tức · hồi đầy 100% máu";
+        if (this == BOSS_CORE) return "Nguyên liệu hiếm chỉ rơi khi hạ Boss";
         return equipmentType == null ? null : equipmentType.getDescription();
     }
 

@@ -142,15 +142,6 @@ public class WaveManager {
         // Loại bỏ quái đã chết và cộng điểm theo độ khó của loại quái
         for (Monster monster : monsters) {
             if (!monster.alive) {
-                if (monster instanceof IceBearBoss || monster instanceof BulletHellBoss
-                        || monster instanceof CalculusBookBoss
-                        || monster instanceof TouhouBoss || monster instanceof ChronosOverlordBoss) {
-                    // Drops at the last walkable lane if a ranged hit killed a boss at the map edge.
-                    int dropX=Math.clamp(monster.x,175,gp.screenWidth-55);
-                    int dropY=Math.clamp(monster.y,205,350);
-                    gp.items.spawn(ItemType.CALCULUS_HEART,dropX,dropY);
-                    gp.items.spawn(ItemType.CIRCUIT,dropX+12,dropY);
-                }
                 score += monster.getCoinReward() * 10;
                 monsters.remove(monster);
             }
@@ -270,10 +261,11 @@ public class WaveManager {
 
         Monster monster;
         int wave = currentWave.getWaveNumber();
+        int specCadence = specialistCadence(wave);
         if (stage != null) {
             List<Specialist.Role> roles = stage.specialistRoles();
-            if (!roles.isEmpty() && spawnedCount % 3 == 1) {
-                var role = roles.get((spawnedCount / 3) % roles.size());
+            if (!roles.isEmpty() && spawnedCount % specCadence == 1) {
+                var role = roles.get((spawnedCount / specCadence) % roles.size());
                 if (role == Specialist.Role.SHIELD && !gp.player.equipment.ownsMelee()
                         && score < item.weapon.Weapons.SABRE.price) {
                     role = Specialist.Role.SAPPER;
@@ -287,11 +279,11 @@ public class WaveManager {
             } else {
                 monster = createMonster(chosen, point.getX(), point.getY());
             }
-        } else if (wave >= 2 && spawnedCount % 3 == 1) {
+        } else if (wave >= 2 && spawnedCount % specCadence == 1) {
             Specialist.Role[] roles = {Specialist.Role.ROCKET, Specialist.Role.MINER, Specialist.Role.PILOT,
                     Specialist.Role.SAPPER, Specialist.Role.CORN, Specialist.Role.SHIELD};
             int unlocked = Math.min(roles.length, wave - 1);
-            var role = roles[(spawnedCount / 3 + wave - 2) % unlocked];
+            var role = roles[(spawnedCount / specCadence + wave - 2) % unlocked];
             // A shield must always have an obtainable melee counter.
             if (role == Specialist.Role.SHIELD && !gp.player.equipment.ownsMelee()
                     && score < item.weapon.Weapons.SABRE.price) {
@@ -332,10 +324,39 @@ public class WaveManager {
         return mod == 0 || mod == 5 || mod == 7 || mod == 8;
     }
 
+    /** Tần suất xuất hiện quái đặc biệt: 1/5 ở Đợt 2-4, 1/4 ở Đợt 5-8, 1/3 từ Đợt 9 trở đi. */
+    private static int specialistCadence(int wave) {
+        if (wave <= 4) {
+            return 5;
+        }
+        if (wave <= 8) {
+            return 4;
+        }
+        return 3;
+    }
+
+    /** Hệ số tăng máu Boss ở Endless từ Đợt 16 trở đi (+12% mỗi chu kỳ 5 đợt). */
+    private static double endlessBossScale(int waveNum) {
+        if (waveNum <= 15) {
+            return 1.0;
+        }
+        int tier = (waveNum - 11) / 5;
+        return 1.0 + tier * 0.12;
+    }
+
+    private static void setBossHp(Monster boss, int targetHp) {
+        boss.maxHp = Math.max(1, targetHp);
+        boss.hp = boss.maxHp;
+    }
+
     private Monster createEndlessBoss(int waveNum, int spawnX) {
         Monster boss = switch (waveNum) {
             case 5 -> new BulletHellBoss(gp, spawnX, 280);
-            case 7 -> new CalculusBookBoss(gp, spawnX, 230);
+            case 7 -> {
+                CalculusBookBoss book = new CalculusBookBoss(gp, spawnX, 230);
+                setBossHp(book, 580);
+                yield book;
+            }
             case 10 -> new TouhouBoss(gp, spawnX, 210, false);
             case 13 -> new ChronosOverlordBoss(gp, spawnX, 195);
             case 15 -> new TouhouBoss(gp, spawnX, 210, true);
@@ -344,23 +365,26 @@ public class WaveManager {
                 if (mod == 0) yield new ChronosOverlordBoss(gp, spawnX, 195);
                 if (mod == 5) yield new TouhouBoss(gp, spawnX, 210, true);
                 if (mod == 7) yield new CalculusBookBoss(gp, spawnX, 230);
-                yield new BulletHellBoss(gp, spawnX, 280);
+                BulletHellBoss bh = new BulletHellBoss(gp, spawnX, 280);
+                setBossHp(bh, 1100);
+                yield bh;
             }
         };
-        if (waveNum > 10 && (boss instanceof BulletHellBoss || boss instanceof CalculusBookBoss)) {
-            double scale = 1.0 + (waveNum - 10) * 0.08;
-            boss.maxHp = (int) Math.round(boss.maxHp * scale);
-            boss.hp = boss.maxHp;
+        if (waveNum >= 16) {
+            setBossHp(boss, (int) Math.round(boss.maxHp * endlessBossScale(waveNum)));
         }
         return boss;
     }
 
     private void spawnBoss() {
         IceBearBoss bear = new IceBearBoss(gp, gp.screenWidth + 40, 280);
-        if (endlessMode && currentWave.getWaveNumber() >= 12) {
-            double scale = 1.0 + (currentWave.getWaveNumber() - 8) * 0.1;
-            bear.maxHp = (int) Math.round(bear.maxHp * scale);
-            bear.hp = bear.maxHp;
+        int waveNum = currentWave.getWaveNumber();
+        if (waveNum > 12) {
+            setBossHp(bear, (int) Math.round(900 * endlessBossScale(waveNum)));
+        } else if (waveNum > 8) {
+            setBossHp(bear, 900);
+        } else if (waveNum > 4) {
+            setBossHp(bear, 520);
         }
         addMonster(bear);
     }
@@ -376,11 +400,17 @@ public class WaveManager {
         monster.setDialogue(dialogue.nextLine());
         monsters.add(monster);
         if (monster instanceof BulletHellBoss || monster instanceof IceBearBoss) {
-            var medic=new Specialist(gp,Specialist.Role.MEDIC,monster.x+32,monster.y+36);
-            medic.setDialogue(dialogue.nextLine());
-            monsters.add(medic);
-            monsters.add(new Specialist(gp,Specialist.Role.MEDIC,monster.x+30,monster.y+20));
-            monsters.add(new Specialist(gp,Specialist.Role.MEDIC,monster.x+20,monster.y+25));
+            int waveNum = currentWave.getWaveNumber();
+            int medicCount = (waveNum <= 4) ? 1 : (waveNum <= 10 ? 2 : 3);
+            int[][] offsets = {{32, 36}, {30, 20}, {20, 25}};
+            for (int i = 0; i < medicCount; i++) {
+                Specialist medic = new Specialist(gp, Specialist.Role.MEDIC,
+                        monster.x + offsets[i][0], monster.y + offsets[i][1]);
+                if (i == 0) {
+                    medic.setDialogue(dialogue.nextLine());
+                }
+                monsters.add(medic);
+            }
         }
     }
 

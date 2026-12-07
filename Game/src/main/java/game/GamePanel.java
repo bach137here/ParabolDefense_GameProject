@@ -259,8 +259,10 @@ public class GamePanel extends JPanel implements Runnable {
         if (endlessMode) {
             waveManager = WaveManager.endless(this);
             player.inventory.clear();
+            player.inventory.setBonusSlots(2);
             for (ItemType material : List.of(ItemType.PAPER, ItemType.CONCRETE, ItemType.CIRCUIT,
-                    ItemType.ENERGY_CAN, ItemType.CALCULUS_HEART, ItemType.GRADE_A)) {
+                    ItemType.ENERGY_CAN, ItemType.CALCULUS_HEART, ItemType.GRADE_A,
+                    ItemType.RED_PEN, ItemType.BOSS_CORE)) {
                 player.inventory.add(material, 50);
             }
         }
@@ -760,6 +762,16 @@ public class GamePanel extends JPanel implements Runnable {
         return true;
     }
 
+    public boolean useMedicalKit() {
+        if (!player.alive || player.hp >= player.maxHp) return false;
+        boolean consumed = player.equipment.removeQuickItem(ItemType.MEDICAL_KIT, 1)
+                || player.inventory.remove(ItemType.MEDICAL_KIT, 1);
+        if (!consumed) return false;
+        player.hp = player.maxHp;
+        SoundEffect.play("ui_click");
+        return true;
+    }
+
     private boolean useSelectedQuickbarItem() {
         ItemType item = player.equipment.quickItem(player.equipment.activeSlot());
         if (item == null || item == ItemType.BUN_BO) return false;
@@ -768,6 +780,7 @@ public class GamePanel extends JPanel implements Runnable {
             return isPlacingDefense();
         }
         if (item == ItemType.BOMB) return placeMine();
+        if (item == ItemType.MEDICAL_KIT) return useMedicalKit();
         EquipmentType type = item.equipmentType();
         if (type == null || player.equipment.isMaxed(type)
                 || !player.equipment.removeQuickItem(item, 1)) return false;
@@ -777,6 +790,8 @@ public class GamePanel extends JPanel implements Runnable {
         } else if (type == EquipmentType.GATE_UPGRADE) {
             gate.maxHp += 50;
             gate.hp = Math.min(gate.maxHp, gate.hp + 50);
+        } else if (type == EquipmentType.HUST_ARMOR) {
+            player.applyArmorUpgrade();
         }
         return true;
     }

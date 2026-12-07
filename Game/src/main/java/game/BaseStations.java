@@ -1,7 +1,6 @@
 package game;
 
 import item.Equipment;
-import item.EquipmentType;
 import item.ItemType;
 import item.weapon.Weapon;
 import item.weapon.Weapons;
@@ -77,7 +76,7 @@ public final class BaseStations {
         }
 
         if (++eatingTicks >= gp.FPS) {
-            int totalHealing = 6 + gp.player.equipment.count(EquipmentType.MEDICAL_KIT);
+            int totalHealing = bunBoHealAmount();
             if (gp.player.equipment.removeQuickItemAt(eatingSlot, 1)) {
                 gp.player.hp = Math.min(gp.player.maxHp, gp.player.hp + totalHealing);
                 SoundEffect.play("ui_click");
@@ -86,6 +85,11 @@ public final class BaseStations {
             eatingTicks = 0;
             eatingSlot = -1;
         }
+    }
+
+    /** Bún bò luôn hồi 50% máu tối đa hiện tại của người chơi. */
+    public int bunBoHealAmount() {
+        return Math.max(1, (int) Math.round(gp.player.maxHp * 0.5));
     }
 
     public boolean isEating() { return eating; }
@@ -180,7 +184,19 @@ public final class BaseStations {
         } else if (gear.level(weapon) == Equipment.MAX_WEAPON_LEVEL) {
             feedback = "Đã đạt cấp tối đa";
         } else {
-            feedback = gear.upgrade(weapon, gp) ? "Đã nâng cấp" : "Cần thêm đòn trúng hoặc nguyên liệu";
+            int hits = gear.mastery(weapon);
+            int need = gear.masteryRequired(weapon);
+            int cost = gear.upgradeCost(weapon);
+            if (hits < need) {
+                feedback = "Chưa đủ đòn trúng (" + hits + "/" + need + ")";
+            } else if (gp.waveManager.getScore() < cost) {
+                feedback = "Thiếu điểm (cần " + cost + " điểm)";
+            } else if (gear.upgrade(weapon, gp)) {
+                feedback = "Đã nâng cấp lên cấp " + gear.level(weapon);
+                SoundEffect.play("ui_click");
+            } else {
+                feedback = "Giữ điểm mua kiếm để phá khiên";
+            }
         }
     }
 

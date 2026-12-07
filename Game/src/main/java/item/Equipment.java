@@ -23,14 +23,31 @@ public final class Equipment {
     private final Map<Weapon,Integer> practice = new HashMap<>();
     public void setSelectionLocked(boolean locked) { selectionLocked = locked; }
     public boolean selectionLocked() { return selectionLocked; }
-    public void practice(Weapon weapon) { practice.merge(weapon, 1, (a,b) -> Math.min(24,a+b)); }
-    public int mastery(Weapon weapon) { return practice.getOrDefault(weapon,0); }
-    public int masteryRequired(Weapon weapon) { return 8 * level(weapon); }
-    public ItemType catalyst(Weapon weapon) {
-        if (weapon == Weapons.SABRE) return ItemType.CONCRETE;
-        if (weapon == Weapons.HAMMER) return ItemType.CALCULUS_HEART;
-        if (weapon == Weapons.ELECTRIC) return ItemType.GRADE_A;
-        return ItemType.CIRCUIT;
+    public void practice(Weapon weapon) {
+        int cap = masteryRequired(weapon);
+        if (cap <= 0) return;
+        practice.merge(weapon, 1, (a, b) -> Math.min(cap, a + b));
+    }
+
+    public int mastery(Weapon weapon) { return practice.getOrDefault(weapon, 0); }
+
+    public int masteryRequired(Weapon weapon) {
+        int lvl = level(weapon);
+        if (lvl <= 0 || lvl >= MAX_WEAPON_LEVEL) return 0;
+        int baseStep = (weapon == Weapons.PISTOL || weapon == Weapons.MACHINE) ? 20
+                : (weapon == Weapons.SABRE || weapon == Weapons.ELECTRIC) ? 10 : 8;
+        return baseStep * lvl;
+    }
+
+    public int upgradeCost(Weapon weapon) {
+        int lvl = level(weapon);
+        if (lvl <= 0 || lvl >= MAX_WEAPON_LEVEL) return 0;
+        if (weapon == Weapons.PISTOL) return switch (lvl) { case 1 -> 250; case 2 -> 500; default -> 900; };
+        if (weapon == Weapons.SABRE) return switch (lvl) { case 1 -> 350; case 2 -> 700; default -> 1200; };
+        if (weapon == Weapons.HAMMER) return switch (lvl) { case 1 -> 500; case 2 -> 950; default -> 1500; };
+        if (weapon == Weapons.MACHINE) return switch (lvl) { case 1 -> 650; case 2 -> 1200; default -> 1900; };
+        if (weapon == Weapons.ELECTRIC) return switch (lvl) { case 1 -> 850; case 2 -> 1500; default -> 2400; };
+        return 300 * lvl;
     }
 
     public Equipment() {
@@ -192,9 +209,9 @@ public final class Equipment {
     public boolean upgrade(Weapon weapon, GamePanel game) {
         int currentLevel = level(weapon);
         if (currentLevel == 0 || currentLevel >= MAX_WEAPON_LEVEL) return false;
-
-        if (mastery(weapon) < masteryRequired(weapon)
-                && !game.player.inventory.remove(catalyst(weapon), currentLevel)) return false;
+        if (mastery(weapon) < masteryRequired(weapon)) return false;
+        int cost = upgradeCost(weapon);
+        if (!game.waveManager.spendAtArmory(cost, weapon.melee())) return false;
         practice.remove(weapon);
         levels.put(weapon, currentLevel + 1);
         return true;

@@ -15,7 +15,7 @@ public class Wave {
 
     public Wave(int waveNumber) {
         this.waveNumber = waveNumber;
-        this.monsterCount = Math.min(75, 5 + waveNumber * 3);
+        this.monsterCount = Math.min(48, 8 + (waveNumber - 1) * 2);
     }
 
     public int getWaveNumber() {
@@ -33,7 +33,7 @@ public class Wave {
 
     /** Khoảng nghỉ giữa 2 lần spawn (frame), giảm dần ở các wave sau để tăng kịch tính. */
     public int getSpawnInterval() {
-        return Math.max(30, 115 - (waveNumber - 1) * 6);
+        return Math.max(40, 108 - (waveNumber - 1) * 4);
     }
 
     /** Danh sách các loại quái được phép xuất hiện trong wave hiện tại. */
@@ -56,8 +56,17 @@ public class Wave {
         };
     }
 
-    /** Hệ số tăng máu nhẹ ở các wave cuối (Wave 6..10). */
+    /** Hệ số tăng máu theo wave: tăng nhẹ Đợt 4-5, +18%/đợt ở Đợt 6-20 và cộng dồn hàm mũ nhẹ từ Đợt 21+. */
     public double getHpScale() {
-        return (waveNumber <= 5) ? 1.0 : 1.0 + (waveNumber - 5) * 0.12;
+        if (waveNumber <= 3) {
+            return 1.0;
+        }
+        if (waveNumber <= 5) {
+            return 1.0 + (waveNumber - 3) * 0.075;
+        }
+        if (waveNumber <= 20) {
+            return 1.15 + (waveNumber - 5) * 0.18;
+        }
+        return 3.85 * Math.pow(1.06, waveNumber - 20);
     }
 }

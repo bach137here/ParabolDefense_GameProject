@@ -3,10 +3,9 @@ package entity.monster;
 import entity.Entity;
 import entity.defense.Defense;
 import game.GamePanel;
-import item.ItemType;
+import item.LootTable;
 import java.awt.*;
 import java.awt.geom.Path2D;
-import java.util.concurrent.ThreadLocalRandom;
 
 public final class Specialist extends Monster {
     public enum Role { ROCKET, CORN, SHIELD, MINER, MEDIC, PILOT, SAPPER }
@@ -20,7 +19,7 @@ public final class Specialist extends Monster {
         super(gp, role==Role.SAPPER ? MonsterType.MIDTERM : MonsterType.GIAI_TICH_2,x,y);
         this.role=role;
         timer=65;
-        maxHp=hp=switch(role){case SHIELD,SAPPER -> 18; case MEDIC -> 9; default -> 12;};
+        maxHp=hp=switch(role){case SHIELD,SAPPER -> 16; case MEDIC -> 9; default -> 11;};
         if (role==Role.CORN) {
             drawSize = 92;
             solidArea = new Rectangle(5, 16, 82, 48);
@@ -33,7 +32,7 @@ public final class Specialist extends Monster {
     public Role role() { return role; }
 
     @Override protected void dropLoot() {
-        if (ThreadLocalRandom.current().nextInt(8)==0) gp.items.spawn(ItemType.CIRCUIT,x,y);
+        gp.items.spawnAll(LootTable.SPECIALIST.roll(), x, y);
     }
 
     @Override public void setAction() {

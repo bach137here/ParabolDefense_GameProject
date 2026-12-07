@@ -2,7 +2,6 @@ package ui;
 
 import game.GamePanel;
 import item.Equipment;
-import item.ItemType;
 import item.weapon.Weapon;
 import java.awt.Graphics2D;
 import java.util.List;
@@ -46,15 +45,16 @@ public final class ArmoryScreen {
         if (level == 0) {
             cost(g, gp, "items/coin", gp.waveManager.getScore(), weapon.price, 23);
         } else if (!maxed) {
-            ItemType catalyst = gear.catalyst(weapon);
             int hits = gear.mastery(weapon), need = gear.masteryRequired(weapon);
+            int upgradeCost = gear.upgradeCost(weapon);
+            int score = gp.waveManager.getScore();
             text(g, "Đòn trúng  " + hits + " / " + need, 23, 265, 15, true, hits >= need ? GOLD : MUTED);
             fill(g, 23, 272, 160, 4, DIVIDER);
             fill(g, 23, 272, Math.min(160, 160 * hits / need), 4, GOLD);
-            text(g, "hoặc", 212, 265, 14, false, MUTED);
-            icon(g, gp, catalyst.iconName(), 260, 244, 29);
-            text(g, catalyst.getDisplayName() + "   " + gp.player.inventory.count(catalyst) + " / " + level,
-                    302, 265, 15, true, gp.player.inventory.has(catalyst,level) ? GOLD : MUTED);
+            text(g, "+", 204, 267, 18, true, MUTED);
+            icon(g, gp, "items/coin", 232, 246, 26);
+            text(g, String.valueOf(upgradeCost),
+                    264, 265, 16, true, score >= upgradeCost ? GOLD : SHORT);
         }
         text(g, feedback, 22, 296, 14, true, GOLD);
         String ultimate;
@@ -72,7 +72,7 @@ public final class ArmoryScreen {
     }
 
     private static void cost(Graphics2D g, GamePanel gp, String image, int have, int need, int x) {
-        icon(g, gp, image, x, 249, 29);
-        text(g, have + " / " + need, x + 36, 270, 15, true, have >= need ? MUTED : SHORT);
+        icon(g, gp, image, x, 249, 26);
+        text(g, String.valueOf(need), x + 32, 268, 16, true, have >= need ? GOLD : SHORT);
     }
 }
