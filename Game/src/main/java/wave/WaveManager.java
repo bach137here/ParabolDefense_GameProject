@@ -45,6 +45,7 @@ public class WaveManager {
     private final StoryChapter storyChapter;
     private final boolean endlessMode;
     private List<StoryBeat> pendingDialogue = List.of();
+    private List<StoryBeat> pendingCutscene = List.of();
 
     private Wave currentWave = new Wave(1);
 
@@ -75,6 +76,7 @@ public class WaveManager {
         this.endlessMode = endlessMode;
         if (storyChapter != null && !storyChapter.stages().isEmpty()) {
             this.pendingDialogue = storyChapter.stages().getFirst().dialogue();
+            this.pendingCutscene = storyChapter.stages().getFirst().cutscene();
         }
     }
 
@@ -126,6 +128,12 @@ public class WaveManager {
         List<StoryBeat> dialogueList = pendingDialogue;
         pendingDialogue = List.of();
         return dialogueList;
+    }
+
+    public List<StoryBeat> consumePendingCutscene() {
+        List<StoryBeat> cutsceneList = pendingCutscene;
+        pendingCutscene = List.of();
+        return cutsceneList;
     }
 
     public void update() {
@@ -222,6 +230,12 @@ public class WaveManager {
                     boss = new TouhouBoss(gp, spawnX, 210, waveNum == MAX_WAVES);
                 }
                 addMonster(boss);
+                if (stage != null && stage.hasCalculusBoss()
+                        && gp.getStorySession() != null && gp.getStorySession().hasFlag("hold_rift")) {
+                    BulletHellBoss riftEnvoy = new BulletHellBoss(gp, spawnX + 36, 175);
+                    riftEnvoy.maxHp = riftEnvoy.hp = 140;
+                    addMonster(riftEnvoy);
+                }
                 if (boss instanceof TouhouBoss || boss instanceof ChronosOverlordBoss) {
                     SoundEffect.play("boss_spawn");
                 }
@@ -363,6 +377,12 @@ public class WaveManager {
             bear.hp = bear.maxHp;
         }
         addMonster(bear);
+        ChapterStage stage = getCurrentStage();
+        if (stage != null && stage.stageNumber() == 8
+                && gp.getStorySession() != null && gp.getStorySession().hasFlag("overclock_core")) {
+            Specialist escort = new Specialist(gp, Specialist.Role.ROCKET, gp.screenWidth + 36, 236);
+            addMonster(escort);
+        }
     }
 
     /** Cho phép Boss hoặc quái đặc biệt triệu hồi thêm quái phụ vào trận đấu. */
@@ -394,6 +414,9 @@ public class WaveManager {
         ChapterStage stage = getCurrentStage();
         if (stage != null && stage.hasDialogue()) {
             pendingDialogue = stage.dialogue();
+        }
+        if (stage != null && stage.hasCutscene()) {
+            pendingCutscene = stage.cutscene();
         }
     }
 

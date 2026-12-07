@@ -59,12 +59,13 @@ public final class StoryDialogueOverlay {
 
     public void show(List<StoryBeat> beats, StorySession session) {
         queue.clear();
-        if (beats == null || beats.isEmpty()) {
+        List<StoryBeat> visible = StoryBeat.filterVisible(beats, session);
+        if (visible.isEmpty()) {
             this.session = null;
             beatIndex = 0;
             return;
         }
-        queue.addAll(beats);
+        queue.addAll(visible);
         this.session = session;
         this.beatIndex = 0;
         this.selectedChoice = 0;
@@ -74,6 +75,7 @@ public final class StoryDialogueOverlay {
     }
 
     public void close() {
+        StorySession closedSession = this.session;
         queue.clear();
         session = null;
         beatIndex = 0;
@@ -81,6 +83,9 @@ public final class StoryDialogueOverlay {
         tick = 0;
         transitionTicks = 0;
         revealedChars = 0;
+        if (closedSession != null && closedSession == gp.getStorySession()) {
+            gp.applyPendingStoryEffects();
+        }
     }
 
     public boolean isActive() {
@@ -141,7 +146,7 @@ public final class StoryDialogueOverlay {
         }
         StoryChoice chosen = beat.choices().get(choiceIdx);
         if (session != null) {
-            session.recordFlag(chosen.flagKey());
+            session.recordChoice(beat, chosen);
         }
         if (chosen.reaction() != null) {
             insertOrReplaceReaction(queue, beatIndex, beat, chosen.reaction());
@@ -349,9 +354,11 @@ public final class StoryDialogueOverlay {
             return;
         }
 
-        // Giữ Sanbaka mờ nhẹ ở bên phải khi nhân vật phía trái đang lên tiếng
-        drawPortrait(source, gp, "story/sanbaka_confident",
-                rightX + 12, rightY + 6, rightW, rightH, tick, transitionFrames, transitionFrames, 0.36f);
+        // Giữ Sanbaka mờ nhẹ ở bên phải khi nhân vật phía trái đang lên tiếng (trừ cảnh sáng hôm sau)
+        if (beat.sceneKey() != StoryBeat.SceneKey.MORNING_YARD) {
+            drawPortrait(source, gp, "story/sanbaka_confident",
+                    rightX + 12, rightY + 6, rightW, rightH, tick, transitionFrames, transitionFrames, 0.36f);
+        }
 
         boolean isEnemy = beat.speakerSide() == StoryBeat.SpeakerSide.LEFT_ENEMY;
         drawLeftPortraitCard(source, gp, beat, 34, leftCardY, 144, 152, isEnemy, tick);
@@ -377,7 +384,9 @@ public final class StoryDialogueOverlay {
         g.setColor(enemy ? HUST_CRIMSON : GOLD);
         g.drawRect(x, drawY, w, h);
         fill(g, x + 1, drawY + 1, w - 2, 24, enemy ? HUST_CRIMSON_DARK : new Color(44, 58, 60));
-        text(g, enemy ? "DƯ ẢNH 23:59" : "SINH VIÊN LẠC LỐI",
+        String cardLabel = enemy ? "DƯ ẢNH 23:59"
+                : (beat.sceneKey() == StoryBeat.SceneKey.MORNING_YARD ? "SÁNG HÔM SAU" : "SINH VIÊN LẠC LỐI");
+        text(g, cardLabel,
                 x + 12, drawY + 17, 11, true, enemy ? GOLD : TEXT);
 
         if ("story/ice_bear".equals(beat.portraitAsset())) {

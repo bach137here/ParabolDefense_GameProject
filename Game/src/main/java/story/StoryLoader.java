@@ -92,6 +92,8 @@ public final class StoryLoader {
         StoryBeat.SceneKey sceneKey = StoryBeat.SceneKey.IN_GAME_OVERLAY;
         List<String> lines = List.of();
         List<StoryChoice> choices = List.of();
+        String requiresFlag = "";
+        String hideIfFlag = "";
 
         while (p.nextToken() != JsonToken.END_OBJECT) {
             String field = p.getCurrentName();
@@ -106,10 +108,12 @@ public final class StoryLoader {
                 case "sceneKey" -> sceneKey = StoryBeat.SceneKey.valueOf(p.getValueAsString());
                 case "lines" -> lines = parseStringList(p, src);
                 case "choices" -> choices = parseChoiceList(p, src);
+                case "requiresFlag" -> requiresFlag = p.getValueAsString("");
+                case "hideIfFlag" -> hideIfFlag = p.getValueAsString("");
                 default -> p.skipChildren();
             }
         }
-        return new StoryBeat(badge, title, speakerName, speakerRole, portraitAsset, speakerSide, sceneKey, lines, choices);
+        return new StoryBeat(badge, title, speakerName, speakerRole, portraitAsset, speakerSide, sceneKey, lines, choices, requiresFlag, hideIfFlag);
     }
 
     private static List<StoryChoice> parseChoiceList(JsonParser p, String src) throws IOException {
@@ -169,6 +173,7 @@ public final class StoryLoader {
         double hpScale = 1.0;
         int breakSeconds = 15;
         List<StoryBeat> dialogue = List.of();
+        List<StoryBeat> cutscene = List.of();
 
         while (p.nextToken() != JsonToken.END_OBJECT) {
             String field = p.getCurrentName();
@@ -186,6 +191,7 @@ public final class StoryLoader {
                 case "hpScale" -> hpScale = p.getDoubleValue();
                 case "breakSeconds" -> breakSeconds = p.getIntValue();
                 case "dialogue" -> dialogue = parseBeatList(p, src);
+                case "cutscene" -> cutscene = parseBeatList(p, src);
                 default -> p.skipChildren();
             }
         }
@@ -193,7 +199,7 @@ public final class StoryLoader {
                 stageNumber, title, monsterCount, spawnInterval,
                 monsterPool, specialistRoles,
                 hasIceBearBoss, hasBulletHellBoss, hasCalculusBoss,
-                hpScale, breakSeconds, dialogue
+                hpScale, breakSeconds, dialogue, cutscene
         );
     }
 

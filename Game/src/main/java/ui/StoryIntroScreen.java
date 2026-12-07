@@ -3,7 +3,9 @@ package ui;
 import entity.monster.IceBearBoss;
 import game.GamePanel;
 import game.SoundEffect;
+import java.awt.AlphaComposite;
 import java.awt.Color;
+import java.awt.Composite;
 import java.awt.Font;
 import java.awt.GradientPaint;
 import java.awt.Graphics2D;
@@ -21,13 +23,15 @@ import story.StorySession;
 import static ui.MenuPanel.*;
 
 /**
- * Màn hình dẫn chuyện cho chiến dịch cốt truyện: giới thiệu bối cảnh Khe Nứt Áp Lực quanh Cổng Parabol,
- * cho phép người chơi chọn nhánh đối đáp tương tác và xem phần kết sau khi hoàn thành chương.
+ * Màn hình dẫn chuyện cho chiến dịch cốt truyện: giới thiệu bối cảnh Dị Điểm Parabol và đa vũ trụ 23:59,
+ * phát các cutscene giữa trận, cho phép người chơi chọn nhánh đối đáp tương tác và xem phần kết rẽ nhánh
+ * sau khi hoàn thành chương.
  */
 public final class StoryIntroScreen {
 
     public enum Mode {
         OPENING,
+        CUTSCENE,
         EPILOGUE
     }
 
@@ -77,8 +81,21 @@ public final class StoryIntroScreen {
         this.chapter = storyChapter;
         this.session = storySession != null ? storySession : new StorySession(storyChapter);
         this.scenes.clear();
-        this.scenes.addAll(storyChapter.introScenes());
+        this.scenes.addAll(StoryBeat.filterVisible(storyChapter.introScenes(), this.session));
         this.mode = Mode.OPENING;
+        this.sceneIndex = 0;
+        this.selectedChoice = 0;
+        this.tick = 0;
+        this.transitionTicks = 0;
+        this.revealedChars = 0;
+    }
+
+    public void openCutscene(StoryChapter storyChapter, StorySession storySession, List<StoryBeat> cutsceneBeats) {
+        this.chapter = storyChapter;
+        this.session = storySession != null ? storySession : new StorySession(storyChapter);
+        this.scenes.clear();
+        this.scenes.addAll(StoryBeat.filterVisible(cutsceneBeats, this.session));
+        this.mode = Mode.CUTSCENE;
         this.sceneIndex = 0;
         this.selectedChoice = 0;
         this.tick = 0;
@@ -94,7 +111,7 @@ public final class StoryIntroScreen {
         this.chapter = storyChapter;
         this.session = storySession != null ? storySession : new StorySession(storyChapter);
         this.scenes.clear();
-        this.scenes.addAll(storyChapter.epilogueScenes());
+        this.scenes.addAll(StoryBeat.filterVisible(storyChapter.epilogueScenes(), this.session));
         this.mode = Mode.EPILOGUE;
         this.sceneIndex = 0;
         this.selectedChoice = 0;
@@ -169,12 +186,19 @@ public final class StoryIntroScreen {
     }
 
     private void finishCurrentMode() {
-        if (mode == Mode.OPENING) {
-            SoundEffect.play("wave_start");
-            gp.startStoryChapter(chapter);
-        } else {
-            SoundEffect.play("ui_click");
-            gp.finishStoryEpilogue();
+        switch (mode) {
+            case OPENING -> {
+                SoundEffect.play("wave_start");
+                gp.startStoryChapter(chapter);
+            }
+            case CUTSCENE -> {
+                SoundEffect.play("wave_start");
+                gp.finishStoryCutscene();
+            }
+            case EPILOGUE -> {
+                SoundEffect.play("ui_click");
+                gp.finishStoryEpilogue();
+            }
         }
     }
 
@@ -185,7 +209,7 @@ public final class StoryIntroScreen {
         }
         StoryChoice chosen = beat.choices().get(choiceIdx);
         if (session != null) {
-            session.recordFlag(chosen.flagKey());
+            session.recordChoice(beat, chosen);
         }
         if (chosen.reaction() != null) {
             StoryDialogueOverlay.insertOrReplaceReaction(scenes, sceneIndex, beat, chosen.reaction());
@@ -216,10 +240,10 @@ public final class StoryIntroScreen {
 
         if (gp.keyH.escapePressed || (clicked && SKIP_BUTTON.contains(mx, my))) {
             SoundEffect.play("ui_click");
-            if (mode == Mode.OPENING) {
-                gp.startStoryChapter(chapter);
-            } else {
-                gp.finishStoryEpilogue();
+            switch (mode) {
+                case OPENING -> gp.startStoryChapter(chapter);
+                case CUTSCENE -> gp.finishStoryCutscene();
+                case EPILOGUE -> gp.finishStoryEpilogue();
             }
             return;
         }
@@ -320,12 +344,19 @@ public final class StoryIntroScreen {
             case MONSTER_INVASION -> drawMonsterInvasionScene(g);
             case WORKSHOP_BLUEPRINT -> drawWorkshopScene(g);
             case CHAPTER1_ICE_BEAR -> drawChapter1IceBearScene(g);
+            case LAB_ACCIDENT -> drawLabAccidentScene(g);
+            case RIFT_OPEN -> drawRiftOpenScene(g);
+            case CHRONOS_TEASER -> drawChronosTeaserScene(g);
+            case SANBAKA_FAREWELL -> drawSanbakaFarewellScene(g);
+            case MORNING_YARD -> drawMorningYardScene(g);
             case FINAL_BOSS_TEASER, IN_GAME_OVERLAY -> drawFinalBossTeaserScene(g);
         }
 
-        g.setPaint(new GradientPaint(520, 0, new Color(10, 14, 18, 0),
-                gp.screenWidth, 0, new Color(10, 14, 18, 175)));
-        g.fillRect(520, 54, gp.screenWidth - 520, 340);
+        if (beat.sceneKey() != StoryBeat.SceneKey.MORNING_YARD) {
+            g.setPaint(new GradientPaint(520, 0, new Color(10, 14, 18, 0),
+                    gp.screenWidth, 0, new Color(10, 14, 18, 175)));
+            g.fillRect(520, 54, gp.screenWidth - 520, 340);
+        }
         g.dispose();
     }
 
@@ -378,10 +409,8 @@ public final class StoryIntroScreen {
         g.drawImage(gp.assets.getImage("monster/btl_left_" + mFrame), 530 - march / 3, 286, 48, 48, null);
 
         int alertAlpha = 160 + (int) Math.round(65 * Math.sin(tick * 0.14));
-        fill(g, 24, 72, 296, 28, new Color(128, 22, 28, alertAlpha));
-        g.setColor(new Color(255, 130, 120));
-        g.drawRect(24, 72, 296, 28);
-        text(g, "⚠ 23:59 · ĐOÀN DIỄU HÀNH KÝ ỨC", 36, 91, 13, true, TEXT);
+        drawBanner(g, 24, "⚠ 23:59 · NỢ MÔN TỪ VŨ TRỤ SONG SONG",
+                new Color(128, 22, 28, alertAlpha), new Color(255, 130, 120));
     }
 
     private void drawWorkshopScene(Graphics2D g) {
@@ -396,7 +425,7 @@ public final class StoryIntroScreen {
         g.setColor(LINE);
         g.drawRect(28, 76, 244, 276);
         fill(g, 29, 77, 242, 4, HUST_CRIMSON);
-        text(g, "XƯỞNG CŨ SAU CỔNG", 72, 102, 14, true, GOLD);
+        text(g, "PHÒNG LAB DÃ CHIẾN", 68, 102, 14, true, GOLD);
 
         g.drawImage(gp.assets.getImage("player/player_right_" + pFrame), 76, 152, 64, 64, null);
         g.drawImage(gp.assets.getImage("defense/mecha_idle_" + mFrame), 160, 142, 72, 72, null);
@@ -411,7 +440,7 @@ public final class StoryIntroScreen {
                 {"defense/tesla_tower_1", "Tháp Tesla"},
                 {"defense/slow_tower_1", "Tháp Băng"}
         });
-        drawShowcaseRow(g, "MẢNH KÝ ỨC CHẾ TẠO", 296, 224, new String[][]{
+        drawShowcaseRow(g, "VẬT LIỆU TỪ KHE NỨT", 296, 224, new String[][]{
                 {"items/paper", "Giấy nháp"},
                 {"items/red_pen", "Bút đỏ"},
                 {"items/concrete", "Bê tông"}
@@ -476,10 +505,193 @@ public final class StoryIntroScreen {
             g.fillOval(sx, sy, size, size);
         }
 
-        fill(g, 332, 72, 298, 28, new Color(24, 58, 88, 225));
-        g.setColor(new Color(145, 220, 255));
-        g.drawRect(332, 72, 298, 28);
-        text(g, "23:59 · 14 ĐỢT TRƯỚC BÌNH MINH", 346, 91, 13, true, TEXT);
+        drawBanner(g, 332, "VŨ TRỤ #-273 · KỶ BĂNG HÀ",
+                new Color(24, 58, 88, 225), new Color(145, 220, 255));
+    }
+
+    private void drawLabAccidentScene(Graphics2D g) {
+        g.drawImage(gp.assets.getImage("maps/workshop"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        fill(g, 0, 0, gp.screenWidth, gp.screenHeight, new Color(10, 12, 30, 170));
+
+        int riftCx = 430;
+        int riftCy = 214;
+        int riftSize = 150 + (int) Math.round(20 * Math.sin(tick * 0.1));
+        Graphics2D rotG = (Graphics2D) g.create();
+        rotG.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        rotG.rotate(tick * 0.03, riftCx, riftCy);
+        rotG.drawImage(gp.assets.getImage("monster/chronos_teleport_rift"),
+                riftCx - riftSize / 2, riftCy - riftSize / 2, riftSize, riftSize, null);
+        rotG.dispose();
+
+        for (int i = 0; i < 6; i++) {
+            double angle = tick * 0.05 + i * (Math.PI / 3.0);
+            int sx = riftCx + (int) Math.round(Math.cos(angle) * 96) - 16;
+            int sy = riftCy + (int) Math.round(Math.sin(angle) * 72) - 16;
+            int sFrame = (tick / 10 + i) % 2 + 1;
+            g.drawImage(gp.assets.getImage("effects/sparkle_" + sFrame), sx, sy, 32, 32, null);
+        }
+
+        int pFrame = (tick / 12) % 4 + 1;
+        g.drawImage(gp.assets.getImage("player/player_right_" + pFrame), 180 + (tick / 3) % 2, 250, 56, 56, null);
+
+        Color clockColor = ((tick / 8) % 2 == 0) ? GOLD : new Color(235, 86, 86);
+        text(g, "23:59", 40, 130, 22, true, clockColor);
+
+        drawBanner(g, 24, "⚠ PHÒNG LAB · PHÁT HIỆN DỊ ĐIỂM",
+                new Color(40, 24, 88, 225), new Color(150, 190, 255));
+    }
+
+    private void drawRiftOpenScene(Graphics2D g) {
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        g.setPaint(new GradientPaint(0, 54, new Color(20, 10, 40, 160),
+                gp.screenWidth, 380, new Color(10, 8, 24, 205)));
+        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+
+        g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
+        int pFrame = (tick / 12) % 4 + 1;
+        g.drawImage(gp.assets.getImage("player/player_right_" + pFrame), 182, 262, 48, 48, null);
+
+        int riftCx = 470;
+        int riftCy = 220;
+        Graphics2D rotG = (Graphics2D) g.create();
+        rotG.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        AffineTransform old = rotG.getTransform();
+        rotG.rotate(tick * 0.02, riftCx, riftCy);
+        rotG.drawImage(gp.assets.getImage("monster/chronos_warp_zone"),
+                riftCx - 100, riftCy - 100, 200, 200, null);
+        rotG.setTransform(old);
+        rotG.rotate(-tick * 0.035, riftCx, riftCy);
+        rotG.drawImage(gp.assets.getImage("monster/chronos_teleport_rift"),
+                riftCx - 60, riftCy - 60, 120, 120, null);
+        rotG.dispose();
+
+        String[] prefixes = {"ghost", "pointf", "giaitich2", "btl"};
+        int mFrame = (tick / 12) % 2 + 1;
+        for (int i = 0; i < prefixes.length; i++) {
+            int p = (tick + i * 25) % 100;
+            int size = 16 + p * 32 / 100;
+            int mx = 470 - p * 2;
+            int my = 200 + (int) Math.round((i - 1.5) * 40);
+            g.drawImage(gp.assets.getImage("monster/" + prefixes[i] + "_left_" + mFrame),
+                    mx - size / 2, my - size / 2, size, size, null);
+        }
+
+        drawBanner(g, 24, "KHE NỨT ĐA VŨ TRỤ · 2.359 VŨ TRỤ HỘI TỤ",
+                new Color(60, 20, 90, 225), new Color(220, 145, 255));
+    }
+
+    private void drawChronosTeaserScene(Graphics2D g) {
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        fill(g, 0, 0, gp.screenWidth, gp.screenHeight, new Color(4, 6, 18, 215));
+
+        for (int i = 0; i < 28; i++) {
+            int sx = (i * 53 + tick / 2) % 650;
+            int sy = 60 + (i * 37) % 305;
+            int sSize = 2 + (i % 2);
+            g.setColor(new Color(200, 210, 255, 135));
+            g.fillOval(sx, sy, sSize, sSize);
+        }
+
+        g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
+        int pFrame = (tick / 12) % 4 + 1;
+        g.drawImage(gp.assets.getImage("player/player_right_" + pFrame), 182, 262, 40, 40, null);
+
+        int cx = 470;
+        int cy = 214;
+        Graphics2D rotG = (Graphics2D) g.create();
+        rotG.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        rotG.rotate(tick * 0.015, cx, cy);
+        rotG.drawImage(gp.assets.getImage("monster/chronos_clock_halo"),
+                cx - 130, cy - 130, 260, 260, null);
+        rotG.dispose();
+
+        int pylonFrame = (tick / 14) % 2 + 1;
+        g.drawImage(gp.assets.getImage("monster/chronos_pylon_" + pylonFrame), 330 - 36, 150 - 36, 72, 72, null);
+        g.drawImage(gp.assets.getImage("monster/chronos_pylon_" + pylonFrame), 600 - 36, 150 - 36, 72, 72, null);
+
+        int bossFrame = (tick / 15) % 2 + 1;
+        int bossBob = (int) Math.round(Math.sin(tick * 0.07) * 4);
+        g.drawImage(gp.assets.getImage("monster/chronos_boss_p1_" + bossFrame),
+                cx - 84, cy - 84 + bossBob, 168, 168, null);
+
+        int jitter = (tick * 7) % 5 - 2;
+        Color clockColor = ((tick / 10) % 2 == 0) ? new Color(235, 86, 86) : GOLD;
+        text(g, "23:59", 410 + jitter, 120, 28, true, clockColor);
+
+        drawBanner(g, 24, "CHƯƠNG III (SẮP MỞ) · CHÚA TỂ 23:59",
+                new Color(30, 20, 60, 225), new Color(255, 215, 120));
+    }
+
+    private void drawSanbakaFarewellScene(Graphics2D g) {
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        g.setPaint(new GradientPaint(0, 54, new Color(255, 170, 110, 120),
+                gp.screenWidth, 380, new Color(90, 40, 90, 170)));
+        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+
+        g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
+        int pFrame = (tick / 14) % 4 + 1;
+        g.drawImage(gp.assets.getImage("player/player_right_" + pFrame), 190, 262, 48, 48, null);
+
+        int riftSize = Math.max(24, 160 - (tick % 600) / 4);
+        Graphics2D riftG = (Graphics2D) g.create();
+        Composite prevComp = riftG.getComposite();
+        riftG.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.8f));
+        riftG.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        riftG.rotate(tick * 0.02, 470, 214);
+        riftG.drawImage(gp.assets.getImage("monster/chronos_teleport_rift"),
+                470 - riftSize / 2, 214 - riftSize / 2, riftSize, riftSize, null);
+        riftG.setComposite(prevComp);
+        riftG.dispose();
+
+        for (int i = 0; i < 30; i++) {
+            int px = 440 + ((i * 37) % 80) - 40 + (int) Math.round(Math.sin(tick * 0.05 + i) * 10);
+            int py = 330 - ((tick * (1 + i % 3) + i * 23) % 260);
+            int pSize = 3 + (i % 3);
+            g.setColor(i % 2 == 0 ? new Color(255, 220, 130, 195) : new Color(255, 185, 105, 160));
+            g.fillOval(px, py, pSize, pSize);
+        }
+
+        drawBanner(g, 24, "00:00 · TIÊU ĐIỂM KHÉP LẠI",
+                new Color(120, 60, 40, 225), new Color(255, 200, 140));
+    }
+
+    private void drawMorningYardScene(Graphics2D g) {
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        g.setPaint(new GradientPaint(0, 54, new Color(255, 226, 156, 82),
+                gp.screenWidth, 380, new Color(255, 192, 122, 48)));
+        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+
+        g.setColor(new Color(255, 245, 200, 34));
+        for (int i = 0; i < 3; i++) {
+            int baseX = 180 + i * 165;
+            int[] xs = {baseX, baseX + 76, baseX - 18, baseX - 94};
+            int[] ys = {54, 54, 376, 376};
+            g.fillPolygon(xs, ys, 4);
+        }
+
+        g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
+        int pFrame = (tick / 14) % 4 + 1;
+        g.drawImage(gp.assets.getImage("player/player_right_" + pFrame), 238, 256, 48, 48, null);
+
+        for (int i = 0; i < 18; i++) {
+            int px = (i * 41 + tick) % 645;
+            int py = 68 + (i * 33 + (int) Math.round(Math.sin(tick * 0.04 + i) * 12) + 280) % 280;
+            int size = 2 + (i % 3);
+            g.setColor(new Color(255, 236, 168, 145));
+            g.fillOval(px, py, size, size);
+        }
+
+        drawBanner(g, 24, "07:58 · BÌNH MINH SAU CỔNG PARABOL",
+                new Color(112, 74, 28, 220), new Color(255, 224, 140));
+    }
+
+    private static void drawBanner(Graphics2D g, int x, String label, Color bg, Color border) {
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
+        int width = g.getFontMetrics().stringWidth(label) + 28;
+        fill(g, x, 72, width, 28, bg);
+        g.setColor(border);
+        g.drawRect(x, 72, width, 28);
+        text(g, label, x + 14, 91, 13, true, TEXT);
     }
 
     private void drawFinalBossTeaserScene(Graphics2D g) {
@@ -519,10 +731,8 @@ public final class StoryIntroScreen {
             g.drawImage(bullet, bx, by, 32, 32, null);
         }
 
-        fill(g, 322, 72, 328, 28, new Color(72, 20, 48, 225));
-        g.setColor(new Color(220, 145, 255));
-        g.drawRect(322, 72, 328, 28);
-        text(g, "CHƯƠNG II (SẮP MỞ) · VÒNG LẶP ĐẢO NGƯỢC", 336, 91, 13, true, GOLD);
+        drawBanner(g, 322, "CHƯƠNG II (SẮP MỞ) · VŨ TRỤ ĐẠN VÒNG",
+                new Color(72, 20, 48, 225), new Color(220, 145, 255));
     }
 
     private void drawTopHeader(Graphics2D g, StoryBeat beat) {
@@ -577,7 +787,11 @@ public final class StoryIntroScreen {
         } else if (!ready) {
             nextLabel = "Hiện hết ▶";
         } else if (lastScene) {
-            nextLabel = mode == Mode.OPENING ? "Vào Wave 1 ▶" : "Hoàn thành ▶";
+            nextLabel = switch (mode) {
+                case OPENING -> "Vào Wave 1 ▶";
+                case CUTSCENE -> "Tiếp tục trận ▶";
+                case EPILOGUE -> "Hoàn thành ▶";
+            };
         } else {
             nextLabel = "Cảnh tiếp ▶";
         }
@@ -604,7 +818,12 @@ public final class StoryIntroScreen {
             x = key(g, x, base, "ENTER / SPACE / Click", "Tiếp tục");
             x = key(g, x, base, "A / ←", "Cảnh trước");
         }
-        key(g, x, base, "ESC", mode == Mode.OPENING ? "Vào trận ngay" : "Kết thúc");
+        String escLabel = switch (mode) {
+            case OPENING -> "Vào trận ngay";
+            case CUTSCENE -> "Bỏ qua cảnh";
+            case EPILOGUE -> "Kết thúc";
+        };
+        key(g, x, base, "ESC", escLabel);
 
         String tag = "Chương " + chapter.number() + ": " + chapter.title() + " · " + chapter.stages().size() + " Wave";
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));

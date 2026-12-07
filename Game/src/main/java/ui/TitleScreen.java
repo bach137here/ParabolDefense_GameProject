@@ -197,7 +197,7 @@ public final class TitleScreen {
         g.draw(new QuadCurve2D.Float(centerX - 168, 134, centerX, 58, centerX + 168, 134));
 
         // Badge HUST đỏ son
-        String badge = "CỔNG PARABOL · HUST TOWER DEFENSE";
+        String badge = "23:59 · PARABOL SINGULARITY";
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
         int bw = g.getFontMetrics().stringWidth(badge) + 28;
         int bx = centerX - bw / 2;
@@ -207,7 +207,7 @@ public final class TitleScreen {
         text(g, badge, bx + 14, 44, 12, true, GOLD);
 
         // Tiêu đề chính
-        String title = "CỔNG PARABOL";
+        String title = "ECHOES";
         Font titleFont = new Font(Font.SANS_SERIF, Font.BOLD, 46);
         g.setFont(titleFont);
         FontMetrics fm = g.getFontMetrics();

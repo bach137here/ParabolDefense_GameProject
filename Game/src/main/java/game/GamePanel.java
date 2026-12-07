@@ -139,6 +139,7 @@ public class GamePanel extends JPanel implements Runnable {
     private StoryChapter activeStoryChapter = null;
     private StorySession activeStorySession = null;
     private boolean storyEpilogueShown = false;
+    private GameState stateBeforeCutscene = GameState.PLAYING;
     private boolean endlessMode = false;
     private int pauseSelectedIndex = 0;
 
@@ -305,11 +306,91 @@ public class GamePanel extends JPanel implements Runnable {
             activeStorySession = new StorySession(chapter);
         }
         waveManager = new WaveManager(this, chapter);
+        applyPendingStoryEffects();
         List<StoryBeat> initialDialogue = waveManager.consumePendingDialogue();
         if (!initialDialogue.isEmpty()) {
             storyOverlay.show(initialDialogue, activeStorySession);
         }
         gameState = GameState.PLAYING;
+        playStoryCutscene(waveManager.consumePendingCutscene());
+    }
+
+    /** Áp dụng hiệu ứng chiến thuật và vật phẩm từ các lựa chọn cốt truyện chưa từng kích hoạt. */
+    public void applyPendingStoryEffects() {
+        if (bossTestLocked || activeStoryChapter == null || activeStorySession == null) {
+            return;
+        }
+        if (activeStorySession.tryMarkEffectApplied("log_data")) {
+            waveManager.addBonusScore(150);
+            giveStoryItem(ItemType.PAPER, 2);
+        }
+        if (activeStorySession.tryMarkEffectApplied("ask_origin")) {
+            giveStoryItem(ItemType.PENDANT, 1);
+            giveStoryItem(ItemType.CALCULUS_HEART, 1);
+        }
+        if (activeStorySession.tryMarkEffectApplied("overclock_core")) {
+            gate.hp = Math.max(20, gate.hp - 15);
+            waveManager.addBonusScore(200);
+            giveStoryItem(ItemType.CIRCUIT, 1);
+            giveStoryItem(ItemType.ENERGY_CAN, 1);
+        }
+        if (activeStorySession.tryMarkEffectApplied("steady_shield")) {
+            gate.maxHp += 35;
+            gate.hp = Math.min(gate.maxHp, gate.hp + 35);
+            giveStoryItem(ItemType.CONCRETE, 2);
+        }
+        if (activeStorySession.tryMarkEffectApplied("face_debt")) {
+            player.hp = player.maxHp;
+            giveStoryItem(ItemType.GRADE_A, 1);
+        }
+        if (activeStorySession.tryMarkEffectApplied("tempted_escape")) {
+            waveManager.addBonusScore(120);
+            giveStoryItem(ItemType.ENERGY_CAN, 2);
+        }
+        if (activeStorySession.tryMarkEffectApplied("close_rift")) {
+            gate.maxHp += 50;
+            gate.hp = Math.min(gate.maxHp, gate.hp + 50);
+            giveStoryItem(ItemType.CONCRETE, 2);
+        }
+        if (activeStorySession.tryMarkEffectApplied("hold_rift")) {
+            gate.hp = Math.max(25, gate.hp - 20);
+            player.hp = player.maxHp;
+            waveManager.addBonusScore(250);
+            giveStoryItem(ItemType.CIRCUIT, 2);
+        }
+    }
+
+    private void giveStoryItem(ItemType type, int amount) {
+        int dropX = Math.clamp(player.x + 24, 180, screenWidth - 64);
+        int dropY = Math.clamp(player.y, 180, 350);
+        for (int i = 0; i < amount; i++) {
+            if (!player.inventory.add(type, 1)) {
+                items.spawn(type, dropX, dropY);
+            }
+        }
+    }
+
+    /** Phát chuỗi cutscene toàn màn hình giữa trận rồi quay lại trạng thái trước đó. */
+    public void playStoryCutscene(List<StoryBeat> beats) {
+        if (bossTestLocked || activeStoryChapter == null) {
+            return;
+        }
+        List<StoryBeat> visible = StoryBeat.filterVisible(beats, activeStorySession);
+        if (visible.isEmpty()) {
+            return;
+        }
+        clearTransientInputState();
+        player.cancelAttackCharge();
+        stateBeforeCutscene = (gameState == GameState.WORKSHOP) ? GameState.WORKSHOP : GameState.PLAYING;
+        storyIntro.openCutscene(activeStoryChapter, activeStorySession, visible);
+        gameState = GameState.INTRO;
+    }
+
+    /** Kết thúc cutscene giữa trận và quay lại PLAYING hoặc WORKSHOP. */
+    public void finishStoryCutscene() {
+        clearTransientInputState();
+        applyPendingStoryEffects();
+        gameState = stateBeforeCutscene;
     }
 
     /** Chuyển từ phần kết cốt truyện sang màn hình tổng kết chương. */
@@ -537,6 +618,10 @@ public class GamePanel extends JPanel implements Runnable {
             // Cập nhật hệ thống quái, vật phẩm và túi đồ
             boolean inventoryWasOpen = items.isInventoryOpen();
             waveManager.update();
+            List<StoryBeat> pendingCutscene = waveManager.consumePendingCutscene();
+            if (!pendingCutscene.isEmpty()) {
+                playStoryCutscene(pendingCutscene);
+            }
             List<StoryBeat> pendingDialogue = waveManager.consumePendingDialogue();
             if (!pendingDialogue.isEmpty()) {
                 clearTransientInputState();
