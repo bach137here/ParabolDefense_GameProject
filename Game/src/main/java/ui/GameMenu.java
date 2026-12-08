@@ -70,6 +70,99 @@ public final class GameMenu {
         return new Rectangle(width / 2 - bw / 2, panel.y + panel.height - 28 - bh, bw, bh);
     }
 
+    public static Rectangle chapterPanel(int width, int height) {
+        return new Rectangle(width / 2 - CHAPTER_HALF_W, height / 2 - CHAPTER_HALF_H,
+                CHAPTER_HALF_W * 2, CHAPTER_HALF_H * 2);
+    }
+
+    public static Rectangle chapterRow(int width, int height, int index) {
+        Rectangle panel = chapterPanel(width, height);
+        int bw = panel.width - 56;
+        int bh = 68;
+        int gap = 12;
+        return new Rectangle(panel.x + 28, panel.y + 76 + index * (bh + gap), bw, bh);
+    }
+
+    public static Rectangle chapterCloseButton(int width, int height) {
+        Rectangle panel = chapterPanel(width, height);
+        int bw = 200, bh = 42;
+        return new Rectangle(width / 2 - bw / 2, panel.y + panel.height - 46 - bh, bw, bh);
+    }
+
+    public static void chapterSelect(Graphics2D source, int width, int height,
+                                     List<StoryRegistry.ChapterMeta> chapters,
+                                     StoryCampaignProgress progress, int selected) {
+        Graphics2D g = (Graphics2D) source.create();
+        Rectangle panel = openPopup(g, width, height, CHAPTER_HALF_W, CHAPTER_HALF_H, 48,
+                "CHỌN CHƯƠNG CỐT TRUYỆN", LIGHT);
+
+        for (int i = 0; i < chapters.size(); i++) {
+            StoryRegistry.ChapterMeta meta = chapters.get(i);
+            Rectangle r = chapterRow(width, height, i);
+            boolean active = i == selected;
+            boolean unlocked = progress != null ? progress.isUnlocked(meta.id()) : meta.unlocked();
+            boolean done = progress != null && progress.isCompleted(meta.id());
+
+            cut(g, r.x, r.y + 4, r.width, r.height, 0, INK);
+            cut(g, r.x, r.y, r.width, r.height, 0, INK);
+            if (unlocked) {
+                cut(g, r.x, r.y, r.width, r.height, 2, active ? LIGHT : EDGE);
+                cut(g, r.x, r.y, r.width, r.height, 4, active ? GOLD : PANEL);
+                fill(g, r.x + 8, r.y + r.height - 7, r.width - 16, 3, active ? BEVEL : INK);
+
+                String heading = "Chương " + meta.number() + " · " + meta.title();
+                text(g, heading, r.x + 18, r.y + 28, 17, true, active ? INK : LIGHT);
+                text(g, meta.subtitle(), r.x + 18, r.y + 50, 13, false, active ? new Color(0x302B20) : MUTED);
+
+                if (done) {
+                    String tag = "✓ ĐÃ HOÀN THÀNH";
+                    g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
+                    int tw = g.getFontMetrics().stringWidth(tag) + 16;
+                    int tx = r.x + r.width - tw - 14;
+                    int ty = r.y + 12;
+                    fill(g, tx, ty, tw, 22, active ? INK : new Color(34, 72, 48));
+                    text(g, tag, tx + 8, ty + 15, 11, true, active ? GOLD : new Color(0x78E89A));
+                }
+            } else {
+                cut(g, r.x, r.y, r.width, r.height, 2, active ? MUTED : new Color(0x2E3B42));
+                cut(g, r.x, r.y, r.width, r.height, 4, active ? new Color(0x283238) : new Color(0x161D21));
+                fill(g, r.x + 8, r.y + r.height - 7, r.width - 16, 3, INK);
+
+                String heading = "Chương " + meta.number() + " · " + meta.title();
+                text(g, heading, r.x + 18, r.y + 28, 17, true, active ? TEXT : MUTED);
+                text(g, meta.subtitle(), r.x + 18, r.y + 50, 13, false, new Color(0x6D7C84));
+
+                String lockTag = "KHÓA · XONG CHƯƠNG " + (meta.number() - 1);
+                g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
+                int tw = g.getFontMetrics().stringWidth(lockTag) + 16;
+                int tx = r.x + r.width - tw - 14;
+                int ty = r.y + 12;
+                fill(g, tx, ty, tw, 22, new Color(44, 30, 34));
+                text(g, lockTag, tx + 8, ty + 15, 11, true, new Color(0xE0A0A0));
+            }
+        }
+
+        button(g, chapterCloseButton(width, height), "Đóng", false);
+
+        int footerY = panel.y + panel.height - 38;
+        fill(g, panel.x + 28, footerY, panel.width - 56, 1, DIVIDER);
+        String[][] hints = {{"W/S · 1-3", "Chọn chương"}, {"ENTER / Click", "Bắt đầu"}, {"ESC", "Đóng"}};
+        int totalW = 0;
+        for (int i = 0; i < hints.length; i++) {
+            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
+            int kw = Math.max(26, g.getFontMetrics().stringWidth(hints[i][0]) + 16);
+            g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
+            int aw = g.getFontMetrics().stringWidth(hints[i][1]);
+            totalW += kw + 8 + aw + (i < hints.length - 1 ? 20 : 0);
+        }
+        int kx = width / 2 - totalW / 2;
+        int baseline = panel.y + panel.height - 14;
+        for (String[] hint : hints) {
+            kx = key(g, kx, baseline, hint[0], hint[1]);
+        }
+        g.dispose();
+    }
+
     public static Rectangle defensePanel(int width, int height, int optionCount) {
         int panelH = 98 + optionCount * 54 + 54;
         return new Rectangle(width / 2 - DEFENSE_HALF_W, (height - panelH) / 2, DEFENSE_HALF_W * 2, panelH);

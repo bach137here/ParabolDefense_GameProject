@@ -16,11 +16,12 @@ Hệ thống cốt truyện tách hoàn toàn **dữ liệu kịch bản** (JSON
 |---|---|
 | `Game/src/main/resources/story/chapter1.json` | Kịch bản Chương 1 (5 cảnh mở đầu, 14 wave với 5 hồi thoại đa nhân vật, 3 cảnh kết) |
 | `story.StoryLoader` | Đọc và parse JSON qua Jackson streaming parser (`jackson-core`) thành `StoryChapter` |
-| `story.StoryRegistry` | Danh mục các chương (`ChapterMeta`: `chapter1`, `chapter2`, ...) và cache chương đã nạp |
-| `story.StorySession` | Lưu trạng thái phiên chơi và các cờ lựa chọn (`flags`) từ câu trả lời của người chơi |
-| `story.StoryBeat` | Một nhịp thoại: `speakerName`, `speakerRole`, `portraitAsset`, `speakerSide`, `sceneKey`, `lines`, `choices` |
+| `story.StoryRegistry` & `story.StoryCampaign` | Danh mục 3 chương (`chapter1` mở sẵn; `chapter2` & `chapter3` mở khóa tuần tự sau khi hoàn thành chương liền trước), `nextChapterId(...)`, `previousChapterId(...)` và cache chương |
+| `story.StorySession` & `story.StoryCampaignProgress` | Lưu cờ lựa chọn (`recordChoice`), trạng thái mở khóa/hoàn thành từng chương (lưu cục bộ tại `~/.echoes_story_progress.properties` khi chơi thực tế), chống kích hoạt trùng (`appliedEffects`) và truyền cờ kế thừa giữa Chương 1 → 2 → 3 |
+| `story.StoryBeat` | Một nhịp thoại: hỗ trợ `requiresFlag` (AND nhiều cờ cách nhau bởi `,`) và `hideIfFlag` (OR nhiều cờ cách nhau bởi `,`), cung cấp `isVisibleFor` và `filterVisible` |
 | `story.StoryChoice` | Một phương án chọn (`label`, `flagKey`, `reaction`) chèn nhánh phản hồi ngay sau câu hỏi |
-| `story.ChapterStage` | Cấu hình 1 wave (quái, đặc nhiệm, boss, tỉ lệ HP, danh sách `dialogue` nhiều thoại) |
+| `story.ChapterStage` | Cấu hình 1 wave (quái, đặc nhiệm, `hasIceBearBoss`, `hasBulletHellBoss`, `hasCalculusBoss`, `hasTouhouBoss`, `hasChronosBoss`, tỉ lệ HP, `dialogue` và `cutscene`) |
+| `ui.TitleScreen` & `ui.GameMenu.chapterSelect` | Popup **Chọn chương cốt truyện** hiển thị trạng thái mở khóa/hoàn thành từng chương (chặn vào chương đang khóa) |
 
 ## 3. Cách mở rộng thêm Chương II (ví dụ dùng `TouhouBoss`)
 

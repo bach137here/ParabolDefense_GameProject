@@ -294,7 +294,12 @@ public class GamePanel extends JPanel implements Runnable {
 
     /** Bắt đầu phần dẫn chuyện cốt truyện trước khi vào Chương 1. */
     public void startStoryIntro() {
-        if (bossTestLocked) return;
+        startStoryIntro("chapter1");
+    }
+
+    /** Bắt đầu phần dẫn chuyện cho một chương cốt truyện theo id (kế thừa cờ từ các chương trước). */
+    public void startStoryIntro(String chapterId) {
+        if (bossTestLocked || !storyProgress.isUnlocked(chapterId)) return;
         endlessMode = false;
         resetWorldState();
         StoryChapter chapter = StoryCampaign.chapter1();
@@ -657,8 +662,20 @@ public class GamePanel extends JPanel implements Runnable {
         SoundEffect.play("ui_click");
         switch (menuSelectedIndex) {
             case 0 -> {
-                if (gameState == GameState.GAME_OVER) restartGame();
-                else gameState = stateBeforePause;
+                if (gameState == GameState.GAME_OVER) {
+                    boolean victory = waveManager.isCompleted() && gate.alive && player.alive;
+                    String nextId = (activeStoryChapter != null && victory)
+                            ? StoryRegistry.nextChapterId(activeStoryChapter.id())
+                            : null;
+                    if (nextId != null) {
+                        storyProgress.markCompleted(activeStoryChapter.id());
+                        startStoryIntro(nextId);
+                    } else {
+                        restartGame();
+                    }
+                } else {
+                    gameState = stateBeforePause;
+                }
             }
             case 1 -> openTitleScreen();
             default -> { }

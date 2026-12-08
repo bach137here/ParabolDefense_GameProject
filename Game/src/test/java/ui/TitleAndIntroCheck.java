@@ -81,7 +81,16 @@ public final class TitleAndIntroCheck {
 
         // Registry catalog & JSON schema assertions
         var catalog = StoryRegistry.catalog();
-        assert catalog.size() == 2 && catalog.get(0).unlocked() && !catalog.get(1).unlocked();
+        assert catalog.size() == 3
+                && catalog.get(0).unlocked()
+                && !catalog.get(1).unlocked()
+                && !catalog.get(2).unlocked() : "Only chapter 1 must be unlocked by default";
+        assert "chapter2".equals(StoryRegistry.nextChapterId("chapter1"));
+        assert "chapter3".equals(StoryRegistry.nextChapterId("chapter2"));
+        assert StoryRegistry.nextChapterId("chapter3") == null;
+        assert StoryRegistry.previousChapterId("chapter1") == null;
+        assert "chapter1".equals(StoryRegistry.previousChapterId("chapter2"));
+        assert "chapter2".equals(StoryRegistry.previousChapterId("chapter3"));
 
         StoryChapter ch1 = StoryCampaign.chapter1();
         assert ch1.introScenes().size() == 5 : "Expected 5 opening scenes in chapter1.json";
@@ -118,7 +127,29 @@ public final class TitleAndIntroCheck {
 
         Rectangle startStory = gp.getTitleScreen().getButtonBounds(0);
         click(gp, startStory.x + 20, startStory.y + 20);
-        assert gp.gameState == GameState.INTRO;
+        assert gp.gameState == GameState.TITLE && gp.getTitleScreen().isChapterSelectOpen()
+                : "Story mode button should open Chapter Select modal";
+        assert gp.getStoryProgress().isUnlocked("chapter1")
+                && !gp.getStoryProgress().isUnlocked("chapter2")
+                && !gp.getStoryProgress().isUnlocked("chapter3")
+                : "Only Chapter 1 should be unlocked initially";
+
+        Rectangle ch2Row = gp.getTitleScreen().getChapterOptionBounds(1);
+        click(gp, ch2Row.x + 20, ch2Row.y + 20);
+        assert gp.gameState == GameState.TITLE && gp.getTitleScreen().isChapterSelectOpen()
+                : "Locked Chapter 2 must not launch on click";
+        Rectangle ch3Row = gp.getTitleScreen().getChapterOptionBounds(2);
+        click(gp, ch3Row.x + 20, ch3Row.y + 20);
+        assert gp.gameState == GameState.TITLE && gp.getTitleScreen().isChapterSelectOpen()
+                : "Locked Chapter 3 must not launch on click";
+        gp.startStoryIntro("chapter2");
+        assert gp.gameState == GameState.TITLE : "Locked Chapter 2 must not start directly";
+
+        renderPng(gp, new File(dir, "title_chapters.png"));
+
+        Rectangle ch1Row = gp.getTitleScreen().getChapterOptionBounds(0);
+        click(gp, ch1Row.x + 20, ch1Row.y + 20);
+        assert gp.gameState == GameState.INTRO && !gp.getTitleScreen().isChapterSelectOpen();
         StoryIntroScreen story = gp.getStoryIntro();
         assert story.getMode() == StoryIntroScreen.Mode.OPENING;
         assert story.getSceneIndex() == 0;
@@ -253,6 +284,242 @@ public final class TitleAndIntroCheck {
         assert gp.gameState == GameState.GAME_OVER : "Finishing epilogue should enter summary screen";
     }
 
+    static void storyChapter2FlowAndRendering() throws Exception {
+        File dir = new File("target/ui-preview");
+        dir.mkdirs();
+
+        StoryChapter ch2 = StoryCampaign.chapter2();
+        assert ch2.number() == 2 && ch2.stages().size() == 10 : "Chapter 2 must have 10 stages";
+        int prevCount = 0;
+        int prevInterval = Integer.MAX_VALUE;
+        for (int i = 0; i < ch2.stages().size(); i++) {
+            ChapterStage st = ch2.stages().get(i);
+            assert st.stageNumber() == i + 1;
+            assert st.monsterCount() > prevCount : "Ch2 wave " + (i + 1) + " should increase monsterCount";
+            assert st.spawnInterval() < prevInterval : "Ch2 wave " + (i + 1) + " should decrease spawnInterval";
+            prevCount = st.monsterCount();
+            prevInterval = st.spawnInterval();
+            assert st.hasTouhouBoss() == (st.stageNumber() == 10);
+        }
+
+        GamePanel gp = new GamePanel();
+        assert !gp.getStoryProgress().isUnlocked("chapter2") : "Chapter 2 starts locked";
+        StorySession ch1Done = new StorySession(StoryCampaign.chapter1());
+        ch1Done.recordFlag("hold_rift");
+        gp.getStoryProgress().absorb(ch1Done);
+        gp.getStoryProgress().markCompleted("chapter1");
+        assert gp.getStoryProgress().isUnlocked("chapter2") && !gp.getStoryProgress().isUnlocked("chapter3")
+                : "Completing Chapter 1 unlocks Chapter 2 only";
+        gp.startStoryIntro("chapter2");
+        assert gp.gameState == GameState.INTRO;
+        assert gp.getStorySession().hasFlag("hold_rift") : "Chapter 2 must inherit hold_rift from progress";
+
+        StoryIntroScreen story = gp.getStoryIntro();
+        assert story.getMode() == StoryIntroScreen.Mode.OPENING;
+        assert story.getSceneCount() == 5 : "Expected 5 visible opening scenes for Chapter 2";
+
+        // Advance to scene 3 (DANMAKU_REALM + Choice #1)
+        for (int s = 0; s < 3; s++) {
+            pressKey(gp, KeyEvent.VK_ENTER);
+            pressKey(gp, KeyEvent.VK_ENTER);
+        }
+        for (int t = 0; t < 20; t++) gp.update();
+        if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
+        assert story.hasActiveChoices() : "Ch2 opening scene 3 must present choices";
+        renderPng(gp, new File(dir, "story_ch2_danmaku_choice.png"));
+        pressKey(gp, KeyEvent.VK_ENTER); // ch2_resonance_tune
+        assert gp.getStorySession().hasFlag("ch2_resonance_tune");
+        assert story.getSceneCount() == 6;
+
+        // Finish reaction + final opening scene -> Wave 1
+        pressKey(gp, KeyEvent.VK_ENTER);
+        pressKey(gp, KeyEvent.VK_ENTER);
+        pressKey(gp, KeyEvent.VK_ENTER);
+        pressKey(gp, KeyEvent.VK_ENTER);
+        assert gp.gameState == GameState.PLAYING;
+        assert gp.waveManager.isStoryMode() && gp.waveManager.getTotalWaves() == 10;
+        assert gp.player.inventory.count(item.ItemType.CIRCUIT) >= 2
+                : "ch2_resonance_tune should grant 2 Circuits";
+        assert gp.player.inventory.count(item.ItemType.GRADE_A) >= 1
+                : "ch2_resonance_tune should grant 1 Grade A";
+        if (gp.getStoryOverlay().isActive()) {
+            pressKey(gp, KeyEvent.VK_ENTER);
+            pressKey(gp, KeyEvent.VK_ENTER);
+            pressKey(gp, KeyEvent.VK_ENTER);
+            pressKey(gp, KeyEvent.VK_ENTER);
+        }
+
+        // Wave 5 DEEP_WITCH_ARENA cutscene + choice (ch2_listen_shadow)
+        gp.playStoryCutscene(ch2.stages().get(4).cutscene());
+        assert gp.gameState == GameState.INTRO && story.getMode() == StoryIntroScreen.Mode.CUTSCENE;
+        for (int s = 0; s < 2; s++) {
+            for (int t = 0; t < 20; t++) gp.update();
+            if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
+            pressKey(gp, KeyEvent.VK_ENTER);
+        }
+        for (int t = 0; t < 20; t++) gp.update();
+        if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
+        assert story.hasActiveChoices();
+        renderPng(gp, new File(dir, "story_ch2_witch_cutscene.png"));
+        pressKey(gp, KeyEvent.VK_ENTER); // ch2_listen_shadow
+        assert gp.getStorySession().hasFlag("ch2_listen_shadow");
+        pressKey(gp, KeyEvent.VK_ENTER);
+        pressKey(gp, KeyEvent.VK_ENTER);
+        assert gp.gameState == GameState.PLAYING;
+
+        // Wave 10 TouhouBoss cutscene
+        gp.playStoryCutscene(ch2.stages().get(9).cutscene());
+        assert gp.gameState == GameState.INTRO;
+        for (int t = 0; t < 20; t++) gp.update();
+        if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
+        renderPng(gp, new File(dir, "story_ch2_boss_cutscene.png"));
+        pressKey(gp, KeyEvent.VK_ESCAPE);
+        assert gp.gameState == GameState.PLAYING;
+
+        // Epilogue flow (7 visible scenes for ch2_listen_shadow)
+        gp.gameState = GameState.INTRO;
+        story.openEpilogue(ch2, gp.getStorySession());
+        assert story.getMode() == StoryIntroScreen.Mode.EPILOGUE;
+        assert story.getSceneCount() == 7 : "Expected 7 visible epilogue beats in Chapter 2";
+        for (int s = 0; s < story.getSceneCount(); s++) {
+            for (int t = 0; t < 15; t++) gp.update();
+            if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
+            if (s == 3) renderPng(gp, new File(dir, "story_ch2_chronos_ambush.png"));
+            if (s == 5) renderPng(gp, new File(dir, "story_ch2_mecha_teaser.png"));
+            pressKey(gp, KeyEvent.VK_ENTER);
+        }
+        assert gp.gameState == GameState.GAME_OVER;
+
+        // Victory on Chapter 2 offers "Tiếp tục Chương 3" and advances directly into Chapter 3 opening
+        var completedField = gp.waveManager.getClass().getDeclaredField("completed");
+        completedField.setAccessible(true);
+        completedField.setBoolean(gp.waveManager, true);
+        gp.getStoryProgress().absorb(gp.getStorySession());
+        pressKey(gp, KeyEvent.VK_ENTER);
+        assert gp.getStoryProgress().isUnlocked("chapter3") : "Victory on Ch2 must unlock Ch3";
+        assert gp.gameState == GameState.INTRO : "Victory option 0 on Ch2 should launch Ch3 intro";
+        assert gp.getStorySession().getChapter().number() == 3;
+        assert gp.getStorySession().hasFlag("ch2_listen_shadow")
+                : "Chapter 3 must inherit ch2_listen_shadow from Chapter 2";
+    }
+
+    static void storyChapter3FlowAndRendering() throws Exception {
+        File dir = new File("target/ui-preview");
+        dir.mkdirs();
+
+        StoryChapter ch3 = StoryCampaign.chapter3();
+        assert ch3.number() == 3 && ch3.stages().size() == 10 : "Chapter 3 must have 10 stages";
+        int prevCount = 0;
+        int prevInterval = Integer.MAX_VALUE;
+        for (int i = 0; i < ch3.stages().size(); i++) {
+            ChapterStage st = ch3.stages().get(i);
+            assert st.stageNumber() == i + 1;
+            assert st.monsterCount() > prevCount;
+            assert st.spawnInterval() < prevInterval;
+            prevCount = st.monsterCount();
+            prevInterval = st.spawnInterval();
+            assert st.hasCalculusBoss() == (st.stageNumber() == 7);
+            assert st.hasTouhouBoss() == (st.stageNumber() == 8);
+            assert st.hasChronosBoss() == (st.stageNumber() == 10);
+        }
+
+        GamePanel gp = new GamePanel();
+        StorySession prevProgress = new StorySession(StoryCampaign.chapter1());
+        prevProgress.recordFlag("hold_rift");
+        prevProgress.recordFlag("log_data");
+        prevProgress.recordFlag("face_debt");
+        prevProgress.recordFlag("ch2_listen_shadow");
+        gp.getStoryProgress().absorb(prevProgress);
+        gp.getStoryProgress().markCompleted("chapter1");
+        gp.getStoryProgress().markCompleted("chapter2");
+        gp.startStoryIntro("chapter3");
+
+        StoryIntroScreen story = gp.getStoryIntro();
+        assert story.getMode() == StoryIntroScreen.Mode.OPENING;
+        assert story.getSceneCount() == 5;
+
+        // Render TIME_CITADEL opening scene 1
+        pressKey(gp, KeyEvent.VK_ENTER);
+        pressKey(gp, KeyEvent.VK_ENTER);
+        for (int t = 0; t < 20; t++) gp.update();
+        if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
+        renderPng(gp, new File(dir, "story_ch3_time_citadel.png"));
+
+        // Skip opening straight into Chapter 3 Wave 1
+        pressKey(gp, KeyEvent.VK_ESCAPE);
+        assert gp.gameState == GameState.PLAYING;
+        assert gp.waveManager.isStoryMode() && gp.waveManager.getTotalWaves() == 10;
+        if (gp.getStoryOverlay().isActive()) {
+            pressKey(gp, KeyEvent.VK_ESCAPE);
+        }
+
+        // Wave 5 MECHA_AWAKENING cutscene + choice granting BATTLE_MECHA on quickbar
+        gp.playStoryCutscene(ch3.stages().get(4).cutscene());
+        assert gp.gameState == GameState.INTRO && story.getMode() == StoryIntroScreen.Mode.CUTSCENE;
+        for (int s = 0; s < 2; s++) {
+            for (int t = 0; t < 20; t++) gp.update();
+            if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
+            if (s == 0) renderPng(gp, new File(dir, "story_ch3_mecha_awakening.png"));
+            pressKey(gp, KeyEvent.VK_ENTER);
+        }
+        for (int t = 0; t < 20; t++) gp.update();
+        if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
+        assert story.hasActiveChoices();
+        pressKey(gp, KeyEvent.VK_DOWN); // ch3_sync_mecha
+        pressKey(gp, KeyEvent.VK_ENTER);
+        assert gp.getStorySession().hasFlag("ch3_sync_mecha");
+        pressKey(gp, KeyEvent.VK_ENTER);
+        pressKey(gp, KeyEvent.VK_ENTER);
+        assert gp.gameState == GameState.PLAYING;
+        assert gp.player.equipment.quickCount(item.ItemType.BATTLE_MECHA) == 1
+                : "Wave 5 Mecha cutscene choice must grant BattleMecha on quickbar";
+
+        // Wave 10 CHRONOS_FINAL_BATTLE cutscene
+        gp.playStoryCutscene(ch3.stages().get(9).cutscene());
+        assert gp.gameState == GameState.INTRO && story.getSceneCount() == 3;
+        for (int t = 0; t < 20; t++) gp.update();
+        if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
+        renderPng(gp, new File(dir, "story_ch3_chronos_final.png"));
+        pressKey(gp, KeyEvent.VK_ESCAPE);
+        assert gp.gameState == GameState.PLAYING;
+
+        // Epilogue dynamic choice test: choose Ending A, then step back and switch to Ending B!
+        gp.gameState = GameState.INTRO;
+        story.openEpilogue(ch3, gp.getStorySession());
+        assert story.getMode() == StoryIntroScreen.Mode.EPILOGUE;
+        assert story.getSceneCount() == 5 : "Before final choice, 2 non-choice endings are hidden";
+
+        // Advance to Beat 2 (Final Choice)
+        for (int s = 0; s < 2; s++) {
+            pressKey(gp, KeyEvent.VK_ENTER);
+            pressKey(gp, KeyEvent.VK_ENTER);
+        }
+        for (int t = 0; t < 20; t++) gp.update();
+        if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
+        assert story.hasActiveChoices();
+        pressKey(gp, KeyEvent.VK_ENTER); // ch3_ending_return
+        assert gp.getStorySession().hasFlag("ch3_ending_return");
+        assert story.getSceneCount() == 7 : "Dynamic epilogue tail must reveal Ending A + Secret + Finale";
+
+        // Step back with VK_LEFT to Beat 2 and switch to ch3_ending_guide
+        pressKey(gp, KeyEvent.VK_LEFT);
+        for (int t = 0; t < 20; t++) gp.update();
+        if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
+        pressKey(gp, KeyEvent.VK_DOWN);
+        pressKey(gp, KeyEvent.VK_ENTER); // ch3_ending_guide
+        assert !gp.getStorySession().hasFlag("ch3_ending_return")
+                && gp.getStorySession().hasFlag("ch3_ending_guide");
+        assert story.getSceneCount() == 7 : "Switching final choice must replace tail with Ending B";
+
+        // Walk through reaction -> Ending B -> Secret True Dawn -> Finale
+        for (int s = 3; s < story.getSceneCount(); s++) {
+            for (int t = 0; t < 15; t++) gp.update();
+            if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
+            if (s == 4) renderPng(gp, new File(dir, "story_ch3_true_dawn.png"));
+            pressKey(gp, KeyEvent.VK_ENTER);
+        }
+        assert gp.gameState == GameState.GAME_OVER;
+    }
     static void pauseAndGameOverReturnToTitle() {
         GamePanel gp = new GamePanel();
         gp.startGameplay();
