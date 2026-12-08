@@ -16,22 +16,13 @@ h2 { font-size:1.65rem; margin:0 0 .8rem; }
 h3,h4,p { margin:0; }
 h4 { font-size:.9rem; }
 main > section { padding-block:1.5rem; }
-nav,.legend { display:flex; flex-wrap:wrap; gap:.45rem 1rem; }
+nav { display:flex; flex-wrap:wrap; gap:.45rem 1rem; }
 nav { margin-top:1rem; }
 nav a { color:#d5fbef; }
 a { color:var(--accent); text-underline-offset:.17em; }
 a:hover { text-decoration-thickness:2px; }
 a:focus-visible,input:focus-visible,button:focus-visible { outline:3px solid #c86a13; outline-offset:3px; }
-.legend { list-style:none; padding:0; margin:0 0 .85rem; color:var(--muted); font-size:.92rem; }
-.legend code,.arrow { color:var(--accent); font-weight:700; white-space:nowrap; }
-.panels { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
-.panel,.class,.example { border:1px solid var(--line); border-radius:.65rem; background:var(--paper); padding:1rem; min-width:0; }
-.panel h3 { margin-bottom:.55rem; }
-.relations { list-style:none; margin:0; padding:0; }
-.relations li { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:.15rem .65rem; align-items:center; padding:.46rem 0; }
-.relations li + li { border-top:1px solid var(--line); }
-.relations a { overflow-wrap:anywhere; font-weight:650; }
-.detail { grid-column:1 / -1; color:var(--muted); font-size:.87rem; }
+.class,.example { border:1px solid var(--line); border-radius:.65rem; background:var(--paper); padding:1rem; min-width:0; }
 .lookup { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; margin-bottom:.8rem; }
 .lookup[hidden], .class[hidden] { display:none; }
 input,button { font:inherit; color:var(--ink); background:white; padding:.36rem .65rem; border:1px solid #889aa6; border-radius:.35rem; }
@@ -50,7 +41,6 @@ code { font-family:"Cascadia Mono",Consolas,monospace; }
 .source { display:inline-block; margin-top:.65rem; font-size:.85rem; }
 .examples { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:.8rem; }
 .example h3 { margin-bottom:.45rem; }
-@media (max-width:720px) { .panels { grid-template-columns:1fr; } }
 @media print {
   body { background:white; font-size:10pt; }
   .wrapper { width:100%; }
@@ -58,8 +48,12 @@ code { font-family:"Cascadia Mono",Consolas,monospace; }
   .hero p { color:black; }
   nav,.lookup,.source { display:none !important; }
   .class[hidden] { display:block; }
-  .panel,.class,.example { break-inside:avoid; }
+  .class,.example { break-inside:avoid; }
 }
+.uml-scroll { overflow:auto; border:1px solid var(--line); border-radius:.65rem; background:#fff; }
+.uml-scroll .uml-map { display:block; width:100%; min-width:1140px; height:auto; }
+.uml-scroll:focus-visible { outline:3px solid #c86a13; outline-offset:3px; }
+@media print { .uml-scroll { overflow:visible; break-inside:avoid; } .uml-scroll .uml-map { min-width:0; } }
 </style>
 </head>
 <body>
@@ -71,48 +65,133 @@ code { font-family:"Cascadia Mono",Consolas,monospace; }
 <main class="wrapper">
 <section id="diagram" aria-labelledby="diagram-title">
 <h2 id="diagram-title">Biểu đồ lớp</h2>
-<ul class="legend" aria-label="Chú giải"><li><code aria-hidden="true">◆──</code> Composition</li><li><code aria-hidden="true">──→</code> Liên kết</li><li><code aria-hidden="true">──△</code> Kế thừa</li><li><code aria-hidden="true">┄▷</code> Triển khai</li><li><code aria-hidden="true">┄→</code> Phụ thuộc</li></ul>
-<div class="panels"><section class="panel"><h3>Vòng lặp và thế giới</h3>
-<ol class="relations">
-<li><a href="#GamePanel">GamePanel</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#DefensePlacement">DefensePlacement</a><span class="detail">1 · panel sở hữu phiên đặt công trình</span></li>
-<li><a href="#GamePanel">GamePanel</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#WaveManager">WaveManager</a><span class="detail">1 · panel sở hữu bộ điều phối đợt</span></li>
-<li><a href="#GamePanel">GamePanel</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#Player">Player</a><span class="detail">1 · panel sở hữu đối tượng người chơi</span></li>
-<li><a href="#GamePanel">GamePanel</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#GameMap">GameMap</a><span class="detail">2 · sân và xưởng có vùng đi riêng</span></li>
-<li><a href="#GamePanel">GamePanel</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#UpgradeBench">UpgradeBench</a><span class="detail">1 · bàn chế tạo của xưởng</span></li>
-<li><a href="#GamePanel">GamePanel</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#ParabolGate">ParabolGate</a><span class="detail">1 · cổng cần bảo vệ</span></li>
-<li><a href="#GamePanel">GamePanel</a><span class="arrow" role="img" aria-label="Liên kết">──→</span><a href="#Defense">Defense</a><span class="detail">0..* · panel quản lý công trình đã đặt</span></li>
-<li><a href="#WaveManager">WaveManager</a><span class="arrow" role="img" aria-label="Liên kết">──→</span><a href="#Monster">Monster</a><span class="detail">0..* · manager quản lý quái của đợt</span></li>
-</ol></section>
-<section class="panel"><h3>Hệ phân cấp chiến đấu</h3>
-<ol class="relations">
-<li><a href="#Entity">Entity</a><span class="arrow" role="img" aria-label="Triển khai">┄▷</span><a href="#Damageable">Damageable</a><span class="detail">triển khai hợp đồng nhận sát thương</span></li>
-<li><a href="#Player">Player</a><span class="arrow" role="img" aria-label="Kế thừa">──△</span><a href="#Entity">Entity</a><span class="detail">kế thừa trạng thái, hitbox và vòng đời</span></li>
-<li><a href="#ParabolGate">ParabolGate</a><span class="arrow" role="img" aria-label="Kế thừa">──△</span><a href="#Entity">Entity</a><span class="detail">kế thừa vòng đời thực thể</span></li>
-<li><a href="#Projectile">Projectile</a><span class="arrow" role="img" aria-label="Kế thừa">──△</span><a href="#Entity">Entity</a><span class="detail">kế thừa vòng đời thực thể</span></li>
-<li><a href="#Monster">Monster</a><span class="arrow" role="img" aria-label="Kế thừa">──△</span><a href="#Entity">Entity</a><span class="detail">kế thừa vòng đời thực thể</span></li>
-<li><a href="#IceBearBoss">IceBearBoss</a><span class="arrow" role="img" aria-label="Kế thừa">──△</span><a href="#Monster">Monster</a><span class="detail">định nghĩa hành vi boss</span></li>
-<li><a href="#Defense">Defense</a><span class="arrow" role="img" aria-label="Kế thừa">──△</span><a href="#Entity">Entity</a><span class="detail">kế thừa vòng đời thực thể</span></li>
-<li><a href="#BattleMecha">BattleMecha</a><span class="arrow" role="img" aria-label="Kế thừa">──△</span><a href="#Defense">Defense</a><span class="detail">định nghĩa công trình có phi công</span></li>
-<li><a href="#Player">Player</a><span class="arrow" role="img" aria-label="Liên kết">──→</span><a href="#BattleMecha">BattleMecha</a><span class="detail">0..1 · liên kết tạm khi điều khiển</span></li>
-</ol></section>
-<section class="panel"><h3>Túi đồ và vũ khí</h3>
-<ol class="relations">
-<li><a href="#Player">Player</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#Inventory">Inventory</a><span class="detail">1 · người chơi sở hữu túi</span></li>
-<li><a href="#Player">Player</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#Equipment">Equipment</a><span class="detail">1 · người chơi sở hữu trang bị</span></li>
-<li><a href="#Equipment">Equipment</a><span class="arrow" role="img" aria-label="Liên kết">──→</span><a href="#Weapon">Weapon</a><span class="detail">0..1 vũ khí đang chọn · tham chiếu catalog</span></li>
-<li><a href="#ElectricGun">ElectricGun</a><span class="arrow" role="img" aria-label="Kế thừa">──△</span><a href="#Weapon">Weapon</a><span class="detail">override hành vi khi đạn trúng</span></li>
-<li><a href="#Projectile">Projectile</a><span class="arrow" role="img" aria-label="Liên kết">──→</span><a href="#Weapon">Weapon</a><span class="detail">0..1 · đạn tham chiếu vũ khí nguồn</span></li>
-<li><a href="#ItemManager">ItemManager</a><span class="arrow" role="img" aria-label="Phụ thuộc">┄→</span><a href="#Equipment">Equipment</a><span class="detail">trừ món trên thanh nhanh và áp dụng trang bị</span></li>
-<li><a href="#ItemManager">ItemManager</a><span class="arrow" role="img" aria-label="Phụ thuộc">┄→</span><a href="#Inventory">Inventory</a><span class="detail">trừ món trong túi và mở rộng sức chứa</span></li>
-<li><a href="#CraftingManager">CraftingManager</a><span class="arrow" role="img" aria-label="Liên kết">──→</span><a href="#Recipe">Recipe</a><span class="detail">0..* · công thức tạo từ RecipeBook</span></li>
-</ol></section>
-<section class="panel"><h3>Cốt truyện</h3>
-<ol class="relations">
-<li><a href="#GamePanel">GamePanel</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#StorySession">StorySession</a><span class="detail">0..1 · phiên cốt truyện hiện tại</span></li>
-<li><a href="#GamePanel">GamePanel</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#StoryCampaignProgress">StoryCampaignProgress</a><span class="detail">1 · tiến trình qua các chương</span></li>
-<li><a href="#StorySession">StorySession</a><span class="arrow" role="img" aria-label="Liên kết">──→</span><a href="#StoryChapter">StoryChapter</a><span class="detail">1 · chương được phiên tham chiếu</span></li>
-<li><a href="#StoryCampaignProgress">StoryCampaignProgress</a><span class="arrow" role="img" aria-label="Phụ thuộc">┄→</span><a href="#StorySession">StorySession</a><span class="detail">đọc lựa chọn khi hoàn thành chương</span></li>
-</ol></section></div>
+<div class="uml-scroll" role="region" tabindex="0" aria-label="Sơ đồ lớp tổng quan có thể cuộn ngang">
+<svg class="uml-map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 960" role="img" aria-labelledby="uml-map-title uml-map-desc">
+<title id="uml-map-title">Biểu đồ lớp Parabol Defense</title>
+<desc id="uml-map-desc">Các hộp màu biểu thị lớp và nhóm lớp. Đường nối chỉ quan hệ giữa vòng lặp game, quái, công trình, người chơi và trang bị.</desc>
+<defs><marker id="uml-triangle" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 13 6 1 11Z" fill="#fff" stroke="context-stroke" stroke-width="1.5"/></marker>
+<marker id="uml-arrow" viewBox="0 0 13 12" refX="12" refY="6" markerWidth="13" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 1 12 6 2 11" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker>
+<marker id="uml-diamond" viewBox="0 0 17 12" refX="1" refY="6" markerWidth="17" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 6 8 1 15 6 8 11Z" fill="context-stroke" stroke="context-stroke"/></marker></defs>
+<style>
+.uml-map { font-family:"Segoe UI",Arial,sans-serif; }
+.uml-map .uml-tag { fill:#fff; font-size:11px; letter-spacing:.35px; }
+.uml-map .uml-class-name { fill:#fff; font-weight:700; font-size:17px; }
+.uml-map .uml-member { fill:#172638; font-size:13.3px; }
+.uml-map a:hover rect,.uml-map a:focus-visible rect { stroke:#172638; stroke-width:2.3; }
+</style>
+<rect width="1520" height="960" fill="#fff"/>
+<text x="36" y="43" font-size="32" font-weight="700" fill="#182633">Parabol Defense</text>
+<text x="37" y="69" font-size="15" fill="#45596a">Biểu đồ lớp UML · Tổng quan kiến trúc game</text>
+<g><title>GamePanel triển khai Runnable</title><path d="M230 153 H190" fill="none" stroke="#fff" stroke-width="4"/><path d="M230 153 H190" fill="none" stroke="#245bca" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#uml-triangle)" stroke-dasharray="6 5"/></g>
+<g><title>GamePanel dùng GameState</title><path d="M475 151 H516" fill="none" stroke="#fff" stroke-width="4"/><path d="M475 151 H516" fill="none" stroke="#245bca" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#uml-arrow)" stroke-dasharray="6 5"/></g>
+<g><title>GamePanel sở hữu ItemManager</title><path d="M269 224 V256 H145 V290" fill="none" stroke="#fff" stroke-width="4"/><path d="M269 224 V256 H145 V290" fill="none" stroke="#245bca" stroke-width="1.6" stroke-linejoin="round" marker-start="url(#uml-diamond)"/></g>
+<g><title>GamePanel dùng các màn hình</title><path d="M353 224 V256 H412 V290" fill="none" stroke="#fff" stroke-width="4"/><path d="M353 224 V256 H412 V290" fill="none" stroke="#245bca" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#uml-arrow)" stroke-dasharray="6 5"/></g>
+<g><title>GamePanel sở hữu WaveManager</title><path d="M470 224 V245 H727 V290" fill="none" stroke="#fff" stroke-width="4"/><path d="M470 224 V245 H727 V290" fill="none" stroke="#245bca" stroke-width="1.6" stroke-linejoin="round" marker-start="url(#uml-diamond)"/></g>
+<g><title>GamePanel sở hữu Player</title><path d="M438 224 V263 H571 V461 H392 V480" fill="none" stroke="#fff" stroke-width="4"/><path d="M438 224 V263 H571 V461 H392 V480" fill="none" stroke="#245bca" stroke-width="1.6" stroke-linejoin="round" marker-start="url(#uml-diamond)"/></g>
+<g><title>GamePanel sở hữu ParabolGate</title><path d="M230 209 H20 V533 H36" fill="none" stroke="#fff" stroke-width="4"/><path d="M230 202 H20 V533 H36" fill="none" stroke="#245bca" stroke-width="1.6" stroke-linejoin="round" marker-start="url(#uml-diamond)"/></g>
+<g><title>Entity triển khai Damageable</title><path d="M1104 267 V207" fill="none" stroke="#fff" stroke-width="4"/><path d="M1104 267 V207" fill="none" stroke="#4a5e76" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#uml-triangle)" stroke-dasharray="6 5"/></g>
+<g><title>WaveManager quản lý 0 hoặc nhiều Monster</title><path d="M711 403 V477" fill="none" stroke="#fff" stroke-width="4"/><path d="M711 403 V477" fill="none" stroke="#087e98" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#uml-arrow)"/><text x="722" y="464" fill="#087e98" font-size="13">0..*</text></g>
+<g><title>ParabolGate kế thừa Entity</title><path d="M111 486 V420 H997 V404" fill="none" stroke="#fff" stroke-width="4"/><path d="M111 486 V420 H997 V404" fill="none" stroke="#a9540b" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#uml-triangle)"/></g>
+<g><title>Player kế thừa Entity</title><path d="M510 480 V441 H1033 V404" fill="none" stroke="#fff" stroke-width="4"/><path d="M510 480 V441 H1033 V404" fill="none" stroke="#a9540b" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#uml-triangle)"/></g>
+<g><title>Monster kế thừa Entity</title><path d="M818 477 V457 H1070 V404" fill="none" stroke="#fff" stroke-width="4"/><path d="M818 477 V457 H1070 V404" fill="none" stroke="#bf3038" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#uml-triangle)"/></g>
+<g><title>Defense kế thừa Entity</title><path d="M1122 477 V404" fill="none" stroke="#fff" stroke-width="4"/><path d="M1122 477 V404" fill="none" stroke="#14764a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#uml-triangle)"/></g>
+<g><title>Các thực thể khác kế thừa Entity</title><path d="M1356 477 V438 H1194 V404" fill="none" stroke="#fff" stroke-width="4"/><path d="M1356 477 V438 H1194 V404" fill="none" stroke="#a9540b" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#uml-triangle)"/></g>
+<g><title>Player sở hữu Equipment</title><path d="M322 597 V630 H151 V670" fill="none" stroke="#fff" stroke-width="4"/><path d="M322 597 V630 H151 V670" fill="none" stroke="#7442ba" stroke-width="1.6" stroke-linejoin="round" marker-start="url(#uml-diamond)"/></g>
+<g><title>Player sở hữu Inventory</title><path d="M418 597 V671" fill="none" stroke="#fff" stroke-width="4"/><path d="M418 597 V671" fill="none" stroke="#7442ba" stroke-width="1.6" stroke-linejoin="round" marker-start="url(#uml-diamond)"/></g>
+<g><title>Equipment tham chiếu Weapon</title><path d="M138 776 V826" fill="none" stroke="#fff" stroke-width="4"/><path d="M138 776 V826" fill="none" stroke="#7442ba" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#uml-arrow)"/></g>
+<g><title>Monster dùng MonsterType</title><path d="M685 594 V636 H633 V680" fill="none" stroke="#fff" stroke-width="4"/><path d="M685 594 V636 H633 V680" fill="none" stroke="#4a5e76" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#uml-arrow)" stroke-dasharray="6 5"/></g>
+<g><title>Các lớp quái thường kế thừa Monster</title><path d="M1225 680 V651 H766" fill="none" stroke="#fff" stroke-width="4"/><path d="M1225 680 V651 H766" fill="none" stroke="#bf3038" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g><title>Các lớp boss trên kế thừa Monster; CalculusBookBoss qua BulletHellBoss</title><path d="M916 680 V651" fill="none" stroke="#fff" stroke-width="4"/><path d="M916 680 V651" fill="none" stroke="#bf3038" stroke-width="1.6" stroke-linejoin="round"/></g>
+<g><title>Nhánh quái và boss kế thừa Monster</title><path d="M766 651 V594" fill="none" stroke="#fff" stroke-width="4"/><path d="M766 651 V594" fill="none" stroke="#bf3038" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#uml-triangle)"/></g>
+<g><title>GamePanel sở hữu CraftingManager</title><path d="M428 101 V83 H1380 V103" fill="none" stroke="#245bca" stroke-width="1.6" marker-start="url(#uml-diamond)"/></g>
+<g><title>GamePanel sở hữu DefensePlacement</title><path d="M475 217 H504 V234 H1376 V290" fill="none" stroke="#245bca" stroke-width="1.6" marker-start="url(#uml-diamond)"/></g>
+<g transform="translate(38 128)"><rect width="152" height="73" rx="5" fill="#f0f4f8" stroke="#aab8c9"/><path d="M5 0 H147 Q152 0 152 5 V43 H0 V5 Q0 0 5 0Z" fill="#4a5e76"/><text x="76" y="15" class="uml-tag" text-anchor="middle">«interface»</text><text x="76" y="33" class="uml-class-name" text-anchor="middle">Runnable</text>
+<text x="12" y="64" class="uml-member">run()</text></g>
+<a href="#GamePanel" aria-label="GamePanel"><g transform="translate(230 101)"><rect width="245" height="123" rx="5" fill="#edf3ff" stroke="#9ab7ef"/><path d="M5 0 H240 Q245 0 245 5 V30 H0 V5 Q0 0 5 0Z" fill="#245bca"/><text x="122.5" y="21" class="uml-class-name" text-anchor="middle">GamePanel</text>
+<text x="12" y="51" class="uml-member">+ gameState : GameState</text>
+<text x="12" y="69" class="uml-member">+ run() / update()</text>
+<text x="12" y="87" class="uml-member">+ paintComponent(Graphics)</text></g></a>
+<a href="../Game/src/main/java/game/GameState.java" aria-label="GameState"><g transform="translate(516 103)"><rect width="280" height="106" rx="5" fill="#edf3ff" stroke="#9ab7ef"/><path d="M5 0 H275 Q280 0 280 5 V43 H0 V5 Q0 0 5 0Z" fill="#245bca"/><text x="140" y="15" class="uml-tag" text-anchor="middle">«enum»</text><text x="140" y="33" class="uml-class-name" text-anchor="middle">GameState</text>
+<text x="12" y="64" class="uml-member">TITLE · INTRO · PLAYING</text>
+<text x="12" y="82" class="uml-member">WORKSHOP · PAUSED · GAME_OVER</text></g></a>
+<a href="#Damageable" aria-label="Damageable"><g transform="translate(977 96)"><rect width="256" height="111" rx="5" fill="#f0f4f8" stroke="#aab8c9"/><path d="M5 0 H251 Q256 0 256 5 V43 H0 V5 Q0 0 5 0Z" fill="#4a5e76"/><text x="128" y="15" class="uml-tag" text-anchor="middle">«interface»</text><text x="128" y="33" class="uml-class-name" text-anchor="middle">Damageable</text>
+<text x="12" y="64" class="uml-member">+ takeDamage(int)</text>
+<text x="12" y="82" class="uml-member">+ getHitbox() / isAlive()</text></g></a>
+<a href="#ItemManager" aria-label="ItemManager"><g transform="translate(35 290)"><rect width="221" height="113" rx="5" fill="#f5edff" stroke="#bda2e7"/><path d="M5 0 H216 Q221 0 221 5 V30 H0 V5 Q0 0 5 0Z" fill="#7442ba"/><text x="110.5" y="21" class="uml-class-name" text-anchor="middle">ItemManager</text>
+<text x="12" y="51" class="uml-member">+ spawn() / update()</text>
+<text x="12" y="69" class="uml-member">+ equipFromInventory()</text>
+<text x="12" y="87" class="uml-member">+ equipFromQuickbar()</text></g></a>
+<g transform="translate(305 290)"><rect width="241" height="113" rx="5" fill="#fff0f6" stroke="#e6a1bd"/><path d="M5 0 H236 Q241 0 241 5 V43 H0 V5 Q0 0 5 0Z" fill="#ac2864"/><text x="120.5" y="15" class="uml-tag" text-anchor="middle">«nhóm lớp»</text><text x="120.5" y="33" class="uml-class-name" text-anchor="middle">Giao diện</text>
+<text x="12" y="64" class="uml-member">HUD · TitleScreen · WorkshopScreen</text>
+<text x="12" y="82" class="uml-member">InventoryScreen · StoryIntroScreen</text></g>
+<a href="#WaveManager" aria-label="WaveManager"><g transform="translate(606 290)"><rect width="238" height="113" rx="5" fill="#eaf8fb" stroke="#82c5d4"/><path d="M5 0 H233 Q238 0 238 5 V30 H0 V5 Q0 0 5 0Z" fill="#087e98"/><text x="119" y="21" class="uml-class-name" text-anchor="middle">WaveManager</text>
+<text x="12" y="51" class="uml-member">− monsters : List&lt;Monster&gt;</text>
+<text x="12" y="69" class="uml-member">− currentWave : Wave</text>
+<text x="12" y="87" class="uml-member">+ update() / spawnMinion()</text></g></a>
+<a href="#Entity" aria-label="Entity"><g transform="translate(974 267)"><rect width="260" height="137" rx="5" fill="#fff5e4" stroke="#e6b16e"/><path d="M5 0 H255 Q260 0 260 5 V43 H0 V5 Q0 0 5 0Z" fill="#a9540b"/><text x="130" y="15" class="uml-tag" text-anchor="middle">«abstract»</text><text x="130" y="33" class="uml-class-name" text-anchor="middle">Entity</text>
+<text x="12" y="64" class="uml-member">+ x, y, speed, hp : int</text>
+<text x="12" y="82" class="uml-member">+ update() / move()</text>
+<text x="12" y="100" class="uml-member">+ draw(Graphics2D)</text></g></a>
+<a href="#ParabolGate" aria-label="ParabolGate"><g transform="translate(36 486)"><rect width="205" height="94" rx="5" fill="#fff5e4" stroke="#e6b16e"/><path d="M5 0 H200 Q205 0 205 5 V30 H0 V5 Q0 0 5 0Z" fill="#a9540b"/><text x="102.5" y="21" class="uml-class-name" text-anchor="middle">ParabolGate</text>
+<text x="12" y="51" class="uml-member">+ takeDamage(int)</text>
+<text x="12" y="69" class="uml-member">+ applyHealthUpgrade()</text></g></a>
+<a href="#Player" aria-label="Player"><g transform="translate(288 480)"><rect width="231" height="117" rx="5" fill="#fff5e4" stroke="#e6b16e"/><path d="M5 0 H226 Q231 0 231 5 V30 H0 V5 Q0 0 5 0Z" fill="#a9540b"/><text x="115.5" y="21" class="uml-class-name" text-anchor="middle">Player</text>
+<text x="12" y="51" class="uml-member">+ inventory : Inventory</text>
+<text x="12" y="69" class="uml-member">+ equipment : Equipment</text>
+<text x="12" y="87" class="uml-member">+ update(boolean)</text></g></a>
+<a href="#Monster" aria-label="Monster"><g transform="translate(651 477)"><rect width="236" height="117" rx="5" fill="#fff0f0" stroke="#e4a4a7"/><path d="M5 0 H231 Q236 0 236 5 V43 H0 V5 Q0 0 5 0Z" fill="#bf3038"/><text x="118" y="15" class="uml-tag" text-anchor="middle">«abstract»</text><text x="118" y="33" class="uml-class-name" text-anchor="middle">Monster</text>
+<text x="12" y="64" class="uml-member"># type : MonsterType</text>
+<text x="12" y="82" class="uml-member">+ update() / setAction()</text>
+<text x="12" y="100" class="uml-member">+ attack(Damageable)</text></g></a>
+<a href="#Defense" aria-label="Defense"><g transform="translate(952 477)"><rect width="257" height="141" rx="5" fill="#edf9f1" stroke="#87c8a6"/><path d="M5 0 H252 Q257 0 257 5 V43 H0 V5 Q0 0 5 0Z" fill="#14764a"/><text x="128.5" y="15" class="uml-tag" text-anchor="middle">«abstract»</text><text x="128.5" y="33" class="uml-class-name" text-anchor="middle">Defense</text>
+<text x="12" y="64" class="uml-member"># level, maxLevel : int</text>
+<text x="12" y="82" class="uml-member">+ upgrade() / repair(int)</text>
+<text x="12" y="100" class="uml-member">Ví dụ: BattleMecha · Sandbag</text>
+<text x="12" y="118" class="uml-member">Autoturret · TeslaTower</text></g></a>
+<g transform="translate(1250 477)"><rect width="234" height="106" rx="5" fill="#fff5e4" stroke="#e6b16e"/><path d="M5 0 H229 Q234 0 234 5 V43 H0 V5 Q0 0 5 0Z" fill="#a9540b"/><text x="117" y="15" class="uml-tag" text-anchor="middle">«nhóm lớp»</text><text x="117" y="33" class="uml-class-name" text-anchor="middle">Thực thể khác</text>
+<text x="12" y="64" class="uml-member">Projectile · Ally · Bomb</text>
+<text x="12" y="82" class="uml-member">DroppedItem</text></g>
+<a href="#Equipment" aria-label="Equipment"><g transform="translate(36 670)"><rect width="215" height="106" rx="5" fill="#f5edff" stroke="#bda2e7"/><path d="M5 0 H210 Q215 0 215 5 V30 H0 V5 Q0 0 5 0Z" fill="#7442ba"/><text x="107.5" y="21" class="uml-class-name" text-anchor="middle">Equipment</text>
+<text x="12" y="51" class="uml-member">− levels : Map&lt;Weapon, Integer&gt;</text>
+<text x="12" y="69" class="uml-member">+ selectedWeapon()</text>
+<text x="12" y="87" class="uml-member">+ quickItem(int)</text></g></a>
+<a href="#Inventory" aria-label="Inventory"><g transform="translate(288 671)"><rect width="230" height="105" rx="5" fill="#f5edff" stroke="#bda2e7"/><path d="M5 0 H225 Q230 0 230 5 V30 H0 V5 Q0 0 5 0Z" fill="#7442ba"/><text x="115" y="21" class="uml-class-name" text-anchor="middle">Inventory</text>
+<text x="12" y="51" class="uml-member">− items : Map&lt;ItemType, Integer&gt;</text>
+<text x="12" y="69" class="uml-member">+ add() / remove()</text>
+<text x="12" y="87" class="uml-member">+ orderedTypes()</text></g></a>
+<a href="../Game/src/main/java/entity/monster/MonsterType.java" aria-label="MonsterType"><g transform="translate(532 680)"><rect width="225" height="113" rx="5" fill="#f0f4f8" stroke="#aab8c9"/><path d="M5 0 H220 Q225 0 225 5 V43 H0 V5 Q0 0 5 0Z" fill="#4a5e76"/><text x="112.5" y="15" class="uml-tag" text-anchor="middle">«enum»</text><text x="112.5" y="33" class="uml-class-name" text-anchor="middle">MonsterType</text>
+<text x="12" y="64" class="uml-member">DEADLINE_GHOST · GIAI_TICH_1..3</text>
+<text x="12" y="82" class="uml-member">DAI_SO · MIDTERM · BTL</text>
+<text x="12" y="100" class="uml-member">POINT_F · BOSS</text></g></a>
+<g transform="translate(795 680)"><rect width="251" height="113" rx="5" fill="#fff0f0" stroke="#e4a4a7"/><path d="M5 0 H246 Q251 0 251 5 V43 H0 V5 Q0 0 5 0Z" fill="#bf3038"/><text x="125.5" y="15" class="uml-tag" text-anchor="middle">«nhóm lớp»</text><text x="125.5" y="33" class="uml-class-name" text-anchor="middle">Boss</text>
+<text x="12" y="64" class="uml-member">IceBearBoss · TouhouBoss</text>
+<text x="12" y="82" class="uml-member">ChronosOverlordBoss</text>
+<text x="12" y="100" class="uml-member">CalculusBookBoss → BulletHellBoss</text></g>
+<g transform="translate(1085 680)"><rect width="281" height="113" rx="5" fill="#fff0f0" stroke="#e4a4a7"/><path d="M5 0 H276 Q281 0 281 5 V43 H0 V5 Q0 0 5 0Z" fill="#bf3038"/><text x="140.5" y="15" class="uml-tag" text-anchor="middle">«nhóm lớp»</text><text x="140.5" y="33" class="uml-class-name" text-anchor="middle">Quái thường</text>
+<text x="12" y="64" class="uml-member">StandardMonster · DeadlineGhost</text>
+<text x="12" y="82" class="uml-member">PointFMonster · Specialist</text></g>
+<a href="#Weapon" aria-label="Weapon"><g transform="translate(36 826)"><rect width="215" height="110" rx="5" fill="#f5edff" stroke="#bda2e7"/><path d="M5 0 H210 Q215 0 215 5 V43 H0 V5 Q0 0 5 0Z" fill="#7442ba"/><text x="107.5" y="15" class="uml-tag" text-anchor="middle">«abstract»</text><text x="107.5" y="33" class="uml-class-name" text-anchor="middle">Weapon</text>
+<text x="12" y="64" class="uml-member">Pistol · MachineGun · Sabre</text>
+<text x="12" y="82" class="uml-member">Hammer · ElectricGun</text>
+<text x="12" y="100" class="uml-member">+ onProjectileHit()</text></g></a>
+<a href="#CraftingManager" aria-label="CraftingManager"><g transform="translate(1265 103)"><rect width="219" height="106" rx="5" fill="#f5edff" stroke="#bda2e7"/><path d="M5 0 H214 Q219 0 219 5 V30 H0 V5 Q0 0 5 0Z" fill="#7442ba"/><text x="109.5" y="21" class="uml-class-name" text-anchor="middle">CraftingManager</text><text x="12" y="51" class="uml-member">− recipes : List&lt;Recipe&gt;</text><text x="12" y="69" class="uml-member">+ craft(Recipe) / reset()</text></g></a>
+<a href="#DefensePlacement" aria-label="DefensePlacement"><g transform="translate(1265 290)"><rect width="219" height="113" rx="5" fill="#edf3ff" stroke="#9ab7ef"/><path d="M5 0 H214 Q219 0 219 5 V30 H0 V5 Q0 0 5 0Z" fill="#245bca"/><text x="109.5" y="21" class="uml-class-name" text-anchor="middle">DefensePlacement</text><text x="12" y="51" class="uml-member">− pendingDefenseType : ItemType</text><text x="12" y="69" class="uml-member">~ handleInput()</text><text x="12" y="87" class="uml-member">~ drawPreview(Graphics2D)</text></g></a>
+<rect x="298" y="829" width="1186" height="108" rx="6" fill="#fbfcff" stroke="#ccd7e3"/>
+<text x="320" y="856" font-size="15" font-weight="700" fill="#182633">Chú giải</text>
+<rect x="320" y="872" width="12" height="12" rx="2" fill="#245bca"/><text x="338" y="883" font-size="14" fill="#344356">game</text>
+<rect x="435" y="872" width="12" height="12" rx="2" fill="#087e98"/><text x="453" y="883" font-size="14" fill="#344356">wave</text>
+<rect x="550" y="872" width="12" height="12" rx="2" fill="#a9540b"/><text x="568" y="883" font-size="14" fill="#344356">entity</text>
+<rect x="665" y="872" width="12" height="12" rx="2" fill="#bf3038"/><text x="683" y="883" font-size="14" fill="#344356">entity.monster</text>
+<rect x="835" y="872" width="12" height="12" rx="2" fill="#14764a"/><text x="853" y="883" font-size="14" fill="#344356">entity.defense</text>
+<rect x="1005" y="872" width="12" height="12" rx="2" fill="#7442ba"/><text x="1023" y="883" font-size="14" fill="#344356">item / item.weapon</text>
+<rect x="1210" y="872" width="12" height="12" rx="2" fill="#ac2864"/><text x="1228" y="883" font-size="14" fill="#344356">ui</text>
+<path d="M320 911h37" stroke="#4a5e76" stroke-width="1.6" marker-end="url(#uml-triangle)" /><text x="367" y="916" font-size="14" fill="#344356">Kế thừa</text>
+<path d="M531 911h37" stroke="#4a5e76" stroke-width="1.6" marker-end="url(#uml-triangle)" stroke-dasharray="5 4"/><text x="578" y="916" font-size="14" fill="#344356">Triển khai</text>
+<path d="M742 911h37" stroke="#4a5e76" stroke-width="1.6" marker-start="url(#uml-diamond)" /><text x="789" y="916" font-size="14" fill="#344356">Composition</text>
+<path d="M953 911h37" stroke="#4a5e76" stroke-width="1.6" marker-end="url(#uml-arrow)" /><text x="1000" y="916" font-size="14" fill="#344356">Liên kết</text>
+<path d="M1164 911h37" stroke="#4a5e76" stroke-width="1.6" marker-end="url(#uml-arrow)" stroke-dasharray="5 4"/><text x="1211" y="916" font-size="14" fill="#344356">Phụ thuộc</text>
+</svg>
+</div>
 </section>
 <section id="examples" aria-labelledby="examples-title">
 <h2 id="examples-title">Ba luồng để minh họa khi bảo vệ</h2>
@@ -306,7 +385,7 @@ document.getElementById("clear").addEventListener("click", () => {
 });
 for (const link of document.querySelectorAll('a[href^="#"]')) {
   link.addEventListener("click", () => {
-    const target = document.getElementById(link.hash.slice(1));
+    const target = document.getElementById(link.getAttribute("href").slice(1));
     if (target?.classList.contains("class") && target.hidden) clearFilter();
   });
 }
