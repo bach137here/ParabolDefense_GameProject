@@ -133,7 +133,9 @@ Tài liệu mô tả toàn bộ tài nguyên đồ hoạ pixel-art và âm thanh
 - `player_up_1.png`, `player_up_2.png`, `player_down_1.png`, `player_down_2.png`, `player_left_1.png`, `player_left_2.png`, `player_right_1.png`, `player_right_2.png` (`48x48`)
 - `player_walk.png` (`192x192`)
 
-### 2.10. Âm thanh (`sounds/`) — 17 file `.wav` (`PCM_SIGNED`, 16-bit, 22050 Hz, Mono)
+### 2.10. Âm thanh (`sounds/`)
+
+Các tệp WAV sử dụng PCM 16-bit ở 22.050 Hz. Nhạc nền dùng stereo, hiệu ứng dùng mono. [Nguồn nhạc và giấy phép](../Game/src/main/resources/sounds/CREDITS.txt)
 
 | File (`resources/sounds/...`) | Thời lượng ước lượng | Sự kiện kích hoạt |
 |---|---|---|
@@ -153,7 +155,9 @@ Tài liệu mô tả toàn bộ tài nguyên đồ hoạ pixel-art và âm thanh
 | `boss_spawn.wav` | ~0.85s | **BulletHellBoss** xuất hiện |
 | `game_over.wav` | ~0.95s | Cổng hết HP -> `GAME_OVER` |
 | `ui_click.wav` | ~0.05s | Bấm nút / chọn công thức / mở túi đồ |
-| `bgm_battle.wav` | ~12.80s | Nhạc nền 8-bit chiptune lặp vô hạn (`Clip.LOOP_CONTINUOUSLY`) |
+| `bgm_menu.wav` | ~80s | Menu và cảnh dẫn chuyện |
+| `bgm_battle.wav` | ~97s | Trận thường và xưởng |
+| `bgm_boss.wav` | ~76s | Trận đấu boss |
 
 ---
 

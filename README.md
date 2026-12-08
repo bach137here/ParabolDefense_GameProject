@@ -55,6 +55,8 @@ Kế hoạch, phân công và roadmap: [docs/KE-HOACH.md](docs/KE-HOACH.md)
 cd game; mvn clean compile exec:java
 ```
 
+Nhạc nền của Kevin MacLeod được sử dụng theo giấy phép CC BY 4.0. [Nguồn nhạc và giấy phép](Game/src/main/resources/sounds/CREDITS.txt)
+
 ## Cài đặt
 
 - Doc Java: dev.java
