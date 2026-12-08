@@ -12,7 +12,12 @@ public final class StorySession {
     private final Set<String> flags = new LinkedHashSet<>();
 
     public StorySession(StoryChapter chapter) {
+        this(chapter, Set.of());
+    }
+
+    public StorySession(StoryChapter chapter, Set<String> carriedFlags) {
         this.chapter = Objects.requireNonNull(chapter, "chapter must not be null");
+        carriedFlags.forEach(this::recordFlag);
     }
 
     public StoryChapter getChapter() {

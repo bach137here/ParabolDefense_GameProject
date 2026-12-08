@@ -64,7 +64,7 @@ public final class StoryDialogueOverlay {
             beatIndex = 0;
             return;
         }
-        queue.addAll(beats);
+        queue.addAll(StoryBeat.filterVisible(beats, session));
         this.session = session;
         this.beatIndex = 0;
         this.selectedChoice = 0;

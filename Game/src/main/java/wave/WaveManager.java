@@ -45,6 +45,7 @@ public class WaveManager {
     private final StoryChapter storyChapter;
     private final boolean endlessMode;
     private List<StoryBeat> pendingDialogue = List.of();
+    private List<StoryBeat> pendingCutscene = List.of();
 
     private Wave currentWave = new Wave(1);
 
@@ -76,6 +77,7 @@ public class WaveManager {
         this.endlessMode = endlessMode;
         if (storyChapter != null && !storyChapter.stages().isEmpty()) {
             this.pendingDialogue = storyChapter.stages().getFirst().dialogue();
+            this.pendingCutscene = storyChapter.stages().getFirst().cutscene();
         }
     }
 
@@ -137,6 +139,12 @@ public class WaveManager {
         List<StoryBeat> dialogueList = pendingDialogue;
         pendingDialogue = List.of();
         return dialogueList;
+    }
+
+    public List<StoryBeat> consumePendingCutscene() {
+        List<StoryBeat> cutscene = pendingCutscene;
+        pendingCutscene = List.of();
+        return cutscene;
     }
 
     public void update() {
@@ -205,7 +213,8 @@ public class WaveManager {
         // Boss Đạn Vòng / Touhou Boss / Giáo Trình Giải Tích I / Chúa Tể 23:59.
         int waveNum = currentWave.getWaveNumber();
         boolean needBulletHell = stage != null
-                ? (stage.hasBulletHellBoss() || stage.hasCalculusBoss())
+                ? (stage.hasBulletHellBoss() || stage.hasCalculusBoss()
+                        || stage.hasTouhouBoss() || stage.hasChronosBoss())
                 : endlessMode
                         ? isEndlessBossWave(waveNum)
                         : currentWave.hasBoss();
@@ -215,7 +224,11 @@ public class WaveManager {
                 int spawnX = gp.screenWidth + 48;
                 Monster boss;
                 if (stage != null) {
-                    if (stage.hasCalculusBoss()) {
+                    if (stage.hasChronosBoss()) {
+                        boss = new ChronosOverlordBoss(gp, spawnX, 195);
+                    } else if (stage.hasTouhouBoss()) {
+                        boss = new TouhouBoss(gp, spawnX, 210, true);
+                    } else if (stage.hasCalculusBoss()) {
                         boss = new CalculusBookBoss(gp, spawnX, 230);
                     } else if (stage.stageNumber() == 10) {
                         boss = new TouhouBoss(gp, spawnX, 210, false);
@@ -455,10 +468,10 @@ public class WaveManager {
         customBreakSeconds = 0;
         bulletHellBossSpawned = false;
         ChapterStage stage = getCurrentStage();
-        if (stage != null && stage.hasDialogue()) {
+        if (stage != null) {
             pendingDialogue = stage.dialogue();
-        } else if (stage != null) {
-            SoundEffect.play("wave_start");
+            pendingCutscene = stage.cutscene();
+            if (!stage.hasDialogue() && !stage.hasCutscene()) SoundEffect.play("wave_start");
         }
     }
 

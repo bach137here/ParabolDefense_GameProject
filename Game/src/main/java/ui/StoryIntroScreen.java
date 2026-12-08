@@ -28,6 +28,7 @@ public final class StoryIntroScreen {
 
     public enum Mode {
         OPENING,
+        CUTSCENE,
         EPILOGUE
     }
 
@@ -47,6 +48,7 @@ public final class StoryIntroScreen {
 
     private final GamePanel gp;
     private StoryChapter chapter = StoryCampaign.chapter1();
+    private List<StoryBeat> sourceBeats = chapter.introScenes();
     private final List<StoryBeat> scenes = new ArrayList<>();
     private StorySession session = new StorySession(chapter);
     private Mode mode = Mode.OPENING;
@@ -74,16 +76,11 @@ public final class StoryIntroScreen {
     }
 
     public void openOpening(StoryChapter storyChapter, StorySession storySession) {
-        this.chapter = storyChapter;
-        this.session = storySession != null ? storySession : new StorySession(storyChapter);
-        this.scenes.clear();
-        this.scenes.addAll(storyChapter.introScenes());
-        this.mode = Mode.OPENING;
-        this.sceneIndex = 0;
-        this.selectedChoice = 0;
-        this.tick = 0;
-        this.transitionTicks = 0;
-        this.revealedChars = 0;
+        open(storyChapter, storySession, storyChapter.introScenes(), Mode.OPENING);
+    }
+
+    public void openCutscene(StoryChapter storyChapter, StorySession storySession, List<StoryBeat> beats) {
+        open(storyChapter, storySession, beats, Mode.CUTSCENE);
     }
 
     public void openEpilogue(StoryChapter storyChapter) {
@@ -91,11 +88,16 @@ public final class StoryIntroScreen {
     }
 
     public void openEpilogue(StoryChapter storyChapter, StorySession storySession) {
+        open(storyChapter, storySession, storyChapter.epilogueScenes(), Mode.EPILOGUE);
+    }
+
+    private void open(StoryChapter storyChapter, StorySession storySession, List<StoryBeat> beats, Mode mode) {
         this.chapter = storyChapter;
         this.session = storySession != null ? storySession : new StorySession(storyChapter);
+        this.sourceBeats = beats;
         this.scenes.clear();
-        this.scenes.addAll(storyChapter.epilogueScenes());
-        this.mode = Mode.EPILOGUE;
+        this.scenes.addAll(StoryBeat.filterVisible(beats, this.session));
+        this.mode = mode;
         this.sceneIndex = 0;
         this.selectedChoice = 0;
         this.tick = 0;
@@ -172,6 +174,8 @@ public final class StoryIntroScreen {
         if (mode == Mode.OPENING) {
             SoundEffect.play("wave_start");
             gp.startStoryChapter(chapter);
+        } else if (mode == Mode.CUTSCENE) {
+            gp.finishStoryCutscene();
         } else {
             SoundEffect.play("ui_click");
             gp.finishStoryEpilogue();
@@ -187,7 +191,12 @@ public final class StoryIntroScreen {
         if (session != null) {
             session.recordFlag(chosen.flagKey());
         }
-        if (chosen.reaction() != null) {
+        int sourceIndex = sourceBeats.indexOf(beat);
+        if (sourceIndex >= 0) {
+            scenes.subList(sceneIndex + 1, scenes.size()).clear();
+            if (chosen.reaction() != null) scenes.add(chosen.reaction());
+            scenes.addAll(StoryBeat.filterVisible(sourceBeats.subList(sourceIndex + 1, sourceBeats.size()), session));
+        } else if (chosen.reaction() != null) {
             StoryDialogueOverlay.insertOrReplaceReaction(scenes, sceneIndex, beat, chosen.reaction());
         }
         if (sceneIndex < scenes.size() - 1) {
@@ -218,6 +227,8 @@ public final class StoryIntroScreen {
             SoundEffect.play("ui_click");
             if (mode == Mode.OPENING) {
                 gp.startStoryChapter(chapter);
+            } else if (mode == Mode.CUTSCENE) {
+                gp.finishStoryCutscene();
             } else {
                 gp.finishStoryEpilogue();
             }
@@ -316,11 +327,12 @@ public final class StoryIntroScreen {
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
 
         switch (beat.sceneKey()) {
-            case GATE_DUSK -> drawGateDuskScene(g);
-            case MONSTER_INVASION -> drawMonsterInvasionScene(g);
-            case WORKSHOP_BLUEPRINT -> drawWorkshopScene(g);
+            case GATE_DUSK, SANBAKA_FAREWELL, MORNING_YARD, TRUE_DAWN -> drawGateDuskScene(g);
+            case MONSTER_INVASION, RIFT_OPEN, DANMAKU_REALM, DEEP_WITCH_ARENA -> drawMonsterInvasionScene(g);
+            case WORKSHOP_BLUEPRINT, LAB_ACCIDENT, MECHA_AWAKENING -> drawWorkshopScene(g);
             case CHAPTER1_ICE_BEAR -> drawChapter1IceBearScene(g);
-            case FINAL_BOSS_TEASER, IN_GAME_OVERLAY -> drawFinalBossTeaserScene(g);
+            case FINAL_BOSS_TEASER, IN_GAME_OVERLAY, CHRONOS_TEASER, CHRONOS_AMBUSH,
+                    TIME_CITADEL, CHRONOS_FINAL_BATTLE -> drawFinalBossTeaserScene(g);
         }
 
         g.setPaint(new GradientPaint(520, 0, new Color(10, 14, 18, 0),
@@ -577,7 +589,11 @@ public final class StoryIntroScreen {
         } else if (!ready) {
             nextLabel = "Hiện hết ▶";
         } else if (lastScene) {
-            nextLabel = mode == Mode.OPENING ? "Vào Wave 1 ▶" : "Hoàn thành ▶";
+            nextLabel = switch (mode) {
+                case OPENING -> "Vào Wave 1 ▶";
+                case CUTSCENE -> "Tiếp tục trận ▶";
+                case EPILOGUE -> "Hoàn thành ▶";
+            };
         } else {
             nextLabel = "Cảnh tiếp ▶";
         }

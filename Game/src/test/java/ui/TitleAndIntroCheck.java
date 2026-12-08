@@ -11,6 +11,7 @@ import javax.imageio.ImageIO;
 import story.ChapterStage;
 import story.StoryCampaign;
 import story.StoryChapter;
+import story.StorySession;
 import story.StoryRegistry;
 
 /** Kiểm thử TitleScreen, chuyển state INTRO, Pause menu và Game Over. Run with -ea -Djava.awt.headless=true. */
@@ -261,6 +262,7 @@ public final class TitleAndIntroCheck {
         // ESC during OPENING skips straight into playable 14-wave story
         gp.openTitleScreen();
         click(gp, startStory.x + 20, startStory.y + 20);
+        click(gp, (int) ch1Row.getCenterX(), (int) ch1Row.getCenterY());
         assert gp.gameState == GameState.INTRO;
         pressKey(gp, KeyEvent.VK_ESCAPE);
         assert gp.gameState == GameState.PLAYING && gp.waveManager.isStoryMode()
@@ -528,8 +530,10 @@ public final class TitleAndIntroCheck {
         pressKey(gp, KeyEvent.VK_ESCAPE);
         assert gp.gameState == GameState.PAUSED;
 
-        pressKey(gp, KeyEvent.VK_DOWN);
         pressKey(gp, KeyEvent.VK_ENTER);
+        assert gp.gameState == GameState.PLAYING;
+
+        pressKey(gp, KeyEvent.VK_ESCAPE);
         assert gp.gameState == GameState.PAUSED;
 
         pressKey(gp, KeyEvent.VK_DOWN);
