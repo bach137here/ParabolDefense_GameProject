@@ -63,7 +63,7 @@ public final class GameMenu {
     }
 
     public static Rectangle row(int width, int height, int index, boolean result) {
-        return new Rectangle(width / 2 - 160, height / 2 + (result ? -4 : -30) + 62 * index, 320, 50);
+        return new Rectangle(width / 2 - 160, height / 2 + (result ? -4 : -50) + 62 * index, 320, 50);
     }
 
     public static Rectangle guidePanel(int width, int height) {

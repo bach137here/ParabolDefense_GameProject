@@ -1586,7 +1586,7 @@ public class GamePanel extends JPanel implements Runnable {
         // Vẽ giao diện HUD và lớp phủ túi đồ
         g2.setTransform(camera);
         hud.draw(g2);
-        if (!bossTestLocked) {
+        if (!bossTestLocked && gameState != GameState.PAUSED) {
             tutorial.drawHudOverlay(g2);
         }
         if (isInCourtyard()) {
