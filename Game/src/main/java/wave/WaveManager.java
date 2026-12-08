@@ -484,13 +484,12 @@ public class WaveManager {
         customBreakSeconds = 0;
         bulletHellBossSpawned = false;
         ChapterStage stage = getCurrentStage();
-        if (stage != null && stage.hasDialogue()) {
+        if (stage != null) {
             pendingDialogue = stage.dialogue();
-        } else if (stage != null) {
-            SoundEffect.play("wave_start");
-        }
-        if (stage != null && stage.hasCutscene()) {
             pendingCutscene = stage.cutscene();
+            if (!stage.hasDialogue() && !stage.hasCutscene()) {
+                SoundEffect.play("wave_start");
+            }
         }
     }
 

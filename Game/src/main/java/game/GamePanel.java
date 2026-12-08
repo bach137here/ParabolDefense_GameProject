@@ -333,7 +333,9 @@ public class GamePanel extends JPanel implements Runnable {
             storyOverlay.show(initialDialogue, activeStorySession);
         }
         gameState = GameState.PLAYING;
-        tutorial.startIfNeeded();
+        if (chapter.number() == 1) {
+            tutorial.startIfNeeded();
+        }
         playStoryCutscene(waveManager.consumePendingCutscene());
     }
 
@@ -486,8 +488,9 @@ public class GamePanel extends JPanel implements Runnable {
     /** Chuyển từ phần kết cốt truyện sang màn hình tổng kết chương. */
     public void finishStoryEpilogue() {
         if (bossTestLocked) return;
-        if (activeStorySession != null) {
+        if (activeStoryChapter != null) {
             storyProgress.absorb(activeStorySession);
+            storyProgress.markCompleted(activeStoryChapter.id());
         }
         clearTransientInputState();
         gameState = GameState.GAME_OVER;
@@ -766,11 +769,12 @@ public class GamePanel extends JPanel implements Runnable {
                     return;
                 }
             }
-            List<StoryBeat> pendingDialogue = waveManager.consumePendingDialogue();
-            if (!pendingDialogue.isEmpty()) {
+            List<StoryBeat> visibleDialogue = StoryBeat.filterVisible(
+                    waveManager.consumePendingDialogue(), activeStorySession);
+            if (!visibleDialogue.isEmpty()) {
                 clearTransientInputState();
                 player.cancelAttackCharge();
-                storyOverlay.show(pendingDialogue, activeStorySession);
+                storyOverlay.show(visibleDialogue, activeStorySession);
             }
             items.update();
             if (gameState == GameState.WORKSHOP) crafting.update();
@@ -1114,7 +1118,7 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     /** Tìm công trình phòng thủ gần người chơi nhất trong bán kính tương tác. */
-    private boolean allowsRepairAndDismantle(Defense target) {
+    private static boolean allowsRepairAndDismantle(Defense target) {
         return target.getItemType() != ItemType.SANDBAG && target.getItemType() != ItemType.AUTOTURRET
                 && target.getItemType() != ItemType.MACHINE_GUN;
     }

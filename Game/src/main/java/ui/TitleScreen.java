@@ -143,7 +143,7 @@ public final class TitleScreen {
             }
             prevMouseX = mx;
             prevMouseY = my;
-            if (gp.keyH.restartPressed || gp.keyH.attackTapped || gp.keyH.interactPressed) {
+            if (gp.keyH.restartPressed || gp.keyH.interactPressed || (!clicked && gp.keyH.attackTapped)) {
                 launchSelectedChapter(chapters);
             }
             return;
