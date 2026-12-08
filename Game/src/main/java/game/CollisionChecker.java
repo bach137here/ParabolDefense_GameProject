@@ -41,7 +41,7 @@ public class CollisionChecker {
 
     /** Kiểm tra một vùng hitbox có giao với bất kỳ công trình chắn đường nào hay không. */
     public boolean collidesWithDefense(Rectangle hitbox) {
-        for (Defense defense : gp.defenses) {
+        for (Defense defense : gp.getDefenses()) {
             if (defense.isAlive() && defense.blocksMonsters() && defense.getHitbox().intersects(hitbox)) {
                 return true;
             }
@@ -56,22 +56,4 @@ public class CollisionChecker {
         return a.getHitbox().intersects(b.getHitbox());
     }
 
-    public boolean isNear(Entity source, Entity target, int range) {
-        Rectangle targetHitbox = new Rectangle(
-                target.x + target.solidArea.x,
-                target.y + target.solidArea.y,
-                target.solidArea.width,
-                target.solidArea.height
-        );
-
-        targetHitbox.grow(range, range);
-
-        Rectangle sourceHitbox = new Rectangle(
-                source.x + source.solidArea.x,
-                source.y + source.solidArea.y,
-                source.solidArea.width,
-                source.solidArea.height
-        );
-        return targetHitbox.intersects(sourceHitbox);
-    }
 }

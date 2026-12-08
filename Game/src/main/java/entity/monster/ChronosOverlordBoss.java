@@ -1138,7 +1138,7 @@ public class ChronosOverlordBoss extends Monster {
 
     /** Tiện ích tìm tọa độ tâm mục tiêu hiện tại: ưu tiên BattleMecha đang lái -> Player -> Cổng Parabol. */
     protected double[] getTargetCenter() {
-        for (var defense : gp.defenses) {
+        for (var defense : gp.getDefenses()) {
             if (defense instanceof BattleMecha mecha && mecha.isPiloted()) {
                 return new double[]{mecha.getCenterX(), mecha.getCenterY()};
             }

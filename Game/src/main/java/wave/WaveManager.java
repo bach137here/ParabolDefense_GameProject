@@ -19,6 +19,7 @@ import story.StoryBeat;
 import story.StoryChapter;
 
 import java.awt.Graphics2D;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -33,6 +34,7 @@ public class WaveManager {
 
     private final GamePanel gp;
     private final List<Monster> monsters = new CopyOnWriteArrayList<>();
+    private final List<Monster> monsterView = Collections.unmodifiableList(monsters);
     private final List<FieldAttack> attacks = new CopyOnWriteArrayList<>();
     public void launch(FieldAttack attack) { attacks.add(attack); }
     public void drawAttacks(Graphics2D g) { for (var attack : attacks) attack.draw(g); }
@@ -252,7 +254,7 @@ public class WaveManager {
                 if (stage != null && "chapter3".equals(chapterId) && stage.hasChronosBoss()
                         && gp.getStorySession() != null && gp.getStorySession().hasFlag("ch3_overload_mecha")) {
                     BulletHellBoss timeGuard = new BulletHellBoss(gp, spawnX + 36, 175);
-                    timeGuard.maxHp = timeGuard.hp = 160;
+                    timeGuard.setSpawnHealth(160);
                     addMonster(timeGuard);
                 }
                 bulletHellBossSpawned = true;
@@ -345,8 +347,7 @@ public class WaveManager {
         }
         double hpScale = stage != null ? stage.hpScale() : currentWave.getHpScale();
         if (hpScale > 1.0) {
-            monster.maxHp = (int) Math.round(monster.maxHp * hpScale);
-            monster.hp = monster.maxHp;
+            monster.setSpawnHealth((int) Math.round(monster.maxHp * hpScale));
         }
         addMonster(monster);
     }
@@ -390,8 +391,7 @@ public class WaveManager {
     }
 
     private static void setBossHp(Monster boss, int targetHp) {
-        boss.maxHp = Math.max(1, targetHp);
-        boss.hp = boss.maxHp;
+        boss.setSpawnHealth(Math.max(1, targetHp));
     }
 
     private Monster createEndlessBoss(int waveNum, int spawnX) {
@@ -496,14 +496,9 @@ public class WaveManager {
         }
     }
 
-    public void draw(Graphics2D g2) {
-        for (Monster monster : monsters) {
-            monster.draw(g2);
-        }
-    }
-
+    /** Danh sách quái hiện tại, chỉ cho phép đọc từ bên ngoài. */
     public List<Monster> getMonsters() {
-        return monsters;
+        return monsterView;
     }
 
     public int getWaveNumber() {

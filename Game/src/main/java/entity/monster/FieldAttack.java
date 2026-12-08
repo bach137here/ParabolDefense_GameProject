@@ -43,7 +43,7 @@ public final class FieldAttack {
                     else gp.player.takeDamage(damage);
                 }
             }
-            for (var d : gp.defenses) if (d.alive && near(d.getHitbox(),radius())) {
+            for (var d : gp.getDefenses()) if (d.alive && near(d.getHitbox(),radius())) {
                 if (d instanceof entity.defense.BattleMecha mecha && mecha.isPiloted() && mecha.isDodgeActive()) {
                     mecha.onPerfectSkillDodge();
                 } else {

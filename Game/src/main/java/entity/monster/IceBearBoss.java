@@ -322,7 +322,7 @@ public final class IceBearBoss extends Monster {
         }
 
         if (!hitDefense) {
-            for (Defense defense : gp.defenses) {
+            for (Defense defense : gp.getDefenses()) {
                 if (defense.alive && axeInRange(defense)) {
                     defense.takeDamage(4);
                     hitDefense = true;

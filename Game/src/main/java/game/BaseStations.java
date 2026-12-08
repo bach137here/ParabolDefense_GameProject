@@ -78,7 +78,7 @@ public final class BaseStations {
         if (++eatingTicks >= gp.FPS) {
             int totalHealing = bunBoHealAmount();
             if (gp.player.equipment.removeQuickItemAt(eatingSlot, 1)) {
-                gp.player.hp = Math.min(gp.player.maxHp, gp.player.hp + totalHealing);
+                gp.player.heal(totalHealing);
                 SoundEffect.play("heal");
             }
             eating = false;

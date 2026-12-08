@@ -95,11 +95,8 @@ public final class BossTestArena {
 
     /** Hồi đầy máu Gate/Player/Mecha và tự động đưa Player lên lái Mecha. */
     static BattleMecha resetMechaAndPlayer(GamePanel gp) {
-        gp.gate.alive = true;
-        gp.gate.hp = gp.gate.maxHp;
-
-        gp.player.alive = true;
-        gp.player.hp = gp.player.maxHp;
+        gp.gate.reviveAtFullHealth();
+        gp.player.reviveAtFullHealth();
         gp.player.invincibleCounter = Math.max(gp.player.invincibleCounter, 30);
         if (gp.player.pilotedMecha() != null && !gp.player.pilotedMecha().alive) {
             gp.player.leaveMecha();
@@ -107,7 +104,7 @@ public final class BossTestArena {
         gp.waveManager.ensureMinimumCoins(2000);
 
         BattleMecha mecha = null;
-        for (Defense defense : gp.defenses) {
+        for (Defense defense : gp.getDefenses()) {
             if (defense instanceof BattleMecha existing && existing.alive) {
                 mecha = existing;
                 break;
@@ -115,7 +112,7 @@ public final class BossTestArena {
         }
         if (mecha == null) {
             mecha = new BattleMecha(gp, 320, 240);
-            gp.defenses.add(mecha);
+            gp.addDefenseToWorld(mecha);
         }
         mecha.refillFull();
         if (!mecha.isPiloted()) {

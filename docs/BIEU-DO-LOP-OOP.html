@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parabol Defense · Biểu đồ lớp</title>
+<style>
+:root { color-scheme: light; --ink:#182633; --muted:#45596a; --accent:#125b52; --line:#cad8de; --paper:#fff; --page:#f0f5f6; }
+* { box-sizing:border-box; }
+body { margin:0; font:16px/1.5 "Segoe UI",Arial,sans-serif; background:var(--page); color:var(--ink); }
+.wrapper { width:min(1300px,100% - 2.4rem); margin-inline:auto; }
+.hero { background:#142f39; color:#fff; padding:2rem 0 1.6rem; }
+.hero p { max-width:70ch; color:#d5e7e8; }
+h1 { font-size:clamp(2rem,5vw,3.35rem); line-height:1.08; margin:0 0 .7rem; }
+h2 { font-size:1.65rem; margin:0 0 .8rem; }
+h3,h4,p { margin:0; }
+h4 { font-size:.9rem; }
+main > section { padding-block:1.5rem; }
+nav,.legend { display:flex; flex-wrap:wrap; gap:.45rem 1rem; }
+nav { margin-top:1rem; }
+nav a { color:#d5fbef; }
+a { color:var(--accent); text-underline-offset:.17em; }
+a:hover { text-decoration-thickness:2px; }
+a:focus-visible,input:focus-visible,button:focus-visible { outline:3px solid #c86a13; outline-offset:3px; }
+.legend { list-style:none; padding:0; margin:0 0 .85rem; color:var(--muted); font-size:.92rem; }
+.legend code,.arrow { color:var(--accent); font-weight:700; white-space:nowrap; }
+.panels { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+.panel,.class,.example { border:1px solid var(--line); border-radius:.65rem; background:var(--paper); padding:1rem; min-width:0; }
+.panel h3 { margin-bottom:.55rem; }
+.relations { list-style:none; margin:0; padding:0; }
+.relations li { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:.15rem .65rem; align-items:center; padding:.46rem 0; }
+.relations li + li { border-top:1px solid var(--line); }
+.relations a { overflow-wrap:anywhere; font-weight:650; }
+.detail { grid-column:1 / -1; color:var(--muted); font-size:.87rem; }
+.lookup { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; margin-bottom:.8rem; }
+.lookup[hidden], .class[hidden] { display:none; }
+input,button { font:inherit; color:var(--ink); background:white; padding:.36rem .65rem; border:1px solid #889aa6; border-radius:.35rem; }
+input { width:min(100%,23rem); }
+.lookup output,.visibility { color:var(--muted); font-size:.92rem; }
+.visibility { margin-bottom:.75rem; }
+.classes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:.8rem; align-items:start; }
+.class { scroll-margin-top:1rem; }
+.class:target { outline:3px solid #177465; }
+.class header > p:first-child { color:var(--accent); font-size:.8rem; font-weight:650; }
+.class h3 { margin:.1rem 0 .35rem; overflow-wrap:anywhere; }
+.class header p:last-child { color:var(--muted); font-size:.94rem; }
+.class div { border-top:1px solid var(--line); padding-top:.45rem; margin-top:.65rem; }
+.class ul { padding-left:1rem; margin:.2rem 0 0; font-size:.85rem; overflow-wrap:anywhere; }
+code { font-family:"Cascadia Mono",Consolas,monospace; }
+.source { display:inline-block; margin-top:.65rem; font-size:.85rem; }
+.examples { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:.8rem; }
+.example h3 { margin-bottom:.45rem; }
+@media (max-width:720px) { .panels { grid-template-columns:1fr; } }
+@media print {
+  body { background:white; font-size:10pt; }
+  .wrapper { width:100%; }
+  .hero { background:white; color:black; padding:0 0 .5rem; }
+  .hero p { color:black; }
+  nav,.lookup,.source { display:none !important; }
+  .class[hidden] { display:block; }
+  .panel,.class,.example { break-inside:avoid; }
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrapper">
+<h1>Parabol Defense</h1>
+<p>Biểu đồ lớp và tra cứu mã nguồn cho phần bảo vệ đồ án OOP.</p>
+<nav aria-label="Mục lục"><a href="#diagram">Biểu đồ lớp</a><a href="#examples">Ví dụ đối tượng</a><a href="#classes">Tra cứu lớp</a></nav>
+</div></header>
+<main class="wrapper">
+<section id="diagram" aria-labelledby="diagram-title">
+<h2 id="diagram-title">Biểu đồ lớp</h2>
+<ul class="legend" aria-label="Chú giải"><li><code aria-hidden="true">◆──</code> Composition</li><li><code aria-hidden="true">──→</code> Liên kết</li><li><code aria-hidden="true">──△</code> Kế thừa</li><li><code aria-hidden="true">┄▷</code> Triển khai</li><li><code aria-hidden="true">┄→</code> Phụ thuộc</li></ul>
+<div class="panels"><section class="panel"><h3>Vòng lặp và thế giới</h3>
+<ol class="relations">
+<li><a href="#GamePanel">GamePanel</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#DefensePlacement">DefensePlacement</a><span class="detail">1 · panel sở hữu phiên đặt công trình</span></li>
+<li><a href="#GamePanel">GamePanel</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#WaveManager">WaveManager</a><span class="detail">1 · panel sở hữu bộ điều phối đợt</span></li>
+<li><a href="#GamePanel">GamePanel</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#Player">Player</a><span class="detail">1 · panel sở hữu đối tượng người chơi</span></li>
+<li><a href="#GamePanel">GamePanel</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#GameMap">GameMap</a><span class="detail">2 · sân và xưởng có vùng đi riêng</span></li>
+<li><a href="#GamePanel">GamePanel</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#UpgradeBench">UpgradeBench</a><span class="detail">1 · bàn chế tạo của xưởng</span></li>
+<li><a href="#GamePanel">GamePanel</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#ParabolGate">ParabolGate</a><span class="detail">1 · cổng cần bảo vệ</span></li>
+<li><a href="#GamePanel">GamePanel</a><span class="arrow" role="img" aria-label="Liên kết">──→</span><a href="#Defense">Defense</a><span class="detail">0..* · panel quản lý công trình đã đặt</span></li>
+<li><a href="#WaveManager">WaveManager</a><span class="arrow" role="img" aria-label="Liên kết">──→</span><a href="#Monster">Monster</a><span class="detail">0..* · manager quản lý quái của đợt</span></li>
+</ol></section>
+<section class="panel"><h3>Hệ phân cấp chiến đấu</h3>
+<ol class="relations">
+<li><a href="#Entity">Entity</a><span class="arrow" role="img" aria-label="Triển khai">┄▷</span><a href="#Damageable">Damageable</a><span class="detail">triển khai hợp đồng nhận sát thương</span></li>
+<li><a href="#Player">Player</a><span class="arrow" role="img" aria-label="Kế thừa">──△</span><a href="#Entity">Entity</a><span class="detail">kế thừa trạng thái, hitbox và vòng đời</span></li>
+<li><a href="#ParabolGate">ParabolGate</a><span class="arrow" role="img" aria-label="Kế thừa">──△</span><a href="#Entity">Entity</a><span class="detail">kế thừa vòng đời thực thể</span></li>
+<li><a href="#Projectile">Projectile</a><span class="arrow" role="img" aria-label="Kế thừa">──△</span><a href="#Entity">Entity</a><span class="detail">kế thừa vòng đời thực thể</span></li>
+<li><a href="#Monster">Monster</a><span class="arrow" role="img" aria-label="Kế thừa">──△</span><a href="#Entity">Entity</a><span class="detail">kế thừa vòng đời thực thể</span></li>
+<li><a href="#IceBearBoss">IceBearBoss</a><span class="arrow" role="img" aria-label="Kế thừa">──△</span><a href="#Monster">Monster</a><span class="detail">định nghĩa hành vi boss</span></li>
+<li><a href="#Defense">Defense</a><span class="arrow" role="img" aria-label="Kế thừa">──△</span><a href="#Entity">Entity</a><span class="detail">kế thừa vòng đời thực thể</span></li>
+<li><a href="#BattleMecha">BattleMecha</a><span class="arrow" role="img" aria-label="Kế thừa">──△</span><a href="#Defense">Defense</a><span class="detail">định nghĩa công trình có phi công</span></li>
+<li><a href="#Player">Player</a><span class="arrow" role="img" aria-label="Liên kết">──→</span><a href="#BattleMecha">BattleMecha</a><span class="detail">0..1 · liên kết tạm khi điều khiển</span></li>
+</ol></section>
+<section class="panel"><h3>Túi đồ và vũ khí</h3>
+<ol class="relations">
+<li><a href="#Player">Player</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#Inventory">Inventory</a><span class="detail">1 · người chơi sở hữu túi</span></li>
+<li><a href="#Player">Player</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#Equipment">Equipment</a><span class="detail">1 · người chơi sở hữu trang bị</span></li>
+<li><a href="#Equipment">Equipment</a><span class="arrow" role="img" aria-label="Liên kết">──→</span><a href="#Weapon">Weapon</a><span class="detail">0..1 vũ khí đang chọn · tham chiếu catalog</span></li>
+<li><a href="#ElectricGun">ElectricGun</a><span class="arrow" role="img" aria-label="Kế thừa">──△</span><a href="#Weapon">Weapon</a><span class="detail">override hành vi khi đạn trúng</span></li>
+<li><a href="#Projectile">Projectile</a><span class="arrow" role="img" aria-label="Liên kết">──→</span><a href="#Weapon">Weapon</a><span class="detail">0..1 · đạn tham chiếu vũ khí nguồn</span></li>
+<li><a href="#ItemManager">ItemManager</a><span class="arrow" role="img" aria-label="Phụ thuộc">┄→</span><a href="#Equipment">Equipment</a><span class="detail">trừ món trên thanh nhanh và áp dụng trang bị</span></li>
+<li><a href="#ItemManager">ItemManager</a><span class="arrow" role="img" aria-label="Phụ thuộc">┄→</span><a href="#Inventory">Inventory</a><span class="detail">trừ món trong túi và mở rộng sức chứa</span></li>
+<li><a href="#CraftingManager">CraftingManager</a><span class="arrow" role="img" aria-label="Liên kết">──→</span><a href="#Recipe">Recipe</a><span class="detail">0..* · công thức tạo từ RecipeBook</span></li>
+</ol></section>
+<section class="panel"><h3>Cốt truyện</h3>
+<ol class="relations">
+<li><a href="#GamePanel">GamePanel</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#StorySession">StorySession</a><span class="detail">0..1 · phiên cốt truyện hiện tại</span></li>
+<li><a href="#GamePanel">GamePanel</a><span class="arrow" role="img" aria-label="Composition">◆──</span><a href="#StoryCampaignProgress">StoryCampaignProgress</a><span class="detail">1 · tiến trình qua các chương</span></li>
+<li><a href="#StorySession">StorySession</a><span class="arrow" role="img" aria-label="Liên kết">──→</span><a href="#StoryChapter">StoryChapter</a><span class="detail">1 · chương được phiên tham chiếu</span></li>
+<li><a href="#StoryCampaignProgress">StoryCampaignProgress</a><span class="arrow" role="img" aria-label="Phụ thuộc">┄→</span><a href="#StorySession">StorySession</a><span class="detail">đọc lựa chọn khi hoàn thành chương</span></li>
+</ol></section></div>
+</section>
+<section id="examples" aria-labelledby="examples-title">
+<h2 id="examples-title">Ba luồng để minh họa khi bảo vệ</h2>
+<div class="examples">
+<article class="example"><h3>Đa hình khi cập nhật quái</h3><p>Trong một đợt có boss, một đối tượng <a href="#IceBearBoss">IceBearBoss</a> nằm trong danh sách kiểu <code>List&lt;Monster&gt;</code>. <a href="#WaveManager">WaveManager</a> gọi <code>monster.update()</code>. Khung cập nhật của <a href="#Entity">Entity</a> gọi <code>setAction()</code>, và JVM chọn phần cài đặt của boss theo kiểu thực tế.</p></article>
+<article class="example"><h3>Đóng gói khi dùng ba lô</h3><p>Khi người chơi xác nhận món <code>ItemType.BACKPACK</code>, <a href="#ItemManager">ItemManager</a> kiểm tra giới hạn, trừ món ở đúng nguồn rồi cộng trang bị. <a href="#Inventory">Inventory</a> nhận sức chứa mới qua <code>setBonusSlots()</code>. Mỗi người chơi sở hữu túi và bộ trang bị của mình.</p></article>
+<article class="example"><h3>Kiểu cha và quan hệ điều khiển</h3><p><a href="#BattleMecha">BattleMecha</a> là một <a href="#Defense">Defense</a> trong sân. Khi nhân vật lên Mecha, <code>mount(Player)</code> thiết lập liên kết điều khiển. <code>dismount()</code> kết thúc liên kết, còn công trình vẫn thuộc danh sách của sân.</p></article>
+</div>
+</section>
+<section id="classes" aria-labelledby="classes-title">
+<h2 id="classes-title">Tra cứu lớp</h2>
+<div class="lookup" hidden>
+<label for="query">Tìm lớp, thuộc tính hoặc phương thức</label>
+<input id="query" name="query" type="search" autocomplete="off">
+<button type="button" id="clear">Xóa lọc</button>
+<output id="match-count" for="query" aria-live="polite"></output>
+</div>
+<p class="visibility">Phạm vi truy cập trong Java · <code>+</code> public · <code>−</code> private · <code>#</code> protected · <code>~</code> trong cùng package.</p>
+<div class="classes"><article class="class" id="GamePanel" tabindex="-1">
+<header><p>game</p><h3>GamePanel</h3><p>Điều phối một frame và kết nối các hệ thống Swing.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code>+ player: Player</code></li><li><code>− defenses: List&lt;Defense&gt;</code></li><li><code>− defensePlacement: DefensePlacement</code></li><li><code>+ waveManager: WaveManager</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>+ update()</code></li><li><code>− updateWorld(menuWasOpen)</code></li><li><code>+ paintComponent(Graphics)</code></li><li><code>+ placeDefense(Defense)</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/game/GamePanel.java">Mở GamePanel.java</a>
+</article>
+<article class="class" id="DefensePlacement" tabindex="-1">
+<header><p>game</p><h3>DefensePlacement</h3><p>Giữ công trình đang chọn, tính ô trước người chơi và xử lý xác nhận.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code>− game: GamePanel</code></li><li><code>− pendingDefenseType: ItemType</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>~ start(ItemType)</code></li><li><code>~ handleInput()</code></li><li><code>~ tileAheadOfPlayer()</code></li><li><code>~ drawPreview(Graphics2D)</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/game/DefensePlacement.java">Mở DefensePlacement.java</a>
+</article>
+<article class="class" id="GameMap" tabindex="-1">
+<header><p>game</p><h3>GameMap</h3><p>Giới hạn vùng đi được và xác định lối ra của khu vực.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code>− walkable: Area</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>~ contains(Rectangle)</code></li><li><code>~ reachesExit(Rectangle, int)</code></li><li><code>~ draw(Graphics2D)</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/game/GameMap.java">Mở GameMap.java</a>
+</article>
+<article class="class" id="WaveManager" tabindex="-1">
+<header><p>wave</p><h3>WaveManager</h3><p>Quản lý đợt, tạo quái và cập nhật từng quái đang sống.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code>− monsters: List&lt;Monster&gt;</code></li><li><code>− currentWave: Wave</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>+ update()</code></li><li><code>+ spawnMinion(Monster)</code></li><li><code>+ getMonsters()</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/wave/WaveManager.java">Mở WaveManager.java</a>
+</article>
+<article class="class" id="Damageable" tabindex="-1">
+<header><p>entity</p><h3>Damageable</h3><p>Hợp đồng cho đối tượng nhận sát thương hoặc được kiểm tra trong va chạm.</p></header>
+
+<div><h4>Phương thức</h4><ul><li><code>takeDamage(int)</code></li><li><code>getHitbox(): Rectangle</code></li><li><code>isAlive(): boolean</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/entity/Damageable.java">Mở Damageable.java</a>
+</article>
+<article class="class" id="Entity" tabindex="-1">
+<header><p>entity</p><h3>Entity</h3><p>Lớp trừu tượng cho thực thể trong trận, dùng chung vòng đời cập nhật và hitbox.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code>+ hp: int</code></li><li><code>+ maxHp: int</code></li><li><code>+ alive: boolean</code></li><li><code>+ solidArea: Rectangle</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>+ update()</code></li><li><code>+ setAction()</code></li><li><code>+ draw(Graphics2D) «abstract»</code></li><li><code>+ heal(int)</code></li><li><code>+ reviveAtFullHealth()</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/entity/Entity.java">Mở Entity.java</a>
+</article>
+<article class="class" id="Player" tabindex="-1">
+<header><p>entity</p><h3>Player</h3><p>Nhận lệnh, di chuyển, đánh và tương tác với trang bị.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code>+ inventory: Inventory</code></li><li><code>+ equipment: Equipment</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>+ update(boolean)</code></li><li><code>− updateAttack()</code></li><li><code>+ mountMecha(BattleMecha)</code></li><li><code>+ leaveMecha()</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/entity/Player.java">Mở Player.java</a>
+</article>
+<article class="class" id="ParabolGate" tabindex="-1">
+<header><p>entity</p><h3>ParabolGate</h3><p>Mục tiêu phòng thủ của trận, đồng thời mô tả vùng cổng và hàng rào.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code>− structureHitboxes: List&lt;Rectangle&gt;</code></li><li><code>− interactZone: Rectangle</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>+ takeDamage(int)</code></li><li><code>+ applyHealthUpgrade()</code></li><li><code>+ collidesWithStructure(Rectangle)</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/entity/ParabolGate.java">Mở ParabolGate.java</a>
+</article>
+<article class="class" id="Projectile" tabindex="-1">
+<header><p>entity</p><h3>Projectile</h3><p>Đạn cập nhật va chạm và gọi hiệu ứng của vũ khí đã tạo đạn.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code>− sourceWeapon: Weapon</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>+ update()</code></li><li><code>+ draw(Graphics2D)</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/entity/Projectile.java">Mở Projectile.java</a>
+</article>
+<article class="class" id="Monster" tabindex="-1">
+<header><p>entity.monster</p><h3>Monster</h3><p>Lớp cơ sở cho kẻ địch, dùng chung lựa chọn mục tiêu và cơ chế tấn công.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code># type: MonsterType</code></li><li><code># attackCooldown: int</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>+ update()</code></li><li><code>+ setSpawnHealth(int)</code></li><li><code># performAttack(Damageable, double)</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/entity/monster/Monster.java">Mở Monster.java</a>
+</article>
+<article class="class" id="IceBearBoss" tabindex="-1">
+<header><p>entity.monster</p><h3>IceBearBoss</h3><p>Một loại quái có bộ hành vi riêng, được cập nhật qua kiểu Monster.</p></header>
+
+<div><h4>Phương thức</h4><ul><li><code>+ setAction()</code></li><li><code>+ draw(Graphics2D)</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/entity/monster/IceBearBoss.java">Mở IceBearBoss.java</a>
+</article>
+<article class="class" id="Defense" tabindex="-1">
+<header><p>entity.defense</p><h3>Defense</h3><p>Lớp cơ sở cho công trình, dùng chung cấp và quy tắc sửa chữa.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code># level: int</code></li><li><code># maxLevel: int</code></li><li><code># upgradeCost: int</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>+ upgrade()</code></li><li><code>+ repair(int)</code></li><li><code>+ blocksMonsters()</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/entity/defense/Defense.java">Mở Defense.java</a>
+</article>
+<article class="class" id="BattleMecha" tabindex="-1">
+<header><p>entity.defense</p><h3>BattleMecha</h3><p>Công trình có thể được người chơi điều khiển trong trận.</p></header>
+
+<div><h4>Phương thức</h4><ul><li><code>+ mount(Player)</code></li><li><code>+ dismount()</code></li><li><code>+ isPiloted()</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/entity/defense/BattleMecha.java">Mở BattleMecha.java</a>
+</article>
+<article class="class" id="UpgradeBench" tabindex="-1">
+<header><p>entity.workshop_items</p><h3>UpgradeBench</h3><p>Điểm tương tác chế tạo trong xưởng. Cùng footprint được dùng để chặn di chuyển và vẽ gợi ý.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code>− bounds: Rectangle</code></li><li><code>− INTERACTION_RANGE: int «static»</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>+ footprint(): Rectangle «static»</code></li><li><code>+ nearPlayer(Player)</code></li><li><code>+ draw(Graphics2D, Player)</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/entity/workshop_items/UpgradeBench.java">Mở UpgradeBench.java</a>
+</article>
+<article class="class" id="ItemManager" tabindex="-1">
+<header><p>item</p><h3>ItemManager</h3><p>Quản lý vật phẩm rơi và dùng chung quy tắc sử dụng trang bị.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code>− droppedItems: CopyOnWriteArrayList&lt;DroppedItem&gt;</code></li><li><code>− inventoryScreen: InventoryScreen</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>+ equipFromInventory(ItemType)</code></li><li><code>+ equipFromQuickbar(ItemType)</code></li><li><code>− equip(ItemType, boolean)</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/item/ItemManager.java">Mở ItemManager.java</a>
+</article>
+<article class="class" id="Inventory" tabindex="-1">
+<header><p>item</p><h3>Inventory</h3><p>Sở hữu số lượng và thứ tự vật phẩm trong túi.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code>− items: Map&lt;ItemType, Integer&gt;</code></li><li><code>− itemOrder: List&lt;ItemType&gt;</code></li><li><code>− bonusSlots: int</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>+ add(ItemType, int)</code></li><li><code>+ remove(ItemType, int)</code></li><li><code>+ orderedTypes()</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/item/Inventory.java">Mở Inventory.java</a>
+</article>
+<article class="class" id="Equipment" tabindex="-1">
+<header><p>item</p><h3>Equipment</h3><p>Lưu trang bị đã dùng, cấp vũ khí và các ô thanh nhanh.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code>− owned: EnumMap&lt;EquipmentType, Integer&gt;</code></li><li><code>− levels: Map&lt;Weapon, Integer&gt;</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>+ selectedWeapon()</code></li><li><code>+ quickItem(int)</code></li><li><code>+ add(EquipmentType)</code></li><li><code>+ isMaxed(EquipmentType)</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/item/Equipment.java">Mở Equipment.java</a>
+</article>
+<article class="class" id="Weapon" tabindex="-1">
+<header><p>item.weapon</p><h3>Weapon</h3><p>Lớp trừu tượng mô tả cách tính sát thương và cấu hình đạn.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code>+ damage: int</code></li><li><code>+ cooldown: int</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>+ damageAtLevel(int, Equipment)</code></li><li><code>+ projectileCount(int)</code></li><li><code>+ onProjectileHit(GamePanel, Monster, int)</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/item/weapon/Weapon.java">Mở Weapon.java</a>
+</article>
+<article class="class" id="ElectricGun" tabindex="-1">
+<header><p>item.weapon</p><h3>ElectricGun</h3><p>Chuyên biệt số đạn và hiệu ứng khi đạn trúng quái.</p></header>
+
+<div><h4>Phương thức</h4><ul><li><code>+ projectileCount(int)</code></li><li><code>+ onProjectileHit(GamePanel, Monster, int)</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/item/weapon/ElectricGun.java">Mở ElectricGun.java</a>
+</article>
+<article class="class" id="CraftingManager" tabindex="-1">
+<header><p>item</p><h3>CraftingManager</h3><p>Xác thực công thức, trừ nguyên liệu và đưa vật phẩm chế tạo lên thanh nhanh.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code>− recipes: List&lt;Recipe&gt;</code></li><li><code>− screen: WorkshopScreen</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>+ craft(Recipe): Result</code></li><li><code>+ getRecipes()</code></li><li><code>+ reset()</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/item/CraftingManager.java">Mở CraftingManager.java</a>
+</article>
+<article class="class" id="Recipe" tabindex="-1">
+<header><p>item</p><h3>Recipe</h3><p>Mô tả nguyên liệu cần dùng và kết quả chế tạo.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code>− result: EquipmentType</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>+ canAfford(Inventory)</code></li><li><code>+ getIngredients()</code></li><li><code>+ outputType()</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/item/Recipe.java">Mở Recipe.java</a>
+</article>
+<article class="class" id="StorySession" tabindex="-1">
+<header><p>story</p><h3>StorySession</h3><p>Lưu lựa chọn và các hiệu ứng đã áp dụng trong một lượt chơi chương.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code>− chapter: StoryChapter</code></li><li><code>− flags: Set&lt;String&gt;</code></li><li><code>− appliedEffects: Set&lt;String&gt;</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>+ recordChoice(StoryBeat, StoryChoice)</code></li><li><code>+ tryMarkEffectApplied(String)</code></li><li><code>+ getFlags()</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/story/StorySession.java">Mở StorySession.java</a>
+</article>
+<article class="class" id="StoryChapter" tabindex="-1">
+<header><p>story</p><h3>StoryChapter</h3><p>Bản ghi mô tả một chương, dùng lại khi bắt đầu một phiên chơi mới.</p></header>
+
+<div><h4>Phương thức</h4><ul><li><code>id()</code></li><li><code>number()</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/story/StoryChapter.java">Mở StoryChapter.java</a>
+</article>
+<article class="class" id="StoryCampaignProgress" tabindex="-1">
+<header><p>story</p><h3>StoryCampaignProgress</h3><p>Lưu chương đã hoàn thành và các cờ mang sang chương tiếp theo.</p></header>
+<div><h4>Thuộc tính</h4><ul><li><code>− carriedFlags: Set&lt;String&gt;</code></li><li><code>− completedChapters: Set&lt;String&gt;</code></li></ul></div>
+<div><h4>Phương thức</h4><ul><li><code>+ absorb(StorySession)</code></li><li><code>+ markCompleted(String)</code></li><li><code>+ isUnlocked(String)</code></li></ul></div>
+<a class="source" href="../Game/src/main/java/story/StoryCampaignProgress.java">Mở StoryCampaignProgress.java</a>
+</article></div>
+</section>
+</main>
+<script>
+const lookup = document.querySelector(".lookup");
+const query = document.getElementById("query");
+const result = document.getElementById("match-count");
+const cards = [...document.querySelectorAll(".class")];
+const normalize = value => value.toLocaleLowerCase("vi").normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d");
+function applyFilter() {
+  const terms = normalize(query.value.trim()).split(/\s+/);
+  let count = 0;
+  for (const card of cards) {
+    const content = normalize(card.textContent);
+    const visible = terms.every(term => content.includes(term));
+    card.hidden = !visible;
+    if (visible) count++;
+  }
+  result.textContent = count ? count + " / " + cards.length + " lớp" : "Không tìm thấy lớp phù hợp";
+}
+function clearFilter() {
+  query.value = "";
+  applyFilter();
+}
+lookup.hidden = false;
+query.addEventListener("input", applyFilter);
+document.getElementById("clear").addEventListener("click", () => {
+  clearFilter();
+  query.focus();
+});
+for (const link of document.querySelectorAll('a[href^="#"]')) {
+  link.addEventListener("click", () => {
+    const target = document.getElementById(link.hash.slice(1));
+    if (target?.classList.contains("class") && target.hidden) clearFilter();
+  });
+}
+applyFilter();
+</script>
+</body>
+</html>

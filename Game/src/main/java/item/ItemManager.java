@@ -9,7 +9,7 @@ import java.awt.Rectangle;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/** Quản lý vật phẩm trên bản đồ và việc người chơi nhặt chúng. */
+/** Quản lý vật phẩm rơi, túi đồ và việc sử dụng trang bị. */
 public class ItemManager {
     private static final int SCATTER_RADIUS = 14;
 
@@ -36,6 +36,43 @@ public class ItemManager {
             droppedItems.add(new DroppedItem(gp, type, x, y, true));
             SoundEffect.play("place");
         }
+    }
+
+    public boolean equipFromInventory(ItemType item) {
+        return equip(item, false);
+    }
+
+    public boolean equipFromQuickbar(ItemType item) {
+        return equip(item, true);
+    }
+
+    private boolean equip(ItemType item, boolean fromQuickbar) {
+        EquipmentType type = item.equipmentType();
+        Equipment equipment = gp.player.equipment;
+        if (type == null || equipment.isMaxed(type)) {
+            return false;
+        }
+
+        boolean consumed = fromQuickbar
+                ? equipment.removeQuickItem(item, 1)
+                : gp.player.inventory.remove(item, 1);
+        if (!consumed) {
+            return false;
+        }
+
+        equipment.add(type);
+        if (!fromQuickbar) {
+            SoundEffect.play("equip");
+        }
+        switch (type) {
+            case BACKPACK -> gp.player.inventory.setBonusSlots(equipment.count(type) * 2);
+            case GATE_UPGRADE -> gp.gate.applyHealthUpgrade();
+            case HUST_ARMOR -> gp.player.applyArmorUpgrade();
+            default -> {
+                // Các trang bị còn lại có hiệu ứng khi được sử dụng trong trận.
+            }
+        }
+        return true;
     }
 
     /** Rải vật phẩm theo vị trí cố định quanh điểm rơi. */

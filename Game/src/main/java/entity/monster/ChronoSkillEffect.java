@@ -123,7 +123,7 @@ public class ChronoSkillEffect {
         }
 
         int defenseDmg = Math.max(1, damage / 2);
-        for (Defense defense : gp.defenses) {
+        for (Defense defense : gp.getDefenses()) {
             if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())) continue;
             if (Math.hypot(defense.getCenterX() - x, defense.getCenterY() - y) <= radius) {
                 defense.takeDamage(defenseDmg);

@@ -276,7 +276,7 @@ public final class TutorialManager {
                 }
             }
             case PLACE_DEFENSE -> {
-                if (!gp.defenses.isEmpty()) {
+                if (!gp.getDefenses().isEmpty()) {
                     advanceTo(Step.CLEAR_WAVE_1);
                     showToast("Tốt lắm! Đợt 1 bắt đầu tràn vào sân!", 130);
                 }

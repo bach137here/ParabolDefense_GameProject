@@ -7,3 +7,4 @@ replay_pid*.log
 docs/HOC-TAP.md
 docs/TASK.md
 docs/*
+!docs/BIEU-DO-LOP-OOP.html

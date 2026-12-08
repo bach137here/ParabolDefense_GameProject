@@ -70,7 +70,7 @@ public final class MechaBossSuiteCheck {
         assert gp.isPlacingDefense();
         pressKey(gp, KeyEvent.VK_E);
         assert !gp.isPlacingDefense();
-        BattleMecha mecha = gp.defenses.stream()
+        BattleMecha mecha = gp.getDefenses().stream()
                 .filter(BattleMecha.class::isInstance)
                 .map(BattleMecha.class::cast)
                 .findFirst()
@@ -307,7 +307,7 @@ public final class MechaBossSuiteCheck {
     static void touhouBossPhasesBulletClearGrazeAndLasers() {
         GamePanel gp = newPlayingGame();
         BattleMecha mecha = new BattleMecha(gp, 320, 240);
-        gp.defenses.add(mecha);
+        gp.addDefenseToWorld(mecha);
         mecha.mount(gp.player);
 
         TouhouBoss boss = new TouhouBoss(gp, 860, 210, true);
@@ -422,7 +422,7 @@ public final class MechaBossSuiteCheck {
         GamePanel gp = newPlayingGame();
         gp.gate.maxHp = gp.gate.hp = 5000;
         BattleMecha mecha = new BattleMecha(gp, 320, 240);
-        gp.defenses.add(mecha);
+        gp.addDefenseToWorld(mecha);
         mecha.mount(gp.player);
 
         ChronosOverlordBoss chronos = new ChronosOverlordBoss(gp, 740, 195);
@@ -566,7 +566,7 @@ public final class MechaBossSuiteCheck {
         GamePanel gp = newPlayingGame();
         pressKey(gp, KeyEvent.VK_F6);
         assert gp.player.inventory.count(ItemType.BATTLE_MECHA) == 1
-                || gp.defenses.stream().anyMatch(BattleMecha.class::isInstance)
+                || gp.getDefenses().stream().anyMatch(BattleMecha.class::isInstance)
                 : "F6 should grant or deploy a Battle Mecha";
         gp.player.inventory.clear();
         pressKey(gp, KeyEvent.VK_F6);

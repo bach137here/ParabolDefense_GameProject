@@ -64,23 +64,7 @@ public class InventoryScreen {
         } else if (confirm && type == ItemType.MEDICAL_KIT) {
             if (gp.useMedicalKit()) close();
         } else if (confirm && place) placeSelectedDefense();
-        else if (confirm && type.equipmentType() != null) useEquipment(type);
-    }
-
-    private void useEquipment(ItemType item) {
-        EquipmentType type = item.equipmentType();
-        if (type == null || gp.player.equipment.isMaxed(type) || !gp.player.inventory.remove(item, 1)) return;
-        gp.player.equipment.add(type);
-        SoundEffect.play("equip");
-        if (type == EquipmentType.BACKPACK) {
-            gp.player.inventory.setBonusSlots(gp.player.equipment.count(type) * 2);
-        } else if (type == EquipmentType.GATE_UPGRADE) {
-            gp.gate.maxHp += 50;
-            gp.gate.hp = Math.min(gp.gate.maxHp, gp.gate.hp + 50);
-        } else if (type == EquipmentType.HUST_ARMOR) {
-            gp.player.applyArmorUpgrade();
-        }
-        close();
+        else if (confirm && gp.items.equipFromInventory(type)) close();
     }
 
     /** Chuyển sang chế độ preview đặt công trình nếu ô đang chọn là công trình phòng thủ. */

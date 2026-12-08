@@ -117,6 +117,12 @@ public abstract class Monster extends Entity {
         }
     }
 
+    /** Đặt HP tối đa và HP ban đầu trước khi thêm quái vào đợt. */
+    public void setSpawnHealth(int maxHealth) {
+        maxHp = maxHealth;
+        restoreHealth();
+    }
+
     public MonsterType getType() {
         return type;
     }
@@ -344,7 +350,7 @@ public abstract class Monster extends Entity {
         double myX = getCenterX();
         double myY = getCenterY();
 
-        for (Defense defense : gp.defenses) {
+        for (Defense defense : gp.getDefenses()) {
             if (!defense.isAlive() || !defense.blocksMonsters()) {
                 continue;
             }

@@ -299,6 +299,20 @@ public abstract class Entity implements Damageable {
     /** Mỗi lớp con tự vẽ mình. */
     public abstract void draw(Graphics2D g2);
 
+    /** Hồi HP trong giới hạn hiện tại, giữ nguyên trạng thái sống hoặc chết. */
+    public final void heal(int amount) {
+        hp = Math.min(maxHp, hp + amount);
+    }
+
+    public final void restoreHealth() {
+        hp = maxHp;
+    }
+
+    public final void reviveAtFullHealth() {
+        restoreHealth();
+        alive = true;
+    }
+
     @Override
     public void takeDamage(int amount) {
         if (isDodgeInvulnerable() || !alive || amount <= 0) return;

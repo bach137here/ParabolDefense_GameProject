@@ -91,7 +91,7 @@ public class PointFMonster extends Monster {
         Damageable best = null;
         double bestDist = RANGED_ATTACK_RANGE;
 
-        for (Defense defense : gp.defenses) {
+        for (Defense defense : gp.getDefenses()) {
             if (!defense.isAlive()) {
                 continue;
             }

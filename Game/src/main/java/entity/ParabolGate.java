@@ -83,6 +83,11 @@ public class ParabolGate extends Entity {
         return player != null && interactZone.intersects(player.getHitbox());
     }
 
+    public void applyHealthUpgrade() {
+        maxHp += 50;
+        hp = Math.min(maxHp, hp + 50);
+    }
+
     @Override
     public void update() {
         // Cổng đứng yên, không cần di chuyển.

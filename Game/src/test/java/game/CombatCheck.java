@@ -169,17 +169,17 @@ public class CombatCheck {
         selectQuickbarItem(gp, ItemType.SANDBAG);
         press(gp,69);
         assert gp.player.x==x && gp.player.y==y;
-        assert gp.isPlacingDefense() && !gp.items.isInventoryOpen() && gp.defenses.isEmpty();
+        assert gp.isPlacingDefense() && !gp.items.isInventoryOpen() && gp.getDefenses().isEmpty();
         gp.cancelDefensePlacement();
         for (var type:new ItemType[]{ItemType.SANDBAG,ItemType.AUTOTURRET}) {
             var defense=type.createDefense(gp,x+35,y);
-            gp.defenses.add(defense);
+            gp.addDefenseToWorld(defense);
             defense.hp=defense.maxHp-4;
             int hp=defense.hp, paper=gp.player.inventory.count(ItemType.PAPER);
             press(gp,82); press(gp,88);
-            assert defense.hp==hp && gp.defenses.contains(defense);
+            assert defense.hp==hp && gp.getDefenses().contains(defense);
             assert gp.player.inventory.count(ItemType.PAPER)==paper;
-            gp.defenses.clear();
+            gp.removeDefenseFromWorld(defense);
         }
         gp.gameState=GameState.WORKSHOP;
         gp.player.x=385; gp.player.y=220;
@@ -272,7 +272,7 @@ public class CombatCheck {
         assert gp.isPlacingDefense() : "Space should activate the selected defense item";
         assert gp.projectiles.isEmpty() : "A selected defense item must not fire the fallback Pistol";
         press(gp, KeyEvent.VK_SPACE);
-        assert gp.defenses.size() == 1 : "Space should place the previewed defense";
+        assert gp.getDefenses().size() == 1 : "Space should place the previewed defense";
         assert gp.player.equipment.quickCount(ItemType.SANDBAG) == 0;
     }
 
@@ -316,7 +316,7 @@ public class CombatCheck {
 
         var world = game();
         var tower = ItemType.SLOW_TOWER.createDefense(world, world.player.x + 32, world.player.y);
-        world.defenses.add(tower);
+        world.addDefenseToWorld(tower);
         tower.hp -= 3;
         world.player.inventory.add(ItemType.PAPER, 1);
         press(world, KeyEvent.VK_E);
@@ -329,9 +329,9 @@ public class CombatCheck {
         press(world, KeyEvent.VK_E);
         press(world, KeyEvent.VK_W);
         press(world, KeyEvent.VK_E);
-        assert world.defenses.contains(tower);
+        assert world.getDefenses().contains(tower);
         press(world, KeyEvent.VK_E);
-        assert !world.defenses.contains(tower);
+        assert !world.getDefenses().contains(tower);
 
         var gp = game();
         gp.player.inventory.clear();
@@ -770,7 +770,7 @@ public class CombatCheck {
         gp.keyH.shootPressed = false;
         int machineSlot = gp.player.equipment.activeSlot();
         press(gp, KeyEvent.VK_SPACE);
-        assert gp.isPlacingDefense() && gp.defenses.isEmpty() && gp.projectiles.isEmpty()
+        assert gp.isPlacingDefense() && gp.getDefenses().isEmpty() && gp.projectiles.isEmpty()
                 : "First Space press should enter machine gun placement preview";
         press(gp, KeyEvent.VK_X);
         assert !gp.isPlacingDefense() && gp.player.equipment.level(Weapons.MACHINE) == 1
@@ -784,7 +784,7 @@ public class CombatCheck {
         assert gp.isPlacingDefense();
         press(gp, KeyEvent.VK_SPACE);
         assert !gp.isPlacingDefense();
-        var gun = gp.defenses.stream().filter(entity.defense.MachineGunEmplacement.class::isInstance)
+        var gun = gp.getDefenses().stream().filter(entity.defense.MachineGunEmplacement.class::isInstance)
                 .map(entity.defense.MachineGunEmplacement.class::cast).findFirst().orElseThrow();
         assert gp.player.equipment.level(Weapons.MACHINE) == 0;
         assert gp.player.mannedMachineGun() == gun && gp.controlledMachineGun() == gun
@@ -799,13 +799,13 @@ public class CombatCheck {
         gp.keyH.shootPressed = false;
         press(gp, java.awt.event.KeyEvent.VK_E);
         assert gp.player.mannedMachineGun() == null && gp.controlledMachineGun() == null;
-        assert gp.defenses.contains(gun) : "Leaving the seat keeps the planted gun";
+        assert gp.getDefenses().contains(gun) : "Leaving the seat keeps the planted gun";
         press(gp, java.awt.event.KeyEvent.VK_E);
         assert gp.player.mannedMachineGun() == gun : "E mounts an existing nearby gun again";
         press(gp, java.awt.event.KeyEvent.VK_E);
         gun.takeDamage(gun.maxHp);
         gp.update();
-        assert !gp.defenses.contains(gun) && gp.player.inventory.count(ItemType.MACHINE_GUN) == 0;
+        assert !gp.getDefenses().contains(gun) && gp.player.inventory.count(ItemType.MACHINE_GUN) == 0;
     }
 
     static void mineWaitsForContact() {
@@ -886,7 +886,7 @@ public class CombatCheck {
         for(int i=0;i<71;i++) pilot.update();
         assert pilot.airborne() && gp.player.hp==hp;
         pilot.update();assert !pilot.airborne() && gp.player.hp<hp;
-        var bag=new Sandbag(gp,650,260);gp.defenses.add(bag);
+        var bag=new Sandbag(gp,650,260);gp.addDefenseToWorld(bag);
         var sapper=new Specialist(gp,Specialist.Role.SAPPER,610,260);
         for(int i=0;i<120;i++) sapper.update();
         assert bag.hp<bag.maxHp;
@@ -1117,7 +1117,7 @@ public class CombatCheck {
                 press(gp, KeyEvent.VK_E);
                 assert !gp.isPlacingDefense();
                 assert gp.player.equipment.quickCount(type.inventoryType()) == 0;
-                assert gp.defenses.stream().anyMatch(ArtilleryTower.class::isInstance);
+                assert gp.getDefenses().stream().anyMatch(ArtilleryTower.class::isInstance);
                 continue;
             }
             assert gp.player.equipment.quickCount(type.inventoryType()) == 0;
@@ -1144,7 +1144,7 @@ public class CombatCheck {
         press(gp, KeyEvent.VK_E);
         if (!gp.isPlacingDefense()) throw new AssertionError("Artillery should enter placement mode");
         press(gp, KeyEvent.VK_E);
-        ArtilleryTower tower = gp.defenses.stream().filter(ArtilleryTower.class::isInstance)
+        ArtilleryTower tower = gp.getDefenses().stream().filter(ArtilleryTower.class::isInstance)
                 .map(ArtilleryTower.class::cast).findFirst().orElseThrow();
         if (tower.hp != ArtilleryTower.MAX_HP || tower.maxHp > 6) {
             throw new AssertionError("Artillery should start with low HP");
