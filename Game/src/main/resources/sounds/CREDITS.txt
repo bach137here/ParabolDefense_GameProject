@@ -1,0 +1,16 @@
+Nhạc nền của Kevin MacLeod (Incompetech)
+
+bgm_menu.wav — Floating Cities
+Nguồn: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600018
+
+bgm_battle.wav — The Complex
+Nguồn: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300025
+
+bgm_boss.wav — Volatile Reaction
+Nguồn: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400039
+
+Giấy phép: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Các bản thu được trích đoạn, chuyển sang WAV stereo, cân bằng mức âm
+và nối chồng đoạn cuối để phát lặp trong game.
