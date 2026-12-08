@@ -2,6 +2,7 @@ package entity.defense;
 
 import entity.Projectile;
 import game.GamePanel;
+import game.SoundEffect;
 import item.ItemType;
 import item.weapon.Weapons;
 
@@ -69,6 +70,7 @@ public final class MachineGunEmplacement extends Defense {
             gp.projectiles.add(shot);
         }
         cooldown = fireCooldown;
+        SoundEffect.play("turret_shoot");
         muzzleFrames = 3;
     }
 

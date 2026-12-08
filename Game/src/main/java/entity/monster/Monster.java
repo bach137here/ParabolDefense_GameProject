@@ -5,6 +5,7 @@ import entity.Ally;
 import entity.Entity;
 import entity.defense.Defense;
 import game.GamePanel;
+import game.SoundEffect;
 import item.weapon.Weapon;
 
 import java.awt.Color;
@@ -57,10 +58,14 @@ public abstract class Monster extends Entity {
 
     public void takeDamage(int amount, Weapon sourceWeapon) {
         boolean wasAlive = alive;
+        int previousHp = hp;
         super.takeDamage(amount);
         if (wasAlive && !alive) {
+            SoundEffect.play("monster_die");
             gp.ultimate.onKill(sourceWeapon);
             dropLoot();
+        } else if (hp < previousHp) {
+            SoundEffect.play("hit");
         }
     }
 

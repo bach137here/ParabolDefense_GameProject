@@ -3,6 +3,7 @@ package entity;
 import entity.monster.Monster;
 import entity.monster.Specialist;
 import game.GamePanel;
+import game.SoundEffect;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -48,6 +49,7 @@ public final class Bomb extends Entity {
         exploded = true;
         explosionFrames = EXPLOSION_FRAMES;
         moving = false;
+        SoundEffect.play("explosion");
         double centerX = getCenterX();
         double centerY = getCenterY();
         for (Monster monster : gp.waveManager.getMonsters()) {

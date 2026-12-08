@@ -174,6 +174,9 @@ public class WaveManager {
         if (spawnedCount < targetCount) {
             if (spawnTimer >= interval) {
                 spawnMonster();
+                if (spawnedCount == 0 && !isStoryMode()) {
+                    SoundEffect.play("wave_start");
+                }
 
                 spawnedCount++;
                 spawnTimer = 0;
@@ -227,9 +230,6 @@ public class WaveManager {
                     boss = new TouhouBoss(gp, spawnX, 210, waveNum == MAX_WAVES);
                 }
                 addMonster(boss);
-                if (boss instanceof TouhouBoss || boss instanceof ChronosOverlordBoss) {
-                    SoundEffect.play("boss_spawn");
-                }
                 bulletHellBossSpawned = true;
                 spawnTimer = 0;
             }
@@ -419,6 +419,7 @@ public class WaveManager {
     private void addMonster(Monster monster) {
         monster.setDialogue(dialogue.nextLine());
         monsters.add(monster);
+        if (isBoss(monster)) SoundEffect.play("boss_spawn");
         if (monster instanceof BulletHellBoss || monster instanceof IceBearBoss) {
             int waveNum = currentWave.getWaveNumber();
             int medicCount = (waveNum <= 4) ? 1 : (waveNum <= 10 ? 2 : 3);
@@ -434,6 +435,17 @@ public class WaveManager {
         }
     }
 
+    public boolean hasActiveBoss() {
+        for (Monster monster : monsters) {
+            if (monster.isAlive() && isBoss(monster)) return true;
+        }
+        return false;
+    }
+
+    private static boolean isBoss(Monster monster) {
+        return monster instanceof IceBearBoss || monster.getType() == MonsterType.BOSS;
+    }
+
     private void nextWave() {
         currentWave = new Wave(currentWave.getWaveNumber() + 1);
         spawnedCount = 0;
@@ -445,6 +457,8 @@ public class WaveManager {
         ChapterStage stage = getCurrentStage();
         if (stage != null && stage.hasDialogue()) {
             pendingDialogue = stage.dialogue();
+        } else if (stage != null) {
+            SoundEffect.play("wave_start");
         }
     }
 

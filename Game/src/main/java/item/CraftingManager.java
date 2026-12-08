@@ -2,6 +2,7 @@ package item;
 
 import game.GamePanel;
 import game.GameState;
+import game.SoundEffect;
 import ui.WorkshopScreen;
 import java.awt.Graphics2D;
 import java.util.List;
@@ -39,6 +40,7 @@ public final class CraftingManager {
             }
         }
         gp.player.equipment.addQuickItem(itemResult, 1);
+        SoundEffect.play("craft");
         return Result.OK;
     }
 

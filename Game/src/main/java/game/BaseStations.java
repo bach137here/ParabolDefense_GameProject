@@ -79,7 +79,7 @@ public final class BaseStations {
             int totalHealing = bunBoHealAmount();
             if (gp.player.equipment.removeQuickItemAt(eatingSlot, 1)) {
                 gp.player.hp = Math.min(gp.player.maxHp, gp.player.hp + totalHealing);
-                SoundEffect.play("ui_click");
+                SoundEffect.play("heal");
             }
             eating = false;
             eatingTicks = 0;
@@ -119,7 +119,7 @@ public final class BaseStations {
             mealMessage = "Thanh đồ đã đầy";
             mealAlert = true;
             mealMessageTicks = 120;
-            SoundEffect.play("ui_click");
+            SoundEffect.play("ui_error");
             if (gp.tutorial != null) gp.tutorial.onFoodCounterInteracted();
             return;
         }
@@ -127,10 +127,11 @@ public final class BaseStations {
             gp.player.equipment.addQuickItem(ItemType.BUN_BO, 1);
             mealMessage = "Đã mua bún bò!";
             mealAlert = false;
-            SoundEffect.play("ui_click");
+            SoundEffect.play("buy");
         } else {
             mealMessage = "Cần 300 điểm";
             mealAlert = true;
+            SoundEffect.play("ui_error");
         }
         mealMessageTicks = 120;
         if (gp.tutorial != null) gp.tutorial.onFoodCounterInteracted();
@@ -182,6 +183,7 @@ public final class BaseStations {
                 return;
             }
             gear.acquire(weapon);
+            SoundEffect.play("buy");
             feedback = gear.selectionLocked() ? "Đã mua · Gán ô sau khi Ulti kết thúc" : "Đã mua · Ô " + (gear.activeSlot() + 1);
         } else if (gear.level(weapon) == Equipment.MAX_WEAPON_LEVEL) {
             feedback = "Đã đạt cấp tối đa";
@@ -195,7 +197,7 @@ public final class BaseStations {
                 feedback = "Thiếu điểm (cần " + cost + " điểm)";
             } else if (gear.upgrade(weapon, gp)) {
                 feedback = "Đã nâng cấp lên cấp " + gear.level(weapon);
-                SoundEffect.play("ui_click");
+                SoundEffect.play("craft");
             } else {
                 feedback = "Giữ điểm mua kiếm để phá khiên";
             }

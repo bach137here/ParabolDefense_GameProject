@@ -704,7 +704,7 @@ public class TouhouBoss extends Monster {
             polarityPull = !polarityPull;
             polarityWarningTicks = 32;
             castAnimTicks = Math.max(castAnimTicks, 18);
-            SoundEffect.play("ui_click");
+            SoundEffect.play("boss_charge");
         }
 
         // 3. Thiên Thạch Hợp Kim nén từ trên cao rơi xuống phát tán mảnh sắt (Phase 3+)
@@ -746,7 +746,7 @@ public class TouhouBoss extends Monster {
         double[] target = getTargetCenter();
         ironMeteors.add(new IronMeteorStrike(target[0], target[1], radius, warnTicks));
         castAnimTicks = Math.max(castAnimTicks, 20);
-        SoundEffect.play("ui_click");
+        SoundEffect.play("boss_charge");
     }
 
     private void applyMagneticForceToTarget() {
@@ -889,7 +889,7 @@ public class TouhouBoss extends Monster {
 
         spiralAngle += pentagonBeat ? 0.28 : -0.22;
         castAnimTicks = 18;
-        SoundEffect.play("turret_shoot");
+        SoundEffect.play("boss_volley");
 
         if (barBeat == 1) {
             summonFerroShardArc(3, 68.0, 34, 5.2);

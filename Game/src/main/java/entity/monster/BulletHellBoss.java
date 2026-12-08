@@ -4,6 +4,7 @@ import entity.Entity;
 import entity.Projectile;
 import entity.defense.Defense;
 import game.GamePanel;
+import game.SoundEffect;
 import item.LootTable;
 
 import java.awt.BasicStroke;
@@ -128,6 +129,7 @@ public class BulletHellBoss extends Monster {
 
     /** Bắn 1 vòng đạn tỏa đều 360 độ xung quanh tâm Boss. */
     private void fireBulletRing() {
+        SoundEffect.play("boss_volley");
         boolean phase2 = isPhaseTwo();
         int bulletCount = phase2 ? 16 : 10;
         int interval = phase2 ? PHASE2_RING_INTERVAL : PHASE1_RING_INTERVAL;

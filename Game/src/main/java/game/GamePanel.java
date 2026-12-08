@@ -65,6 +65,7 @@ public class GamePanel extends JPanel implements Runnable {
     public KeyHandler keyH = new KeyHandler();
     public MouseHandler mouseH = new MouseHandler(this);
     public Thread gameThread;
+    private final GameMusic music = new GameMusic();
 
     public int FPS = 60;
     public boolean debugMode;
@@ -199,6 +200,7 @@ public class GamePanel extends JPanel implements Runnable {
 
             if (delta >= 1) {
                 update();
+                music.update(gameState, isWorldRunning() && waveManager.hasActiveBoss());
                 repaint();
                 delta--;
             }
@@ -210,6 +212,7 @@ public class GamePanel extends JPanel implements Runnable {
                 break;
             }
         }
+        music.update(GameState.GAME_OVER, false);
     }
 
     private void clearTransientInputState() {
@@ -334,6 +337,12 @@ public class GamePanel extends JPanel implements Runnable {
         gameState = GameState.GAME_OVER;
     }
 
+    public void endBattle(boolean victory) {
+        if (gameState == GameState.GAME_OVER) return;
+        gameState = GameState.GAME_OVER;
+        SoundEffect.play(victory ? "victory" : "game_over");
+    }
+
     /** Khởi động lại toàn bộ thế giới và vào thẳng chế độ Vô tận (Endless). */
     public void startGameplay() {
         if (bossTestLocked) return;
@@ -376,6 +385,7 @@ public class GamePanel extends JPanel implements Runnable {
         player.cancelAttackCharge();
         cancelDefensePlacement();
         gameState = GameState.WORKSHOP;
+        SoundEffect.play("interact");
         player.x = 858 - player.solidArea.x;
         player.y = 303 - player.solidArea.height / 2 - player.solidArea.y;
     }
@@ -383,6 +393,7 @@ public class GamePanel extends JPanel implements Runnable {
     private void leaveWorkshop() {
         player.cancelAttackCharge();
         gameState = GameState.PLAYING;
+        SoundEffect.play("interact");
         Rectangle opening = gate.getInteractZone();
         player.x = opening.x + player.solidArea.width - player.solidArea.x;
         player.y = opening.y + (opening.height - player.solidArea.height) / 2 - player.solidArea.y;
@@ -462,6 +473,7 @@ public class GamePanel extends JPanel implements Runnable {
                 && !stations.isOpen() && !crafting.isOpen() && !isPlacingDefense()
                 && player.pilotedMecha() == null && player.mannedMachineGun() == null) {
             items.toggleInventory();
+            SoundEffect.play("ui_click");
             keyH.resetOneShotKeys();
             mouseH.resetOneShotClicks();
             return;
@@ -613,14 +625,15 @@ public class GamePanel extends JPanel implements Runnable {
             // Kiểm tra điều kiện kết thúc
             if (!bossTestLocked && (!gate.alive || !player.alive || waveManager.isCompleted())) {
                 cancelDefensePlacement();
-                if (activeStoryChapter != null && waveManager.isCompleted()
-                        && gate.alive && player.alive && !storyEpilogueShown) {
+                boolean victory = waveManager.isCompleted() && gate.alive && player.alive;
+                if (activeStoryChapter != null && victory && !storyEpilogueShown) {
                     storyEpilogueShown = true;
+                    SoundEffect.play("victory");
                     clearTransientInputState();
                     storyIntro.openEpilogue(activeStoryChapter, activeStorySession);
                     gameState = GameState.INTRO;
                 } else {
-                    gameState = GameState.GAME_OVER;
+                    endBattle(victory);
                 }
             }
         }
@@ -770,11 +783,9 @@ public class GamePanel extends JPanel implements Runnable {
         }
         if (keyH.demoTouhouPressed) {
             waveManager.spawnMinion(new TouhouBoss(this, screenWidth + 48, 210, true));
-            SoundEffect.play("boss_spawn");
         }
         if (keyH.demoChronosPressed) {
             waveManager.spawnMinion(new ChronosOverlordBoss(this, screenWidth + 48, 195));
-            SoundEffect.play("boss_spawn");
         }
     }
 
@@ -786,6 +797,7 @@ public class GamePanel extends JPanel implements Runnable {
                 || player.inventory.remove(ItemType.BOMB, 1);
         if (!consumed) return false;
         bombs.add(mine);
+        SoundEffect.play("place");
         return true;
     }
 
@@ -795,7 +807,7 @@ public class GamePanel extends JPanel implements Runnable {
                 || player.inventory.remove(ItemType.MEDICAL_KIT, 1);
         if (!consumed) return false;
         player.hp = player.maxHp;
-        SoundEffect.play("ui_click");
+        SoundEffect.play("heal");
         return true;
     }
 
@@ -921,6 +933,7 @@ public class GamePanel extends JPanel implements Runnable {
             return false;
         }
         defenses.add(defense);
+        SoundEffect.play("place");
         return true;
     }
 
@@ -1044,6 +1057,7 @@ public class GamePanel extends JPanel implements Runnable {
         if (allowsRepairAndDismantle(target) && action == Action.REPAIR && target.hp < target.maxHp && player.inventory.has(ItemType.PAPER, 1)) {
             if (target.repair(REPAIR_HEAL_AMOUNT) > 0) {
                 player.inventory.remove(ItemType.PAPER, 1);
+                SoundEffect.play("repair");
             }
         }
 
@@ -1051,6 +1065,7 @@ public class GamePanel extends JPanel implements Runnable {
             int concreteCost = defenseUpgradeCost(target);
             if (player.inventory.has(ItemType.CONCRETE, concreteCost) && target.upgrade()) {
                 player.inventory.remove(ItemType.CONCRETE, concreteCost);
+                SoundEffect.play("craft");
             }
         }
 
@@ -1072,6 +1087,7 @@ public class GamePanel extends JPanel implements Runnable {
             }
             target.alive = false;
             defenses.remove(target);
+            SoundEffect.play("equip");
         }
     }
 
