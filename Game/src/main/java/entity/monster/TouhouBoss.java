@@ -1228,9 +1228,11 @@ public class TouhouBoss extends Monster {
         }
 
         Graphics2D bossG = (Graphics2D) g2.create();
+        float bodyAlpha = damageFlashAlpha();
         if (phaseTransitionTicks > 0 && (phaseTransitionTicks / 4) % 2 == 0) {
-            bossG.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.5f));
+            bodyAlpha *= 0.5f;
         }
+        bossG.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, bodyAlpha));
         bossG.translate(cx + chargeJitterX, drawCy);
         bossG.rotate(visualTilt);
         bossG.scale(facingRight ? -scaleX : scaleX, scaleY);

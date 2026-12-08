@@ -11,6 +11,7 @@ import java.util.concurrent.TimeUnit;
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
+import javax.sound.sampled.FloatControl;
 import javax.sound.sampled.LineEvent;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
@@ -19,6 +20,7 @@ import javax.sound.sampled.UnsupportedAudioFileException;
 public final class SoundEffect {
 
     private static final long MIN_REPEAT_NANOS = TimeUnit.MILLISECONDS.toNanos(65);
+    private static volatile float volume = 0.62f;
     private static final Map<String, Long> lastPlayback = new HashMap<>();
     private static final ThreadPoolExecutor playback = new ThreadPoolExecutor(
             1, 1, 0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(16),
@@ -30,6 +32,14 @@ public final class SoundEffect {
             new ThreadPoolExecutor.DiscardOldestPolicy());
 
     private SoundEffect() {
+    }
+
+    public static float getVolume() {
+        return volume;
+    }
+
+    public static void setVolume(float value) {
+        if (Float.isFinite(value)) volume = Math.clamp(value, 0f, 1f);
     }
 
     /** Phát tệp WAV trong {@code /sounds/<resourceName>.wav}. */
@@ -53,6 +63,7 @@ public final class SoundEffect {
         try {
             clip = openClip(resourceName);
             if (clip == null) return;
+            setClipVolume(clip);
             Clip playing = clip;
             playing.addLineListener(event -> {
                 if (event.getType() == LineEvent.Type.STOP) {
@@ -69,6 +80,13 @@ public final class SoundEffect {
                 clip.close();
             }
         }
+    }
+
+    static void setClipVolume(Clip clip) {
+        if (!clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) return;
+        FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+        float db = volume <= 0f ? gain.getMinimum() : (float) (20.0 * Math.log10(volume));
+        gain.setValue(Math.clamp(db, gain.getMinimum(), gain.getMaximum()));
     }
 
     static Clip openClip(String resourceName)

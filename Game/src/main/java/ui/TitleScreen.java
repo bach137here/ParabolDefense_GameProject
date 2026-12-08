@@ -33,6 +33,8 @@ public final class TitleScreen {
     private final GamePanel gp;
     private int selectedIndex;
     private boolean guideOpen;
+    private boolean optionsOpen;
+    private boolean draggingVolume;
     private int tick;
     private int prevMouseX = -1;
     private int prevMouseY = -1;
@@ -48,6 +50,8 @@ public final class TitleScreen {
     public void reset() {
         selectedIndex = 0;
         guideOpen = false;
+        optionsOpen = false;
+        draggingVolume = false;
         tick = 0;
     }
 
@@ -57,6 +61,39 @@ public final class TitleScreen {
 
     public boolean isGuideOpen() {
         return guideOpen;
+    }
+
+    public boolean isOptionsOpen() {
+        return optionsOpen;
+    }
+
+    public void openOptions() {
+        optionsOpen = true;
+    }
+
+    public void updateOptions() {
+        tick++;
+        int mx = (int) Math.round(gp.mouseH.mouseX);
+        int my = (int) Math.round(gp.mouseH.mouseY);
+        boolean clicked = gp.mouseH.leftClicked;
+        Rectangle slider = getVolumeSliderBounds();
+        if (gp.mouseH.leftPressed && (draggingVolume || slider.contains(mx, my))) {
+            draggingVolume = true;
+            gp.setAudioVolume(Math.clamp((mx - slider.x) / (float) slider.width, 0f, 1f));
+        }
+        if (!gp.mouseH.leftPressed) draggingVolume = false;
+        if (gp.keyH.navLeftPressed || gp.keyH.navRightPressed) {
+            float volume = gp.getAudioVolume() + (gp.keyH.navRightPressed ? 0.05f : -0.05f);
+            gp.setAudioVolume(Math.clamp(volume, 0f, 1f));
+        }
+        if (gp.keyH.escapePressed || gp.keyH.optionsPressed
+                || (clicked && !slider.contains(mx, my))) {
+            optionsOpen = false;
+            draggingVolume = false;
+            SoundEffect.play("ui_click");
+        }
+        prevMouseX = mx;
+        prevMouseY = my;
     }
 
     public Rectangle getButtonBounds(int index) {
@@ -71,6 +108,18 @@ public final class TitleScreen {
         int mx = (int) Math.round(gp.mouseH.mouseX);
         int my = (int) Math.round(gp.mouseH.mouseY);
         boolean clicked = gp.mouseH.leftClicked;
+
+        if (optionsOpen) {
+            updateOptions();
+            return;
+        }
+
+        Rectangle optionsButton = getOptionsButtonBounds();
+        if (gp.keyH.optionsPressed || (clicked && optionsButton.contains(mx, my))) {
+            optionsOpen = true;
+            SoundEffect.play("ui_click");
+            return;
+        }
 
         if (guideOpen) {
             boolean closeClicked = clicked && (GameMenu.guideCloseButton(gp.screenWidth, gp.screenHeight).contains(mx, my)
@@ -114,18 +163,7 @@ public final class TitleScreen {
         }
     }
 
-    private void launchSelectedChapter(List<StoryRegistry.ChapterMeta> chapters) {
-        if (chapterSelectedIndex < 0 || chapterSelectedIndex >= chapters.size()) {
-            return;
-        }
-        StoryRegistry.ChapterMeta meta = chapters.get(chapterSelectedIndex);
-        if (!gp.getStoryProgress().isUnlocked(meta.id())) {
-            return;
-        }
-        chapterSelectOpen = false;
-        SoundEffect.play("ui_click");
-        gp.startStoryIntro(meta.id());
-    }
+
     private void activateSelected() {
         SoundEffect.play("ui_click");
         switch (selectedIndex) {
@@ -143,13 +181,16 @@ public final class TitleScreen {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
         drawAnimatedBackdrop(g);
-        if (!guideOpen && !chapterSelectOpen) {
+        if (!guideOpen) {
             drawHeroHeader(g);
             drawMenuCard(g);
+            drawOptionsButton(g);
         }
 
         if (guideOpen) {
             drawGuideModal(g);
+        } else if (optionsOpen) {
+            drawOptionsModal(g);
         }
         g.dispose();
     }
@@ -172,7 +213,7 @@ public final class TitleScreen {
         drawGraphicAccentsAndScrim(g, w, h);
         drawForegroundEffects(g, w, h);
 
-        if (!guideOpen && !chapterSelectOpen) {
+        if (!guideOpen) {
             drawControlBar(g, w, h);
         }
         g.dispose();
@@ -482,6 +523,57 @@ public final class TitleScreen {
             g.setColor(new Color(138, 206, 230, 145));
             g.drawString(num, r.x + r.width - 34, r.y + r.height / 2 + 5);
         }
+        g.dispose();
+    }
+
+    private Rectangle getOptionsButtonBounds() {
+        return new Rectangle(gp.screenWidth - 174, 24, 150, 42);
+    }
+
+    private void drawOptionsButton(Graphics2D g) {
+        Rectangle r = getOptionsButtonBounds();
+        g.setColor(new Color(8, 20, 36, 220));
+        g.fillRoundRect(r.x, r.y, r.width, r.height, 12, 12);
+        g.setColor(new Color(103, 212, 240, 170));
+        g.drawRoundRect(r.x, r.y, r.width, r.height, 12, 12);
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 15));
+        g.setColor(new Color(234, 242, 250));
+        g.drawString("⚙ Tùy chọn", r.x + 14, r.y + 27);
+    }
+
+    private Rectangle getVolumeSliderBounds() {
+        return new Rectangle(gp.screenWidth / 2 - 150, gp.screenHeight / 2 + 8, 300, 16);
+    }
+
+    public void drawOptionsModal(Graphics2D source) {
+        Graphics2D g = (Graphics2D) source.create();
+        int x = gp.screenWidth / 2 - 210;
+        int y = gp.screenHeight / 2 - 100;
+        g.setColor(new Color(5, 14, 28, 238));
+        g.fillRoundRect(x, y, 420, 200, 18, 18);
+        g.setStroke(new BasicStroke(2f));
+        g.setColor(new Color(103, 212, 240, 190));
+        g.drawRoundRect(x, y, 420, 200, 18, 18);
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 25));
+        g.setColor(new Color(255, 220, 140));
+        g.drawString("TÙY CHỌN", x + 28, y + 42);
+        g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 17));
+        g.setColor(new Color(234, 242, 250));
+        g.drawString("Âm lượng", x + 32, y + 92);
+
+        Rectangle slider = getVolumeSliderBounds();
+        int filled = Math.round(slider.width * gp.getAudioVolume());
+        g.setColor(new Color(55, 71, 88));
+        g.fillRoundRect(slider.x, slider.y, slider.width, slider.height, 10, 10);
+        g.setColor(new Color(255, 190, 91));
+        g.fillRoundRect(slider.x, slider.y, filled, slider.height, 10, 10);
+        g.setColor(Color.WHITE);
+        g.fillOval(slider.x + filled - 8, slider.y - 4, 24, 24);
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
+        g.drawString(Math.round(gp.getAudioVolume() * 100) + "%", x + 350, y + 92);
+        g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
+        g.setColor(new Color(173, 194, 212));
+        g.drawString("Kéo thanh hoặc dùng phím ← / → · O hoặc Esc để đóng", x + 28, y + 158);
         g.dispose();
     }
 

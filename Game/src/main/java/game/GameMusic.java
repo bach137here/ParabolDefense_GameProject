@@ -28,6 +28,8 @@ final class GameMusic {
     private volatile Scene requested = new Scene(Track.SILENCE, false);
     private Track current = Track.SILENCE;
     private Clip clip;
+    private volatile float volume = SoundEffect.getVolume();
+    private volatile float scheduledVolume = volume;
 
     void update(GameState state, boolean bossActive) {
         if (GraphicsEnvironment.isHeadless()) return;
@@ -45,6 +47,20 @@ final class GameMusic {
         });
     }
 
+    void setVolume(float value) {
+        volume = Math.clamp(value, 0f, 1f);
+        if (Math.abs(volume - scheduledVolume) < 0.01f) return;
+        scheduledVolume = volume;
+        audio.execute(this::applyVolume);
+    }
+
+    private void applyVolume() {
+        if (clip == null || !clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) return;
+        FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+        float db = volume <= 0f ? gain.getMinimum() : -12.0f + (float) (20.0 * Math.log10(volume));
+        gain.setValue(Math.clamp(db, gain.getMinimum(), gain.getMaximum()));
+    }
+
     private void changeScene(Scene scene) {
         try {
             if (current != scene.track()) {
@@ -52,10 +68,7 @@ final class GameMusic {
                 current = scene.track();
                 if (current.resource != null) {
                     clip = SoundEffect.openClip(current.resource);
-                    if (clip != null && clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
-                        FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-                        gain.setValue(Math.clamp(-12.0f, gain.getMinimum(), gain.getMaximum()));
-                    }
+                    applyVolume();
                 }
             }
             if (clip == null || scene != requested) return;

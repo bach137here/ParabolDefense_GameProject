@@ -1280,6 +1280,7 @@ public class ChronosOverlordBoss extends Monster {
 
         // 5c. Vẽ thân Siêu Boss với biến đổi nghiêng, lật hướng di chuyển, chém lướt & giáng búa
         Graphics2D bodyG = (Graphics2D) g.create();
+        bodyG.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, damageFlashAlpha()));
         bodyG.translate(cx + bodyOffX, drawCy + bodyOffY);
         bodyG.rotate(bodyTilt);
         bodyG.scale(facingRight ? -scaleX : scaleX, scaleY);

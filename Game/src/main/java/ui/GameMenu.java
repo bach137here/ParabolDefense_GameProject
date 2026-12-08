@@ -7,15 +7,19 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.util.List;
 import java.util.Locale;
+import story.StoryCampaignProgress;
+import story.StoryRegistry;
 import static ui.MenuPanel.*;
 
 public final class GameMenu {
     private GameMenu() {}
-    private static final String[] PAUSE = {"Tiếp tục", "Thoát về màn hình chính"};
+    private static final String[] PAUSE = {"Tiếp tục", "Tùy chọn âm lượng", "Thoát về màn hình chính"};
     public static final int PAUSE_COUNT = PAUSE.length;
 
     private static final int GUIDE_HALF_W = 228;
     private static final int GUIDE_HALF_H = 240;
+    private static final int CHAPTER_HALF_W = 256;
+    private static final int CHAPTER_HALF_H = 238;
     private static final int DEFENSE_HALF_W = 224;
     private static final String[][] GUIDE_CONTROLS = {
             {"WASD / ↑↓←→", "Di chuyển và điều hướng"},
@@ -264,7 +268,7 @@ public final class GameMenu {
         Graphics2D g = (Graphics2D) source.create();
         int cx = width / 2, cy = height / 2;
         int halfWidth = result ? 240 : 186;
-        int halfHeight = result ? 146 : 120;
+        int halfHeight = result ? 146 : 154;
         openPopup(g, width, height, halfWidth, halfHeight, 59, title, accent);
         if (result) center(g, score, cx, cy - 41, 18, LIGHT);
         for (int i = 0; i < PAUSE_COUNT; i++)

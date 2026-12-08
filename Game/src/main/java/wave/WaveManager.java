@@ -53,7 +53,7 @@ public class WaveManager {
     private int spawnTimer = 0;
     private int waveDelay = 0;
     private int customBreakSeconds = 0;
-    private int score = 1000;
+    private int score = 1200;
 
     private boolean bulletHellBossSpawned = false;
     private boolean completed = false;
