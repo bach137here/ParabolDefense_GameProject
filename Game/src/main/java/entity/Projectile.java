@@ -5,6 +5,7 @@ import entity.monster.Specialist;
 import item.weapon.Weapon;
 import entity.monster.Monster;
 import game.GamePanel;
+import game.SoundEffect;
 
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
@@ -230,6 +231,7 @@ public class Projectile extends Entity {
     }
 
     private void hitShield(Monster monster) {
+        SoundEffect.play("shield");
         Entity facingTarget = gp.isInCourtyard() ? gp.player : gp.gate;
         double facingX = facingTarget.getCenterX() - monster.getCenterX();
         double facingY = facingTarget.getCenterY() - monster.getCenterY();

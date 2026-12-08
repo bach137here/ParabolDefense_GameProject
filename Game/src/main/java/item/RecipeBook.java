@@ -35,12 +35,6 @@ public final class RecipeBook {
                 new Recipe(ItemType.BATTLE_MECHA, ingredients(ItemType.BOSS_CORE, 2, ItemType.CALCULUS_HEART, 4)));
     }
 
-    private static Map<ItemType, Integer> ingredients(ItemType first, int firstCount) {
-        LinkedHashMap<ItemType, Integer> result = new LinkedHashMap<>();
-        result.put(first, firstCount);
-        return result;
-    }
-
     private static Map<ItemType, Integer> ingredients(
             ItemType first, int firstCount, ItemType second, int secondCount) {
         LinkedHashMap<ItemType, Integer> result = new LinkedHashMap<>();

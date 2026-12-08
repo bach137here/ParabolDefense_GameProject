@@ -130,7 +130,6 @@ public final class BossTestArena {
         resetMechaAndPlayer(gp);
         Monster boss = preset.create(gp);
         gp.waveManager.spawnMinion(boss);
-        SoundEffect.play("boss_spawn");
         return boss;
     }
 

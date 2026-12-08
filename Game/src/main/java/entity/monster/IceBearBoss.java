@@ -3,8 +3,8 @@ package entity.monster;
 import entity.Ally;
 import entity.Entity;
 import game.GamePanel;
+import game.SoundEffect;
 import game.GameState;
-import item.LootTable;
 import entity.defense.Defense;
 import java.awt.*;
 import java.awt.geom.*;
@@ -78,6 +78,11 @@ public final class IceBearBoss extends Monster {
         dx = dy = 0;
         moving = false;
         speed = next == Action.ROLL ? 5 : 1;
+        switch (next) {
+            case AXE_WINDUP, ROLL_WINDUP, ICE_CAST -> SoundEffect.play("boss_charge");
+            case AXE_SWING, ROLL -> SoundEffect.play("boss_impact");
+            default -> { /* no-op */ }
+        }
     }
 
     private boolean playerAvailable() {
@@ -214,6 +219,7 @@ public final class IceBearBoss extends Monster {
 
     private void updateSpell() {
         int frame = actionTick - SPELL_WARNING;
+        if (frame == 0) SoundEffect.play("boss_volley");
         if (frame >= 0 && !spellHit && playerAvailable()) {
             Entity target = spellTarget != null && spellTarget.alive ? spellTarget : gp.player;
             double px = target.x + target.solidArea.getCenterX();

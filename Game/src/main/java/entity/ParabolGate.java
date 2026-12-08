@@ -1,7 +1,7 @@
 package entity;
 
 import game.GamePanel;
-import game.GameState;
+import game.SoundEffect;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -93,9 +93,12 @@ public class ParabolGate extends Entity {
         if (gp.isBossTestLocked()) {
             return;
         }
+        int previousHp = hp;
         super.takeDamage(amount);
         if (!alive) {
-            gp.gameState = GameState.GAME_OVER;
+            gp.endBattle(false);
+        } else if (hp < previousHp) {
+            SoundEffect.play("gate_hit");
         }
     }
 

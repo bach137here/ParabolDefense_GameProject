@@ -3,6 +3,7 @@ package entity.defense;
 import entity.Projectile;
 import entity.monster.Monster;
 import game.GamePanel;
+import game.SoundEffect;
 import item.ItemType;
 
 import java.awt.Color;
@@ -142,6 +143,7 @@ public class Autoturret extends Defense {
                     attackPower + gp.player.equipment.count(item.EquipmentType.AUTO_CARD)
             );
             gp.projectiles.add(bullet);
+            SoundEffect.play("turret_shoot");
             shootCooldown = fireInterval;
             fireFlashTimer = 8;
         }

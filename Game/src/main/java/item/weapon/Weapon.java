@@ -45,5 +45,5 @@ public abstract class Weapon {
     public boolean projectilePiercing() { return false; }
     public boolean projectilePiercing(int level) { return projectilePiercing(); }
     public String featureAtLevel(int level) { return "Sát thương tăng"; }
-    public void onProjectileHit(GamePanel game, Monster target, int hitDamage) { }
+    public void onProjectileHit(GamePanel game, Monster target, int hitDamage) { /* subclasses override */ }
 }

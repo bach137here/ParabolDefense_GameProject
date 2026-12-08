@@ -322,7 +322,7 @@ public final class TutorialManager {
                     onReturnedToCourtyard();
                 }
             }
-            default -> { }
+            default -> { /* no-op */ }
         }
     }
 

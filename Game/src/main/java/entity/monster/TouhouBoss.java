@@ -5,7 +5,6 @@ import entity.Projectile;
 import entity.defense.BattleMecha;
 import game.GamePanel;
 import game.SoundEffect;
-import item.LootTable;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
@@ -136,7 +135,6 @@ public class TouhouBoss extends Monster {
     protected double[] multiLaserAngles = new double[0];
     protected double laserSpinSpeed = 0.0;
     protected double beatPulse = 0.0;
-    private int phase4AnchorLevel = 0;
     private double visualTilt = 0.0;
     private int castAnimTicks = 0;
     private int laserRecoilTicks = 0;
@@ -593,7 +591,7 @@ public class TouhouBoss extends Monster {
                 case PHASE_2 -> activateBuff(SpellBuff.IRON_BARRIER, 240);
                 case PHASE_3 -> activateBuff(SpellBuff.SOUL_REGEN, 210);
                 case PHASE_4_FINAL -> activateBuff(SpellBuff.OVERCLOCK_TEMPO, 260);
-                default -> {}
+                default -> { /* no-op */ }
             }
             SoundEffect.play("boss_spawn");
         }
@@ -704,7 +702,7 @@ public class TouhouBoss extends Monster {
             polarityPull = !polarityPull;
             polarityWarningTicks = 32;
             castAnimTicks = Math.max(castAnimTicks, 18);
-            SoundEffect.play("ui_click");
+            SoundEffect.play("boss_charge");
         }
 
         // 3. Thiên Thạch Hợp Kim nén từ trên cao rơi xuống phát tán mảnh sắt (Phase 3+)
@@ -746,7 +744,7 @@ public class TouhouBoss extends Monster {
         double[] target = getTargetCenter();
         ironMeteors.add(new IronMeteorStrike(target[0], target[1], radius, warnTicks));
         castAnimTicks = Math.max(castAnimTicks, 20);
-        SoundEffect.play("ui_click");
+        SoundEffect.play("boss_charge");
     }
 
     private void applyMagneticForceToTarget() {
@@ -889,7 +887,7 @@ public class TouhouBoss extends Monster {
 
         spiralAngle += pentagonBeat ? 0.28 : -0.22;
         castAnimTicks = 18;
-        SoundEffect.play("turret_shoot");
+        SoundEffect.play("boss_volley");
 
         if (barBeat == 1) {
             summonFerroShardArc(3, 68.0, 34, 5.2);
@@ -1057,16 +1055,6 @@ public class TouhouBoss extends Monster {
                 castAnimTicks = 20;
                 SoundEffect.play("shoot");
             }
-        }
-    }
-
-    private void fireAimedKnifeFan(int count, double stepRad, double spd, int dmg) {
-        double[] target = getTargetCenter();
-        double base = Math.atan2(target[1] - getCenterY(), target[0] - getCenterX());
-        for (int i = 0; i < count; i++) {
-            double ang = base + (i - (count - 1) / 2.0) * stepRad;
-            spawnDanmaku(getCenterX(), getCenterY(), ang, spd,
-                    "projectile/danmaku_knife_purple", dmg, true, 0.0, 0.0);
         }
     }
 

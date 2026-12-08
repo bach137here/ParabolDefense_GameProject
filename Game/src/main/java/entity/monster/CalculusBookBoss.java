@@ -2,6 +2,7 @@ package entity.monster;
 
 import entity.Entity;
 import game.GamePanel;
+import game.SoundEffect;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
@@ -46,6 +47,7 @@ public final class CalculusBookBoss extends BulletHellBoss {
             if (hasEnteredMap() && leapCooldown == 0) {
                 leap = Leap.WINDUP;
                 leapTicks = 32;
+                SoundEffect.play("boss_charge");
                 Entity target = gp.isInCourtyard() && gp.player.isAlive() ? gp.player : gp.gate;
                 stopAndFace(target.getCenterX(), target.getCenterY());
             }
@@ -70,6 +72,7 @@ public final class CalculusBookBoss extends BulletHellBoss {
             if (collisionOn || --leapTicks == 0) {
                 leap = Leap.RECOVER;
                 leapTicks = 24;
+                SoundEffect.play("boss_impact");
                 speed = walkSpeed;
                 dx = dy = 0;
                 moving = false;

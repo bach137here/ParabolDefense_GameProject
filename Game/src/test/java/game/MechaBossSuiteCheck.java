@@ -19,6 +19,7 @@ import item.RecipeBook;
 import story.StoryCampaign;
 
 import java.awt.Graphics2D;
+import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
@@ -169,7 +170,7 @@ public final class MechaBossSuiteCheck {
         gp.projectiles.clear();
         for (int i = 0; i < 10; i++) gp.update();
         MouseEvent leftDown = new MouseEvent(gp, MouseEvent.MOUSE_PRESSED, 0,
-                MouseEvent.BUTTON1_DOWN_MASK, (int) mecha.getCenterX() + 200, (int) mecha.getCenterY(),
+                InputEvent.BUTTON1_DOWN_MASK, (int) mecha.getCenterX() + 200, (int) mecha.getCenterY(),
                 1, false, MouseEvent.BUTTON1);
         MouseEvent leftUp = new MouseEvent(gp, MouseEvent.MOUSE_RELEASED, 0,
                 0, (int) mecha.getCenterX() + 200, (int) mecha.getCenterY(),
@@ -203,7 +204,7 @@ public final class MechaBossSuiteCheck {
         gp.waveManager.spawnMinion(g2);
         gp.projectiles.clear();
         MouseEvent rightDown = new MouseEvent(gp, MouseEvent.MOUSE_PRESSED, 0,
-                MouseEvent.BUTTON3_DOWN_MASK, (int) mecha.getCenterX() + 200, (int) mecha.getCenterY(),
+                InputEvent.BUTTON3_DOWN_MASK, (int) mecha.getCenterX() + 200, (int) mecha.getCenterY(),
                 1, false, MouseEvent.BUTTON3);
         MouseEvent rightUp = new MouseEvent(gp, MouseEvent.MOUSE_RELEASED, 0,
                 0, (int) mecha.getCenterX() + 200, (int) mecha.getCenterY(),

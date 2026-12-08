@@ -1160,7 +1160,7 @@ public class CombatCheck {
         if (tower.alive) throw new AssertionError("Low-health artillery should be easy to destroy");
     }
 
-    static void craftedRelics(File dir) throws Exception {
+    static void craftedRelics() throws Exception {
         for (EquipmentType type : new EquipmentType[]{EquipmentType.HUST_HEART,EquipmentType.COMPANION,
                 EquipmentType.SPELLBOOK}) {
             var gp=game();
@@ -1262,7 +1262,7 @@ public class CombatCheck {
         File dir=new File(args.length==0?"target":args[0]);dir.mkdirs();
         quickbarItemsUseTheAttackKey(); alliesFollowPlayerAndHelpLightly();
         ultimateChargeIsPerWeapon(); ultimates(dir); craftedEquipmentWaitsInHotbar();
-        craftedArtilleryIsPlaceableAndFragile(); craftedRelics(dir); craftedWorkshopGear();
+        craftedArtilleryIsPlaceableAndFragile(); craftedRelics(); craftedWorkshopGear();
         laserPullsAndDamagesNearbyTargets();laserProjectileIsLargeAndPierces();
         firearmUpgradesUnlockNewAttackPatterns();cornMonsterHoldsItsPositionAndDrawsCart();
         droppingItems();inventoryCloseAndNavigation();armory(dir);armoryVerticalKeysClose();

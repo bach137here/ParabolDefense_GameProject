@@ -1,6 +1,7 @@
 package ui;
 
 import game.GamePanel;
+import game.SoundEffect;
 import item.CraftingManager;
 import item.ItemType;
 import item.Recipe;
@@ -114,13 +115,16 @@ public final class WorkshopScreen {
         if (recipes.isEmpty()) return;
         Recipe recipe = recipes.get(Math.max(0, Math.min(selectedIndex, recipes.size() - 1)));
         CraftingManager.Result result = gp.crafting.craft(recipe);
+        if (result != CraftingManager.Result.OK && result != CraftingManager.Result.NOT_IN_WORKSHOP) {
+            SoundEffect.play("ui_error");
+        }
         selectedIndex = orderedRecipes().indexOf(recipe);
         switch (result) {
             case OK -> setStatus("Đã chế tạo: " + recipe.getDisplayName(), MUTED);
             case MISSING_ITEMS -> setStatus("Chưa đủ nguyên liệu", SHORT);
             case MAXED -> setStatus("Đã đạt giới hạn", GOLD);
             case HOTBAR_FULL -> setStatus("Thanh vũ khí đầy", SHORT);
-            case NOT_IN_WORKSHOP -> { }
+            case NOT_IN_WORKSHOP -> { /* no-op */ }
         }
     }
 
@@ -131,7 +135,9 @@ public final class WorkshopScreen {
     }
 
     private void select(int index) {
-        selectedIndex = Math.max(0, Math.min(index, orderedRecipes().size() - 1));
+        int next = Math.max(0, Math.min(index, orderedRecipes().size() - 1));
+        if (next != selectedIndex) SoundEffect.play("ui_click");
+        selectedIndex = next;
         statusFrames = 0;
     }
 

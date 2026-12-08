@@ -84,7 +84,7 @@ public class ChronoSkillEffect {
         switch (kind) {
             case METEOR_STRIKE -> updateMeteor(gp);
             case TIME_WARP_ZONE -> updateTimeWarp(gp);
-            case TELEPORT_RIFT -> updateTeleportRift(gp);
+            case TELEPORT_RIFT -> updateTeleportRift();
         }
         return alive;
     }
@@ -195,7 +195,7 @@ public class ChronoSkillEffect {
     }
 
     /** Giữ khe nứt dịch chuyển mở trong suốt thời gian cảnh báo & chuyển vị. */
-    protected void updateTeleportRift(GamePanel gp) {
+    protected void updateTeleportRift() {
         if (age >= warningDuration + activeDuration) {
             alive = false;
         }

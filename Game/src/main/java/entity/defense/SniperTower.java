@@ -1,6 +1,7 @@
 package entity.defense;
 
 import game.GamePanel;
+import game.SoundEffect;
 import item.ItemType;
 import entity.monster.Monster;
 import java.awt.Rectangle;
@@ -96,6 +97,7 @@ public class SniperTower extends Defense {
         // Bắn vào mục tiêu chính
         shootAt(aimTarget);
         shootCooldown = fireInterval;
+        SoundEffect.play("shoot");
         flashTimer = FLASH_DURATION;
     }
 
