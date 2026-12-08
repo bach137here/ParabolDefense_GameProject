@@ -166,7 +166,7 @@ public class TouhouBoss extends Monster {
         this.maxHp = this.hp = finalWave ? 1150 : 720;
         this.speed = 2;
         this.attackPower = 3;
-        this.coinReward = finalWave ? 180 : 110;
+        this.coinReward = finalWave ? 1800 : 1100;
         this.animationRate = 16;
     }
 

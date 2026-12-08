@@ -23,42 +23,44 @@ import java.awt.image.BufferedImage;
  *
  * <p>Khi người chơi ngồi vào buồng lái:
  * <ul>
- *     <li><b>WASD</b>: di chuyển tự do trong sân để né đạn Touhou.</li>
+ *     <li><b>WASD</b>: di chuyển tự do trong sân để né đạn.</li>
  *     <li><b>Chuột</b>: xoay tháp pháo 360° ngắm theo con trỏ ({@code aimAngle}).</li>
- *     <li><b>Chuột trái / Space</b>: bắn đạn Plasma đôi liên thanh.</li>
- *     <li><b>Chuột phải / F</b>: bắn Pháo Năng Lượng hạng nặng (có hồi chiêu, xuyên mục tiêu).</li>
- *     <li><b>Shift (Focus Mode)</b>: giảm tốc di chuyển để luồn khe đạn hẹp, hiện lõi hitbox chính xác
- *         ({@code defense/mecha_core_hitbox}) và gom tia đạn bắn chụm sát thương cao hơn.</li>
- *     <li><b>C (Thruster Dash)</b>: lướt nhanh theo hướng di chuyển kèm bất tử ngắn (i-frame).</li>
+ *     <li><b>Giữ Chuột trái / Space</b>: bắn đạn Plasma đôi liên thanh.</li>
+ *     <li><b>Chuột phải</b>: bắn Pháo Năng Lượng hạng nặng (có hồi chiêu, xuyên mục tiêu).</li>
+ *     <li><b>Shift</b>: lướt nhanh Thruster Dash theo hướng di chuyển kèm bất tử ngắn (i-frame).</li>
+ *     <li><b>V</b>: kích hoạt Khiên Phản Đạn Aegis.</li>
+ *     <li><b>R</b>: phóng loạt Tên Lửa Tự Dẫn.</li>
+ *     <li><b>F</b>: kích hoạt Xung EMP xóa đạn và giải khống chế.</li>
+ *     <li><b>E</b>: rời Chiến Giáp Mecha.</li>
  * </ul>
  *
  * <p>Tất cả asset hình ảnh đã được vẽ và gắn sẵn trong {@link #draw(Graphics2D)}.
  */
 public class BattleMecha extends Defense {
 
-    public static final int MAX_HP = 180;
+    public static final int MAX_HP = 110;
     public static final int COST = 120;
     public static final int DRAW_SIZE = 96;
 
     protected static final double NORMAL_SPEED = 4.8;
-    protected static final double FOCUS_SPEED = 2.6;
     protected static final double DASH_SPEED = 12.5;
-    protected static final int DASH_DURATION = 12;
-    protected static final int DASH_COOLDOWN = 42;
-    public static final int POST_DASH_INVULN_FRAMES = 24;
-    protected static final int PRIMARY_COOLDOWN = 7;
-    protected static final int CANNON_COOLDOWN = 150;
+    protected static final int DASH_DURATION = 10;
+    protected static final int DASH_COOLDOWN = 72;
+    public static final int POST_DASH_INVULN_FRAMES = 10;
+    protected static final int PRIMARY_COOLDOWN = 10;
+    protected static final int CANNON_COOLDOWN = 240;
     protected static final int FOCUS_CORE_SIZE = 8;
     protected static final int EMP_COST = 50;
     protected static final double EMP_RADIUS = 260.0;
-    protected static final int EMP_COOLDOWN = 45;
+    protected static final int EMP_COOLDOWN = 180;
     protected static final int EMP_DAMAGE = 18;
-    protected static final int SHIELD_DURATION = 150;
-    protected static final int SHIELD_MAX_HP = 60;
-    protected static final int SHIELD_COOLDOWN = 270;
+    protected static final int SHIELD_DURATION = 108;
+    protected static final int SHIELD_MAX_HP = 35;
+    protected static final int SHIELD_COOLDOWN = 480;
     protected static final double SHIELD_RADIUS = 54.0;
-    protected static final int MISSILE_COOLDOWN = 210;
-    protected static final int MISSILE_DAMAGE = 8;
+    protected static final int MISSILE_COOLDOWN = 360;
+    protected static final int MISSILE_COUNT = 3;
+    protected static final int MISSILE_DAMAGE = 6;
 
     protected boolean piloted;
     protected Player pilot;
@@ -68,7 +70,9 @@ public class BattleMecha extends Defense {
 
     private void updateFacing() {
         double x = gp.mouseH.mouseX, y = gp.mouseH.mouseY;
-        if (x != lastMouseX || y != lastMouseY || gp.mouseH.leftClicked || gp.mouseH.rightClicked) {
+        if (x != lastMouseX || y != lastMouseY
+                || gp.mouseH.leftPressed || gp.mouseH.rightPressed
+                || gp.mouseH.leftClicked || gp.mouseH.rightClicked) {
             aimAngle = Math.atan2(y - getCenterY(), x - getCenterX());
         } else if (gp.keyH.movementX() != 0 || gp.keyH.movementY() != 0) {
             aimAngle = Math.atan2(gp.keyH.movementY(), gp.keyH.movementX());
@@ -76,7 +80,6 @@ public class BattleMecha extends Defense {
         lastMouseX = x;
         lastMouseY = y;
     }
-    protected boolean focusMode = false;
 
     protected int dashFrames = 0;
     protected int dashCooldown = 0;
@@ -95,7 +98,7 @@ public class BattleMecha extends Defense {
     protected int shieldCounterCooldown = 0;
     protected int missileCooldown = 0;
 
-    protected int energy = 50;
+    protected int energy = 25;
     protected int maxEnergy = 100;
     protected int grazeCount = 0;
     protected int grazeFlashFrames = 0;
@@ -104,11 +107,10 @@ public class BattleMecha extends Defense {
 
     protected int plasmaDamage = 2;
     protected int cannonDamage = 14;
-    protected boolean autoFirePrimary = false;
 
     public BattleMecha(GamePanel gp, int x, int y) {
         super(gp, x, y, MAX_HP, COST, new Rectangle(0, 6, 48, 42));
-        this.maxLevel = 3;
+        this.maxLevel = 1;
         this.speed = (int) Math.round(NORMAL_SPEED);
         // Mecha cần va chạm với biên sân lát đá khi người chơi lái di chuyển
         this.boundToPavement = true;
@@ -120,14 +122,6 @@ public class BattleMecha extends Defense {
 
     public Player getPilot() {
         return pilot;
-    }
-
-    public boolean isFocusMode() {
-        return focusMode;
-    }
-
-    public boolean isAutoFireEnabled() {
-        return autoFirePrimary;
     }
 
     public double getAimAngle() {
@@ -258,8 +252,6 @@ public class BattleMecha extends Defense {
     public void dismount() {
         if (!piloted) return;
         Player p = this.pilot;
-        focusMode = false;
-        autoFirePrimary = false;
         dashFrames = 0;
         dx = 0;
         dy = 0;
@@ -288,7 +280,7 @@ public class BattleMecha extends Defense {
     protected double movementSpeed() {
         if (!piloted) return 0;
         if (dashFrames > 0) return DASH_SPEED;
-        return focusMode ? FOCUS_SPEED : NORMAL_SPEED;
+        return NORMAL_SPEED;
     }
 
     @Override
@@ -322,7 +314,6 @@ public class BattleMecha extends Defense {
             dx = 0;
             dy = 0;
             moving = false;
-            focusMode = false;
             return;
         }
 
@@ -355,28 +346,25 @@ public class BattleMecha extends Defense {
             dx = 0;
             dy = 0;
             moving = false;
-            focusMode = false;
             return;
         }
 
         updatePilotedControls();
     }
 
-    /** Đọc bàn phím WASD/Shift/C/F và chuột 360° để vừa né đạn vừa bắn trả. */
+    /** Đọc bàn phím WASD/Shift/V/R/F và chuột 360° để vừa né đạn vừa bắn trả. */
     protected void updatePilotedControls() {
         if (gp.crafting.isOpen() || gp.items.isInventoryOpen() || gp.stations.isOpen()
                 || gp.getStoryOverlay().isActive()) {
             dx = 0;
             dy = 0;
             moving = false;
-            focusMode = false;
             return;
         }
 
         updateFacing();
         pilot.facingX = Math.cos(aimAngle);
         pilot.facingY = Math.sin(aimAngle);
-        focusMode = gp.keyH.focusPressed;
 
         int mx = gp.keyH.movementX();
         int my = gp.keyH.movementY();
@@ -396,15 +384,11 @@ public class BattleMecha extends Defense {
             return;
         }
 
-        if (gp.mouseH.leftClicked) {
-            autoFirePrimary = !autoFirePrimary;
-            SoundEffect.play("ui_click");
-        }
-        if ((autoFirePrimary || gp.keyH.shootPressed)
+        if ((gp.mouseH.leftPressed || gp.keyH.shootPressed)
                 && primaryCooldown == 0 && gp.isInCourtyard()) {
             firePrimaryTwinCannons();
         }
-        if ((gp.mouseH.rightPressed || gp.mouseH.rightClicked || gp.keyH.cannonPressed)
+        if ((gp.mouseH.rightPressed || gp.mouseH.rightClicked)
                 && cannonCooldown == 0 && gp.isInCourtyard()) {
             fireHeavyCannon();
         }
@@ -438,7 +422,6 @@ public class BattleMecha extends Defense {
             return false;
         }
         absorbShieldDamage(4);
-        energy = Math.min(maxEnergy, energy + 4);
         if (shieldCounterCooldown == 0 && gp.isInCourtyard()) {
             fireShieldCounterBolt();
             shieldCounterCooldown = 6;
@@ -490,8 +473,8 @@ public class BattleMecha extends Defense {
         if (!piloted || !alive || missileCooldown > 0 || !gp.isInCourtyard()) {
             return 0;
         }
-        int count = 3 + level;
-        int dmg = MISSILE_DAMAGE + (level - 1) * 2;
+        int count = MISSILE_COUNT;
+        int dmg = MISSILE_DAMAGE;
         double perpX = -Math.sin(aimAngle);
         double perpY = Math.cos(aimAngle);
         for (int i = 0; i < count; i++) {
@@ -542,7 +525,6 @@ public class BattleMecha extends Defense {
         dashFrames = DASH_DURATION;
         dashCooldown = DASH_COOLDOWN;
         dashTrailCount = 0;
-        focusMode = false;
         dashInvulnFrames = Math.max(dashInvulnFrames, DASH_DURATION + POST_DASH_INVULN_FRAMES + 1);
         invincibleCounter = Math.max(invincibleCounter, DASH_DURATION + POST_DASH_INVULN_FRAMES + 1);
         dx = dashDirX;
@@ -566,7 +548,7 @@ public class BattleMecha extends Defense {
     }
 
     /**
-     * Xung EMP / Touhou Bomb (Q): tiêu 50 năng lượng Graze để quét sạch đạn địch quanh Mecha,
+     * Xung EMP / Touhou Bomb (F): tiêu 50 năng lượng Graze để quét sạch đạn địch quanh Mecha,
      * giải khống chế (choáng/hất tung), nhận bất tử ngắn và gây sát thương xung quanh khi bị ép góc.
      */
     public int triggerEmpBomb() {
@@ -601,13 +583,13 @@ public class BattleMecha extends Defense {
         return cleared[0];
     }
 
-    /** Bắn súng Plasma đôi hội tụ chuẩn về tâm ngắm / Boss; giữ Shift (Focus) thu hẹp nòng và tăng sát thương. */
+    /** Bắn súng Plasma đôi hội tụ chuẩn về tâm ngắm / Boss. */
     protected void firePrimaryTwinCannons() {
         double cos = Math.cos(aimAngle);
         double sin = Math.sin(aimAngle);
         double perpX = -sin;
         double perpY = cos;
-        double barrelOffset = focusMode ? 5.0 : 9.0;
+        double barrelOffset = 9.0;
         double cursorDist = Math.hypot(gp.mouseH.mouseX - getCenterX(), gp.mouseH.mouseY - getCenterY());
         double convergeDist = Math.max(200.0, cursorDist);
         double aimX = getCenterX() + cos * convergeDist;
@@ -624,8 +606,8 @@ public class BattleMecha extends Defense {
             }
         }
 
-        double spd = focusMode ? 12.5 : 11.2;
-        int dmg = plasmaDamage + (focusMode ? 1 : 0);
+        double spd = 11.2;
+        int dmg = plasmaDamage;
 
         for (int side : new int[]{-1, 1}) {
             double spawnX = getCenterX() + cos * 26 + perpX * side * barrelOffset;
@@ -658,13 +640,13 @@ public class BattleMecha extends Defense {
         SoundEffect.play("shoot_electric");
     }
 
-    /** Thưởng Graze khi đạn sượt sát lõi Mecha: hồi năng lượng, giảm hồi chiêu Pháo và cộng điểm. */
+    /** Thưởng Graze khi đạn sượt sát lõi Mecha: hồi năng lượng, giảm hồi chiêu Pháo và cộng xu. */
     public void onGraze() {
         grazeCount++;
         grazeFlashFrames = 10;
         energy = Math.min(maxEnergy, energy + 8);
         cannonCooldown = Math.max(0, cannonCooldown - 10);
-        gp.waveManager.addBonusScore(15);
+        gp.waveManager.addCoins(15);
     }
 
     @Override
@@ -683,8 +665,8 @@ public class BattleMecha extends Defense {
         Player currentPilot = pilot;
         super.takeDamage(amount);
         if (piloted) {
-            // I-frame ngắn kiểu Touhou khi trúng đạn để không bị mất máu dồn trong 1 frame
-            invincibleCounter = Math.max(invincibleCounter, 35);
+            // I-frame ngắn khi trúng đạn để không bị mất máu dồn trong 1 frame
+            invincibleCounter = Math.max(invincibleCounter, 20);
         }
         if (!alive && wasPiloted) {
             dismount();
@@ -695,12 +677,13 @@ public class BattleMecha extends Defense {
     }
 
     @Override
+    public boolean canUpgrade() {
+        return false;
+    }
+
+    @Override
     protected void onUpgrade() {
-        maxHp += 45;
-        plasmaDamage += 1;
-        cannonDamage += 6;
-        maxEnergy += 25;
-        energy = maxEnergy;
+        // Chiến Giáp Mecha cố định ở cấp 1, không thể nâng cấp thêm.
     }
 
     @Override
@@ -715,8 +698,8 @@ public class BattleMecha extends Defense {
 
     @Override
     public String getStatusText() {
-        return String.format("%s Lv.%d (%d/%d HP · Graze %d)",
-                getDisplayName(), level, hp, maxHp, grazeCount);
+        return String.format("%s (%d/%d HP · Graze %d)",
+                getDisplayName(), hp, maxHp, grazeCount);
     }
 
     @Override
@@ -774,13 +757,6 @@ public class BattleMecha extends Defense {
             int ringR = 44 + (10 - grazeFlashFrames) * 2;
             mechaG.drawOval(cx - ringR, cy - ringR, ringR * 2, ringR * 2);
         }
-        if (piloted && focusMode) {
-            mechaG.setColor(new Color(92, 242, 255, 38));
-            mechaG.fillOval(cx - 42, cy - 42, 84, 84);
-            mechaG.setColor(new Color(92, 242, 255, 130));
-            mechaG.setStroke(new BasicStroke(1.5f));
-            mechaG.drawOval(cx - 42, cy - 42, 84, 84);
-        }
         if (isDodgeActive()) {
             int shieldAlpha = isDashing() ? 155 : Math.clamp(dashInvulnFrames * 7, 35, 160);
             mechaG.setColor(new Color(92, 242, 255, shieldAlpha / 5));
@@ -825,14 +801,12 @@ public class BattleMecha extends Defense {
         turretG.dispose();
         mechaG.dispose();
 
-        // 4. Luôn hiển thị tâm lõi hitbox khi lái để dễ căn khe đạn (sáng rõ khi giữ Shift)
+        // 4. Luôn hiển thị tâm lõi hitbox mờ nhẹ khi lái để dễ căn khe đạn
         if (piloted) {
             Graphics2D coreG = (Graphics2D) g2.create();
-            if (!focusMode) {
-                coreG.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.45f));
-            }
+            coreG.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.52f));
             BufferedImage coreImg = gp.assets.getImage("defense/mecha_core_hitbox");
-            int coreSize = focusMode ? 24 : 18;
+            int coreSize = 18;
             coreG.drawImage(coreImg, cx - coreSize / 2, cy - coreSize / 2, coreSize, coreSize, null);
             coreG.dispose();
         }
@@ -887,14 +861,6 @@ public class BattleMecha extends Defense {
             g2.fillRect(barX, empY, (int) Math.round(barW * energyRatio), 3);
             g2.setColor(new Color(18, 22, 32));
             g2.fillRect(barX + barW / 2, empY, 1, 3);
-        }
-
-        if (level > 1) {
-            Graphics2D badge = (Graphics2D) g2.create();
-            badge.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 10));
-            badge.setColor(new Color(255, 220, 90));
-            badge.drawString("Lv" + level, barX - 22, barY + 6);
-            badge.dispose();
         }
     }
 }

@@ -75,12 +75,16 @@ public final class MechaBossSuiteCheck {
                 .findFirst()
                 .orElseThrow();
 
-        // Mount with E
+        // Mount with E; verify Lv.1-only (no upgrade) & balanced starting stats
+        assert mecha.maxHp == 110 && mecha.getEnergy() == 25 && !mecha.canCastEmpBomb()
+                : "Fresh Mecha must start with 110 HP and 25 EMP energy";
+        assert !mecha.canUpgrade() && !mecha.upgrade() && mecha.getLevel() == 1 && mecha.getMaxLevel() == 1
+                : "BattleMecha must be locked to Lv.1 and cannot be upgraded";
         pressKey(gp, KeyEvent.VK_E);
         assert mecha.isPiloted() && gp.controlledMecha() == mecha;
         assert gp.player.pilotedMecha() == mecha;
 
-        // 360 mouse aim + normal WASD speed vs SHIFT Focus speed
+        // 360 mouse aim + normal WASD movement speed
         gp.mouseH.mouseMoved(new MouseEvent(gp, MouseEvent.MOUSE_MOVED, 0, 0,
                 (int) mecha.getCenterX() + 120, (int) mecha.getCenterY() - 120, 0, false));
         gp.keyH.rightPressed = true;
@@ -89,16 +93,9 @@ public final class MechaBossSuiteCheck {
         int normalStep = mecha.x - startX;
         assert normalStep >= 4 : "Normal Mecha movement should move ~4px/frame, got " + normalStep;
         assert mecha.getAimAngle() < 0 : "Aim angle should point upper-right toward mouse";
-
-        gp.keyH.focusPressed = true;
-        int focusStart = mecha.x;
-        gp.update();
-        int focusStep = mecha.x - focusStart;
-        assert mecha.isFocusMode() && focusStep < normalStep : "Focus mode must slow movement for precision dodging";
-        gp.keyH.focusPressed = false;
         gp.keyH.rightPressed = false;
 
-        // Dash with C grants i-frames, burst speed, and phases cleanly through enemy danmaku + CC
+        // Dash with SHIFT grants i-frames, burst speed, and phases cleanly through enemy danmaku + CC
         for (int i = 0; i < 60; i++) gp.update();
         gp.projectiles.clear();
         mecha.invincibleCounter = 0;
@@ -109,9 +106,9 @@ public final class MechaBossSuiteCheck {
         gp.projectiles.add(overlapBullet);
         int dashStart = mecha.x;
         gp.keyH.rightPressed = true;
-        pressKey(gp, KeyEvent.VK_C);
+        pressKey(gp, KeyEvent.VK_SHIFT);
         gp.keyH.rightPressed = false;
-        assert mecha.x - dashStart >= 10 : "Dash should surge forward";
+        assert mecha.x - dashStart >= 10 : "Shift Dash should surge forward";
         assert mecha.invincibleCounter > 0 && mecha.isDashing() : "Dash must grant i-frames and dashing state";
         assert mecha.hp == hpBeforeDash : "Dash must phase through overlapping enemy danmaku with 0 damage";
         assert overlapBullet.alive : "Phased bullet should pass cleanly without hitting Mecha during Dash";
@@ -122,7 +119,7 @@ public final class MechaBossSuiteCheck {
         // Post-dash lingering invulnerability frames right after Mecha Dash finishes
         for (int i = 0; i < 15 && mecha.isDashing(); i++) gp.update();
         assert !mecha.isDashing() && mecha.isPostDashInvulnerable() && mecha.isDodgeActive()
-                && mecha.getDashInvulnFrames() >= 20
+                && mecha.getDashInvulnFrames() >= 8
                 : "Mecha must retain post-dash invulnerability frames after dash ends";
         gp.projectiles.clear();
         DanmakuProjectile postDashBullet = new DanmakuProjectile(
@@ -136,27 +133,28 @@ public final class MechaBossSuiteCheck {
         assert !mecha.isStunned() : "Post-dash i-frames must also block Stun";
 
         // Dash also dodges Boss Meteor Strike AOE cleanly and rewards bonus Graze energy
-        for (int i = 0; i < 45; i++) gp.update();
+        for (int i = 0; i < 75; i++) gp.update();
         mecha.invincibleCounter = 0;
         int hpBeforeMeteor = mecha.hp;
         int energyBeforeMeteor = mecha.getEnergy();
         ChronoSkillEffect mechaMeteor = new ChronoSkillEffect(
                 ChronoSkillEffect.Kind.METEOR_STRIKE,
                 mecha.getCenterX(), mecha.getCenterY(), 80, 6, 1, 10);
-        pressKey(gp, KeyEvent.VK_C);
+        pressKey(gp, KeyEvent.VK_SHIFT);
         mechaMeteor.update(gp);
         assert mecha.hp == hpBeforeMeteor : "Mecha Dash must dodge Meteor Strike AOE with 0 damage";
         assert mecha.getEnergy() > energyBeforeMeteor : "Dodging Meteor Strike with Dash must reward EMP energy";
 
-        // When NOT dashing, Stun locks Mecha and Q (EMP Bomb) breaks Stun
+        // When NOT dashing, Stun locks Mecha and F (EMP Bomb) breaks Stun once EMP energy >= 50
         for (int i = 0; i < 40; i++) gp.update();
+        mecha.refillFull();
         mecha.invincibleCounter = 0;
         mecha.applyStun(40);
         assert mecha.isStunned() : "Stun should apply when not dashing or invulnerable";
-        pressKey(gp, KeyEvent.VK_Q);
-        assert !mecha.isStunned() : "EMP Bomb (Q) must cleanse Stun on Mecha";
+        pressKey(gp, KeyEvent.VK_F);
+        assert !mecha.isStunned() : "EMP Bomb (F) must cleanse Stun on Mecha";
 
-        // Primary twin plasma & piercing heavy cannon
+        // Primary twin plasma requires holding SPACE or Left Mouse Button (no auto-fire toggle)
         gp.projectiles.clear();
         mecha.x = 360;
         mecha.y = 260;
@@ -165,9 +163,9 @@ public final class MechaBossSuiteCheck {
         gp.keyH.shootPressed = true;
         gp.update();
         gp.keyH.shootPressed = false;
-        assert gp.projectiles.size() == 2 : "Primary fire must spawn twin plasma bolts";
+        assert gp.projectiles.size() == 2 : "Holding SPACE must spawn twin plasma bolts";
 
-        // Left-click toggles automatic primary firing ON and OFF cleanly
+        // Holding Left Mouse Button fires continuously; releasing stops firing immediately
         gp.projectiles.clear();
         for (int i = 0; i < 10; i++) gp.update();
         MouseEvent leftDown = new MouseEvent(gp, MouseEvent.MOUSE_PRESSED, 0,
@@ -177,15 +175,12 @@ public final class MechaBossSuiteCheck {
                 0, (int) mecha.getCenterX() + 200, (int) mecha.getCenterY(),
                 1, false, MouseEvent.BUTTON1);
         gp.mouseH.mousePressed(leftDown);
-        gp.mouseH.mouseReleased(leftUp);
-        gp.update();
-        assert mecha.isAutoFireEnabled() : "Left-click must toggle Auto-Fire ON";
         for (int i = 0; i < 10; i++) gp.update();
-        assert gp.projectiles.size() >= 2 : "Auto-Fire must continuously fire twin plasma without holding keys";
-        gp.mouseH.mousePressed(leftDown);
+        assert gp.projectiles.size() >= 2 : "Holding Left Mouse Button must continuously fire twin plasma";
         gp.mouseH.mouseReleased(leftUp);
-        gp.update();
-        assert !mecha.isAutoFireEnabled() : "Second Left-click must toggle Auto-Fire OFF";
+        gp.projectiles.clear();
+        for (int i = 0; i < 12; i++) gp.update();
+        assert gp.projectiles.isEmpty() : "Releasing Left Mouse Button must stop firing (no auto-fire toggle)";
 
         // Both twin plasma bolts must converge onto a distant 400px target (both 2-dmg bolts hit -> 4 HP kill)
         gp.projectiles.clear();
@@ -222,29 +217,35 @@ public final class MechaBossSuiteCheck {
         assert !g1.alive && !g2.alive : "Piercing heavy cannon should penetrate multiple monsters";
         mecha.refillFull();
         gp.projectiles.clear();
+        // F key triggers EMP bomb (not heavy cannon)
+        int energyBeforeEmp = mecha.getEnergy();
         pressKey(gp, KeyEvent.VK_F);
-        assert gp.projectiles.size() == 1 : "F key heavy cannon should also fire 1 large piercing shell";
+        assert mecha.getEnergy() == energyBeforeEmp - 50 : "F key must trigger EMP bomb";
+        assert gp.projectiles.isEmpty() : "F key must no longer fire heavy cannon";
 
-        // Aegis Reflector Shield (V): absorbs danmaku, blocks Stun, and fires retaliatory bolt
+        // Aegis Reflector Shield (V): absorbs danmaku, blocks Stun, fires counter-bolt, and does NOT grant free EMP energy
         gp.projectiles.clear();
         mecha.invincibleCounter = 0;
         int hpBeforeShield = mecha.hp;
+        int energyBeforeShield = mecha.getEnergy();
         pressKey(gp, KeyEvent.VK_V);
-        assert mecha.isShieldActive() && mecha.getShieldHp() == 60
-                : "Pressing V must activate Aegis Reflector Shield with 60 HP";
+        assert mecha.isShieldActive() && mecha.getShieldHp() == 35
+                : "Pressing V must activate Aegis Reflector Shield with 35 HP";
         DanmakuProjectile blockedBullet = new DanmakuProjectile(
                 gp, mecha.getCenterX(), mecha.getCenterY(), Math.PI, 0.5,
                 Projectile.Team.ENEMY_SIDE, "projectile/danmaku_orb_red", false, 5);
         gp.projectiles.add(blockedBullet);
         gp.update();
-        assert !blockedBullet.alive && mecha.hp == hpBeforeShield && mecha.getShieldHp() < 60
+        assert !blockedBullet.alive && mecha.hp == hpBeforeShield && mecha.getShieldHp() < 35
                 : "Aegis Shield must intercept enemy danmaku and protect Mecha HP";
+        assert mecha.getEnergy() == energyBeforeShield
+                : "Aegis Shield interception must not grant free EMP energy";
         assert gp.projectiles.stream().anyMatch(p -> p instanceof DanmakuProjectile dp && dp.getTeam() == Projectile.Team.PLAYER_SIDE)
                 : "Aegis Shield interception must fire retaliatory counter-bolt";
         mecha.applyStun(30);
         assert !mecha.isStunned() : "Aegis Shield must block Stun";
 
-        // Homing Missile Salvo (R): spawns >= 4 missiles that curve toward target and destroy it
+        // Homing Missile Salvo (R): spawns 3 missiles that curve toward target and destroy it
         gp.projectiles.clear();
         DeadlineGhost missileTarget = new DeadlineGhost(gp, (int) mecha.getCenterX() + 180, (int) mecha.getCenterY() - 95);
         gp.waveManager.spawnMinion(missileTarget);
@@ -252,7 +253,7 @@ public final class MechaBossSuiteCheck {
         long missileCount = gp.projectiles.stream()
                 .filter(p -> p instanceof DanmakuProjectile dp && dp.getTeam() == Projectile.Team.PLAYER_SIDE)
                 .count();
-        assert missileCount >= 4 : "Pressing R must launch at least 4 homing missiles, got " + missileCount;
+        assert missileCount == 3 : "Pressing R must launch 3 homing missiles, got " + missileCount;
         for (int i = 0; i < 65; i++) gp.update();
         assert !missileTarget.alive : "Homing missile salvo must steer to hit off-axis target";
 
@@ -269,16 +270,16 @@ public final class MechaBossSuiteCheck {
         assert !mecha.alive && !mecha.isPiloted() && gp.player.pilotedMecha() == null && gp.player.alive;
         assert gp.player.invincibleCounter >= 60 : "Destroying piloted Mecha must safely eject pilot with i-frames";
 
-        // Player on-foot Dash (C) also phases through enemy danmaku cleanly
+        // Player on-foot Dash (SHIFT) also phases through enemy danmaku cleanly
         gp.player.invincibleCounter = 0;
         int playerHpBefore = gp.player.hp;
         gp.projectiles.clear();
         gp.projectiles.add(new DanmakuProjectile(
                 gp, gp.player.getCenterX(), gp.player.getCenterY(), Math.PI, 0.5,
                 Projectile.Team.ENEMY_SIDE, "projectile/danmaku_orb_blue", false, 4));
-        pressKey(gp, KeyEvent.VK_C);
+        pressKey(gp, KeyEvent.VK_SHIFT);
         assert gp.player.isDashing() && gp.player.hp == playerHpBefore
-                : "Player on-foot Dash (C) must phase through enemy danmaku cleanly";
+                : "Player on-foot Dash (SHIFT) must phase through enemy danmaku cleanly";
 
         // Post-dash lingering invulnerability frames right after Player on-foot Dash finishes
         for (int i = 0; i < 15 && gp.player.isDashing(); i++) gp.update();
@@ -346,13 +347,13 @@ public final class MechaBossSuiteCheck {
 
         // Test Graze reward when enemy danmaku passes near Mecha without hitting 10x10 core
         gp.projectiles.clear();
-        int beforeScore = gp.waveManager.getScore();
+        int beforeCoins = gp.waveManager.getCoins();
         DanmakuProjectile near = new DanmakuProjectile(
                 gp, mecha.getCenterX(), mecha.getCenterY() - 18, 0.0, 1.0,
                 Projectile.Team.ENEMY_SIDE, "projectile/danmaku_orb_red", false, 2);
         gp.projectiles.add(near);
         gp.update();
-        assert gp.waveManager.getScore() > beforeScore : "Grazing danmaku near Mecha core should award bonus score";
+        assert gp.waveManager.getCoins() > beforeCoins : "Grazing danmaku near Mecha core should award bonus coins";
 
         // Transition Phase 1 -> Phase 2 triggers Bullet Clear of enemy danmaku & SpellBuff
         assert gp.projectiles.stream().anyMatch(p -> p instanceof DanmakuProjectile dp && dp.isEnemyDanmaku());
@@ -390,7 +391,10 @@ public final class MechaBossSuiteCheck {
                 : "TouhouBoss must trigger Polarity Vortex, Iron Meteor, and Recovery window: Polarity="
                 + sawPolarity + ", IronMeteor=" + sawIronMeteor + ", Recovery=" + sawTouhouRecovery;
 
-        // Verify BattleMecha EMP Bomb (Q) clears nearby enemy danmaku and grants i-frames
+        // Verify BattleMecha EMP Bomb (F) clears nearby enemy danmaku and grants i-frames after charging via Graze
+        while (mecha.getEnergy() < 50) {
+            mecha.onGraze();
+        }
         gp.projectiles.clear();
         for (int k = 0; k < 3; k++) {
             gp.projectiles.add(new DanmakuProjectile(
@@ -399,11 +403,11 @@ public final class MechaBossSuiteCheck {
         }
         assert mecha.canCastEmpBomb() : "Mecha should have >= 50 Graze energy to cast EMP Bomb";
         int energyBeforeEmp = mecha.getEnergy();
-        pressKey(gp, KeyEvent.VK_Q);
+        pressKey(gp, KeyEvent.VK_F);
         assert mecha.getEnergy() == energyBeforeEmp - 50 : "EMP Bomb should spend 50 energy";
         assert mecha.invincibleCounter >= 40 : "EMP Bomb must grant escape i-frames";
         assert gp.projectiles.stream().noneMatch(p -> p instanceof DanmakuProjectile dp && dp.isEnemyDanmaku())
-                : "EMP Bomb (Q) must clear enemy danmaku within EMP radius";
+                : "EMP Bomb (F) must clear enemy danmaku within EMP radius";
 
         // Render TouhouBoss & HUD cleanly
         BufferedImage img = new BufferedImage(gp.screenWidth, gp.screenHeight, BufferedImage.TYPE_INT_ARGB);

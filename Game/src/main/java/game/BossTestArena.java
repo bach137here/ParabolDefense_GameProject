@@ -104,9 +104,7 @@ public final class BossTestArena {
         if (gp.player.pilotedMecha() != null && !gp.player.pilotedMecha().alive) {
             gp.player.leaveMecha();
         }
-        if (gp.waveManager.getScore() < 2000) {
-            gp.waveManager.addBonusScore(2000 - gp.waveManager.getScore());
-        }
+        gp.waveManager.ensureMinimumCoins(2000);
 
         BattleMecha mecha = null;
         for (Defense defense : gp.defenses) {

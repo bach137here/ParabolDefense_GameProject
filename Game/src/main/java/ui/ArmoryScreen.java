@@ -14,15 +14,15 @@ public final class ArmoryScreen {
                              int selected, String feedback) {
         Graphics2D g = MenuPanel.open(source, gp, 744, 384, "Bàn vũ khí");
         Equipment gear = gp.player.equipment;
-        String scoreText = String.valueOf(gp.waveManager.getScore());
+        String coinsText = String.valueOf(gp.waveManager.getCoins());
         g.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 16));
-        int coinBoxW = Math.max(88, 42 + g.getFontMetrics().stringWidth(scoreText) + 14);
+        int coinBoxW = Math.max(88, 42 + g.getFontMetrics().stringWidth(coinsText) + 14);
         int coinBoxX = 744 - 24 - coinBoxW;
         cutSmall(g, coinBoxX, 20, coinBoxW, 28, INK);
         cutSmall(g, coinBoxX + 1, 21, coinBoxW - 2, 26, EDGE);
         cutSmall(g, coinBoxX + 2, 22, coinBoxW - 4, 24, PANEL);
         icon(g, gp, "items/coin", coinBoxX + 8, 22, 23);
-        text(g, scoreText, coinBoxX + 36, 40, 16, true, GOLD);
+        text(g, coinsText, coinBoxX + 36, 40, 16, true, GOLD);
         int first = Math.max(0, selected - 4);
         for (int i = first; i < Math.min(first + 5, offers.size()); i++) {
             Weapon weapon = offers.get(i);
@@ -43,18 +43,18 @@ public final class ArmoryScreen {
         String featureLabel = level == 0 ? "Đặc tính: " : maxed ? "Đang có: " : "Mở khóa tiếp: ";
         text(g, featureLabel + weapon.featureAtLevel(featureLevel), 23, 238, 14, true, GOLD);
         if (level == 0) {
-            cost(g, gp, "items/coin", gp.waveManager.getScore(), weapon.price, 23);
+            cost(g, gp, "items/coin", gp.waveManager.getCoins(), weapon.price, 23);
         } else if (!maxed) {
             int hits = gear.mastery(weapon), need = gear.masteryRequired(weapon);
             int upgradeCost = gear.upgradeCost(weapon);
-            int score = gp.waveManager.getScore();
+            int coins = gp.waveManager.getCoins();
             text(g, "Đòn trúng  " + hits + " / " + need, 23, 265, 15, true, hits >= need ? GOLD : MUTED);
             fill(g, 23, 272, 160, 4, DIVIDER);
             fill(g, 23, 272, Math.min(160, 160 * hits / need), 4, GOLD);
             text(g, "+", 204, 267, 18, true, MUTED);
             icon(g, gp, "items/coin", 232, 246, 26);
             text(g, String.valueOf(upgradeCost),
-                    264, 265, 16, true, score >= upgradeCost ? GOLD : SHORT);
+                    264, 265, 16, true, coins >= upgradeCost ? GOLD : SHORT);
         }
         text(g, feedback, 22, 296, 14, true, GOLD);
         String ultimate;

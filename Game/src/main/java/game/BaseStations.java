@@ -123,13 +123,13 @@ public final class BaseStations {
             if (gp.tutorial != null) gp.tutorial.onFoodCounterInteracted();
             return;
         }
-        if (gp.waveManager.spendScore(BUN_BO_PRICE)) {
+        if (gp.waveManager.spendCoins(BUN_BO_PRICE)) {
             gp.player.equipment.addQuickItem(ItemType.BUN_BO, 1);
             mealMessage = "Đã mua bún bò!";
             mealAlert = false;
             SoundEffect.play("ui_click");
         } else {
-            mealMessage = "Cần 300 điểm";
+            mealMessage = "Cần " + BUN_BO_PRICE + " xu";
             mealAlert = true;
         }
         mealMessageTicks = 120;
@@ -178,7 +178,7 @@ public final class BaseStations {
                 return;
             }
             if (!gp.waveManager.spendAtArmory(weapon.price, weapon.melee())) {
-                feedback = gp.waveManager.getScore()<weapon.price ? "Thiếu điểm" : "Giữ điểm mua kiếm để phá khiên";
+                feedback = gp.waveManager.getCoins() < weapon.price ? "Thiếu xu" : "Giữ xu mua kiếm để phá khiên";
                 return;
             }
             gear.acquire(weapon);
@@ -191,13 +191,13 @@ public final class BaseStations {
             int cost = gear.upgradeCost(weapon);
             if (hits < need) {
                 feedback = "Chưa đủ đòn trúng (" + hits + "/" + need + ")";
-            } else if (gp.waveManager.getScore() < cost) {
-                feedback = "Thiếu điểm (cần " + cost + " điểm)";
+            } else if (gp.waveManager.getCoins() < cost) {
+                feedback = "Thiếu xu (cần " + cost + " xu)";
             } else if (gear.upgrade(weapon, gp)) {
                 feedback = "Đã nâng cấp lên cấp " + gear.level(weapon);
                 SoundEffect.play("ui_click");
             } else {
-                feedback = "Giữ điểm mua kiếm để phá khiên";
+                feedback = "Giữ xu mua kiếm để phá khiên";
             }
         }
     }
@@ -206,7 +206,7 @@ public final class BaseStations {
         label(g, nearBench() ? "[E] Khu nâng cấp" : "Khu nâng cấp", BENCH.x + BENCH.width / 2, BENCH.y - 8, false);
         int foodCenter = FOOD_COUNTER.x + FOOD_COUNTER.width / 2;
         String foodText = mealMessageTicks > 0 ? mealMessage
-                : nearFoodStall() ? "[E] Mua bún bò · 300 điểm" : "Bún bò · hồi máu";
+                : nearFoodStall() ? "[E] Mua bún bò · " + BUN_BO_PRICE + " xu" : "Bún bò · hồi máu";
         label(g, foodText, foodCenter, FOOD_COUNTER.y + FOOD_COUNTER.height - 16, mealMessageTicks > 0 && mealAlert);
     }
 

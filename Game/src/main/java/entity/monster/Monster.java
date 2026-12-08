@@ -34,7 +34,7 @@ public abstract class Monster extends Entity {
     protected MonsterType type;
     protected String spriteName;
     protected int drawSize = 48;
-    protected int coinReward = 5;
+    protected int coinReward = 50;
 
     /** Hệ số sát thương lên công trình phòng thủ (quái Siege như BTL gây x2 sát thương lên Defense). */
     protected double defenseDamageMultiplier = 1.0;

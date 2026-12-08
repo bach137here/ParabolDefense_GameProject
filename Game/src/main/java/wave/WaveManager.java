@@ -26,7 +26,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Điều phối toàn bộ vòng đời các đợt quái: sinh quái theo đội hình {@link Wave},
- * loại bỏ quái đã chết, cộng điểm và chuyển wave.
+ * loại bỏ quái đã chết, cộng xu và chuyển wave.
  *
  * <p>Sửa lỗi spawn sau lưng cổng: chỉ chọn điểm xuất hiện từ cạnh phải, hành lang trên và hành lang dưới.
  */
@@ -53,7 +53,9 @@ public class WaveManager {
     private int spawnTimer = 0;
     private int waveDelay = 0;
     private int customBreakSeconds = 0;
-    private int score = 1000;
+    private int coins = 1000;
+    private int totalCoinsEarned = 0;
+    private int monstersDefeated = 0;
 
     private boolean bulletHellBossSpawned = false;
     private boolean completed = false;
@@ -150,10 +152,11 @@ public class WaveManager {
             monster.update();
         }
 
-        // Loại bỏ quái đã chết và cộng điểm theo độ khó của loại quái
+        // Loại bỏ quái đã chết và cộng xu theo độ khó của loại quái
         for (Monster monster : monsters) {
             if (!monster.alive) {
-                score += monster.getCoinReward() * 10;
+                addCoins(monster.getCoinReward());
+                monstersDefeated++;
                 monsters.remove(monster);
             }
         }
@@ -287,7 +290,7 @@ public class WaveManager {
             if (!roles.isEmpty() && spawnedCount % specCadence == 1) {
                 var role = roles.get((spawnedCount / specCadence) % roles.size());
                 if (role == Specialist.Role.SHIELD && !gp.player.equipment.ownsMelee()
-                        && score < item.weapon.Weapons.SABRE.price) {
+                        && coins < item.weapon.Weapons.SABRE.price) {
                     role = Specialist.Role.SAPPER;
                 }
                 int x = point.getX(), y = point.getY();
@@ -306,7 +309,7 @@ public class WaveManager {
             var role = roles[(spawnedCount / specCadence + wave - 2) % unlocked];
             // A shield must always have an obtainable melee counter.
             if (role == Specialist.Role.SHIELD && !gp.player.equipment.ownsMelee()
-                    && score < item.weapon.Weapons.SABRE.price) {
+                    && coins < item.weapon.Weapons.SABRE.price) {
                 role = Specialist.Role.SAPPER;
             }
             int x = point.getX(), y = point.getY();
@@ -486,26 +489,43 @@ public class WaveManager {
     }
 
     public boolean spendAtArmory(int price, boolean buyingMelee) {
-        if (!buyingMelee && !gp.player.equipment.ownsMelee() && score-price<item.weapon.Weapons.SABRE.price) {
+        if (!buyingMelee && !gp.player.equipment.ownsMelee() && coins - price < item.weapon.Weapons.SABRE.price) {
             for (Monster monster : monsters) {
                 if (monster.alive && monster instanceof Specialist specialist && specialist.shieldsShots()) return false;
             }
         }
-        return spendScore(price);
+        return spendCoins(price);
     }
 
-    public void addBonusScore(int points) {
-        if (points > 0) score += points;
+    public void addCoins(int amount) {
+        if (amount > 0) {
+            coins += amount;
+            totalCoinsEarned += amount;
+        }
     }
 
-    public boolean spendScore(int cost) {
-        if (cost < 0 || score < cost) return false;
-        score -= cost;
+    public void ensureMinimumCoins(int minimum) {
+        if (minimum > coins) {
+            coins = minimum;
+        }
+    }
+
+    public boolean spendCoins(int cost) {
+        if (cost < 0 || coins < cost) return false;
+        coins -= cost;
         return true;
     }
 
-    public int getScore() {
-        return score;
+    public int getCoins() {
+        return coins;
+    }
+
+    public int getTotalCoinsEarned() {
+        return totalCoinsEarned;
+    }
+
+    public int getMonstersDefeated() {
+        return monstersDefeated;
     }
 
     public boolean isCompleted() {

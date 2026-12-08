@@ -215,7 +215,6 @@ public class GamePanel extends JPanel implements Runnable {
     private void clearTransientInputState() {
         keyH.clearDirections();
         keyH.shootPressed = false;
-        keyH.focusPressed = false;
         keyH.resetOneShotKeys();
         mouseH.clearAll();
     }
@@ -223,6 +222,7 @@ public class GamePanel extends JPanel implements Runnable {
     private void resetWorldState() {
         managedDefense = null;
         player.inventory.clear();
+        player.inventory.setBonusSlots(0);
         crafting.reset();
         stations.reset();
         items.closeInventory();
@@ -260,13 +260,6 @@ public class GamePanel extends JPanel implements Runnable {
         resetWorldState();
         if (endlessMode) {
             waveManager = WaveManager.endless(this);
-            player.inventory.clear();
-            player.inventory.setBonusSlots(2);
-            for (ItemType material : List.of(ItemType.PAPER, ItemType.CONCRETE, ItemType.CIRCUIT,
-                    ItemType.ENERGY_CAN, ItemType.CALCULUS_HEART, ItemType.GRADE_A,
-                    ItemType.RED_PEN, ItemType.BOSS_CORE)) {
-                player.inventory.add(material, 50);
-            }
         }
         gameState = GameState.PLAYING;
         tutorial.startIfNeeded();
@@ -366,8 +359,18 @@ public class GamePanel extends JPanel implements Runnable {
         return activeStorySession;
     }
 
+    /** Khóa lối vào Xưởng bằng rào chắn vô hình trong suốt Đợt 1 cho đến khi dọn sạch quái Đợt 1. */
+    public boolean isWorkshopEntryLocked() {
+        return !waveManager.isSandboxMode()
+                && waveManager.getWaveNumber() == 1
+                && !waveManager.isCurrentWaveCleared();
+    }
+
     private void enterWorkshop() {
-        if (bossTestLocked) return;
+        if (bossTestLocked || isWorkshopEntryLocked()) return;
+        if (waveManager.getWaveNumber() == 1 && waveManager.isCurrentWaveCleared()) {
+            tutorial.ensureStarterPistolUpgradeReady();
+        }
         player.cancelAttackCharge();
         cancelDefensePlacement();
         gameState = GameState.WORKSHOP;
@@ -475,7 +478,6 @@ public class GamePanel extends JPanel implements Runnable {
                 player.cancelAttackCharge();
                 keyH.clearDirections();
                 keyH.shootPressed = false;
-                keyH.focusPressed = false;
                 mouseH.clearAll();
                 gameState = GameState.PAUSED;
             } else if (gameState == GameState.GAME_OVER) {
@@ -557,16 +559,24 @@ public class GamePanel extends JPanel implements Runnable {
             ultimate.update(!inMenu && isInCourtyard() && !isPlacingDefense() && controlledMecha() == null);
             player.update(inMenu);
             int horizontalStep = (int) Math.round(player.dx * player.speed);
-            if (!inMenu && !bossTestLocked && player.pilotedMecha() == null && map.reachesExit(startingHitbox, horizontalStep)) {
-                if (map == courtyard) {
-                    enterWorkshop();
-                } else if (tutorial.isWorkshopExitLocked()) {
-                    tutorial.notifyExitBlocked();
-                    player.x = Math.min(player.x, 860 - player.solidArea.x);
-                } else {
-                    leaveWorkshop();
+            if (!inMenu && !bossTestLocked && player.pilotedMecha() == null) {
+                int workshopEntryBarrierX = Math.max(gate.getInteractZone().x + 6, 102) - player.solidArea.x;
+                if (map == courtyard && isWorkshopEntryLocked()
+                        && (map.reachesExit(startingHitbox, horizontalStep) || player.x < workshopEntryBarrierX)) {
+                    tutorial.notifyWorkshopEntryBlocked();
+                    player.x = Math.max(player.x, workshopEntryBarrierX);
+                    player.collisionOn = false;
+                } else if (map.reachesExit(startingHitbox, horizontalStep)) {
+                    if (map == courtyard) {
+                        enterWorkshop();
+                    } else if (tutorial.isWorkshopExitLocked()) {
+                        tutorial.notifyExitBlocked();
+                        player.x = Math.min(player.x, 860 - player.solidArea.x);
+                    } else {
+                        leaveWorkshop();
+                    }
+                    player.collisionOn = false;
                 }
-                player.collisionOn = false;
             }
 
             // Cập nhật cổng
@@ -1068,16 +1078,21 @@ public class GamePanel extends JPanel implements Runnable {
             text = victory
                     ? "HOÀN THÀNH CỐT TRUYỆN!"
                     : "THẤT BẠI · CỐT TRUYỆN";
-            scoreText = "ĐIỂM: " + waveManager.getScore() + "  ·  WAVE "
-                    + waveManager.getWaveNumber() + "/" + waveManager.getTotalWaves();
+            scoreText = "WAVE " + waveManager.getWaveNumber() + "/" + waveManager.getTotalWaves()
+                    + "  ·  HẠ " + waveManager.getMonstersDefeated() + " QUÁI"
+                    + "  ·  KIẾM " + waveManager.getTotalCoinsEarned() + " XU";
             restartText = "Chơi lại cốt truyện";
         } else if (waveManager.isEndlessMode()) {
             text = "KẾT THÚC VÔ TẬN!";
-            scoreText = "ĐIỂM: " + waveManager.getScore() + "  ·  ĐẠT ĐỢT " + waveManager.getWaveNumber();
+            scoreText = "ĐẠT ĐỢT " + waveManager.getWaveNumber()
+                    + "  ·  HẠ " + waveManager.getMonstersDefeated() + " QUÁI"
+                    + "  ·  KIẾM " + waveManager.getTotalCoinsEarned() + " XU";
             restartText = "Chơi lại Endless";
         } else {
             text = victory ? "CHIẾN THẮNG!" : "THẤT BẠI!";
-            scoreText = "ĐIỂM CUỐI TRẬN: " + waveManager.getScore() + "  ·  ĐỢT " + waveManager.getWaveNumber();
+            scoreText = "ĐỢT " + waveManager.getWaveNumber()
+                    + "  ·  HẠ " + waveManager.getMonstersDefeated() + " QUÁI"
+                    + "  ·  KIẾM " + waveManager.getTotalCoinsEarned() + " XU";
             restartText = "Chơi lại";
         }
         GameMenu.result(g2, screenWidth, screenHeight, menuSelectedIndex,

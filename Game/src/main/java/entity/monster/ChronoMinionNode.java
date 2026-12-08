@@ -68,12 +68,12 @@ public class ChronoMinionNode extends Monster {
             this.maxHp = this.hp = 120;
             this.drawSize = 48;
             this.solidArea = new Rectangle(6, 6, 36, 36);
-            this.coinReward = 25;
+            this.coinReward = 250;
         } else {
             this.maxHp = this.hp = 160;
             this.drawSize = 72;
             this.solidArea = new Rectangle(14, 14, 44, 50);
-            this.coinReward = 40;
+            this.coinReward = 400;
         }
     }
 

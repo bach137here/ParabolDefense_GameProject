@@ -170,10 +170,17 @@ public final class GameMenu {
         boolean result = score != null;
         Graphics2D g = (Graphics2D) source.create();
         int cx = width / 2, cy = height / 2;
-        int halfWidth = result ? 240 : 186;
+        int halfWidth = result ? 256 : 186;
         int halfHeight = result ? 146 : 120;
         openPopup(g, width, height, halfWidth, halfHeight, 59, title, accent);
-        if (result) center(g, score, cx, cy - 41, 18, LIGHT);
+        if (result) {
+            int subSize = 17;
+            while (subSize > 12 && g.getFontMetrics(new Font(Font.SANS_SERIF, Font.BOLD, subSize))
+                    .stringWidth(score) > halfWidth * 2 - 48) {
+                subSize--;
+            }
+            center(g, score, cx, cy - 41, subSize, LIGHT);
+        }
         for (int i = 0; i < PAUSE_COUNT; i++)
             button(g, row(width, height, i, result), i == 0 ? firstOption : PAUSE[i], selected == i);
         g.dispose();

@@ -1,6 +1,7 @@
 package game;
 
 import entity.workshop_items.UpgradeBench;
+import item.weapon.Weapons;
 import ui.GameMenu;
 
 import java.awt.BasicStroke;
@@ -21,7 +22,7 @@ import java.awt.RenderingHints;
 public final class TutorialManager {
 
     public static final int POST_TUTORIAL_BREAK_SECONDS = 15;
-    private static final int COMPLETION_BONUS_SCORE = 100;
+    private static final int COMPLETION_BONUS_COINS = 100;
 
     public enum Step {
         INACTIVE,
@@ -57,6 +58,7 @@ public final class TutorialManager {
     private boolean dashedOnce;
     private boolean shotOnce;
     private boolean stationOpened;
+    private boolean starterPistolMasteryGranted;
     private int exitBlockedTicks;
     private int exitBlockedSoundCooldown;
     private int toastTicks;
@@ -108,6 +110,7 @@ public final class TutorialManager {
         dashedOnce = false;
         shotOnce = false;
         stationOpened = false;
+        starterPistolMasteryGranted = false;
         exitBlockedTicks = 0;
         exitBlockedSoundCooldown = 0;
         toastTicks = 0;
@@ -165,6 +168,30 @@ public final class TutorialManager {
         };
     }
 
+    /** Thông báo khi người chơi định vào Xưởng trong lúc Đợt 1 chưa kết thúc. */
+    public void notifyWorkshopEntryBlocked() {
+        showToast("Đẩy lùi hết Đợt 1 trước khi vào Xưởng!", 120, true);
+        if (exitBlockedSoundCooldown == 0) {
+            SoundEffect.play("ui_click");
+            exitBlockedSoundCooldown = 35;
+        }
+    }
+
+    /**
+     * Đảm bảo sau giai đoạn khởi đầu (Đợt 1), nếu người chơi chưa bắn trúng quái nào
+     * thì vẫn tính là 1 đòn trúng cho Súng ngắn cấp 1 để nâng cấp được trong Xưởng.
+     */
+    public void ensureStarterPistolUpgradeReady() {
+        if (starterPistolMasteryGranted) {
+            return;
+        }
+        starterPistolMasteryGranted = true;
+        var gear = gp.player.equipment;
+        if (gear.level(Weapons.PISTOL) == 1 && gear.mastery(Weapons.PISTOL) < 1) {
+            gear.practice(Weapons.PISTOL);
+        }
+    }
+
     /** Thông báo khi người chơi định rời Xưởng lúc chưa hoàn thành hướng dẫn các trạm. */
     public void notifyExitBlocked() {
         exitBlockedTicks = 150;
@@ -180,8 +207,8 @@ public final class TutorialManager {
         if (step == Step.WORKSHOP_FOOD) {
             exitBlockedTicks = 0;
             advanceTo(Step.RETURN_TO_COURTYARD);
-            gp.waveManager.addBonusScore(COMPLETION_BONUS_SCORE);
-            showToast("Hoàn tất hướng dẫn Xưởng! +" + COMPLETION_BONUS_SCORE + " điểm", 160);
+            gp.waveManager.addCoins(COMPLETION_BONUS_COINS);
+            showToast("Hoàn tất hướng dẫn Xưởng! +" + COMPLETION_BONUS_COINS + " xu", 160);
         }
     }
 
@@ -256,6 +283,7 @@ public final class TutorialManager {
             }
             case CLEAR_WAVE_1 -> {
                 if (gp.waveManager.getWaveNumber() == 1 && gp.waveManager.isCurrentWaveCleared()) {
+                    ensureStarterPistolUpgradeReady();
                     if (gp.gameState == GameState.WORKSHOP) {
                         advanceTo(Step.WORKSHOP_CRAFTING);
                     } else {
@@ -275,6 +303,7 @@ public final class TutorialManager {
                 if (gp.crafting.isOpen()) {
                     stationOpened = true;
                 } else if (stationOpened) {
+                    ensureStarterPistolUpgradeReady();
                     advanceTo(Step.WORKSHOP_ARMORY);
                 }
             }
@@ -456,7 +485,7 @@ public final class TutorialManager {
             };
             case WORKSHOP_ARMORY -> new String[]{
                     "• Lại gần Khu nâng cấp bấm [E] để xem",
-                    "• Nâng súng bằng Đòn trúng + Điểm"
+                    "• Nâng súng bằng Đòn trúng + Xu"
             };
             case WORKSHOP_FOOD -> new String[]{
                     "• Lại gần Quầy Bún bò bấm [E] mua 1 bát",

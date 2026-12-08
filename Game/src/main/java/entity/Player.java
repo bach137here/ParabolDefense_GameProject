@@ -122,8 +122,6 @@ public class Player extends Entity {
         equipment.addQuickItem(ItemType.SANDBAG, 2);
         equipment.addQuickItem(ItemType.AUTOTURRET, 1);
         equipment.addQuickItem(ItemType.SNIPER_TOWER, 1);
-        inventory.add(ItemType.PAPER, 5);
-        inventory.add(ItemType.CONCRETE, 4);
     }
 
     public void getPlayerImage() {

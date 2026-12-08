@@ -181,7 +181,7 @@ public class ChronosOverlordBoss extends Monster {
         this.maxHp = this.hp = DEFAULT_MAX_HP;
         this.speed = 2;
         this.attackPower = 5;
-        this.coinReward = 350;
+        this.coinReward = 3500;
         this.animationRate = 18;
     }
 

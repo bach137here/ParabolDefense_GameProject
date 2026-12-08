@@ -86,34 +86,34 @@ public class CombatCheck {
         capture(gp,new File(dir,"workshop.png"));
         press(gp,69);assert gp.stations.isOpen();
         press(gp,68);press(gp,69);assert gear.weapon()==Weapons.SABRE && gear.slot(4)==Weapons.SABRE;
-        assert gear.masteryRequired(Weapons.PISTOL) == 20 && gear.upgradeCost(Weapons.PISTOL) == 250;
+        assert gear.masteryRequired(Weapons.PISTOL) == 1 && gear.upgradeCost(Weapons.PISTOL) == 250;
         assert gear.masteryRequired(Weapons.SABRE) == 10 && gear.upgradeCost(Weapons.SABRE) == 350;
-        int points=gp.waveManager.getScore();
+        int coins = gp.waveManager.getCoins();
         gp.player.inventory.clear();
         gp.player.inventory.add(ItemType.CONCRETE,5);
-        // Without enough hits, even having CONCRETE and plenty of points must NOT upgrade Sabre
-        press(gp,69);assert gear.level(Weapons.SABRE)==1 && gp.waveManager.getScore()==points
+        // Without enough hits, even having CONCRETE and plenty of coins must NOT upgrade Sabre
+        press(gp,69);assert gear.level(Weapons.SABRE)==1 && gp.waveManager.getCoins()==coins
                 && gp.player.inventory.count(ItemType.CONCRETE)==5;
-        // Landing 10 hits + enough points upgrades Sabre Lv.1 -> Lv.2 and deducts 350 points
+        // Landing 10 hits + enough coins upgrades Sabre Lv.1 -> Lv.2 and deducts 350 coins
         for(int i=0;i<gear.masteryRequired(Weapons.SABRE);i++) gear.practice(Weapons.SABRE);
         int costLv2 = gear.upgradeCost(Weapons.SABRE);
         press(gp,69);
-        assert gear.level(Weapons.SABRE)==2 && gp.waveManager.getScore()==points-costLv2
+        assert gear.level(Weapons.SABRE)==2 && gp.waveManager.getCoins()==coins-costLv2
                 && gear.mastery(Weapons.SABRE)==0 && gear.masteryRequired(Weapons.SABRE)==20
                 && gear.upgradeCost(Weapons.SABRE)==700;
-        // Landing 20 hits + enough points upgrades Sabre Lv.2 -> Lv.3 and deducts 700 points
-        int pointsAfterLv2 = gp.waveManager.getScore();
+        // Landing 20 hits + enough coins upgrades Sabre Lv.2 -> Lv.3 and deducts 700 coins
+        int coinsAfterLv2 = gp.waveManager.getCoins();
         for(int i=0;i<gear.masteryRequired(Weapons.SABRE);i++) gear.practice(Weapons.SABRE);
         int costLv3 = gear.upgradeCost(Weapons.SABRE);
         press(gp,69);
-        assert gear.level(Weapons.SABRE)==3 && gp.waveManager.getScore()==pointsAfterLv2-costLv3
+        assert gear.level(Weapons.SABRE)==3 && gp.waveManager.getCoins()==coinsAfterLv2-costLv3
                 && gear.level(Weapons.PISTOL)==1 && gp.player.inventory.count(ItemType.CONCRETE)==5;
-        // Landing 30 hits with insufficient points must NOT upgrade Lv.3 -> Lv.4
+        // Landing 30 hits with insufficient coins must NOT upgrade Lv.3 -> Lv.4
         for(int i=0;i<gear.masteryRequired(Weapons.SABRE);i++) gear.practice(Weapons.SABRE);
-        gp.waveManager.spendScore(gp.waveManager.getScore());
+        gp.waveManager.spendCoins(gp.waveManager.getCoins());
         press(gp,69);
         assert gear.level(Weapons.SABRE)==3 && gear.mastery(Weapons.SABRE)==30
-                : "Upgrading must require points even when hit mastery is full";
+                : "Upgrading must require coins even when hit mastery is full";
         capture(gp,new File(dir,"armory.png"));
         press(gp,51);assert gear.slot(2)==Weapons.SABRE && gear.quickItem(5)==ItemType.AUTOTURRET;
         press(gp,java.awt.event.KeyEvent.VK_Z);press(gp,49);assert gear.weapon()==Weapons.PISTOL;
@@ -277,6 +277,7 @@ public class CombatCheck {
     static void droppingItems() {
         for (var map : new GameState[]{GameState.PLAYING,GameState.WORKSHOP}) {
             var gp=game(); gp.gameState=map;
+            gp.player.inventory.add(ItemType.PAPER, 3);
             var type=gp.player.inventory.orderedTypes().getFirst();
             int count=gp.player.inventory.count(type);
             press(gp, KeyEvent.VK_B); press(gp,81);
@@ -647,13 +648,13 @@ public class CombatCheck {
 
     static void buyAndEatBunBo() {
         var gp = game();
-        while (gp.waveManager.getScore() < BaseStations.BUN_BO_PRICE * 3) {
+        while (gp.waveManager.getCoins() < BaseStations.BUN_BO_PRICE * 3) {
             var ghost = new DeadlineGhost(gp, 900, 300);
             gp.waveManager.spawnMinion(ghost);
             ghost.takeDamage(ghost.maxHp);
             gp.waveManager.update();
         }
-        int scoreBeforePurchase = gp.waveManager.getScore();
+        int coinsBeforePurchase = gp.waveManager.getCoins();
         gp.gameState = GameState.WORKSHOP;
         gp.player.x = BaseStations.foodCounter().x;
         gp.player.y = BaseStations.foodCounter().y - 48;
@@ -661,24 +662,24 @@ public class CombatCheck {
 
         // Mua bat 1 -> chiem 1 o tren thanh 6 o (slot index 4)
         press(gp, java.awt.event.KeyEvent.VK_E);
-        assert gp.waveManager.getScore() == scoreBeforePurchase - BaseStations.BUN_BO_PRICE
+        assert gp.waveManager.getCoins() == coinsBeforePurchase - BaseStations.BUN_BO_PRICE
                 && gp.stations.mealsAvailable() == 1;
         assert gp.player.equipment.quickItem(4) == ItemType.BUN_BO
                 && gp.player.equipment.quickItemCount(4) == 1;
 
         // Mua bat 2 -> khong cong don, chiem o rieng tiep theo (slot index 5)
         press(gp, java.awt.event.KeyEvent.VK_E);
-        assert gp.waveManager.getScore() == scoreBeforePurchase - BaseStations.BUN_BO_PRICE * 2
+        assert gp.waveManager.getCoins() == coinsBeforePurchase - BaseStations.BUN_BO_PRICE * 2
                 && gp.stations.mealsAvailable() == 2;
         assert gp.player.equipment.quickItem(4) == ItemType.BUN_BO
                 && gp.player.equipment.quickItem(5) == ItemType.BUN_BO
                 && gp.player.equipment.quickItemCount(4) == 1
                 && gp.player.equipment.quickItemCount(5) == 1;
 
-        // Khi ca 6 o da day -> khong tru diem va khong them bun bo
-        int scoreWhenFull = gp.waveManager.getScore();
+        // Khi ca 6 o da day -> khong tru xu va khong them bun bo
+        int coinsWhenFull = gp.waveManager.getCoins();
         press(gp, java.awt.event.KeyEvent.VK_E);
-        assert gp.waveManager.getScore() == scoreWhenFull && gp.stations.mealsAvailable() == 2
+        assert gp.waveManager.getCoins() == coinsWhenFull && gp.stations.mealsAvailable() == 2
                 : "Full hotbar must reject buying another non-stackable bun bo";
 
         // Mang ra san chon o 5 (index 4), nha SPACE giua chung khong mat bat

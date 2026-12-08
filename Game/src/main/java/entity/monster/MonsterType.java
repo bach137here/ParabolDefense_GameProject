@@ -13,15 +13,15 @@ package entity.monster;
  * </ul>
  */
 public enum MonsterType {
-    DEADLINE_GHOST("ghost", Role.RUNNER, 3, 3, 1, 45, 1.0, 5, 48),
-    GIAI_TICH_1("giaitich1", Role.STANDARD, 4, 2, 1, 60, 1.0, 6, 48),
-    GIAI_TICH_2("giaitich2", Role.STANDARD, 6, 2, 1, 60, 1.0, 8, 48),
-    GIAI_TICH_3("giaitich3", Role.STANDARD, 8, 2, 2, 55, 1.0, 10, 48),
-    DAI_SO("daiso", Role.STANDARD, 6, 2, 1, 60, 1.0, 8, 48),
-    MIDTERM("midterm", Role.SIEGE, 12, 2, 2, 55, 1.5, 12, 48),
-    BTL("btl", Role.SIEGE, 20, 1, 3, 70, 2.0, 16, 48),
-    POINT_F("pointf", Role.RANGED, 9, 2, 2, 90, 1.0, 14, 48),
-    BOSS("boss", Role.BOSS, 60, 1, 4, 75, 1.5, 50, 96);
+    DEADLINE_GHOST("ghost", Role.RUNNER, 3, 3, 1, 45, 1.0, 50, 48),
+    GIAI_TICH_1("giaitich1", Role.STANDARD, 4, 2, 1, 60, 1.0, 60, 48),
+    GIAI_TICH_2("giaitich2", Role.STANDARD, 6, 2, 1, 60, 1.0, 80, 48),
+    GIAI_TICH_3("giaitich3", Role.STANDARD, 8, 2, 2, 55, 1.0, 100, 48),
+    DAI_SO("daiso", Role.STANDARD, 6, 2, 1, 60, 1.0, 80, 48),
+    MIDTERM("midterm", Role.SIEGE, 12, 2, 2, 55, 1.5, 120, 48),
+    BTL("btl", Role.SIEGE, 20, 1, 3, 70, 2.0, 160, 48),
+    POINT_F("pointf", Role.RANGED, 9, 2, 2, 90, 1.0, 140, 48),
+    BOSS("boss", Role.BOSS, 60, 1, 4, 75, 1.5, 500, 96);
 
     /** Vai trò chiến thuật của quái trong đợt tấn công. */
     public enum Role {

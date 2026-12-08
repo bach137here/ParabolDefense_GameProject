@@ -20,6 +20,7 @@ public final class CalculusBookBoss extends BulletHellBoss {
         super(gp, x, y);
         walkSpeed = speed;
         maxHp = hp = 1700;
+        coinReward = 2000;
         drawSize = 160;
         solidArea = new Rectangle(23, 6, 115, 148);
     }

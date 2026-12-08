@@ -38,6 +38,7 @@ public final class IceBearBoss extends Monster {
         maxHp = hp = 260;
         speed = 1;
         attackPower = 3;
+        coinReward = 700;
         spriteName = "ice_bear";
     }
 

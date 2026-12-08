@@ -34,6 +34,7 @@ public final class Equipment {
     public int masteryRequired(Weapon weapon) {
         int lvl = level(weapon);
         if (lvl <= 0 || lvl >= MAX_WEAPON_LEVEL) return 0;
+        if (weapon == Weapons.PISTOL && lvl == 1) return 1;
         int baseStep = (weapon == Weapons.PISTOL || weapon == Weapons.MACHINE) ? 20
                 : (weapon == Weapons.SABRE || weapon == Weapons.ELECTRIC) ? 10 : 8;
         return baseStep * lvl;
