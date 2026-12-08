@@ -3,6 +3,7 @@ package entity.defense;
 import entity.Projectile;
 import entity.monster.Monster;
 import game.GamePanel;
+import game.SoundEffect;
 import item.ItemType;
 
 import java.awt.Color;
@@ -85,6 +86,7 @@ public class SlowTower extends Defense {
                 7, attackPower, slowFactor, slowDuration
         ));
         shootCooldown = fireInterval;
+        SoundEffect.play("shoot_electric");
         flashTimer = 10;
     }
 

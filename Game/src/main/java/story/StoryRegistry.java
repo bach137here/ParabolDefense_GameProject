@@ -20,8 +20,8 @@ public final class StoryRegistry {
             new ChapterMeta(
                     "chapter1",
                     1,
-                    "Dị Điểm Parabol · 23:59",
-                    "14 đợt giữ khe nứt đa vũ trụ · cùng Sanbaka",
+                    "23:59 · Đêm Không Ngày Mai",
+                    "14 đợt trước bình minh · Câu chuyện cùng Sanbaka",
                     true
             ),
             new ChapterMeta(
@@ -29,14 +29,14 @@ public final class StoryRegistry {
                     2,
                     "Bóng Mờ Sau Bình Minh",
                     "10 đợt · Vũ trụ Đạn Vòng · Phù Thủy Tầng Sâu",
-                    true
+                    false
             ),
             new ChapterMeta(
                     "chapter3",
                     3,
                     "Chúa Tể 23:59",
                     "10 đợt · Vũ trụ Thời Gian · Chiến Giáp Mecha",
-                    true
+                    false
             )
     );
 
@@ -59,6 +59,15 @@ public final class StoryRegistry {
         return null;
     }
 
+    public static String previousChapterId(String currentId) {
+        if ("chapter2".equals(currentId)) {
+            return "chapter1";
+        }
+        if ("chapter3".equals(currentId)) {
+            return "chapter2";
+        }
+        return null;
+    }
     public static StoryChapter loadChapter(String id) {
         return CACHE.computeIfAbsent(id, key -> StoryLoader.load("/story/" + key + ".json"));
     }

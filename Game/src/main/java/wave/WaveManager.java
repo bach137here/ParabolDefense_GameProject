@@ -45,7 +45,6 @@ public class WaveManager {
     private final StoryChapter storyChapter;
     private final boolean endlessMode;
     private List<StoryBeat> pendingDialogue = List.of();
-    private List<StoryBeat> pendingCutscene = List.of();
 
     private Wave currentWave = new Wave(1);
 
@@ -53,6 +52,7 @@ public class WaveManager {
     private boolean iceBearSpawned = false;
     private int spawnTimer = 0;
     private int waveDelay = 0;
+    private int customBreakSeconds = 0;
     private int score = 1000;
 
     private boolean bulletHellBossSpawned = false;
@@ -76,7 +76,6 @@ public class WaveManager {
         this.endlessMode = endlessMode;
         if (storyChapter != null && !storyChapter.stages().isEmpty()) {
             this.pendingDialogue = storyChapter.stages().getFirst().dialogue();
-            this.pendingCutscene = storyChapter.stages().getFirst().cutscene();
         }
     }
 
@@ -124,16 +123,20 @@ public class WaveManager {
         return storyChapter != null ? storyChapter.stages().size() : MAX_WAVES;
     }
 
+    public void setNextBreakSeconds(int seconds) {
+        this.customBreakSeconds = Math.max(1, seconds);
+    }
+
+    public boolean isCurrentWaveCleared() {
+        ChapterStage stage = getCurrentStage();
+        int targetCount = stage != null ? stage.monsterCount() : currentWave.getMonsterCount();
+        return spawnedCount >= targetCount && monsters.isEmpty();
+    }
+
     public List<StoryBeat> consumePendingDialogue() {
         List<StoryBeat> dialogueList = pendingDialogue;
         pendingDialogue = List.of();
         return dialogueList;
-    }
-
-    public List<StoryBeat> consumePendingCutscene() {
-        List<StoryBeat> cutsceneList = pendingCutscene;
-        pendingCutscene = List.of();
-        return cutsceneList;
     }
 
     public void update() {
@@ -158,6 +161,9 @@ public class WaveManager {
         if (sandboxMode) {
             return;
         }
+        if (gp.tutorial != null && gp.tutorial.isBlockingWaveSpawn()) {
+            return;
+        }
 
         spawnTimer++;
         ChapterStage stage = getCurrentStage();
@@ -168,6 +174,9 @@ public class WaveManager {
         if (spawnedCount < targetCount) {
             if (spawnTimer >= interval) {
                 spawnMonster();
+                if (spawnedCount == 0 && !isStoryMode()) {
+                    SoundEffect.play("wave_start");
+                }
 
                 spawnedCount++;
                 spawnTimer = 0;
@@ -196,7 +205,7 @@ public class WaveManager {
         // Boss Đạn Vòng / Touhou Boss / Giáo Trình Giải Tích I / Chúa Tể 23:59.
         int waveNum = currentWave.getWaveNumber();
         boolean needBulletHell = stage != null
-                ? (stage.hasBulletHellBoss() || stage.hasCalculusBoss() || stage.hasTouhouBoss() || stage.hasChronosBoss())
+                ? (stage.hasBulletHellBoss() || stage.hasCalculusBoss())
                 : endlessMode
                         ? isEndlessBossWave(waveNum)
                         : currentWave.hasBoss();
@@ -204,18 +213,13 @@ public class WaveManager {
 
             if (spawnTimer >= interval) {
                 int spawnX = gp.screenWidth + 48;
-                String chapterId = storyChapter != null ? storyChapter.id() : "";
                 Monster boss;
                 if (stage != null) {
-                    if (stage.hasChronosBoss()) {
-                        boss = new ChronosOverlordBoss(gp, spawnX, 195);
-                    } else if (stage.hasTouhouBoss()) {
-                        boss = new TouhouBoss(gp, spawnX, 210, stage.stageNumber() == getTotalWaves());
-                    } else if (stage.hasCalculusBoss()) {
+                    if (stage.hasCalculusBoss()) {
                         boss = new CalculusBookBoss(gp, spawnX, 230);
-                    } else if ("chapter1".equals(chapterId) && stage.stageNumber() == 10) {
+                    } else if (stage.stageNumber() == 10) {
                         boss = new TouhouBoss(gp, spawnX, 210, false);
-                    } else if ("chapter1".equals(chapterId) && stage.stageNumber() == 13) {
+                    } else if (stage.stageNumber() == 13) {
                         boss = new TouhouBoss(gp, spawnX, 210, true);
                     } else {
                         boss = new BulletHellBoss(gp, spawnX, 280);
@@ -226,25 +230,6 @@ public class WaveManager {
                     boss = new TouhouBoss(gp, spawnX, 210, waveNum == MAX_WAVES);
                 }
                 addMonster(boss);
-                if (stage != null && "chapter1".equals(chapterId) && stage.hasCalculusBoss()
-                        && gp.getStorySession() != null && gp.getStorySession().hasFlag("hold_rift")) {
-                    BulletHellBoss riftEnvoy = new BulletHellBoss(gp, spawnX + 36, 175);
-                    riftEnvoy.maxHp = riftEnvoy.hp = 140;
-                    addMonster(riftEnvoy);
-                }
-                if (stage != null && "chapter2".equals(chapterId) && stage.hasTouhouBoss()
-                        && gp.getStorySession() != null && gp.getStorySession().hasFlag("ch2_break_seal")) {
-                    addMonster(new Specialist(gp, Specialist.Role.PILOT, spawnX + 36, 175));
-                }
-                if (stage != null && "chapter3".equals(chapterId) && stage.hasChronosBoss()
-                        && gp.getStorySession() != null && gp.getStorySession().hasFlag("ch3_overload_mecha")) {
-                    BulletHellBoss timeGuard = new BulletHellBoss(gp, spawnX + 36, 175);
-                    timeGuard.maxHp = timeGuard.hp = 160;
-                    addMonster(timeGuard);
-                }
-                if (boss instanceof TouhouBoss || boss instanceof ChronosOverlordBoss) {
-                    SoundEffect.play("boss_spawn");
-                }
                 bulletHellBossSpawned = true;
                 spawnTimer = 0;
             }
@@ -253,8 +238,14 @@ public class WaveManager {
 
         // Chỉ chuyển wave khi đã tiêu diệt hết quái trên sân
         if (monsters.isEmpty()) {
+            if (gp.tutorial != null && gp.tutorial.isHoldingWaveBreak()) {
+                waveDelay = 0;
+                return;
+            }
             waveDelay++;
-            int delaySeconds = stage != null ? stage.breakSeconds() : WAVE_DELAY_SECONDS;
+            int delaySeconds = customBreakSeconds > 0
+                    ? customBreakSeconds
+                    : (stage != null ? stage.breakSeconds() : WAVE_DELAY_SECONDS);
 
             if (waveDelay >= gp.FPS * delaySeconds) {
 
@@ -416,13 +407,6 @@ public class WaveManager {
             setBossHp(bear, 520);
         }
         addMonster(bear);
-        ChapterStage stage = getCurrentStage();
-        if (stage != null && storyChapter != null && "chapter1".equals(storyChapter.id())
-                && stage.stageNumber() == 8
-                && gp.getStorySession() != null && gp.getStorySession().hasFlag("overclock_core")) {
-            Specialist escort = new Specialist(gp, Specialist.Role.ROCKET, gp.screenWidth + 36, 236);
-            addMonster(escort);
-        }
     }
 
     /** Cho phép Boss hoặc quái đặc biệt triệu hồi thêm quái phụ vào trận đấu. */
@@ -435,6 +419,7 @@ public class WaveManager {
     private void addMonster(Monster monster) {
         monster.setDialogue(dialogue.nextLine());
         monsters.add(monster);
+        if (isBoss(monster)) SoundEffect.play("boss_spawn");
         if (monster instanceof BulletHellBoss || monster instanceof IceBearBoss) {
             int waveNum = currentWave.getWaveNumber();
             int medicCount = (waveNum <= 4) ? 1 : (waveNum <= 10 ? 2 : 3);
@@ -450,19 +435,30 @@ public class WaveManager {
         }
     }
 
+    public boolean hasActiveBoss() {
+        for (Monster monster : monsters) {
+            if (monster.isAlive() && isBoss(monster)) return true;
+        }
+        return false;
+    }
+
+    private static boolean isBoss(Monster monster) {
+        return monster instanceof IceBearBoss || monster.getType() == MonsterType.BOSS;
+    }
+
     private void nextWave() {
         currentWave = new Wave(currentWave.getWaveNumber() + 1);
         spawnedCount = 0;
         iceBearSpawned = false;
         spawnTimer = 0;
         waveDelay = 0;
+        customBreakSeconds = 0;
         bulletHellBossSpawned = false;
         ChapterStage stage = getCurrentStage();
         if (stage != null && stage.hasDialogue()) {
             pendingDialogue = stage.dialogue();
-        }
-        if (stage != null && stage.hasCutscene()) {
-            pendingCutscene = stage.cutscene();
+        } else if (stage != null) {
+            SoundEffect.play("wave_start");
         }
     }
 
@@ -480,14 +476,26 @@ public class WaveManager {
         return currentWave.getWaveNumber();
     }
 
-    public int getNextWaveCountdownSeconds() {
+    public int getNextWaveRemainingFrames() {
+        if (gp.tutorial != null && gp.tutorial.isHoldingWaveBreak()) {
+            return 0;
+        }
         if (waveDelay <= 0 || (!endlessMode && currentWave.getWaveNumber() >= getTotalWaves()) || completed) {
             return 0;
         }
 
         ChapterStage stage = getCurrentStage();
-        int delaySeconds = stage != null ? stage.breakSeconds() : WAVE_DELAY_SECONDS;
-        int remainingFrames = gp.FPS * delaySeconds - waveDelay;
+        int delaySeconds = customBreakSeconds > 0
+                ? customBreakSeconds
+                : (stage != null ? stage.breakSeconds() : WAVE_DELAY_SECONDS);
+        return Math.max(0, gp.FPS * delaySeconds - waveDelay);
+    }
+
+    public int getNextWaveCountdownSeconds() {
+        int remainingFrames = getNextWaveRemainingFrames();
+        if (remainingFrames <= 0) {
+            return 0;
+        }
         return Math.max(1, (remainingFrames + gp.FPS - 1) / gp.FPS);
     }
 

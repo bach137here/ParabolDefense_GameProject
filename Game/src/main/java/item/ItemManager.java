@@ -2,6 +2,7 @@ package item;
 
 import game.GamePanel;
 import game.GameState;
+import game.SoundEffect;
 import ui.InventoryScreen;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
@@ -33,6 +34,7 @@ public class ItemManager {
             int x = Math.clamp(gp.player.x + (int)Math.round(22 * gp.player.facingX), 0, gp.screenWidth - gp.tileSize);
             int y = Math.clamp(gp.player.y + (int)Math.round(22 * gp.player.facingY), 0, gp.screenHeight - gp.tileSize);
             droppedItems.add(new DroppedItem(gp, type, x, y, true));
+            SoundEffect.play("place");
         }
     }
 
@@ -62,8 +64,9 @@ public class ItemManager {
         for (DroppedItem item : droppedItems) {
             item.update();
             boolean touching = item.courtyard == gp.isInCourtyard() && playerHitbox.intersects(item.pickupArea());
-            if (item.alive && item.canPickUp(touching)) {
-                if (gp.player.inventory.add(item.getType(), 1)) item.alive = false;
+            if (item.alive && item.canPickUp(touching) && gp.player.inventory.add(item.getType(), 1)) {
+                item.alive = false;
+                SoundEffect.play("pickup");
             }
         }
         droppedItems.removeIf(item -> !item.alive);

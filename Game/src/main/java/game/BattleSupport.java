@@ -113,6 +113,7 @@ public final class BattleSupport {
         }
         boolean advance() {
             int burn = age++ - flight;
+            if (burn == 0 && flight > 0) SoundEffect.play("explosion");
             if (burn >= 0 && burn % 30 == 0) {
                 for (Monster m : gp.waveManager.getMonsters())
                     if (grounded(m) && Math.hypot(m.getCenterX()-x,m.getCenterY()-y)<=radius)

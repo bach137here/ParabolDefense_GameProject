@@ -1,6 +1,7 @@
 package ui;
 
 import game.GamePanel;
+import game.SoundEffect;
 import game.GameState;
 import item.EquipmentType;
 import item.ItemType;
@@ -44,6 +45,7 @@ public class InventoryScreen {
     public void update() {
         if (!isOpen()) return;
         var items = gp.player.inventory.orderedTypes();
+        int previousIndex = selectedIndex;
         if (gp.keyH.navLeftPressed || gp.keyH.navRightPressed) {
             selectedIndex = Math.floorMod(selectedIndex + (gp.keyH.navLeftPressed ? -1 : 1), gp.player.inventory.capacity());
         }
@@ -51,6 +53,7 @@ public class InventoryScreen {
             int next = selectedIndex + (gp.keyH.navUpPressed ? -COLUMNS : COLUMNS);
             if (next >= 0 && next < gp.player.inventory.capacity()) selectedIndex = next;
         }
+        if (selectedIndex != previousIndex) SoundEffect.play("ui_click");
         ItemType type = selectedIndex < items.size() ? items.get(selectedIndex) : null;
         boolean confirm = gp.keyH.interactPressed || gp.keyH.restartPressed;
         boolean place = type != null && type.isDefense() && gp.isInCourtyard();
@@ -68,6 +71,7 @@ public class InventoryScreen {
         EquipmentType type = item.equipmentType();
         if (type == null || gp.player.equipment.isMaxed(type) || !gp.player.inventory.remove(item, 1)) return;
         gp.player.equipment.add(type);
+        SoundEffect.play("equip");
         if (type == EquipmentType.BACKPACK) {
             gp.player.inventory.setBonusSlots(gp.player.equipment.count(type) * 2);
         } else if (type == EquipmentType.GATE_UPGRADE) {

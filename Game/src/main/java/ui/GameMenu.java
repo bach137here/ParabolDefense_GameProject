@@ -7,8 +7,6 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.util.List;
 import java.util.Locale;
-import story.StoryCampaignProgress;
-import story.StoryRegistry;
 import static ui.MenuPanel.*;
 
 public final class GameMenu {
@@ -18,8 +16,6 @@ public final class GameMenu {
 
     private static final int GUIDE_HALF_W = 228;
     private static final int GUIDE_HALF_H = 240;
-    private static final int CHAPTER_HALF_W = 280;
-    private static final int CHAPTER_HALF_H = 212;
     private static final int DEFENSE_HALF_W = 224;
     private static final String[][] GUIDE_CONTROLS = {
             {"WASD / ↑↓←→", "Di chuyển và điều hướng"},
@@ -104,26 +100,45 @@ public final class GameMenu {
             StoryRegistry.ChapterMeta meta = chapters.get(i);
             Rectangle r = chapterRow(width, height, i);
             boolean active = i == selected;
+            boolean unlocked = progress != null ? progress.isUnlocked(meta.id()) : meta.unlocked();
             boolean done = progress != null && progress.isCompleted(meta.id());
 
             cut(g, r.x, r.y + 4, r.width, r.height, 0, INK);
             cut(g, r.x, r.y, r.width, r.height, 0, INK);
-            cut(g, r.x, r.y, r.width, r.height, 2, active ? LIGHT : EDGE);
-            cut(g, r.x, r.y, r.width, r.height, 4, active ? GOLD : PANEL);
-            fill(g, r.x + 8, r.y + r.height - 7, r.width - 16, 3, active ? BEVEL : INK);
+            if (unlocked) {
+                cut(g, r.x, r.y, r.width, r.height, 2, active ? LIGHT : EDGE);
+                cut(g, r.x, r.y, r.width, r.height, 4, active ? GOLD : PANEL);
+                fill(g, r.x + 8, r.y + r.height - 7, r.width - 16, 3, active ? BEVEL : INK);
 
-            String heading = "Chương " + meta.number() + " · " + meta.title();
-            text(g, heading, r.x + 18, r.y + 28, 17, true, active ? INK : LIGHT);
-            text(g, meta.subtitle(), r.x + 18, r.y + 50, 13, false, active ? new Color(0x302B20) : MUTED);
+                String heading = "Chương " + meta.number() + " · " + meta.title();
+                text(g, heading, r.x + 18, r.y + 28, 17, true, active ? INK : LIGHT);
+                text(g, meta.subtitle(), r.x + 18, r.y + 50, 13, false, active ? new Color(0x302B20) : MUTED);
 
-            if (done) {
-                String tag = "✓ ĐÃ HOÀN THÀNH";
+                if (done) {
+                    String tag = "✓ ĐÃ HOÀN THÀNH";
+                    g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
+                    int tw = g.getFontMetrics().stringWidth(tag) + 16;
+                    int tx = r.x + r.width - tw - 14;
+                    int ty = r.y + 12;
+                    fill(g, tx, ty, tw, 22, active ? INK : new Color(34, 72, 48));
+                    text(g, tag, tx + 8, ty + 15, 11, true, active ? GOLD : new Color(0x78E89A));
+                }
+            } else {
+                cut(g, r.x, r.y, r.width, r.height, 2, active ? MUTED : new Color(0x2E3B42));
+                cut(g, r.x, r.y, r.width, r.height, 4, active ? new Color(0x283238) : new Color(0x161D21));
+                fill(g, r.x + 8, r.y + r.height - 7, r.width - 16, 3, INK);
+
+                String heading = "Chương " + meta.number() + " · " + meta.title();
+                text(g, heading, r.x + 18, r.y + 28, 17, true, active ? TEXT : MUTED);
+                text(g, meta.subtitle(), r.x + 18, r.y + 50, 13, false, new Color(0x6D7C84));
+
+                String lockTag = "KHÓA · XONG CHƯƠNG " + (meta.number() - 1);
                 g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
-                int tw = g.getFontMetrics().stringWidth(tag) + 16;
+                int tw = g.getFontMetrics().stringWidth(lockTag) + 16;
                 int tx = r.x + r.width - tw - 14;
                 int ty = r.y + 12;
-                fill(g, tx, ty, tw, 22, active ? INK : new Color(34, 72, 48));
-                text(g, tag, tx + 8, ty + 15, 11, true, active ? GOLD : new Color(0x78E89A));
+                fill(g, tx, ty, tw, 22, new Color(44, 30, 34));
+                text(g, lockTag, tx + 8, ty + 15, 11, true, new Color(0xE0A0A0));
             }
         }
 

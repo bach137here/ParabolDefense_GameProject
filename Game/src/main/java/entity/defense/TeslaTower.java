@@ -1,6 +1,7 @@
 package entity.defense;
 
 import game.GamePanel;
+import game.SoundEffect;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -121,6 +122,7 @@ public class TeslaTower extends Defense {
         }
 
         shootCooldown = fireInterval;
+        SoundEffect.play("shoot_electric");
         flashTimer = 10;
 
     }

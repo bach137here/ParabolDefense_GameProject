@@ -71,6 +71,7 @@ public class Player extends Entity {
     private MachineGunEmplacement mannedGun;
     private BattleMecha pilotedMecha;
     private boolean menuInput;
+    private int footstepFrames;
     private Map<String, BufferedImage[]> walkFrames = Map.of();
 
     public double facingX, facingY;
@@ -111,6 +112,7 @@ public class Player extends Entity {
         dashFrames = hammerAirFrames = impactFrames = recoil = muzzleFlashFrames = 0;
         dodgeDashFrames = 0;
         dodgeDashCooldown = 0;
+        footstepFrames = 0;
         dashInvulnFrames = 0;
         dodgeFeedbackFrames = 0;
         dodgeRewardCooldown = 0;
@@ -238,7 +240,14 @@ public class Player extends Entity {
             return;
         }
         if (dashFrames <= 0) {
+            int previousX = x;
+            int previousY = y;
             super.move();
+            if (!isAirborne() && hammerAirFrames == 0 && (x != previousX || y != previousY)
+                    && ++footstepFrames >= 12) {
+                SoundEffect.play("step");
+                footstepFrames = 0;
+            }
             return;
         }
         int previousX = x;
@@ -286,6 +295,7 @@ public class Player extends Entity {
             return;
         }
         super.takeDamage(amount);
+        if (alive) SoundEffect.play("player_hurt");
         invincibleCounter = 45;
     }
 
@@ -300,7 +310,11 @@ public class Player extends Entity {
         if (hammerAirFrames > 0 && --hammerAirFrames == 0) landHammer();
         if (muzzleFlashFrames > 0) muzzleFlashFrames--;
         if (dodgeDashCooldown > 0) dodgeDashCooldown--;
-        if (!inMenu && keyH.slotPressed >= 0 && !gp.crafting.isOpen() && !gp.items.isInventoryOpen()) equipment.select(keyH.slotPressed);
+        if (!inMenu && keyH.slotPressed >= 0 && !gp.crafting.isOpen() && !gp.items.isInventoryOpen()) {
+            int previousSlot = equipment.activeSlot();
+            equipment.select(keyH.slotPressed);
+            if (equipment.activeSlot() != previousSlot) SoundEffect.play("equip");
+        }
         if (keyH.debugDamagePressed && !gp.isBossTestLocked()) takeDamage(1);
         if (pilotedMecha == null && !inMenu && !isStunned() && !isAirborne()
                 && keyH.dodgePressed && dodgeDashCooldown == 0
@@ -329,7 +343,7 @@ public class Player extends Entity {
         dodgeDashCooldown = DODGE_DASH_COOLDOWN;
         dashInvulnFrames = Math.max(dashInvulnFrames, DODGE_DASH_FRAMES + POST_DODGE_DASH_INVULN_FRAMES + 1);
         invincibleCounter = Math.max(invincibleCounter, DODGE_DASH_FRAMES + POST_DODGE_DASH_INVULN_FRAMES + 1);
-        SoundEffect.play("ui_click");
+        SoundEffect.play("dash");
     }
 
     public void cancelAttackCharge() {
@@ -452,6 +466,7 @@ public class Player extends Entity {
         dashInvulnFrames = Math.max(dashInvulnFrames, dashFrames + POST_SWORD_DASH_INVULN_FRAMES);
         invincibleCounter = Math.max(invincibleCounter, dashFrames + POST_SWORD_DASH_INVULN_FRAMES);
         dashHits.clear();
+        SoundEffect.play("dash");
     }
 
     private void landHammer() {
@@ -461,6 +476,7 @@ public class Player extends Entity {
         int level = equipment.level(Weapons.HAMMER);
         impactRadius = 124 + 12 * Math.max(0, level-1);
         if (!gp.isInCourtyard()) return;
+        SoundEffect.play("hammer_impact");
         for (Monster monster : gp.waveManager.getMonsters()) {
             if (monster.alive && !(monster instanceof Specialist specialist && specialist.airborne())
                     && Math.hypot(monster.getCenterX() - getCenterX(), monster.getCenterY() - getCenterY()) <= impactRadius) {
@@ -502,6 +518,8 @@ public class Player extends Entity {
         }
         recoil = 6;
         muzzleFlashFrames = 4;
+        SoundEffect.play(weapon == Weapons.ELECTRIC ? "shoot_electric"
+                : weapon == Weapons.MACHINE ? "turret_shoot" : "shoot");
     }
 
     @Override

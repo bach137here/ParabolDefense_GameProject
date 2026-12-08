@@ -13,6 +13,8 @@ public class KeyHandler implements KeyListener {
 
     // Phím "nhấn 1 lần": GamePanel reset về false ở cuối mỗi frame
     public boolean debugDamagePressed;   // H: trừ 1 HP để thử
+    public boolean tutorialSkipPressed;  // G: bỏ qua hướng dẫn trực tiếp
+    private boolean tutorialSkipHeld;
     public boolean debugTogglePressed;   // F1: bật/tắt debug
     public boolean anyKeyPressed;
     private boolean dropHeld;
@@ -74,6 +76,7 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_Q && !dropHeld) { dropPressed = true; empBombPressed = true; dropHeld = true; }
         if (code == KeyEvent.VK_SPACE && !shootPressed) { shootPressed = true; attackTapped = true; }
         if (code == KeyEvent.VK_H) debugDamagePressed = true;
+        if (code == KeyEvent.VK_G && !tutorialSkipHeld) { tutorialSkipPressed = true; tutorialSkipHeld = true; }
         if (code == KeyEvent.VK_F1) debugTogglePressed = true;
         if (code == KeyEvent.VK_ESCAPE && !escapeHeld) { escapePressed = true; escapeHeld = true; }
         if (code == KeyEvent.VK_E && !interactHeld) {
@@ -155,6 +158,7 @@ public class KeyHandler implements KeyListener {
     public void keyReleased(KeyEvent e) {
         int code = e.getKeyCode();
         if (code == KeyEvent.VK_F) ultimateHeld = false;
+        if (code == KeyEvent.VK_G) tutorialSkipHeld = false;
         directionChanged(code, false);
         if (code == KeyEvent.VK_Q) dropHeld = false;
         if (code == KeyEvent.VK_SPACE) shootPressed = false;
@@ -174,6 +178,7 @@ public class KeyHandler implements KeyListener {
 
     public void resetOneShotKeys() {
         debugDamagePressed = false;
+        tutorialSkipPressed = false;
         debugTogglePressed = false;
         inventoryPressed = false;
         anyKeyPressed = false;

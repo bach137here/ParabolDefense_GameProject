@@ -486,7 +486,7 @@ public class ChronosOverlordBoss extends Monster {
             activateBuff(ChronoBuff.TEMPORAL_ARMOR, 210);
             activeSkillBanner = "GIÁP THỜI KHÔNG KÍCH HOẠT!";
             skillBannerTicks = 100;
-            SoundEffect.play("ui_click");
+            SoundEffect.play("shield");
         }
         hadActiveShieldLastTick = shieldNow;
 
@@ -495,7 +495,7 @@ public class ChronosOverlordBoss extends Monster {
             activateBuff(ChronoBuff.CHRONO_REWIND, 180);
             activeSkillBanner = "TUA NGƯỢC THỜI GIAN · HỒI PHỤC!";
             skillBannerTicks = 120;
-            SoundEffect.play("boss_spawn");
+            SoundEffect.play("heal");
             return;
         }
 
@@ -881,7 +881,7 @@ public class ChronosOverlordBoss extends Monster {
                 dy = 0;
                 meleeAimAngle = Math.atan2(target[1] - cy, target[0] - cx);
                 meleeWindupTicks = 30;
-                SoundEffect.play("ui_click");
+                SoundEffect.play("boss_charge");
                 return;
             }
 
@@ -899,7 +899,7 @@ public class ChronosOverlordBoss extends Monster {
         if (meleeWindupTicks > 0) {
             if (--meleeWindupTicks == 0) {
                 meleeActiveTicks = 12;
-                SoundEffect.play("shoot_electric");
+                SoundEffect.play("boss_impact");
             }
             return;
         }
@@ -967,7 +967,7 @@ public class ChronosOverlordBoss extends Monster {
             if (stateTicks == 24) {
                 dx = dy = 0;
                 slamWindupTicks = 34;
-                SoundEffect.play("ui_click");
+                SoundEffect.play("boss_charge");
             }
             return;
         }
@@ -978,7 +978,7 @@ public class ChronosOverlordBoss extends Monster {
         if (slamWindupTicks > 0) {
             if (--slamWindupTicks == 0) {
                 slamActiveTicks = 14;
-                SoundEffect.play("wave_start");
+                SoundEffect.play("boss_impact");
             }
             return;
         }
