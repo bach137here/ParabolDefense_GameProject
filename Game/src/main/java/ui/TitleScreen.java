@@ -18,7 +18,7 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 import static ui.MenuPanel.*;
 
-/** Màn hình chính vào game phong cách AAA key-art mang chủ đề Echoes · Cổng Parabol Đa Vũ Trụ. */
+/** Màn hình chính Parabol Defense với key art chủ đề đa vũ trụ. */
 public final class TitleScreen {
 
     private static final List<String> ITEMS = List.of(
@@ -369,7 +369,7 @@ public final class TitleScreen {
         x = drawKeyBadge(g, x + 14, y, "ENTER / CLICK", "XÁC NHẬN");
         drawKeyBadge(g, x + 14, y, "ESC", "ĐÓNG");
 
-        String tag = "ECHOES · HUST MULTIVERSE";
+        String tag = "PARABOL DEFENSE · HUST";
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
         int tw = g.getFontMetrics().stringWidth(tag);
         g.setColor(new Color(205, 224, 238, 145));
@@ -399,9 +399,9 @@ public final class TitleScreen {
         drawDiamond(g, x + 5, 63, 5, new Color(255, 215, 118));
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
         g.setColor(new Color(138, 228, 255, 225));
-        g.drawString("ECHOES  ·  23:59 MULTIVERSE", x + 18, 67);
+        g.drawString("HUST  ·  23:59 MULTIVERSE", x + 18, 67);
 
-        // Quầng sáng ấm sau chữ ECHOES
+        // Quầng sáng ấm phía sau tên game
         g.setPaint(new RadialGradientPaint(
                 new Point2D.Float(x + 135, 112), 165f,
                 new float[]{0f, 1f},
@@ -409,10 +409,10 @@ public final class TitleScreen {
         ));
         g.fillOval(x - 30, 112 - 165, 330, 330);
 
-        // Tiêu đề chính ECHOES cỡ lớn căn trái
-        String title = "ECHOES";
-        Font font = new Font("Segoe UI", Font.BOLD, 62);
-        if (font.canDisplayUpTo(title) != -1) font = new Font("Arial", Font.BOLD, 62);
+        // Tên game hiển thị lớn, căn trái
+        String title = "PARABOL";
+        Font font = new Font("Segoe UI", Font.BOLD, 56);
+        if (font.canDisplayUpTo(title) != -1) font = new Font("Arial", Font.BOLD, 56);
         g.setFont(font);
         g.setColor(new Color(6, 12, 24, 220));
         g.drawString(title, x + 3, 137);
@@ -424,7 +424,7 @@ public final class TitleScreen {
 
         // Phụ đề + 4 kim cương hạng mục kiểu splash art
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
-        String sub = "CỔNG PARABOL · HUST";
+        String sub = "DEFENSE  ·  CỔNG PARABOL";
         g.setColor(new Color(230, 238, 246, 225));
         g.drawString(sub, x, 165);
 
