@@ -120,6 +120,7 @@ public final class BaseStations {
             mealAlert = true;
             mealMessageTicks = 120;
             SoundEffect.play("ui_click");
+            if (gp.tutorial != null) gp.tutorial.onFoodCounterInteracted();
             return;
         }
         if (gp.waveManager.spendScore(BUN_BO_PRICE)) {
@@ -132,6 +133,7 @@ public final class BaseStations {
             mealAlert = true;
         }
         mealMessageTicks = 120;
+        if (gp.tutorial != null) gp.tutorial.onFoodCounterInteracted();
     }
 
     void handleInput() {
@@ -206,7 +208,6 @@ public final class BaseStations {
         String foodText = mealMessageTicks > 0 ? mealMessage
                 : nearFoodStall() ? "[E] Mua bún bò · 300 điểm" : "Bún bò · hồi máu";
         label(g, foodText, foodCenter, FOOD_COUNTER.y + FOOD_COUNTER.height - 16, mealMessageTicks > 0 && mealAlert);
-        label(g, "Về sân →", 890, 242, false);
     }
 
     private void label(Graphics2D source, String text, int cx, int baseline, boolean alert) {
