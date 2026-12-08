@@ -5,7 +5,6 @@ import entity.Entity;
 import game.GamePanel;
 import game.SoundEffect;
 import game.GameState;
-import item.LootTable;
 import entity.defense.Defense;
 import java.awt.*;
 import java.awt.geom.*;

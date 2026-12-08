@@ -20,8 +20,8 @@ public final class StoryRegistry {
             new ChapterMeta(
                     "chapter1",
                     1,
-                    "23:59 · Đêm Không Ngày Mai",
-                    "14 đợt trước bình minh · Câu chuyện cùng Sanbaka",
+                    "Dị Điểm Parabol · 23:59",
+                    "14 đợt giữ khe nứt đa vũ trụ · cùng Sanbaka",
                     true
             ),
             new ChapterMeta(

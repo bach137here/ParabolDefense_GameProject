@@ -5,7 +5,6 @@ import entity.Projectile;
 import entity.defense.Defense;
 import game.GamePanel;
 import game.SoundEffect;
-import item.LootTable;
 
 import java.awt.BasicStroke;
 import java.awt.Color;

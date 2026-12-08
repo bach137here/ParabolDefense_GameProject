@@ -16,7 +16,7 @@ import java.awt.Shape;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
-import static ui.MenuPanel.*;
+import story.StoryRegistry;
 
 /** Màn hình chính vào game phong cách AAA key-art mang chủ đề Echoes · Cổng Parabol Đa Vũ Trụ. */
 public final class TitleScreen {
@@ -33,6 +33,8 @@ public final class TitleScreen {
     private final GamePanel gp;
     private int selectedIndex;
     private boolean guideOpen;
+    private boolean chapterSelectOpen;
+    private int chapterSelectedIndex;
     private int tick;
     private int prevMouseX = -1;
     private int prevMouseY = -1;
@@ -48,6 +50,8 @@ public final class TitleScreen {
     public void reset() {
         selectedIndex = 0;
         guideOpen = false;
+        chapterSelectOpen = false;
+        chapterSelectedIndex = 0;
         tick = 0;
     }
 
@@ -57,6 +61,21 @@ public final class TitleScreen {
 
     public boolean isGuideOpen() {
         return guideOpen;
+    }
+
+    public boolean isChapterSelectOpen() {
+        return chapterSelectOpen;
+    }
+
+    public int getChapterSelectedIndex() {
+        return chapterSelectedIndex;
+    }
+
+    public Rectangle getChapterOptionBounds(int index) {
+        if (index < 0 || index >= StoryRegistry.catalog().size()) {
+            return new Rectangle();
+        }
+        return GameMenu.chapterRow(gp.screenWidth, gp.screenHeight, index);
     }
 
     public Rectangle getButtonBounds(int index) {
@@ -85,6 +104,51 @@ public final class TitleScreen {
             return;
         }
 
+        if (chapterSelectOpen) {
+            List<StoryRegistry.ChapterMeta> chapters = StoryRegistry.catalog();
+            boolean closeClicked = clicked && (GameMenu.chapterCloseButton(gp.screenWidth, gp.screenHeight).contains(mx, my)
+                    || !GameMenu.chapterPanel(gp.screenWidth, gp.screenHeight).contains(mx, my));
+            if (gp.keyH.escapePressed || closeClicked) {
+                chapterSelectOpen = false;
+                SoundEffect.play("ui_click");
+                prevMouseX = mx;
+                prevMouseY = my;
+                return;
+            }
+            if (gp.keyH.navUpPressed) {
+                chapterSelectedIndex = Math.floorMod(chapterSelectedIndex - 1, chapters.size());
+                SoundEffect.play("ui_click");
+            } else if (gp.keyH.navDownPressed) {
+                chapterSelectedIndex = Math.floorMod(chapterSelectedIndex + 1, chapters.size());
+                SoundEffect.play("ui_click");
+            }
+            if (gp.keyH.slotPressed >= 0 && gp.keyH.slotPressed < chapters.size()) {
+                chapterSelectedIndex = gp.keyH.slotPressed;
+                launchSelectedChapter(chapters);
+                prevMouseX = mx;
+                prevMouseY = my;
+                return;
+            }
+            for (int i = 0; i < chapters.size(); i++) {
+                if (getChapterOptionBounds(i).contains(mx, my)) {
+                    if (clicked) {
+                        chapterSelectedIndex = i;
+                        launchSelectedChapter(chapters);
+                        return;
+                    }
+                    if (hasMovedMouse(mx, my)) {
+                        chapterSelectedIndex = i;
+                    }
+                }
+            }
+            prevMouseX = mx;
+            prevMouseY = my;
+            if (gp.keyH.restartPressed || gp.keyH.attackTapped || gp.keyH.interactPressed) {
+                launchSelectedChapter(chapters);
+            }
+            return;
+        }
+
         if (gp.keyH.navUpPressed) {
             selectedIndex = Math.floorMod(selectedIndex - 1, ITEMS.size());
             SoundEffect.play("ui_click");
@@ -93,7 +157,6 @@ public final class TitleScreen {
             SoundEffect.play("ui_click");
         }
 
-        int lastMx = mx;
         for (int i = 0; i < ITEMS.size(); i++) {
             if (getButtonBounds(i).contains(mx, my)) {
                 if (clicked) {
@@ -120,6 +183,7 @@ public final class TitleScreen {
         }
         StoryRegistry.ChapterMeta meta = chapters.get(chapterSelectedIndex);
         if (!gp.getStoryProgress().isUnlocked(meta.id())) {
+            SoundEffect.play("ui_error");
             return;
         }
         chapterSelectOpen = false;
@@ -129,7 +193,10 @@ public final class TitleScreen {
     private void activateSelected() {
         SoundEffect.play("ui_click");
         switch (selectedIndex) {
-            case 0 -> gp.startStoryIntro();
+            case 0 -> {
+                chapterSelectOpen = true;
+                chapterSelectedIndex = 0;
+            }
             case 1 -> gp.startGameplay();
             case 2 -> guideOpen = true;
             case 3 -> gp.exitGame();
@@ -150,6 +217,9 @@ public final class TitleScreen {
 
         if (guideOpen) {
             drawGuideModal(g);
+        } else if (chapterSelectOpen) {
+            GameMenu.chapterSelect(g, gp.screenWidth, gp.screenHeight,
+                    StoryRegistry.catalog(), gp.getStoryProgress(), chapterSelectedIndex);
         }
         g.dispose();
     }
@@ -166,7 +236,7 @@ public final class TitleScreen {
         BufferedImage portalBg = gp.assets.getImage("ui/title_bg_portal");
         g.drawImage(portalBg, 0, 0, w, h, null);
 
-        // Nhân vật Sanbaka tách lớp chuyển động bồng bềnh & phản hồi chuột độc lập
+        // Nhân vật Sanbaka tách lớp đứng yên cố định trên khung hình
         drawFloatingSanbakaLayer(g, w, h);
 
         drawGraphicAccentsAndScrim(g, w, h);
@@ -183,16 +253,11 @@ public final class TitleScreen {
         int charH = 544;
         int charW = (int) Math.round(charImg.getWidth() * (charH / (double) charImg.getHeight()));
 
-        double floatY = Math.sin(tick * 0.045) * 6.0;
-        double swayX = Math.cos(tick * 0.03) * 3.0;
-        double parX = prevMouseX >= 0 ? Math.clamp((prevMouseX - w / 2.0) * 0.015, -6.0, 6.0) : 0.0;
-        double parY = prevMouseY >= 0 ? Math.clamp((prevMouseY - h / 2.0) * 0.012, -4.0, 4.0) : 0.0;
+        int px = 486;
+        int py = h - charH + 10;
 
-        int px = (int) Math.round(486 + swayX + parX);
-        int py = (int) Math.round((h - charH + 10) + floatY + parY);
-
-        // Vầng sáng hào quang nhẹ theo nhịp thở phía sau nhân vật
-        int glowAlpha = 68 + (int) Math.round(24 * Math.sin(tick * 0.045));
+        // Vầng sáng hào quang cố định phía sau nhân vật
+        int glowAlpha = 76;
         g.setPaint(new RadialGradientPaint(
                 new Point2D.Float(px + charW * 0.48f, py + charH * 0.44f), 220f,
                 new float[]{0f, 0.55f, 1f},
@@ -257,8 +322,8 @@ public final class TitleScreen {
                 {298, 540, 34, 0}, {915, 550, 52, 2}
         };
         for (int i = 0; i < bokehs.length; i++) {
-            int bx = bokehs[i][0] + (int) Math.round(Math.sin(tick * 0.018 + i) * 8);
-            int by = bokehs[i][1] + (int) Math.round(Math.cos(tick * 0.015 + i * 0.7) * 6);
+            int bx = bokehs[i][0];
+            int by = bokehs[i][1];
             int r = bokehs[i][2];
             Color c = switch (bokehs[i][3]) {
                 case 0 -> new Color(255, 222, 142, 42);
@@ -273,11 +338,11 @@ public final class TitleScreen {
             g.fillOval(bx - r, by - r, r * 2, r * 2);
         }
 
-        // 18 cánh hoa ánh sáng bay chéo nhẹ nhàng
+        // 18 cánh hoa ánh sáng tĩnh trên khung hình
         for (int i = 0; i < 18; i++) {
-            int px = (w + 40 - ((i * 97 + tick * (1 + i % 2)) % (w + 80)));
-            int py = ((i * 63 + tick * (1 + (i + 1) % 2) / 2) % (h + 40)) - 20;
-            double rot = tick * 0.03 + i * 0.8;
+            int px = (w + 40 - ((i * 97) % (w + 80)));
+            int py = ((i * 63) % (h + 40)) - 20;
+            double rot = i * 0.8;
             Graphics2D pG = (Graphics2D) g.create();
             pG.translate(px, py);
             pG.rotate(rot);
@@ -296,9 +361,9 @@ public final class TitleScreen {
                 {964, 434, 11}, {484, 432, 9}, {824, 492, 8}, {322, 134, 7}
         };
         for (int i = 0; i < stars.length; i++) {
-            double pulse = 0.55 + 0.45 * Math.sin(tick * 0.06 + i * 0.9);
+            double pulse = 0.85;
             int r = (int) Math.max(4, Math.round(stars[i][2] * pulse));
-            int alpha = (int) Math.clamp(Math.round(235 * pulse), 70, 245);
+            int alpha = Math.clamp(Math.round(235 * pulse), 70, 245);
             drawStarburst(g, stars[i][0], stars[i][1], r,
                     i % 3 == 0 ? new Color(175, 248, 255, alpha) : new Color(255, 244, 205, alpha));
         }

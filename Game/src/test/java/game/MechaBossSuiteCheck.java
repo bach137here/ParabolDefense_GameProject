@@ -269,16 +269,16 @@ public final class MechaBossSuiteCheck {
         assert !mecha.alive && !mecha.isPiloted() && gp.player.pilotedMecha() == null && gp.player.alive;
         assert gp.player.invincibleCounter >= 60 : "Destroying piloted Mecha must safely eject pilot with i-frames";
 
-        // Player on-foot Dash (C) also phases through enemy danmaku cleanly
+        // Player on-foot Dash (SHIFT) also phases through enemy danmaku cleanly
         gp.player.invincibleCounter = 0;
         int playerHpBefore = gp.player.hp;
         gp.projectiles.clear();
         gp.projectiles.add(new DanmakuProjectile(
                 gp, gp.player.getCenterX(), gp.player.getCenterY(), Math.PI, 0.5,
                 Projectile.Team.ENEMY_SIDE, "projectile/danmaku_orb_blue", false, 4));
-        pressKey(gp, KeyEvent.VK_C);
+        pressKey(gp, KeyEvent.VK_SHIFT);
         assert gp.player.isDashing() && gp.player.hp == playerHpBefore
-                : "Player on-foot Dash (C) must phase through enemy danmaku cleanly";
+                : "Player on-foot Dash (SHIFT) must phase through enemy danmaku cleanly";
 
         // Post-dash lingering invulnerability frames right after Player on-foot Dash finishes
         for (int i = 0; i < 15 && gp.player.isDashing(); i++) gp.update();

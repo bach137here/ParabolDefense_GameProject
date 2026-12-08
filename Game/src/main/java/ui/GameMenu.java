@@ -7,6 +7,8 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.util.List;
 import java.util.Locale;
+import story.StoryCampaignProgress;
+import story.StoryRegistry;
 import static ui.MenuPanel.*;
 
 public final class GameMenu {
@@ -16,6 +18,8 @@ public final class GameMenu {
 
     private static final int GUIDE_HALF_W = 228;
     private static final int GUIDE_HALF_H = 240;
+    private static final int CHAPTER_HALF_W = 280;
+    private static final int CHAPTER_HALF_H = 220;
     private static final int DEFENSE_HALF_W = 224;
     private static final String[][] GUIDE_CONTROLS = {
             {"WASD / ↑↓←→", "Di chuyển và điều hướng"},

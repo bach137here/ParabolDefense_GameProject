@@ -10,7 +10,6 @@ import entity.monster.MonsterType;
 import entity.monster.Specialist;
 import entity.monster.FieldAttack;
 import entity.monster.TouhouBoss;
-import item.ItemType;
 import entity.monster.PointFMonster;
 import entity.monster.StandardMonster;
 import game.GamePanel;
@@ -45,6 +44,7 @@ public class WaveManager {
     private final StoryChapter storyChapter;
     private final boolean endlessMode;
     private List<StoryBeat> pendingDialogue = List.of();
+    private List<StoryBeat> pendingCutscene = List.of();
 
     private Wave currentWave = new Wave(1);
 
@@ -76,6 +76,7 @@ public class WaveManager {
         this.endlessMode = endlessMode;
         if (storyChapter != null && !storyChapter.stages().isEmpty()) {
             this.pendingDialogue = storyChapter.stages().getFirst().dialogue();
+            this.pendingCutscene = storyChapter.stages().getFirst().cutscene();
         }
     }
 
@@ -137,6 +138,12 @@ public class WaveManager {
         List<StoryBeat> dialogueList = pendingDialogue;
         pendingDialogue = List.of();
         return dialogueList;
+    }
+
+    public List<StoryBeat> consumePendingCutscene() {
+        List<StoryBeat> cutsceneList = pendingCutscene;
+        pendingCutscene = List.of();
+        return cutsceneList;
     }
 
     public void update() {
@@ -205,7 +212,7 @@ public class WaveManager {
         // Boss Đạn Vòng / Touhou Boss / Giáo Trình Giải Tích I / Chúa Tể 23:59.
         int waveNum = currentWave.getWaveNumber();
         boolean needBulletHell = stage != null
-                ? (stage.hasBulletHellBoss() || stage.hasCalculusBoss())
+                ? (stage.hasBulletHellBoss() || stage.hasCalculusBoss() || stage.hasTouhouBoss() || stage.hasChronosBoss())
                 : endlessMode
                         ? isEndlessBossWave(waveNum)
                         : currentWave.hasBoss();
@@ -213,13 +220,18 @@ public class WaveManager {
 
             if (spawnTimer >= interval) {
                 int spawnX = gp.screenWidth + 48;
+                String chapterId = storyChapter != null ? storyChapter.id() : "";
                 Monster boss;
                 if (stage != null) {
-                    if (stage.hasCalculusBoss()) {
+                    if (stage.hasChronosBoss()) {
+                        boss = new ChronosOverlordBoss(gp, spawnX, 195);
+                    } else if (stage.hasTouhouBoss()) {
+                        boss = new TouhouBoss(gp, spawnX, 210, stage.stageNumber() == getTotalWaves());
+                    } else if (stage.hasCalculusBoss()) {
                         boss = new CalculusBookBoss(gp, spawnX, 230);
-                    } else if (stage.stageNumber() == 10) {
+                    } else if ("chapter1".equals(chapterId) && stage.stageNumber() == 10) {
                         boss = new TouhouBoss(gp, spawnX, 210, false);
-                    } else if (stage.stageNumber() == 13) {
+                    } else if ("chapter1".equals(chapterId) && stage.stageNumber() == 13) {
                         boss = new TouhouBoss(gp, spawnX, 210, true);
                     } else {
                         boss = new BulletHellBoss(gp, spawnX, 280);
@@ -230,6 +242,16 @@ public class WaveManager {
                     boss = new TouhouBoss(gp, spawnX, 210, waveNum == MAX_WAVES);
                 }
                 addMonster(boss);
+                if (stage != null && "chapter2".equals(chapterId) && stage.hasTouhouBoss()
+                        && gp.getStorySession() != null && gp.getStorySession().hasFlag("ch2_break_seal")) {
+                    addMonster(new Specialist(gp, Specialist.Role.PILOT, spawnX + 36, 175));
+                }
+                if (stage != null && "chapter3".equals(chapterId) && stage.hasChronosBoss()
+                        && gp.getStorySession() != null && gp.getStorySession().hasFlag("ch3_overload_mecha")) {
+                    BulletHellBoss timeGuard = new BulletHellBoss(gp, spawnX + 36, 175);
+                    timeGuard.maxHp = timeGuard.hp = 160;
+                    addMonster(timeGuard);
+                }
                 bulletHellBossSpawned = true;
                 spawnTimer = 0;
             }
@@ -407,6 +429,13 @@ public class WaveManager {
             setBossHp(bear, 520);
         }
         addMonster(bear);
+        ChapterStage stage = getCurrentStage();
+        if (stage != null && storyChapter != null && "chapter1".equals(storyChapter.id())
+                && stage.stageNumber() == 8
+                && gp.getStorySession() != null && gp.getStorySession().hasFlag("overclock_core")) {
+            Specialist escort = new Specialist(gp, Specialist.Role.ROCKET, gp.screenWidth + 36, 236);
+            addMonster(escort);
+        }
     }
 
     /** Cho phép Boss hoặc quái đặc biệt triệu hồi thêm quái phụ vào trận đấu. */
@@ -459,6 +488,9 @@ public class WaveManager {
             pendingDialogue = stage.dialogue();
         } else if (stage != null) {
             SoundEffect.play("wave_start");
+        }
+        if (stage != null && stage.hasCutscene()) {
+            pendingCutscene = stage.cutscene();
         }
     }
 

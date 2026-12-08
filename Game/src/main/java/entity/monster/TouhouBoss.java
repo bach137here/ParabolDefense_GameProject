@@ -5,7 +5,6 @@ import entity.Projectile;
 import entity.defense.BattleMecha;
 import game.GamePanel;
 import game.SoundEffect;
-import item.LootTable;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
@@ -136,7 +135,6 @@ public class TouhouBoss extends Monster {
     protected double[] multiLaserAngles = new double[0];
     protected double laserSpinSpeed = 0.0;
     protected double beatPulse = 0.0;
-    private int phase4AnchorLevel = 0;
     private double visualTilt = 0.0;
     private int castAnimTicks = 0;
     private int laserRecoilTicks = 0;
@@ -1057,16 +1055,6 @@ public class TouhouBoss extends Monster {
                 castAnimTicks = 20;
                 SoundEffect.play("shoot");
             }
-        }
-    }
-
-    private void fireAimedKnifeFan(int count, double stepRad, double spd, int dmg) {
-        double[] target = getTargetCenter();
-        double base = Math.atan2(target[1] - getCenterY(), target[0] - getCenterX());
-        for (int i = 0; i < count; i++) {
-            double ang = base + (i - (count - 1) / 2.0) * stepRad;
-            spawnDanmaku(getCenterX(), getCenterY(), ang, spd,
-                    "projectile/danmaku_knife_purple", dmg, true, 0.0, 0.0);
         }
     }
 

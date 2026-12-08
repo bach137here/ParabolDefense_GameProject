@@ -6,7 +6,6 @@ import entity.Projectile;
 import entity.defense.BattleMecha;
 import game.GamePanel;
 import game.SoundEffect;
-import item.LootTable;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
@@ -171,7 +170,6 @@ public class ChronosOverlordBoss extends Monster {
     protected final List<ChronoMinionNode> activeAnchors = new CopyOnWriteArrayList<>();
     protected final List<ChronoMinionNode> activePylons = new CopyOnWriteArrayList<>();
     private final Random rng = new Random();
-    private int skillRotationIndex = 0;
     private int sweepSpinDir = 1;
 
     public ChronosOverlordBoss(GamePanel gp, int x, int y) {
@@ -466,8 +464,8 @@ public class ChronosOverlordBoss extends Monster {
                 || skillState == SkillState.IDLE_DRIFT
                 || skillState == SkillState.EVADE_SIDESTEP) {
             double effSpd = movementSpeed();
-            x = (int) Math.clamp(x + Math.round(dx * effSpd), 210, 790);
-            y = (int) Math.clamp(y + Math.round(dy * effSpd), 75, 330);
+            x = Math.clamp(x + Math.round(dx * effSpd), 210, 790);
+            y = Math.clamp(y + Math.round(dy * effSpd), 75, 330);
             return;
         }
         super.move();
