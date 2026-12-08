@@ -70,6 +70,7 @@ public abstract class Monster extends Entity {
     }
 
     protected void dropLoot() {
+        /* subclasses override */
     }
 
     /** Đảm bảo Boss luôn rơi tối đa 1 vật phẩm (Lõi Boss) trong vùng sân đi lại được. */

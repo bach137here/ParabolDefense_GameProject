@@ -40,6 +40,7 @@ public final class SoundEffect {
         playback.execute(() -> playOnAudioThread(resourceName));
     }
 
+    @SuppressWarnings("unused")
     private static void playOnAudioThread(String resourceName) {
         long now = System.nanoTime();
         Long last = lastPlayback.get(resourceName);

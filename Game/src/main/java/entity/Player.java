@@ -531,7 +531,7 @@ public class Player extends Entity {
         int drawX = x + (gp.tileSize - DRAW_SIZE) / 2;
         int groundY = y + gp.tileSize - DRAW_SIZE;
         boolean sitting = gp.controlledMachineGun() != null;
-        int jumpHeight = hammerAirFrames > 0 ? (int) (34 * Math.sin(Math.PI * (LEAP_FRAMES - hammerAirFrames) / (double) LEAP_FRAMES)) : 0;
+        int jumpHeight = hammerAirFrames > 0 ? (int) (34 * Math.sin(Math.PI * (LEAP_FRAMES - hammerAirFrames) / LEAP_FRAMES)) : 0;
         int airOffset = getAirborneVisualOffsetY();
         int drawY = groundY + (sitting ? 14 : 0) - jumpHeight + airOffset;
         int drawHeight = sitting ? 50 : DRAW_SIZE;

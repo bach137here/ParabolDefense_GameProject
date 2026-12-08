@@ -80,7 +80,7 @@ public final class IceBearBoss extends Monster {
         switch (next) {
             case AXE_WINDUP, ROLL_WINDUP, ICE_CAST -> SoundEffect.play("boss_charge");
             case AXE_SWING, ROLL -> SoundEffect.play("boss_impact");
-            default -> { }
+            default -> { /* no-op */ }
         }
     }
 

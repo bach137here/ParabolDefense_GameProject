@@ -200,7 +200,7 @@ public final class TitleScreen {
             case 1 -> gp.startGameplay();
             case 2 -> guideOpen = true;
             case 3 -> gp.exitGame();
-            default -> { }
+            default -> { /* no-op */ }
         }
     }
 
@@ -237,7 +237,7 @@ public final class TitleScreen {
         g.drawImage(portalBg, 0, 0, w, h, null);
 
         // Nhân vật Sanbaka tách lớp đứng yên cố định trên khung hình
-        drawFloatingSanbakaLayer(g, w, h);
+        drawFloatingSanbakaLayer(g, h);
 
         drawGraphicAccentsAndScrim(g, w, h);
         drawForegroundEffects(g, w, h);
@@ -248,7 +248,7 @@ public final class TitleScreen {
         g.dispose();
     }
 
-    private void drawFloatingSanbakaLayer(Graphics2D g, int w, int h) {
+    private void drawFloatingSanbakaLayer(Graphics2D g, int h) {
         BufferedImage charImg = gp.assets.getImage("ui/sanbaka_title_char");
         int charH = 544;
         int charW = (int) Math.round(charImg.getWidth() * (charH / (double) charImg.getHeight()));

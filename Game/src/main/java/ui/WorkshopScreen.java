@@ -124,7 +124,7 @@ public final class WorkshopScreen {
             case MISSING_ITEMS -> setStatus("Chưa đủ nguyên liệu", SHORT);
             case MAXED -> setStatus("Đã đạt giới hạn", GOLD);
             case HOTBAR_FULL -> setStatus("Thanh vũ khí đầy", SHORT);
-            case NOT_IN_WORKSHOP -> { }
+            case NOT_IN_WORKSHOP -> { /* no-op */ }
         }
     }
 

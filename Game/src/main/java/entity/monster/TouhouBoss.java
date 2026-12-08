@@ -591,7 +591,7 @@ public class TouhouBoss extends Monster {
                 case PHASE_2 -> activateBuff(SpellBuff.IRON_BARRIER, 240);
                 case PHASE_3 -> activateBuff(SpellBuff.SOUL_REGEN, 210);
                 case PHASE_4_FINAL -> activateBuff(SpellBuff.OVERCLOCK_TEMPO, 260);
-                default -> {}
+                default -> { /* no-op */ }
             }
             SoundEffect.play("boss_spawn");
         }

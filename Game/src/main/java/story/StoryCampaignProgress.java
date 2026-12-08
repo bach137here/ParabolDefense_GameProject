@@ -77,6 +77,7 @@ public final class StoryCampaignProgress {
         return Path.of(System.getProperty("user.home"), ".echoes_story_progress.properties");
     }
 
+    @SuppressWarnings("unused")
     private void loadFromDisk() {
         Path path = progressFile();
         if (!Files.isRegularFile(path)) {
@@ -88,9 +89,11 @@ public final class StoryCampaignProgress {
             parseCsvInto(props.getProperty("completed"), completedChapters);
             parseCsvInto(props.getProperty("flags"), carriedFlags);
         } catch (IOException | SecurityException ignored) {
+            /* ignore disk I/O errors */
         }
     }
 
+    @SuppressWarnings("unused")
     private void saveToDisk() {
         Properties props = new Properties();
         props.setProperty("completed", String.join(",", completedChapters));
@@ -98,6 +101,7 @@ public final class StoryCampaignProgress {
         try (Writer writer = Files.newBufferedWriter(progressFile(), StandardCharsets.UTF_8)) {
             props.store(writer, "Echoes Story Campaign Progress");
         } catch (IOException | SecurityException ignored) {
+            /* ignore disk I/O errors */
         }
     }
 

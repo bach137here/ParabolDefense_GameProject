@@ -75,6 +75,7 @@ public abstract class Entity implements Damageable {
 
     /** Lớp con override: Player đọc bàn phím, Monster tự tìm đường, Defense tìm mục tiêu. */
     public void setAction() {
+        /* subclasses override */
     }
 
     /**

@@ -112,6 +112,7 @@ public abstract class Defense extends Entity {
         return hp - before;
     }
 
+    @SuppressWarnings("unused")
     public void onDamageBy(Monster monster, int damage) {
         // Lớp con override để phản dame hoặc giảm sát thương
     }

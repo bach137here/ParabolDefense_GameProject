@@ -188,6 +188,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     // Vòng lặp chính của game
     @Override
+    @SuppressWarnings("unused")
     public void run() {
 
         double paintInterval = 1000000000.0 / FPS;
@@ -860,7 +861,7 @@ public class GamePanel extends JPanel implements Runnable {
                 }
             }
             case 1 -> openTitleScreen();
-            default -> { }
+            default -> { /* no-op */ }
         }
     }
 

@@ -45,6 +45,7 @@ final class GameMusic {
         });
     }
 
+    @SuppressWarnings("unused")
     private void changeScene(Scene scene) {
         try {
             if (current != scene.track()) {

@@ -93,6 +93,7 @@ public class MouseHandler implements MouseListener, MouseMotionListener {
 
     @Override
     public void mouseClicked(MouseEvent e) {
+        /* unused */
     }
 
     @Override
@@ -102,6 +103,7 @@ public class MouseHandler implements MouseListener, MouseMotionListener {
 
     @Override
     public void mouseExited(MouseEvent e) {
+        /* unused */
     }
 
     /** Reset các cờ nhấn 1 lần và trạng thái giữ nếu cửa sổ mất focus hoặc khi pause. */
