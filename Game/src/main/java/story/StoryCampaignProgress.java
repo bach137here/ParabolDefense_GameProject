@@ -77,7 +77,6 @@ public final class StoryCampaignProgress {
         return Path.of(System.getProperty("user.home"), ".echoes_story_progress.properties");
     }
 
-    @SuppressWarnings("unused")
     private void loadFromDisk() {
         Path path = progressFile();
         if (!Files.isRegularFile(path)) {
@@ -93,7 +92,6 @@ public final class StoryCampaignProgress {
         }
     }
 
-    @SuppressWarnings("unused")
     private void saveToDisk() {
         Properties props = new Properties();
         props.setProperty("completed", String.join(",", completedChapters));
