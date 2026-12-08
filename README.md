@@ -43,13 +43,13 @@ Bạn vào vai người bảo vệ cuối cùng. Hãy chiến đấu, thu thập
 
 **Nhóm số 6 · 5 thành viên**
 
-| Tên thành viên | Nhiệm vụ |
-| --- | --- |
-|  |  |
-|  |  |
-|  |  |
-|  |  |
-|  |  |
+| Mã số sinh viên | Tên thành viên | Nhiệm vụ |
+| --- | --- | --- |
+| 202516200 | Nguyễn Khánh Nam | Thiết kế đồ hoạ; cân bằng game; kiểm thử game. |
+| 202516165 | Phạm Lê Đức Mạnh | Thiết kế quái, boss, công trình chiến đấu, cốt truyện, nâng cấp UI, màn hình chờ. |
+| 202516010 | Phan Viết Bách | Xây dựng ý tưởng game, làm prototype các tính năng cốt lõi, thiết kế Gameplay, sửa đổi và tối ưu Gameplay. |
+| 202516205 | Nguyễn Trí Nghĩa | Phụ trách sound effect, thiết kế cơ chế quái, kiểm thử game. |
+| 202516122 | Phạm Trần An Huy | Thiết kế hệ thống bàn chế tạo; thiết kế hệ thống vật phẩm rơi từ quái; kiểm thử game; làm báo cáo. |
 
 ## 🚀 Cài đặt và chạy
 
