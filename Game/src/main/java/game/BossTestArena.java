@@ -139,7 +139,7 @@ public final class BossTestArena {
     }
 
     private static void openArenaWindow(BossPreset initial) {
-        JFrame frame = new JFrame("Cổng Parabol — Phòng Test Nhanh Boss");
+        JFrame frame = new JFrame("Parabol Defense — Phòng Test Boss");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLayout(new BorderLayout());
 

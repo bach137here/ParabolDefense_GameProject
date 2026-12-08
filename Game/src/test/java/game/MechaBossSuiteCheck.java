@@ -48,13 +48,13 @@ public final class MechaBossSuiteCheck {
         GamePanel gp = newPlayingGame();
         gp.gameState = GameState.WORKSHOP;
         gp.player.inventory.clear();
-        gp.player.inventory.add(ItemType.BOSS_CORE, 2);
-        gp.player.inventory.add(ItemType.CALCULUS_HEART, 3);
-
         var mechaRecipe = gp.crafting.getRecipes().stream()
                 .filter(r -> r.getItemResult() == ItemType.BATTLE_MECHA)
                 .findFirst()
                 .orElseThrow();
+        mechaRecipe.getIngredients().forEach((ingredient, amount) ->
+                gp.player.inventory.add(ingredient,
+                        ingredient == ItemType.CALCULUS_HEART ? amount - 1 : amount));
         assert gp.crafting.craft(mechaRecipe) == CraftingManager.Result.MISSING_ITEMS;
         gp.player.inventory.add(ItemType.CALCULUS_HEART, 1);
         assert gp.crafting.craft(mechaRecipe) == CraftingManager.Result.OK;
@@ -652,25 +652,25 @@ public final class MechaBossSuiteCheck {
             assert r.getIngredients().size() <= 2 : "Workshop UI layout fits at most 2 ingredients";
         }
         assert recipes.get(1).getResult() == EquipmentType.HUST_ARMOR
-                && recipes.get(1).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 2, ItemType.GRADE_A, 1));
+                && recipes.get(1).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 3, ItemType.GRADE_A, 2));
         assert recipes.get(5).getItemResult() == ItemType.SANDBAG
-                && recipes.get(5).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 1, ItemType.PAPER, 1));
+                && recipes.get(5).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 2, ItemType.PAPER, 2));
         assert recipes.get(6).getItemResult() == ItemType.SPIKE_BARRICADE
-                && recipes.get(6).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 2, ItemType.RED_PEN, 2));
+                && recipes.get(6).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 3, ItemType.RED_PEN, 3));
         assert recipes.get(7).getItemResult() == ItemType.SLOW_TOWER
-                && recipes.get(7).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 2, ItemType.GRADE_A, 1));
+                && recipes.get(7).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 3, ItemType.GRADE_A, 2));
         assert recipes.get(8).getItemResult() == ItemType.AUTOTURRET
-                && recipes.get(8).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 2, ItemType.CONCRETE, 2));
+                && recipes.get(8).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 3, ItemType.CONCRETE, 3));
         assert recipes.get(12).getResult() == EquipmentType.COMPANION
-                && recipes.get(12).getIngredients().equals(java.util.Map.of(ItemType.BOSS_CORE, 1, ItemType.CALCULUS_HEART, 2));
+                && recipes.get(12).getIngredients().equals(java.util.Map.of(ItemType.BOSS_CORE, 2, ItemType.CALCULUS_HEART, 3));
         assert recipes.get(13).getItemResult() == ItemType.SNIPER_TOWER
-                && recipes.get(13).getIngredients().equals(java.util.Map.of(ItemType.RED_PEN, 3, ItemType.GRADE_A, 2));
+                && recipes.get(13).getIngredients().equals(java.util.Map.of(ItemType.RED_PEN, 4, ItemType.GRADE_A, 3));
         assert recipes.get(14).getItemResult() == ItemType.TESLA_TOWER
-                && recipes.get(14).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 3, ItemType.GRADE_A, 3));
+                && recipes.get(14).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 5, ItemType.GRADE_A, 4));
         assert recipes.get(15).getResult() == EquipmentType.ARTILLERY
-                && recipes.get(15).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 3, ItemType.CONCRETE, 2));
+                && recipes.get(15).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 4, ItemType.CONCRETE, 3));
         assert recipes.get(16).getItemResult() == ItemType.BATTLE_MECHA
-                && recipes.get(16).getIngredients().equals(java.util.Map.of(ItemType.BOSS_CORE, 2, ItemType.CALCULUS_HEART, 4));
+                && recipes.get(16).getIngredients().equals(java.util.Map.of(ItemType.BOSS_CORE, 3, ItemType.CALCULUS_HEART, 5));
 
         GamePanel gp = newPlayingGame();
         gp.gameState = GameState.WORKSHOP;

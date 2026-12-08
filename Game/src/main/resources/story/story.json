@@ -1,0 +1,554 @@
+{
+  "id": "chapter1",
+  "number": 1,
+  "title": "Cổng Parabol: Năm 3636",
+  "subtitle": "14 đợt giữ cổng · Đại học Bách khoa trong vết nứt không gian",
+  "summary": "Ở một chiều không gian khác, năm 3636, Giải tích I, II và III thức tỉnh tại Đại học Bách khoa. Cùng Sanbaka, người chơi phải giữ Cổng Parabol qua 14 đợt quái vật và chặn chúng tràn sang thế giới bên kia.",
+  "introScenes": [
+    {
+      "badge": "NĂM 3636",
+      "title": "Đêm Cổng Parabol Rạn Nứt",
+      "speakerName": "SANBAKA",
+      "speakerRole": "AI trực ban của trường",
+      "portraitAsset": "story/sanbaka_thinking",
+      "speakerSide": "RIGHT_HEROINE",
+      "sceneKey": "GATE_DUSK",
+      "lines": [
+        "Ở một chiều không gian khác, năm 3636. Đại học Bách khoa vẫn sáng đèn dù khuôn viên đã vắng người.",
+        "Rồi Cổng Parabol rung lên. Một vết nứt mở ra giữa sân, kéo theo thứ đáng lẽ chỉ nằm trong giáo trình.",
+        "Tôi là Sanbaka, AI trực ban cuối cùng còn hoạt động. Cậu là người duy nhất đang ở gần cổng."
+      ]
+    },
+    {
+      "badge": "DỊ THƯỜNG",
+      "title": "Khi Giải Tích Thức Tỉnh",
+      "speakerName": "SANBAKA",
+      "speakerRole": "AI điều phối phòng tuyến",
+      "portraitAsset": "story/sanbaka_panic",
+      "speakerSide": "RIGHT_HEROINE",
+      "sceneKey": "MONSTER_INVASION",
+      "lines": [
+        "Giải tích I, Giải tích II và Giải tích III đã trỗi dậy, biến những trang sách thành quái vật sống.",
+        "Hồn Ma Deadline, Điểm F, Giữa Kỳ và Bài Tập Lớn cũng đang kéo tới.",
+        "Chúng muốn phá Cổng Parabol. Nếu cổng sập, cả bầy sẽ tràn qua vết nứt sang thế giới bên kia."
+      ]
+    },
+    {
+      "badge": "NGƯỜI GÁC CỔNG",
+      "title": "Không Để Chúng Vượt Qua",
+      "speakerName": "SINH VIÊN",
+      "speakerRole": "Người chơi",
+      "portraitAsset": "player/player_right_1",
+      "speakerSide": "LEFT_PLAYER",
+      "sceneKey": "GATE_DUSK",
+      "lines": [
+        "Vậy nhiệm vụ của mình là giữ cổng bằng mọi giá.",
+        "Mình sẽ chặn chúng ngay tại sân trường — không để bất kỳ con quái nào vượt qua Parabol!"
+      ]
+    },
+    {
+      "badge": "NHIỆM VỤ",
+      "title": "14 Đợt Tấn Công",
+      "speakerName": "SANBAKA",
+      "speakerRole": "Chỉ huy phòng thủ",
+      "portraitAsset": "story/sanbaka_battle",
+      "speakerSide": "RIGHT_HEROINE",
+      "sceneKey": "CHAPTER1_ICE_BEAR",
+      "lines": [
+        "Hãy sống sót qua 14 đợt và bảo vệ thanh máu của Cổng Parabol.",
+        "Tiêu diệt quái trước khi chúng áp sát cổng. Giữa các đợt, tranh thủ hồi phục và gia cố phòng tuyến.",
+        "Đợt cuối có Giải Tích I. Hạ nó xuống, nhưng đừng chủ quan — vết nứt vẫn còn những bóng hình khác."
+      ]
+    },
+    {
+      "badge": "NHẬN DIỆN MỤC TIÊU",
+      "title": "Mỗi Con Quái Một Kiểu",
+      "speakerName": "SANBAKA",
+      "speakerRole": "Phân tích chiến trường",
+      "portraitAsset": "story/sanbaka_confident",
+      "speakerSide": "RIGHT_HEROINE",
+      "sceneKey": "MONSTER_INVASION",
+      "lines": [
+        "Hồn Ma Deadline lao nhanh; Điểm F giữ khoảng cách để bắn; Giữa Kỳ và Bài Tập Lớn thì lì đòn, rất khó chịu.",
+        "Gấu Băng và những kẻ tạo bão đạn sẽ xuất hiện ở các đợt nguy hiểm. Đừng đứng yên một chỗ.",
+        "Ba Giải Tích là mối đe dọa lớn nhất. Giải Tích I đang tập hợp quân cho đợt tấn công cuối."
+      ]
+    },
+    {
+      "badge": "KHU NÂNG CẤP",
+      "title": "Xưởng Hậu Cần Sau Cổng",
+      "speakerName": "SANBAKA",
+      "speakerRole": "Hướng dẫn viên bất đắc dĩ",
+      "portraitAsset": "story/sanbaka_thinking",
+      "speakerSide": "RIGHT_HEROINE",
+      "sceneKey": "WORKSHOP_BLUEPRINT",
+      "lines": [
+        "Trong Xưởng có bàn chế tạo trang bị và công trình phòng thủ, kho vũ khí để chuẩn bị cho trận kế tiếp, cùng túi đồ để quản lý vật phẩm.",
+        "Dùng điểm và nguyên liệu nhặt được để nâng cấp, chế tạo tháp hoặc đổi lấy hồi phục ở quầy Bún Bò.",
+        "Đừng tiêu sạch mọi thứ ngay lập tức. Đợt sau có thể khó hơn nhiều đấy!"
+      ]
+    },
+    {
+      "badge": "THAO TÁC · DI CHUYỂN",
+      "title": "Bắt Đầu Từ Những Phím Cơ Bản",
+      "speakerName": "SANBAKA",
+      "speakerRole": "AI hướng dẫn",
+      "portraitAsset": "story/sanbaka_confident",
+      "speakerSide": "RIGHT_HEROINE",
+      "sceneKey": "GATE_DUSK",
+      "lines": [
+        "W, A, S, D hoặc phím mũi tên để di chuyển. Giữ SPACE để tấn công.",
+        "Nhấn F để dùng tuyệt kỹ khi đã sẵn sàng. Phím 1–6 đổi nhanh ô trang bị.",
+        "Cứ di chuyển và giữ khoảng cách — cậu không cần đứng sát quái mới bảo vệ được cổng."
+      ]
+    },
+    {
+      "badge": "THAO TÁC · HẬU CẦN",
+      "title": "Tương Tác Và Quản Lý Đồ",
+      "speakerName": "SANBAKA",
+      "speakerRole": "AI hướng dẫn",
+      "portraitAsset": "story/sanbaka_battle",
+      "speakerSide": "RIGHT_HEROINE",
+      "sceneKey": "WORKSHOP_BLUEPRINT",
+      "lines": [
+        "Nhấn E gần trạm để tương tác; B mở túi đồ; phím 1–6 đổi ô trang bị.",
+        "Trong trận, ESC tạm dừng. Khi xem chuyện: ENTER/SPACE hoặc nhấp để tiếp; A/← để lùi.",
+        "ESC bỏ qua dẫn chuyện. Rõ rồi chứ? Cổng đang rung — vào vị trí thôi!"
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "stageNumber": 1,
+      "title": "Đợt 1 · Vết nứt mở ra",
+      "monsterCount": 8,
+      "spawnInterval": 95,
+      "monsterPool": [
+        "DEADLINE_GHOST",
+        "GIAI_TICH_1"
+      ],
+      "specialistRoles": [],
+      "hasIceBearBoss": false,
+      "hasBulletHellBoss": false,
+      "hasCalculusBoss": false,
+      "hpScale": 1.0,
+      "breakSeconds": 15,
+      "dialogue": [
+        {
+          "badge": "CẢNH BÁO",
+          "title": "Đợt Đầu Đã Tới",
+          "speakerName": "SANBAKA",
+          "speakerRole": "Chỉ huy phòng thủ",
+          "portraitAsset": "story/sanbaka_battle",
+          "speakerSide": "RIGHT_HEROINE",
+          "sceneKey": "IN_GAME_OVERLAY",
+          "lines": [
+            "Hồn Ma Deadline đang lao đến! Hãy giữ chúng khỏi Cổng Parabol."
+          ]
+        }
+      ]
+    },
+    {
+      "stageNumber": 2,
+      "title": "Đợt 2 · Hồn Ma Deadline",
+      "monsterCount": 11,
+      "spawnInterval": 88,
+      "monsterPool": [
+        "DEADLINE_GHOST",
+        "GIAI_TICH_1",
+        "DAI_SO",
+        "GIAI_TICH_2"
+      ],
+      "specialistRoles": [
+        "ROCKET",
+        "MINER"
+      ],
+      "hasIceBearBoss": false,
+      "hasBulletHellBoss": false,
+      "hasCalculusBoss": false,
+      "hpScale": 1.0,
+      "breakSeconds": 15,
+      "dialogue": []
+    },
+    {
+      "stageNumber": 3,
+      "title": "Đợt 3 · Điểm F từ xa",
+      "monsterCount": 14,
+      "spawnInterval": 82,
+      "monsterPool": [
+        "DEADLINE_GHOST",
+        "GIAI_TICH_2",
+        "DAI_SO",
+        "POINT_F"
+      ],
+      "specialistRoles": [
+        "ROCKET",
+        "MINER",
+        "PILOT"
+      ],
+      "hasIceBearBoss": false,
+      "hasBulletHellBoss": false,
+      "hasCalculusBoss": false,
+      "hpScale": 1.0,
+      "breakSeconds": 18,
+      "dialogue": []
+    },
+    {
+      "stageNumber": 4,
+      "title": "Đợt 4 · Gấu Băng xuất hiện",
+      "monsterCount": 17,
+      "spawnInterval": 76,
+      "monsterPool": [
+        "GIAI_TICH_2",
+        "POINT_F",
+        "MIDTERM",
+        "DEADLINE_GHOST"
+      ],
+      "specialistRoles": [
+        "ROCKET",
+        "SAPPER"
+      ],
+      "hasIceBearBoss": true,
+      "hasBulletHellBoss": false,
+      "hasCalculusBoss": false,
+      "hpScale": 1.0,
+      "breakSeconds": 15,
+      "dialogue": [
+        {
+          "badge": "MỤC TIÊU ĐẶC BIỆT",
+          "title": "Gấu Băng Đang Tiến Tới",
+          "speakerName": "SANBAKA",
+          "speakerRole": "Cảnh báo chiến trường",
+          "portraitAsset": "story/sanbaka_panic",
+          "speakerSide": "RIGHT_HEROINE",
+          "sceneKey": "IN_GAME_OVERLAY",
+          "lines": [
+            "Gấu Băng đã vào sân! Tiếp tục di chuyển, đừng để nó áp sát cổng."
+          ]
+        }
+      ]
+    },
+    {
+      "stageNumber": 5,
+      "title": "Đợt 5 · Bão đạn đầu tiên",
+      "monsterCount": 20,
+      "spawnInterval": 72,
+      "monsterPool": [
+        "DEADLINE_GHOST",
+        "GIAI_TICH_3",
+        "MIDTERM",
+        "POINT_F"
+      ],
+      "specialistRoles": [
+        "ROCKET",
+        "SAPPER",
+        "PILOT"
+      ],
+      "hasIceBearBoss": false,
+      "hasBulletHellBoss": true,
+      "hasCalculusBoss": false,
+      "hpScale": 1.0,
+      "breakSeconds": 15,
+      "dialogue": []
+    },
+    {
+      "stageNumber": 6,
+      "title": "Đợt 6 · Bài Tập Lớn tràn sân",
+      "monsterCount": 24,
+      "spawnInterval": 66,
+      "monsterPool": [
+        "GIAI_TICH_2",
+        "GIAI_TICH_3",
+        "DAI_SO",
+        "MIDTERM",
+        "BTL"
+      ],
+      "specialistRoles": [
+        "MINER",
+        "SAPPER",
+        "CORN"
+      ],
+      "hasIceBearBoss": false,
+      "hasBulletHellBoss": false,
+      "hasCalculusBoss": false,
+      "hpScale": 1.08,
+      "breakSeconds": 18,
+      "dialogue": []
+    },
+    {
+      "stageNumber": 7,
+      "title": "Đợt 7 · Ba môn hội quân",
+      "monsterCount": 28,
+      "spawnInterval": 62,
+      "monsterPool": [
+        "DEADLINE_GHOST",
+        "GIAI_TICH_3",
+        "POINT_F",
+        "MIDTERM",
+        "BTL"
+      ],
+      "specialistRoles": [
+        "CORN",
+        "SHIELD",
+        "SAPPER"
+      ],
+      "hasIceBearBoss": false,
+      "hasBulletHellBoss": false,
+      "hasCalculusBoss": false,
+      "hpScale": 1.12,
+      "breakSeconds": 15,
+      "dialogue": [
+        {
+          "badge": "PHÂN TÍCH",
+          "title": "Ba Tín Hiệu Cùng Lúc",
+          "speakerName": "SANBAKA",
+          "speakerRole": "AI điều phối",
+          "portraitAsset": "story/sanbaka_thinking",
+          "speakerSide": "RIGHT_HEROINE",
+          "sceneKey": "IN_GAME_OVERLAY",
+          "lines": [
+            "Tín hiệu của Giải Tích II và III đang trộn với đội quân Giải Tích I. Chúng phối hợp rồi — tăng cường phòng tuyến!"
+          ]
+        }
+      ]
+    },
+    {
+      "stageNumber": 8,
+      "title": "Đợt 8 · Hàn khí quay lại",
+      "monsterCount": 31,
+      "spawnInterval": 58,
+      "monsterPool": [
+        "GIAI_TICH_2",
+        "GIAI_TICH_3",
+        "POINT_F",
+        "MIDTERM",
+        "BTL"
+      ],
+      "specialistRoles": [
+        "ROCKET",
+        "PILOT",
+        "SHIELD"
+      ],
+      "hasIceBearBoss": true,
+      "hasBulletHellBoss": false,
+      "hasCalculusBoss": false,
+      "hpScale": 1.18,
+      "breakSeconds": 15,
+      "dialogue": []
+    },
+    {
+      "stageNumber": 9,
+      "title": "Đợt 9 · Phòng tuyến chao đảo",
+      "monsterCount": 35,
+      "spawnInterval": 54,
+      "monsterPool": [
+        "DEADLINE_GHOST",
+        "GIAI_TICH_3",
+        "POINT_F",
+        "MIDTERM",
+        "BTL"
+      ],
+      "specialistRoles": [
+        "CORN",
+        "MINER",
+        "SAPPER",
+        "SHIELD"
+      ],
+      "hasIceBearBoss": false,
+      "hasBulletHellBoss": false,
+      "hasCalculusBoss": false,
+      "hpScale": 1.24,
+      "breakSeconds": 15,
+      "dialogue": []
+    },
+    {
+      "stageNumber": 10,
+      "title": "Đợt 10 · Bão đạn thứ hai",
+      "monsterCount": 38,
+      "spawnInterval": 50,
+      "monsterPool": [
+        "GIAI_TICH_3",
+        "POINT_F",
+        "MIDTERM",
+        "BTL"
+      ],
+      "specialistRoles": [
+        "ROCKET",
+        "CORN",
+        "SHIELD"
+      ],
+      "hasIceBearBoss": false,
+      "hasBulletHellBoss": true,
+      "hasCalculusBoss": false,
+      "hpScale": 1.3,
+      "breakSeconds": 18,
+      "dialogue": []
+    },
+    {
+      "stageNumber": 11,
+      "title": "Đợt 11 · Vết nứt lan rộng",
+      "monsterCount": 42,
+      "spawnInterval": 46,
+      "monsterPool": [
+        "DAI_SO",
+        "GIAI_TICH_3",
+        "POINT_F",
+        "MIDTERM",
+        "BTL"
+      ],
+      "specialistRoles": [
+        "ROCKET",
+        "PILOT",
+        "SAPPER",
+        "CORN",
+        "SHIELD"
+      ],
+      "hasIceBearBoss": false,
+      "hasBulletHellBoss": false,
+      "hasCalculusBoss": false,
+      "hpScale": 1.38,
+      "breakSeconds": 15,
+      "dialogue": [
+        {
+          "badge": "CẢNH BÁO KHẨN",
+          "title": "Vết Nứt Đang Mở Rộng",
+          "speakerName": "SANBAKA",
+          "speakerRole": "AI điều phối",
+          "portraitAsset": "story/sanbaka_panic",
+          "speakerSide": "RIGHT_HEROINE",
+          "sceneKey": "IN_GAME_OVERLAY",
+          "lines": [
+            "Cường độ tấn công tăng mạnh! Kiểm tra máu cổng, sửa phòng tuyến và chuẩn bị cho bốn đợt cuối."
+          ]
+        }
+      ]
+    },
+    {
+      "stageNumber": 12,
+      "title": "Đợt 12 · Băng giá tổng lực",
+      "monsterCount": 46,
+      "spawnInterval": 43,
+      "monsterPool": [
+        "DEADLINE_GHOST",
+        "GIAI_TICH_3",
+        "POINT_F",
+        "MIDTERM",
+        "BTL"
+      ],
+      "specialistRoles": [
+        "ROCKET",
+        "PILOT",
+        "CORN",
+        "SHIELD"
+      ],
+      "hasIceBearBoss": true,
+      "hasBulletHellBoss": false,
+      "hasCalculusBoss": false,
+      "hpScale": 1.45,
+      "breakSeconds": 15,
+      "dialogue": []
+    },
+    {
+      "stageNumber": 13,
+      "title": "Đợt 13 · Trước trận cuối",
+      "monsterCount": 50,
+      "spawnInterval": 40,
+      "monsterPool": [
+        "GIAI_TICH_2",
+        "GIAI_TICH_3",
+        "POINT_F",
+        "MIDTERM",
+        "BTL"
+      ],
+      "specialistRoles": [
+        "SAPPER",
+        "CORN",
+        "SHIELD",
+        "ROCKET"
+      ],
+      "hasIceBearBoss": false,
+      "hasBulletHellBoss": true,
+      "hasCalculusBoss": false,
+      "hpScale": 1.52,
+      "breakSeconds": 18,
+      "dialogue": []
+    },
+    {
+      "stageNumber": 14,
+      "title": "Đợt 14 · Giải Tích I",
+      "monsterCount": 54,
+      "spawnInterval": 38,
+      "monsterPool": [
+        "GIAI_TICH_3",
+        "POINT_F",
+        "MIDTERM",
+        "BTL"
+      ],
+      "specialistRoles": [
+        "ROCKET",
+        "SAPPER",
+        "SHIELD",
+        "CORN"
+      ],
+      "hasIceBearBoss": false,
+      "hasBulletHellBoss": false,
+      "hasCalculusBoss": true,
+      "hpScale": 1.6,
+      "breakSeconds": 2,
+      "dialogue": [
+        {
+          "badge": "TRÙM CUỐI",
+          "title": "Giải Tích I Đã Xuất Hiện",
+          "speakerName": "GIẢI TÍCH I",
+          "speakerRole": "Thực thể từ giáo trình",
+          "portraitAsset": "monster/calculus_cover",
+          "speakerSide": "LEFT_ENEMY",
+          "sceneKey": "IN_GAME_OVERLAY",
+          "lines": [
+            "Cổng Parabol sẽ sụp đổ. Không ai có thể ngăn được định lý cuối cùng của ta!"
+          ]
+        },
+        {
+          "badge": "PHÒNG THỦ CUỐI",
+          "title": "Giữ Cổng Bằng Mọi Giá",
+          "speakerName": "SANBAKA",
+          "speakerRole": "Chỉ huy phòng thủ",
+          "portraitAsset": "story/sanbaka_battle",
+          "speakerSide": "RIGHT_HEROINE",
+          "sceneKey": "IN_GAME_OVERLAY",
+          "lines": [
+            "Đây là cơ hội cuối! Hạ Giải Tích I xuống và đừng để nó chạm vào cổng!"
+          ]
+        }
+      ]
+    }
+  ],
+  "epilogueScenes": [
+    {
+      "badge": "PHÒNG TUYẾN GIỮ VỮNG",
+      "title": "Cổng Parabol Vẫn Đứng",
+      "speakerName": "SANBAKA",
+      "speakerRole": "AI trực ban",
+      "portraitAsset": "story/sanbaka_smug",
+      "speakerSide": "RIGHT_HEROINE",
+      "sceneKey": "GATE_DUSK",
+      "lines": [
+        "Giải Tích I đã bị đánh bại. Cổng Parabol vẫn đứng vững và khuôn viên đã an toàn — ít nhất là lúc này.",
+        "Cậu làm tốt lắm, người gác cổng. Tôi sẽ tiếp tục theo dõi vết nứt."
+      ]
+    },
+    {
+      "badge": "TÍN HIỆU TỪ BÊN KIA",
+      "title": "Cuộc Tấn Công Chưa Kết Thúc",
+      "speakerName": "SANBAKA",
+      "speakerRole": "Tín hiệu cảnh báo",
+      "portraitAsset": "story/sanbaka_thinking",
+      "speakerSide": "RIGHT_HEROINE",
+      "sceneKey": "FINAL_BOSS_TEASER",
+      "lines": [
+        "Có tín hiệu mới từ phía bên kia vết nứt... Giải Tích II và III vẫn chưa biến mất.",
+        "Nghỉ một chút đi. Khi chúng quay lại, Cổng Parabol sẽ cần cậu lần nữa."
+      ]
+    }
+  ]
+}

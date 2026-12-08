@@ -12,7 +12,7 @@ public class Game {
     private static void openWindow() {
         JFrame window = new JFrame();
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        window.setTitle("Echoes");
+        window.setTitle("Parabol Defense");
 
         GamePanel gamePanel = new GamePanel();
         window.add(gamePanel);

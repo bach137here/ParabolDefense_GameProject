@@ -462,7 +462,8 @@ public final class TutorialManager {
         return switch (step) {
             case MOVE_AND_DASH -> new String[]{
                     (movedEnough ? "✓ " : "• ") + "Bấm WASD / phím mũi tên để di chuyển",
-                    (dashedOnce ? "✓ " : "• ") + "Bấm SHIFT để lướt né đạn"
+                    (dashedOnce ? "✓ " : "• ") + "Bấm SHIFT để lướt né đạn",
+                    "• Bấm B để mở túi đồ"
             };
             case SHOOT -> new String[]{
                     "• Giữ hoặc bấm SPACE để bắn thử"

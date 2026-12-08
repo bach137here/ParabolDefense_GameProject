@@ -380,7 +380,10 @@ public final class IceBearBoss extends Monster {
         int width = sprite.getWidth() * PIXEL_SCALE;
         int height = sprite.getHeight() * PIXEL_SCALE;
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-        g.drawImage(sprite, -width / 2, -height / 2, width, height, null);
+        Graphics2D spriteG = (Graphics2D) g.create();
+        spriteG.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, damageFlashAlpha()));
+        spriteG.drawImage(sprite, -width / 2, -height / 2, width, height, null);
+        spriteG.dispose();
         g.dispose();
         drawBossLabel(graphics);
     }

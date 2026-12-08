@@ -148,6 +148,7 @@ public class GamePanel extends JPanel implements Runnable {
     private GameState stateBeforeCutscene = GameState.PLAYING;
     private boolean endlessMode = false;
     private int menuSelectedIndex = 0;
+    private boolean pauseGuideOpen;
 
     /** Công trình đang được chọn để đặt theo chế độ preview trên sân (null nếu không ở chế độ đặt). */
     private ItemType pendingDefenseType = null;
@@ -268,6 +269,14 @@ public class GamePanel extends JPanel implements Runnable {
         resetWorldState();
         if (endlessMode) {
             waveManager = WaveManager.endless(this);
+            player.inventory.clear();
+            player.inventory.setBonusSlots(2);
+            player.inventory.add(ItemType.PAPER, 3);
+            player.inventory.add(ItemType.CONCRETE, 3);
+            player.inventory.add(ItemType.CIRCUIT, 2);
+            player.inventory.add(ItemType.ENERGY_CAN, 2);
+            player.inventory.add(ItemType.GRADE_A, 2);
+            player.inventory.add(ItemType.RED_PEN, 2);
         }
         gameState = GameState.PLAYING;
         tutorial.startIfNeeded();
@@ -293,12 +302,12 @@ public class GamePanel extends JPanel implements Runnable {
         gameState = GameState.TITLE;
     }
 
-    /** Bắt đầu phần dẫn chuyện cốt truyện trước khi vào Chương 1. */
+    /** Bắt đầu phần dẫn chuyện cốt truyện từ Chương 1. */
     public void startStoryIntro() {
         startStoryIntro("chapter1");
     }
 
-    /** Bắt đầu phần dẫn chuyện cho một chương cốt truyện theo id (kế thừa cờ từ các chương trước). */
+    /** Bắt đầu phần dẫn chuyện cho chương đã chọn nếu chương đó được mở khóa. */
     public void startStoryIntro(String chapterId) {
         if (bossTestLocked || !storyProgress.isUnlocked(chapterId)) return;
         endlessMode = false;
@@ -520,6 +529,15 @@ public class GamePanel extends JPanel implements Runnable {
         return titleScreen;
     }
 
+    public float getAudioVolume() {
+        return SoundEffect.getVolume();
+    }
+
+    public void setAudioVolume(float volume) {
+        SoundEffect.setVolume(volume);
+        music.setVolume(SoundEffect.getVolume());
+    }
+
     public StoryIntroScreen getStoryIntro() {
         return storyIntro;
     }
@@ -630,6 +648,24 @@ public class GamePanel extends JPanel implements Runnable {
 
         if (managedDefense != null) {
             updateDefenseMenu();
+            keyH.resetOneShotKeys();
+            mouseH.resetOneShotClicks();
+            return;
+        }
+        if (gameState == GameState.PAUSED && pauseGuideOpen) {
+            boolean clickedOutside = mouseH.leftClicked
+                    && (GameMenu.guideCloseButton(screenWidth, screenHeight).contains(mouseH.mouseX, mouseH.mouseY)
+                    || !GameMenu.guidePanel(screenWidth, screenHeight).contains(mouseH.mouseX, mouseH.mouseY));
+            if (keyH.escapePressed || clickedOutside) {
+                pauseGuideOpen = false;
+                SoundEffect.play("ui_click");
+            }
+            keyH.resetOneShotKeys();
+            mouseH.resetOneShotClicks();
+            return;
+        }
+        if (gameState == GameState.PAUSED && titleScreen.isOptionsOpen()) {
+            titleScreen.updateOptions();
             keyH.resetOneShotKeys();
             mouseH.resetOneShotClicks();
             return;
@@ -831,15 +867,18 @@ public class GamePanel extends JPanel implements Runnable {
 
     private void updateGameMenu() {
         if (keyH.navUpPressed) {
-            menuSelectedIndex = Math.floorMod(menuSelectedIndex - 1, GameMenu.PAUSE_COUNT);
+            int optionCount = gameState == GameState.GAME_OVER ? GameMenu.RESULT_COUNT : GameMenu.PAUSE_COUNT;
+            menuSelectedIndex = Math.floorMod(menuSelectedIndex - 1, optionCount);
             SoundEffect.play("ui_click");
         } else if (keyH.navDownPressed) {
-            menuSelectedIndex = Math.floorMod(menuSelectedIndex + 1, GameMenu.PAUSE_COUNT);
+            int optionCount = gameState == GameState.GAME_OVER ? GameMenu.RESULT_COUNT : GameMenu.PAUSE_COUNT;
+            menuSelectedIndex = Math.floorMod(menuSelectedIndex + 1, optionCount);
             SoundEffect.play("ui_click");
         }
 
         if (mouseH.leftClicked) {
-            for (int i = 0; i < GameMenu.PAUSE_COUNT; i++) {
+            int optionCount = gameState == GameState.GAME_OVER ? GameMenu.RESULT_COUNT : GameMenu.PAUSE_COUNT;
+            for (int i = 0; i < optionCount; i++) {
                 if (GameMenu.row(screenWidth, screenHeight, i, gameState == GameState.GAME_OVER)
                         .contains(mouseH.mouseX, mouseH.mouseY)) {
                     menuSelectedIndex = i;
@@ -861,9 +900,9 @@ public class GamePanel extends JPanel implements Runnable {
                 if (gameState == GameState.GAME_OVER) {
                     boolean victory = waveManager.isCompleted() && gate.alive && player.alive;
                     String nextId = (activeStoryChapter != null && victory)
-                            ? StoryRegistry.nextChapterId(activeStoryChapter.id())
-                            : null;
+                            ? StoryRegistry.nextChapterId(activeStoryChapter.id()) : null;
                     if (nextId != null) {
+                        storyProgress.absorb(activeStorySession);
                         storyProgress.markCompleted(activeStoryChapter.id());
                         startStoryIntro(nextId);
                     } else {
@@ -873,8 +912,13 @@ public class GamePanel extends JPanel implements Runnable {
                     gameState = stateBeforePause;
                 }
             }
-            case 1 -> openTitleScreen();
-            default -> { /* no-op */ }
+            case 1 -> {
+                if (gameState == GameState.GAME_OVER) openTitleScreen();
+                else pauseGuideOpen = true;
+            }
+            case 2 -> titleScreen.openOptions();
+            case 3 -> openTitleScreen();
+            default -> { }
         }
     }
 
@@ -1575,6 +1619,8 @@ public class GamePanel extends JPanel implements Runnable {
         if (!bossTestLocked) {
             if (gameState == GameState.PAUSED) {
                 GameMenu.pause(g2, screenWidth, screenHeight, menuSelectedIndex);
+                if (titleScreen.isOptionsOpen()) titleScreen.drawOptionsModal(g2);
+                else if (pauseGuideOpen) GameMenu.guide(g2, screenWidth, screenHeight);
             } else if (gameState == GameState.GAME_OVER) {
                 drawGameOverScreen(g2);
             }

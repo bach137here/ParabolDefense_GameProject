@@ -53,7 +53,7 @@ public class WaveManager {
     private int spawnTimer = 0;
     private int waveDelay = 0;
     private int customBreakSeconds = 0;
-    private int coins = 1000;
+    private int coins = 1200;
     private int totalCoinsEarned = 0;
     private int monstersDefeated = 0;
 

@@ -13,8 +13,11 @@ import static ui.MenuPanel.*;
 
 public final class GameMenu {
     private GameMenu() {}
-    private static final String[] PAUSE = {"Tiếp tục", "Thoát về màn hình chính"};
+    private static final String[] PAUSE = {
+            "Tiếp tục", "Hướng dẫn chơi", "Tùy chọn âm lượng", "Thoát về màn hình chính"
+    };
     public static final int PAUSE_COUNT = PAUSE.length;
+    public static final int RESULT_COUNT = 2;
 
     private static final int GUIDE_HALF_W = 228;
     private static final int GUIDE_HALF_H = 240;
@@ -268,7 +271,7 @@ public final class GameMenu {
         Graphics2D g = (Graphics2D) source.create();
         int cx = width / 2, cy = height / 2;
         int halfWidth = result ? 256 : 186;
-        int halfHeight = result ? 146 : 120;
+        int halfHeight = result ? 146 : 190;
         openPopup(g, width, height, halfWidth, halfHeight, 59, title, accent);
         if (result) {
             int subSize = 17;
@@ -278,8 +281,12 @@ public final class GameMenu {
             }
             center(g, score, cx, cy - 41, subSize, LIGHT);
         }
-        for (int i = 0; i < PAUSE_COUNT; i++)
-            button(g, row(width, height, i, result), i == 0 ? firstOption : PAUSE[i], selected == i);
+        int optionCount = result ? RESULT_COUNT : PAUSE_COUNT;
+        for (int i = 0; i < optionCount; i++) {
+            String label = i == 0 ? firstOption
+                    : result ? "Thoát về màn hình chính" : PAUSE[i];
+            button(g, row(width, height, i, result), label, selected == i);
+        }
         g.dispose();
     }
 }

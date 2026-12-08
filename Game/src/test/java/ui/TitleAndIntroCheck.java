@@ -674,6 +674,8 @@ public final class TitleAndIntroCheck {
         assert gp.gameState == GameState.PAUSED;
 
         pressKey(gp, KeyEvent.VK_DOWN);
+        pressKey(gp, KeyEvent.VK_DOWN);
+        pressKey(gp, KeyEvent.VK_DOWN);
         pressKey(gp, KeyEvent.VK_ENTER);
         assert gp.gameState == GameState.TITLE;
 

@@ -8,6 +8,7 @@ import game.GamePanel;
 import game.SoundEffect;
 import item.weapon.Weapon;
 
+import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
@@ -32,6 +33,7 @@ public abstract class Monster extends Entity {
 
     private String dialogue;
     private int dialogueTicks;
+    private int damageFlashTicks;
     protected MonsterType type;
     protected String spriteName;
     protected int drawSize = 48;
@@ -65,6 +67,7 @@ public abstract class Monster extends Entity {
             gp.ultimate.onKill(sourceWeapon);
             dropLoot();
         } else if (hp < previousHp) {
+            damageFlashTicks = 8;
             SoundEffect.play("hit");
         }
     }
@@ -245,6 +248,9 @@ public abstract class Monster extends Entity {
         }
         if (!alive) {
             return;
+        }
+        if (damageFlashTicks > 0) {
+            damageFlashTicks--;
         }
         if (attackCooldown > 0) {
             attackCooldown--;
@@ -466,7 +472,10 @@ public abstract class Monster extends Entity {
         int drawX = x + (int) Math.round(attackDirX * lunge);
         int drawY = y + (int) Math.round(attackDirY * lunge);
 
-        drawBody(g2, drawX, drawY);
+        Graphics2D body = (Graphics2D) g2.create();
+        body.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, damageFlashAlpha()));
+        drawBody(body, drawX, drawY);
+        body.dispose();
 
         // Nếu bị làm chậm, vẽ icon bông tuyết nhỏ phía trên góc phải
         if (isSlowed()) {
@@ -521,6 +530,10 @@ public abstract class Monster extends Entity {
         } finally {
             g.dispose();
         }
+    }
+
+    protected float damageFlashAlpha() {
+        return damageFlashTicks > 0 && damageFlashTicks % 4 < 2 ? 0.25f : 1.0f;
     }
 
     protected void drawBody(Graphics2D g2, int drawX, int drawY) {

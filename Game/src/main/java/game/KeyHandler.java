@@ -25,6 +25,7 @@ public class KeyHandler implements KeyListener {
     public int slotPressed = -1;
     public boolean restartPressed;
     public boolean escapePressed;
+    public boolean optionsPressed;
     private boolean escapeHeld;
     private boolean enterHeld;
     public boolean interactPressed;      // E hoặc ENTER: đặt công trình / tương tác
@@ -76,6 +77,7 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_G && !tutorialSkipHeld) { tutorialSkipPressed = true; tutorialSkipHeld = true; }
         if (code == KeyEvent.VK_F1) debugTogglePressed = true;
         if (code == KeyEvent.VK_ESCAPE && !escapeHeld) { escapePressed = true; escapeHeld = true; }
+        if (code == KeyEvent.VK_O) optionsPressed = true;
         if (code == KeyEvent.VK_E && !interactHeld) {
             interactPressed = true;
             interactHeld = true;
@@ -185,6 +187,7 @@ public class KeyHandler implements KeyListener {
         navDownPressed = false;
         restartPressed = false;
         escapePressed = false;
+        optionsPressed = false;
         interactPressed = false;
         dismantlePressed = false;
         dodgePressed = false;

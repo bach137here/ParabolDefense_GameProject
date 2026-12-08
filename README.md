@@ -1,82 +1,146 @@
-# Echoes (HUST Tower Defense)
+<div align="center">
 
-Một tựa game Tower Defense (Thủ thành) 2D được lập trình hoàn toàn bằng ngôn ngữ Java, lấy cảm hứng từ hành trình học tập đầy thử thách nhưng cũng không kém phần thú vị của sinh viên Đại học Bách khoa Hà Nội (HUST).
+# 🎓 Parabol Defense
 
-# Mô tả ngắn gọn
+### Bách Khoa đang bị công thức giải tích bao vây. Hãy bảo vệ Cổng Parabol!
 
-Trong game, người chơi sẽ hóa thân thành một sinh viên Bách khoa kiên cường, vận dụng các "vũ khí học tập" (tháp phòng thủ) để chống lại các đợt tấn công dồn dập của "trượt môn" (bài tập về nhà, bài tập lớn, điểm danh đột xuất,...) và đánh bại các kỳ thi / Boss đầy cam go.
+**Game thủ thành 2D · Java 21 · Swing · Maven · Đồ án Lập trình hướng đối tượng**
 
-# Thể loại & Công nghệ
+[Giới thiệu](#-giới-thiệu) · [Tính năng](#-tính-năng) · [Cài đặt](#-cài-đặt-và-chạy) · [Điều khiển](#-điều-khiển) · [Thiết kế OOP](#-thiết-kế-hướng-đối-tượng)
 
-Thể loại: Tower Defense (Thủ thành) 2D, Chiến thuật.
+</div>
 
-Ngôn ngữ lập trình: Java.
+---
 
-# Nội dung & Tính năng chính
+## 🕹️ Giới thiệu
 
-1. Chế độ Cốt truyện (Story Mode)
+Trong một chiều không gian khác, năm 3636, Đại học Bách khoa rơi vào hỗn loạn: Giải tích 1, Giải tích 2 và những thế lực đáng sợ hơn đã hóa thành quái vật. Sinh viên bị khuất phục, còn chúng đang tiến gần đến mục tiêu cuối cùng — **Cổng Parabol**.
 
-Bảo vệ "Nhà chính" đại diện cho từng môn học đại cương và chuyên ngành.
+Bạn vào vai người bảo vệ cuối cùng. Hãy chiến đấu, thu thập tài nguyên, chế tạo công trình và nâng cấp vũ khí để cầm cự qua từng đợt quái.
 
-Vượt qua các đợt quái (waves) đặc trưng của môn học.
+> **Mục tiêu:** sống sót, bảo vệ cổng và đánh bại các Boss.
 
-Hạ gục Boss giữa kỳ và Boss cuối kỳ để "pass môn" thành công và mở khóa các môn học tiếp theo trong lộ trình đào tạo.
+## ✨ Tính năng
 
-2. Chế độ Vô tận (Endless / Retake Mode)
+- **Chiến đấu top-down theo đợt:** di chuyển, né tránh, sử dụng nhiều loại vũ khí và chiêu cuối.
+- **Hai chế độ chơi:** trải nghiệm phần cốt truyện hoặc thử sức với chế độ Vô tận.
+- **Nhiều loại kẻ địch và Boss:** mỗi loại có cách tấn công và thử thách riêng.
+- **Xưởng nâng cấp:** chế tạo vật phẩm, đặt công trình phòng thủ và nâng cấp vũ khí bằng xu hoặc thành tích chiến đấu.
+- **Quản lý tài nguyên:** thu thập nguyên liệu từ quái và lựa chọn công thức phù hợp.
+- **Hướng dẫn trong game:** làm quen với thao tác và các khu chức năng.
+- **Tùy chỉnh âm lượng:** chỉnh âm lượng nhạc và hiệu ứng trong menu Tùy chọn, kể cả khi tạm dừng.
 
-Thử thách sinh tồn không hồi kết nhằm bảo vệ mục tiêu tối thượng: "Bằng Tốt Nghiệp Xuất Sắc" / "CPA 4.0".
+## 🧰 Công nghệ
 
-Cạnh tranh điểm số trực tiếp với các người chơi khác trên bảng xếp hạng.
+| Thành phần | Sử dụng |
+| --- | --- |
+| Ngôn ngữ | Java 21 |
+| Giao diện và vòng lặp game | Java Swing / AWT |
+| Quản lý build | Apache Maven |
+| Dữ liệu cấu hình | JSON và tài nguyên trong `src/main/resources` |
 
-# Mục tiêu & Kết quả đạt được
+## 👥 Nhóm thực hiện
 
-Hoàn thiện một tựa game thủ thành 2D chạy mượt mà trên nền tảng Java.
+**Nhóm số 6 · 5 thành viên**
 
-Xây dựng hệ thống cơ chế màn chơi phong phú và có chiều sâu:
+| Tên thành viên | Nhiệm vụ |
+| --- | --- |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
+|  |  |
 
-Hệ thống tính toán sát thương đa dạng.
+## 🚀 Cài đặt và chạy
 
-Cơ chế quản lý kinh tế, tài nguyên trong game.
+### Yêu cầu
 
-Hệ thống phân tầng quái vật và Boss với các kỹ năng riêng biệt.
+- JDK 21 trở lên
+- Apache Maven
+- Git (nếu clone repository)
 
-Tích hợp hệ thống lưu trữ và hiển thị Bảng xếp hạng thành tích (Leaderboard).
+### Chạy game
 
-## Chạy dự án Echoes
+Từ thư mục gốc repository:
 
-Game phòng thủ top-down theo wave (bài tập nhóm OOP, Java Swing + Maven).
-
-Kế hoạch, phân công và roadmap: [docs/KE-HOACH.md](docs/KE-HOACH.md)
-
-## Chạy game
-
-
+```bash
+cd Game
+mvn clean compile exec:java
 ```
-cd game; mvn clean compile exec:java
+
+Điểm vào chương trình là `game.Game`. Maven khai báo lớp này làm main class trong `Game/pom.xml`.
+
+### Chạy kiểm tra
+
+```bash
+cd Game
+mvn clean test
 ```
 
-Nhạc nền của Kevin MacLeod được sử dụng theo giấy phép CC BY 4.0. [Nguồn nhạc và giấy phép](Game/src/main/resources/sounds/CREDITS.txt)
+## 🎮 Điều khiển
 
-## Cài đặt
+| Phím | Tác vụ |
+| --- | --- |
+| `W A S D` hoặc `↑ ↓ ← →` | Di chuyển; điều hướng trong menu |
+| `SPACE` | Tấn công bằng vũ khí đang chọn hoặc sử dụng vật phẩm đang chọn |
+| `1`–`6` | Chọn ô vũ khí / vật phẩm trên thanh nhanh |
+| `SHIFT` | Lướt né |
+| `B` | Mở túi đồ |
+| `E` | Tương tác với xưởng, trạm hoặc công trình |
+| `F` | Kích hoạt chiêu cuối |
+| `X` | Hủy thao tác đặt công trình |
+| `ESC` | Tạm dừng / quay lại |
+| `F11` | Bật hoặc tắt toàn màn hình |
 
-- Doc Java: dev.java
-- Git tutorial: https://www.youtube.com/watch?v=y-an0v208A0
-- Maven: https://maven.apache.org/run.html
-- Cài Maven: `winget install Apache.Maven`. Nếu không được thì tải binary ở https://maven.apache.org/download.cgi rồi thêm thư mục `bin` vào PATH.
+Khi tạm dừng, chọn **Hướng dẫn chơi** để xem lại hướng dẫn điều khiển. Chọn **Tùy chọn âm lượng** để chỉnh âm lượng nhạc và hiệu ứng.
 
-## Bản tích hợp để chơi thử
+## 🧭 Cấu trúc dự án
 
-Di chuyển bằng **WASD**, tấn công bằng **Space**, đổi ô vũ khí bằng **1–3**. Nhấn **E** để tương tác hoặc mở túi đồ. Chọn mìn rồi nhấn **E** để đặt dưới chân. Mìn nổ khi quái mặt đất giẫm lên. Chọn súng máy rồi nhấn **Space** để mở khung đặt xuống sân, nhấn **Space** (hoặc **E**) lần nữa để xác nhận đặt và **X** để hủy.
+```text
+Game/src/main/java/
+├── entity/       # Thực thể trong thế giới game
+│   ├── defense/  # Công trình phòng thủ và Mecha
+│   ├── monster/  # Quái thường và Boss
+│   └── ...
+├── game/         # GamePanel, vòng lặp, trạng thái, input, âm thanh và bản đồ
+├── item/         # Túi đồ, trang bị, công thức chế tạo và vật phẩm
+├── story/        # Dữ liệu và tiến trình cốt truyện
+├── ui/           # Màn hình tiêu đề, HUD, menu và hội thoại
+└── wave/         # Tạo và điều phối các đợt quái
 
-Hạ 12 quái để nạp đầy **Ulti**, rồi nhấn **F** ngoài sân. Súng ngắn bắn ba loạt đạn tỏa tròn. Kiếm cho 20 giây bất tử và khóa đổi vũ khí. Búa tạo sáu chấn động để lại lửa. Súng máy đặt sàn bắn năm tia mỗi phát trong 20 giây. Đạn súng điện có bán kính gấp ba và phóng điện dây chuyền trong 20 giây.
+Game/src/main/resources/  # Hình ảnh, âm thanh và dữ liệu JSON
+Game/src/test/java/       # Các chương trình kiểm tra và kiểm thử của dự án
+```
 
-Trong xưởng, **bàn vũ khí** cho mua bằng điểm. Để nâng cấp, đánh trúng quái 8, 16 hoặc 24 lần bằng chính vũ khí đó, hoặc dùng nguyên liệu hiển thị trên bàn. Khi đủ số đòn trúng, người chơi giữ lại nguyên liệu.
+## 🧩 Thiết kế hướng đối tượng
 
-**Bàn chế tạo** có bốn trang bị tự hoạt động ngoài sân. Mỗi món chế tạo được một lần trong một ván.
+Một số ví dụ có thể dùng khi trình bày:
 
-| Trang bị | Nguyên liệu | Tác dụng |
-| --- | --- | --- |
-| Trái tim Bách khoa | 2 Trái tim giải tích + 1 Điểm A giải tích | Ba linh thú theo chân và đánh quái |
-| Sách phép thuật | 2 Điểm A giải tích + 2 Giấy nháp | Vòng độc làm chậm quái và gây sát thương mỗi nửa giây |
-| Người yêu Bách khoa | 1 Trái tim giải tích + 2 Linh kiện điện tử | Đồng đội dùng kiếm và chặn một đòn mỗi ba giây khi đứng gần |
-| Pháo bắn | 3 Mảnh bê tông + 3 Linh kiện điện tử | Tự nhắm quái gần nhất trong tầm, đạn rơi sau một giây và để lại lửa |
+- **Trừu tượng hóa:** `Entity` là lớp cơ sở trừu tượng cho các thực thể trong game; `Defense` và `Weapon` cung cấp những hành vi chung cho các nhóm đối tượng chuyên biệt.
+- **Kế thừa:** `Player`, `Projectile` và các loại quái kế thừa từ `Entity`; các loại công trình cụ thể kế thừa từ `Defense`.
+- **Đa hình:** các loại vũ khí có thể cung cấp cách tính sát thương, đạn và hành vi riêng thông qua các phương thức được override; những thực thể có thể nhận sát thương tuân theo hợp đồng `Damageable`.
+- **Đóng gói:** `Inventory` và `Equipment` quản lý việc thêm, tiêu thụ và nâng cấp vật phẩm thông qua các phương thức của chính chúng, thay vì để nơi sử dụng tự quản lý các quy tắc đó.
+- **Composition:** `GamePanel` phối hợp các thành phần như `WaveManager`, `ItemManager`, `TutorialManager`, `HUD` và các màn hình giao diện để vận hành một phiên chơi.
+
+Các ví dụ trên là điểm bắt đầu để đọc code; khi thuyết trình, hãy mở lớp tương ứng và giải thích trách nhiệm cũng như cách các đối tượng phối hợp với nhau.
+
+## 📂 Một số lớp đáng chú ý
+
+| Lớp | Vai trò |
+| --- | --- |
+| `game.Game` | Khởi chạy ứng dụng Swing |
+| `game.GamePanel` | Điều phối vòng lặp và trạng thái chính của game |
+| `entity.Player` | Trạng thái và hành động của người chơi |
+| `entity.defense.Defense` | Lớp cơ sở cho công trình phòng thủ |
+| `entity.monster.Monster` | Lớp cơ sở cho các loại quái |
+| `item.Inventory` / `item.Equipment` | Quản lý vật phẩm, trang bị và nâng cấp |
+| `wave.WaveManager` | Điều phối vòng đời các đợt quái |
+| `ui.TitleScreen` / `ui.GameMenu` | Màn hình tiêu đề và menu trong game |
+
+## 🎵 Ghi nhận tài nguyên
+
+Nhạc nền của Kevin MacLeod được sử dụng theo giấy phép CC BY 4.0. Xem thông tin tác phẩm và giấy phép tại [`Game/src/main/resources/sounds/CREDITS.txt`](Game/src/main/resources/sounds/CREDITS.txt).
+
+## 🤝 Đồ án học tập
+
+Dự án được xây dựng để thực hành Java và các nguyên lý lập trình hướng đối tượng trong một sản phẩm có thể chạy và tương tác. Khi đóng góp, hãy giữ thay đổi tập trung, cập nhật test hoặc tài liệu liên quan và kiểm tra bằng Maven trước khi gửi pull request.

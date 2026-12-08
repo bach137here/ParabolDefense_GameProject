@@ -121,9 +121,11 @@ public class Player extends Entity {
         dashHits.clear();
         cancelAttackCharge();
 
-        equipment.addQuickItem(ItemType.SANDBAG, 2);
+        equipment.addQuickItem(ItemType.SANDBAG, 1);
         equipment.addQuickItem(ItemType.AUTOTURRET, 1);
         equipment.addQuickItem(ItemType.SNIPER_TOWER, 1);
+        inventory.add(ItemType.PAPER, 1);
+        inventory.add(ItemType.CONCRETE, 1);
     }
 
     public void getPlayerImage() {
@@ -517,7 +519,7 @@ public class Player extends Entity {
         recoil = 6;
         muzzleFlashFrames = 4;
         SoundEffect.play(weapon == Weapons.ELECTRIC ? "shoot_electric"
-                : weapon == Weapons.MACHINE ? "turret_shoot" : "shoot");
+                : weapon == Weapons.MACHINE ? "turret_shoot" : "player_shoot");
     }
 
     @Override

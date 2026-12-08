@@ -140,6 +140,8 @@ public class CombatCheck {
         var gp = game();
         press(gp, java.awt.event.KeyEvent.VK_ESCAPE);
         press(gp, java.awt.event.KeyEvent.VK_DOWN);
+        press(gp, java.awt.event.KeyEvent.VK_DOWN);
+        press(gp, java.awt.event.KeyEvent.VK_DOWN);
         press(gp, java.awt.event.KeyEvent.VK_ENTER);
         assert gp.gameState == GameState.TITLE;
     }
@@ -181,7 +183,7 @@ public class CombatCheck {
         }
         gp.gameState=GameState.WORKSHOP;
         gp.player.x=385; gp.player.y=220;
-        gp.player.inventory.clear();gp.player.inventory.add(ItemType.CONCRETE,7);gp.player.inventory.add(ItemType.PAPER,2);
+        gp.player.inventory.clear();gp.player.inventory.add(ItemType.CONCRETE,7);gp.player.inventory.add(ItemType.PAPER,3);
         press(gp,69);assert gp.crafting.isOpen() && !gp.items.isInventoryOpen();
         var frame = new BufferedImage(gp.screenWidth, gp.screenHeight, BufferedImage.TYPE_INT_ARGB);
         var graphics = frame.createGraphics(); gp.paintComponent(graphics); graphics.dispose();
@@ -271,7 +273,7 @@ public class CombatCheck {
         assert gp.projectiles.isEmpty() : "A selected defense item must not fire the fallback Pistol";
         press(gp, KeyEvent.VK_SPACE);
         assert gp.defenses.size() == 1 : "Space should place the previewed defense";
-        assert gp.player.equipment.quickCount(ItemType.SANDBAG) == 1;
+        assert gp.player.equipment.quickCount(ItemType.SANDBAG) == 0;
     }
 
     static void droppingItems() {
@@ -511,8 +513,8 @@ public class CombatCheck {
         var gp = game();
         gp.gameState = GameState.WORKSHOP;
         gp.player.inventory.clear();
-        gp.player.inventory.add(ItemType.RED_PEN, 3);
-        gp.player.inventory.add(ItemType.GRADE_A, 2);
+        gp.player.inventory.add(ItemType.RED_PEN, 4);
+        gp.player.inventory.add(ItemType.GRADE_A, 3);
         var recipe = gp.crafting.getRecipes().stream()
                 .filter(r -> r.getItemResult() == ItemType.SNIPER_TOWER).findFirst().orElseThrow();
         var result = gp.crafting.craft(recipe);
@@ -530,12 +532,12 @@ public class CombatCheck {
         var gp = game();
         gp.gameState = GameState.WORKSHOP;
         gp.player.inventory.clear();
-        gp.player.inventory.add(ItemType.CIRCUIT, 3);
-        gp.player.inventory.add(ItemType.PAPER, 3);
-        gp.player.inventory.add(ItemType.CONCRETE, 3);
-        gp.player.inventory.add(ItemType.RED_PEN, 4);
-        gp.player.inventory.add(ItemType.ENERGY_CAN, 1);
-        gp.player.inventory.add(ItemType.GRADE_A, 2);
+        gp.player.inventory.add(ItemType.CIRCUIT, 5);
+        gp.player.inventory.add(ItemType.PAPER, 5);
+        gp.player.inventory.add(ItemType.CONCRETE, 5);
+        gp.player.inventory.add(ItemType.RED_PEN, 6);
+        gp.player.inventory.add(ItemType.ENERGY_CAN, 2);
+        gp.player.inventory.add(ItemType.GRADE_A, 3);
         for (var recipe : gp.crafting.getRecipes()) {
             if (recipe.getResult() == EquipmentType.BACKPACK
                     || recipe.getItemResult() == ItemType.SANDBAG
@@ -555,7 +557,7 @@ public class CombatCheck {
         var sniperRecipe = gp.crafting.getRecipes().stream()
                 .filter(r -> r.getItemResult() == ItemType.SNIPER_TOWER).findFirst().orElseThrow();
         assert gp.crafting.craft(sniperRecipe) == CraftingManager.Result.OK;
-        assert gp.player.equipment.quickCount(ItemType.SANDBAG) == 3;
+        assert gp.player.equipment.quickCount(ItemType.SANDBAG) == 2;
         assert gp.player.equipment.quickCount(ItemType.AUTOTURRET) == 2;
         assert gp.player.equipment.quickCount(ItemType.BOMB) == 1;
         assert gp.player.equipment.quickCount(ItemType.SNIPER_TOWER) == 2;
@@ -614,36 +616,36 @@ public class CombatCheck {
                 .map(Recipe::outputType).collect(java.util.stream.Collectors.toSet())
                 .equals(EnumSet.of(ItemType.HUST_HEART, ItemType.COMPANION, ItemType.BATTLE_MECHA))
                 : "CALCULUS_HEART must only be used for HUST Heart, Companion and Battle Mecha";
-        assert recipes.get(0).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 2, ItemType.PAPER, 2));
+        assert recipes.get(0).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 3, ItemType.PAPER, 3));
         assert recipes.get(1).getResult() == EquipmentType.HUST_ARMOR
-                && recipes.get(1).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 2, ItemType.GRADE_A, 1));
-        assert recipes.get(2).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 2, ItemType.RED_PEN, 1));
+                && recipes.get(1).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 3, ItemType.GRADE_A, 2));
+        assert recipes.get(2).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 3, ItemType.RED_PEN, 2));
         assert recipes.get(3).getItemResult() == ItemType.MEDICAL_KIT
-                && recipes.get(3).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 1, ItemType.RED_PEN, 1));
-        assert recipes.get(4).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 2, ItemType.RED_PEN, 1));
-        assert recipes.get(5).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 1, ItemType.PAPER, 1));
+                && recipes.get(3).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 2, ItemType.RED_PEN, 2));
+        assert recipes.get(4).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 3, ItemType.RED_PEN, 2));
+        assert recipes.get(5).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 2, ItemType.PAPER, 2));
         assert recipes.get(6).getItemResult() == ItemType.SPIKE_BARRICADE
-                && recipes.get(6).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 2, ItemType.RED_PEN, 2));
+                && recipes.get(6).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 3, ItemType.RED_PEN, 3));
         assert recipes.get(7).getItemResult() == ItemType.SLOW_TOWER
-                && recipes.get(7).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 2, ItemType.GRADE_A, 1));
+                && recipes.get(7).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 3, ItemType.GRADE_A, 2));
         assert recipes.get(8).getItemResult() == ItemType.AUTOTURRET
-                && recipes.get(8).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 2, ItemType.CONCRETE, 2));
+                && recipes.get(8).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 3, ItemType.CONCRETE, 3));
         assert recipes.get(9).getItemResult() == ItemType.BOMB
-                && recipes.get(9).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 1, ItemType.CIRCUIT, 1));
+                && recipes.get(9).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 2, ItemType.CIRCUIT, 2));
         assert recipes.get(10).getResult() == EquipmentType.HUST_HEART
-                && recipes.get(10).getIngredients().equals(java.util.Map.of(ItemType.CALCULUS_HEART, 2, ItemType.ENERGY_CAN, 2));
+                && recipes.get(10).getIngredients().equals(java.util.Map.of(ItemType.CALCULUS_HEART, 3, ItemType.ENERGY_CAN, 3));
         assert recipes.get(11).getResult() == EquipmentType.SPELLBOOK
-                && recipes.get(11).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 3, ItemType.GRADE_A, 2));
+                && recipes.get(11).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 4, ItemType.GRADE_A, 3));
         assert recipes.get(12).getResult() == EquipmentType.COMPANION
-                && recipes.get(12).getIngredients().equals(java.util.Map.of(ItemType.BOSS_CORE, 1, ItemType.CALCULUS_HEART, 2));
+                && recipes.get(12).getIngredients().equals(java.util.Map.of(ItemType.BOSS_CORE, 2, ItemType.CALCULUS_HEART, 3));
         assert recipes.get(13).getItemResult() == ItemType.SNIPER_TOWER
-                && recipes.get(13).getIngredients().equals(java.util.Map.of(ItemType.RED_PEN, 3, ItemType.GRADE_A, 2));
+                && recipes.get(13).getIngredients().equals(java.util.Map.of(ItemType.RED_PEN, 4, ItemType.GRADE_A, 3));
         assert recipes.get(14).getItemResult() == ItemType.TESLA_TOWER
-                && recipes.get(14).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 3, ItemType.GRADE_A, 3));
+                && recipes.get(14).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 5, ItemType.GRADE_A, 4));
         assert recipes.get(15).getResult() == EquipmentType.ARTILLERY
-                && recipes.get(15).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 3, ItemType.CONCRETE, 2));
+                && recipes.get(15).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 4, ItemType.CONCRETE, 3));
         assert recipes.get(16).getItemResult() == ItemType.BATTLE_MECHA
-                && recipes.get(16).getIngredients().equals(java.util.Map.of(ItemType.BOSS_CORE, 2, ItemType.CALCULUS_HEART, 4));
+                && recipes.get(16).getIngredients().equals(java.util.Map.of(ItemType.BOSS_CORE, 3, ItemType.CALCULUS_HEART, 5));
     }
 
     static void buyAndEatBunBo() {
@@ -716,8 +718,8 @@ public class CombatCheck {
         // Bo hoi suc: che tao duoc nhieu lan, dung lap tuc hoi 100% mau (khong ton neu dang day mau)
         gp.gameState = GameState.WORKSHOP;
         gp.player.inventory.clear();
-        gp.player.inventory.add(ItemType.ENERGY_CAN, 2);
-        gp.player.inventory.add(ItemType.RED_PEN, 2);
+        gp.player.inventory.add(ItemType.ENERGY_CAN, 4);
+        gp.player.inventory.add(ItemType.RED_PEN, 4);
         var medRecipe = gp.crafting.getRecipes().stream()
                 .filter(r -> r.getItemResult() == ItemType.MEDICAL_KIT).findFirst().orElseThrow();
         assert gp.crafting.craft(medRecipe) == CraftingManager.Result.OK;
@@ -1097,6 +1099,7 @@ public class CombatCheck {
             var gp = game();
             gp.gameState = GameState.WORKSHOP;
             gp.player.inventory.clear();
+            gp.player.equipment.clear();
             var recipe = gp.crafting.getRecipes().stream().filter(r -> r.getResult() == type).findFirst().orElseThrow();
             recipe.getIngredients().forEach((ingredient, count) -> gp.player.inventory.add(ingredient, count));
             int gateHp = gp.gate.maxHp;
