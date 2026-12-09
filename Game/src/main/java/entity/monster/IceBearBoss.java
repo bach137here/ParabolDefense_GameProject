@@ -35,8 +35,8 @@ public final class IceBearBoss extends Monster {
     public IceBearBoss(GamePanel gp, int x, int y) {
         super(gp, x, y);
         maxHp = hp = 260;
-        speed = 1;
-        attackPower = 3;
+        speed = 2;
+        attackPower = 4;
         coinReward = 700;
         spriteName = "ice_bear";
     }
@@ -44,6 +44,20 @@ public final class IceBearBoss extends Monster {
     @Override
     public boolean shieldsShots() {
         return action == Action.ROLL;
+    }
+
+    private boolean playerBehindGate() {
+        return playerAvailable() && gp.player.getCenterX() < gp.gate.getInteractZone().x;
+    }
+
+    @Override
+    public boolean canDamageGate() {
+        return gp.isInCourtyard() && playerBehindGate();
+    }
+
+    @Override
+    public void attack() {
+        performAttack(gp.gate, 0.5);
     }
 
     @Override
@@ -82,7 +96,7 @@ public final class IceBearBoss extends Monster {
         actionTick = 0;
         dx = dy = 0;
         moving = false;
-        speed = next == Action.ROLL ? 5 : 1;
+        speed = next == Action.ROLL ? 6 : 2;
         switch (next) {
             case AXE_WINDUP, ICE_CAST -> SoundEffect.play("boss_charge");
             case ROLL_WINDUP -> SoundEffect.play("boss_growl");
@@ -102,6 +116,7 @@ public final class IceBearBoss extends Monster {
 
     private boolean axeInRange(Entity target) {
         if (target == null || !target.alive) return false;
+        if (target == gp.gate) return canDamageGate() && distanceTo(target) <= 48;
         if (target == gp.player) return playerAvailable() && distanceTo(target) <= 65;
         if (target instanceof Ally ally) return ally.alive && distanceTo(ally) <= 65;
         if (target instanceof Defense) {
@@ -121,7 +136,7 @@ public final class IceBearBoss extends Monster {
             }
             case AXE_SWING -> {
                 if (actionTick == 8 && axeInRange(axeTarget)) {
-                    axeTarget.takeDamage(attackPower);
+                    axeTarget.takeDamage(axeTarget == gp.gate ? 2 : attackPower);
 
                     //Phản dame hoặc giảm sát thương nếu target là công trình phòng thủ
                     if(axeTarget instanceof Defense) {
@@ -129,7 +144,7 @@ public final class IceBearBoss extends Monster {
                     }
                 }
                 if (actionTick >= 22) {
-                    axeCooldown = 65;
+                    axeCooldown = 50;
                     changeAction(Action.RECOVER);
                 }
             }
@@ -173,8 +188,8 @@ public final class IceBearBoss extends Monster {
         Ally allyTarget = playerAvailable()
                 ? gp.support.nearestAlly(getCenterX(), getCenterY(), 150) : null;
         Entity target = allyTarget != null ? allyTarget
-                : playerAvailable() && distanceTo(gp.player) < 170 ? gp.player : gp.gate;
-        if (!target.alive) {
+                : playerAvailable() ? (playerBehindGate() ? gp.gate : gp.player) : null;
+        if (target == null || !target.alive) {
             dx = dy = 0;
             moving = false;
             return;
@@ -307,11 +322,11 @@ public final class IceBearBoss extends Monster {
 
     private void hitDuringRoll() {
         if (!hitPlayer && playerAvailable() && distanceTo(gp.player) <= 45) {
-            gp.player.takeDamage(2);
+            gp.player.takeDamage(3);
             hitPlayer = true;
         }
         if (!hitGate && gp.gate.alive && axeInRange(gp.gate)) {
-            gp.gate.takeDamage(4);
+            gp.gate.takeDamage(2);
             hitGate = true;
             rollCooldown = 270;
             changeAction(Action.RECOVER);
@@ -320,7 +335,7 @@ public final class IceBearBoss extends Monster {
         if (!hitAlly) {
             for (Ally ally : gp.support.allies()) {
                 if (ally.alive && distanceTo(ally) <= 45) {
-                    ally.takeDamage(2);
+                    ally.takeDamage(3);
                     hitAlly = true;
                     break;
                 }
@@ -330,7 +345,7 @@ public final class IceBearBoss extends Monster {
         if (!hitDefense) {
             for (Defense defense : gp.defenses) {
                 if (defense.alive && axeInRange(defense)) {
-                    defense.takeDamage(4);
+                    defense.takeDamage(5);
                     hitDefense = true;
                     rollCooldown = 270;
                     changeAction(Action.RECOVER);

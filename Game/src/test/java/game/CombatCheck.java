@@ -1355,13 +1355,17 @@ public class CombatCheck {
         chronos.attack();
         assert gp.gate.hp == gateHp : "ChronosOverlordBoss must not damage gate";
 
-        // IceBearBoss STILL damages ParabolGate
+        // IceBearBoss only hits the gate when the player hides behind it, and deals low damage.
         var bearGp = game();
         var bear = new IceBearBoss(bearGp, 200, 250);
-        assert bear.canDamageGate() : "IceBearBoss must still be able to damage gate";
+        assert !bear.canDamageGate() : "IceBearBoss must not damage the gate while the player is exposed";
         int bearGateBefore = bearGp.gate.hp;
         bear.attack();
-        assert bearGp.gate.hp < bearGateBefore : "IceBearBoss melee attack must still damage gate";
+        assert bearGateBefore == bearGp.gate.hp : "IceBearBoss should ignore the gate while pursuing the player";
+        bearGp.player.x = 0;
+        assert bear.canDamageGate() : "IceBearBoss can attack the gate when the player hides behind it";
+        bear.attack();
+        assert bearGp.gate.hp == bearGateBefore - 2 : "IceBearBoss should deal only light damage to the gate";
 
         // 2. wave_warning.wav loads cleanly via Java AudioSystem
         var url = SoundEffect.class.getResource("/sounds/wave_warning.wav");
