@@ -15,6 +15,17 @@ public final class IceBearBossCheck {
         gp.player.x = 490;
         gp.player.y = 280;
         IceBearBoss bear = new IceBearBoss(gp, 450, 280);
+        assert bear.speed == 2 : "Ice Bear should move faster than a standard monster";
+        gp.player.x = 500;
+        int gateHp = gp.gate.hp;
+        assert !bear.canDamageGate();
+        bear.attack();
+        assert gp.gate.hp == gateHp : "Ice Bear should pursue an exposed player, not attack the gate";
+        gp.player.x = 0;
+        assert bear.canDamageGate() : "Hiding behind the gate should make it the boss's target";
+        bear.attack();
+        assert gp.gate.hp == gateHp - 2 : "Ice Bear's gate damage should remain low";
+        gp.player.x = 490;
         int hp = gp.player.hp;
         for (int i = 0; i < 29; i++) bear.update();
         assert gp.player.hp == hp : "Axe must telegraph before damage";
@@ -34,21 +45,22 @@ public final class IceBearBossCheck {
         gp.player.x = 100;
         gp.player.y = 100;
         bear = new IceBearBoss(gp, 800, 280);
-        for (int i = 0; i < 246; i++) bear.update();
+        for (int i = 0; i < 600 && !bear.shieldsShots(); i++) bear.update();
         assert bear.shieldsShots() : "Snowball roll should deflect incoming shots";
+        gp.player.invincibleCounter = 0;
         hp = gp.player.hp;
         for (int i = 0; i < 20; i++) {
             gp.player.x = bear.x - 10;
             gp.player.y = bear.y;
             bear.update();
         }
-        assert gp.player.hp == hp - 2 : "Continuous roll contact damages only once";
+        assert gp.player.hp == hp - 3 : "Snowball roll deals boosted contact damage only once";
 
         // Move the already rolling boss beside the courtyard's left boundary.
         bear.x = 104;
         bear.y = 280;
         for (int i = 0; i < 10; i++) bear.update();
-        assert bear.x >= 94 && bear.speed == 1 : "Wall contact ends the charge";
+        assert !bear.shieldsShots() && bear.speed == 2 : "Wall contact should end the charge at walking speed";
         assert !gp.cChecker.willCollide(bear, 0, 0) : "Charge cannot leave the map";
 
         gp = new GamePanel();
