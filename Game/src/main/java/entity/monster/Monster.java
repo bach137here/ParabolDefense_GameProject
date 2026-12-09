@@ -243,6 +243,7 @@ public abstract class Monster extends Entity {
 
         attackCooldown = attackInterval;
         attackAnimation = 12;
+        SoundEffect.play("claw");
         return true;
     }
 

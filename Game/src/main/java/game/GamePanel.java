@@ -203,7 +203,7 @@ public class GamePanel extends JPanel implements Runnable {
 
         while (gameThread != null) {
             update();
-            music.update(gameState, isWorldRunning() && waveManager.hasActiveBoss());
+            music.update(gameState, isWorldRunning() ? waveManager.getMonsters() : List.of());
             repaint();
 
             long remaining = nextTick - System.nanoTime();
@@ -224,7 +224,7 @@ public class GamePanel extends JPanel implements Runnable {
                 nextTick = now + frameNanos;
             }
         }
-        music.update(GameState.GAME_OVER, false);
+        music.update(GameState.GAME_OVER, List.of());
     }
 
     private void clearTransientInputState() {

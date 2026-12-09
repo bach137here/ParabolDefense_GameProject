@@ -84,7 +84,8 @@ public final class IceBearBoss extends Monster {
         moving = false;
         speed = next == Action.ROLL ? 5 : 1;
         switch (next) {
-            case AXE_WINDUP, ROLL_WINDUP, ICE_CAST -> SoundEffect.play("boss_charge");
+            case AXE_WINDUP, ICE_CAST -> SoundEffect.play("boss_charge");
+            case ROLL_WINDUP -> SoundEffect.play("boss_growl");
             case AXE_SWING, ROLL -> SoundEffect.play("boss_impact");
             default -> { /* no-op */ }
         }

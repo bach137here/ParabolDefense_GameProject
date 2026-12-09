@@ -135,29 +135,38 @@ Tài liệu mô tả toàn bộ tài nguyên đồ hoạ pixel-art và âm thanh
 
 ### 2.10. Âm thanh (`sounds/`)
 
-Các tệp WAV sử dụng PCM 16-bit ở 22.050 Hz. Nhạc nền dùng stereo, hiệu ứng dùng mono. [Nguồn nhạc và giấy phép](../Game/src/main/resources/sounds/CREDITS.txt)
+Các tệp WAV sử dụng PCM 16-bit ở 22.050 Hz. Nhạc nền dùng stereo, hiệu ứng dùng mono. [Nguồn âm thanh và giấy phép](../Game/src/main/resources/sounds/CREDITS.txt)
 
 | File (`resources/sounds/...`) | Thời lượng ước lượng | Sự kiện kích hoạt |
 |---|---|---|
-| `shoot.wav` | ~0.12s | Người chơi bắn đạn cơ bản / giấy |
-| `shoot_electric.wav` | ~0.16s | Người chơi bắn **Súng điện tử** |
-| `turret_shoot.wav` | ~0.09s | **AutoTurret** bắn quái |
+| `shoot.wav` | ~0.25s | Người chơi bắn đạn cơ bản / giấy |
+| `shoot_electric.wav` | ~0.20s | Người chơi bắn **Súng điện tử** |
+| `turret_shoot.wav` | ~0.20s | Súng máy và tháp tự động bắn |
 | `hit.wav` | ~0.09s | Đạn trúng quái hoặc vật cản |
+| `claw.wav` | ~0.44s | Quái tấn công cận chiến |
+| `monster_murmur.wav` | ~1.41s | Quái thường xuất hiện (có cooldown chống lặp) |
 | `monster_die.wav` | ~0.24s | Quái bị tiêu diệt |
 | `player_hurt.wav` | ~0.18s | Người chơi mất máu |
 | `gate_hit.wav` | ~0.26s | Cổng Parabol bị đánh |
 | `pickup.wav` | ~0.15s | Nhặt vật phẩm rơi |
-| `coin.wav` | ~0.18s | Nhặt coin |
 | `craft.wav` | ~0.42s | Craft thành công trong Xưởng |
 | `buy.wav` | ~0.30s | Mua đồ phòng thủ trong Shop |
 | `place.wav` | ~0.13s | Đặt `Sandbag` / `AutoTurret` lên bản đồ |
 | `wave_start.wav` | ~0.55s | Bắt đầu wave mới |
-| `boss_spawn.wav` | ~0.85s | **BulletHellBoss** xuất hiện |
+| `wave_warning.wav` | ~0.50s | Cảnh báo wave sắp tới |
+| `boss_volley.wav` | ~0.30s | Boss bắn loạt đạn |
+| `boss_spawn.wav` | ~0.85s | Boss xuất hiện |
+| `boss_growl.wav` | ~1.08s | Boss xuất hiện / Ice Bear chuẩn bị lăn |
 | `game_over.wav` | ~0.95s | Cổng hết HP -> `GAME_OVER` |
 | `ui_click.wav` | ~0.05s | Bấm nút / chọn công thức / mở túi đồ |
 | `bgm_menu.wav` | ~80s | Menu và cảnh dẫn chuyện |
-| `bgm_battle.wav` | ~97s | Trận thường và xưởng |
-| `bgm_boss.wav` | ~76s | Trận đấu boss |
+| `bgm_battle.wav` | ~97s | Trận đông quái |
+| `bgm_calm.wav` | ~27s | Xưởng và lúc ít quái |
+| `bgm_ice.wav` | ~21s | Ice Bear |
+| `bgm_calculus.wav` | ~13s | Calculus Book |
+| `bgm_chronos.wav` | ~19s | Chronos Overlord |
+| `bgm_touhou.wav` | ~13s | Touhou |
+| `bgm_boss.wav` | ~76s | Bullet Hell Boss |
 
 ---
 

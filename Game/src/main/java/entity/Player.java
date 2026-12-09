@@ -518,7 +518,7 @@ public class Player extends Entity {
         recoil = 6;
         muzzleFlashFrames = 4;
         SoundEffect.play(weapon == Weapons.ELECTRIC ? "shoot_electric"
-                : weapon == Weapons.MACHINE ? "turret_shoot" : "player_shoot");
+                : weapon == Weapons.MACHINE ? "turret_shoot" : "shoot");
     }
 
     @Override

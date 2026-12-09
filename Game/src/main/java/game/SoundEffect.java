@@ -28,9 +28,8 @@ public final class SoundEffect {
 
     private record SoundData(AudioFormat format, byte[] pcm) {}
 
-    private static final long MIN_REPEAT_NANOS = TimeUnit.MILLISECONDS.toNanos(65);
     private static final int MAX_CLIPS_PER_SOUND = 4;
-    private static volatile float volume = 0.62f;
+    private static volatile float volume = 0.90f;
     private static final Map<String, Long> lastPlayback = new HashMap<>();
     private static final Map<String, SoundData> pcmCache = new HashMap<>();
     private static final Map<String, List<Clip>> clipPools = new HashMap<>();
@@ -62,10 +61,20 @@ public final class SoundEffect {
         playback.execute(() -> playOnAudioThread(resourceName));
     }
 
+    static long repeatMillis(String resourceName) {
+        return switch (resourceName) {
+            case "monster_murmur" -> 4200;
+            case "boss_growl" -> 2200;
+            case "claw", "monster_die" -> 380;
+            case "hit", "coin", "pickup" -> 150;
+            default -> 65;
+        };
+    }
+
     private static void playOnAudioThread(String resourceName) {
         long now = System.nanoTime();
         Long last = lastPlayback.get(resourceName);
-        if (last != null && now - last < MIN_REPEAT_NANOS) {
+        if (last != null && now - last < TimeUnit.MILLISECONDS.toNanos(repeatMillis(resourceName))) {
             return;
         }
         lastPlayback.put(resourceName, now);
