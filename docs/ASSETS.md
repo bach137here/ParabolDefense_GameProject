@@ -135,13 +135,13 @@ Tài liệu mô tả toàn bộ tài nguyên đồ hoạ pixel-art và âm thanh
 
 ### 2.10. Âm thanh (`sounds/`)
 
-Các tệp WAV sử dụng PCM 16-bit ở 22.050 Hz. Nhạc nền dùng stereo, hiệu ứng dùng mono. [Nguồn nhạc và giấy phép](../Game/src/main/resources/sounds/CREDITS.txt)
+Các tệp WAV sử dụng PCM 16-bit ở 22.050 Hz. Nhạc nền dùng stereo, hiệu ứng dùng mono. [Nguồn âm thanh và giấy phép](../Game/src/main/resources/sounds/CREDITS.txt)
 
 | File (`resources/sounds/...`) | Thời lượng ước lượng | Sự kiện kích hoạt |
 |---|---|---|
-| `shoot.wav` | ~0.12s | Người chơi bắn đạn cơ bản / giấy |
-| `shoot_electric.wav` | ~0.16s | Người chơi bắn **Súng điện tử** |
-| `turret_shoot.wav` | ~0.09s | **AutoTurret** bắn quái |
+| `shoot.wav` | ~0.25s | Người chơi bắn đạn cơ bản / giấy |
+| `shoot_electric.wav` | ~0.20s | Người chơi bắn **Súng điện tử** |
+| `turret_shoot.wav` | ~0.20s | Súng máy và tháp tự động bắn |
 | `hit.wav` | ~0.09s | Đạn trúng quái hoặc vật cản |
 | `monster_die.wav` | ~0.24s | Quái bị tiêu diệt |
 | `player_hurt.wav` | ~0.18s | Người chơi mất máu |
@@ -152,6 +152,7 @@ Các tệp WAV sử dụng PCM 16-bit ở 22.050 Hz. Nhạc nền dùng stereo, 
 | `buy.wav` | ~0.30s | Mua đồ phòng thủ trong Shop |
 | `place.wav` | ~0.13s | Đặt `Sandbag` / `AutoTurret` lên bản đồ |
 | `wave_start.wav` | ~0.55s | Bắt đầu wave mới |
+| `boss_volley.wav` | ~0.30s | Boss bắn loạt đạn |
 | `boss_spawn.wav` | ~0.85s | **BulletHellBoss** xuất hiện |
 | `game_over.wav` | ~0.95s | Cổng hết HP -> `GAME_OVER` |
 | `ui_click.wav` | ~0.05s | Bấm nút / chọn công thức / mở túi đồ |
