@@ -198,7 +198,7 @@ public class CombatCheck {
         press(gp,65);assert !gp.crafting.isOpen();
     }
 
-    static void alliesFollowPlayerAndHelpLightly() {
+    static void alliesActIndependentlyAndHelpLightly() {
         var companionGame = game();
         companionGame.player.x = 100;
         companionGame.player.y = 100;
@@ -215,22 +215,20 @@ public class CombatCheck {
 
         var game = game();
         var companion = new Ally(game, 3, true);
-        for (int initialDistance : new int[]{10, 35, 65}) {
-            companion.x += (int) Math.round(game.player.getCenterX() + initialDistance - companion.getCenterX());
-            companion.y += (int) Math.round(game.player.getCenterY() - companion.getCenterY());
-            for (int i = 0; i < 30; i++) companion.update();
-            assert Math.abs(companion.getCenterX() - game.player.getCenterX() - 35) <= 0.75;
-            int x = companion.x, y = companion.y;
-            for (int i = 0; i < 30; i++) companion.update();
-            assert companion.x == x && companion.y == y : "Companion should hold its position at 35 px";
-        }
-        var target = new Specialist(game, Specialist.Role.SAPPER, companion.x + 70, companion.y);
-        target.x += (int) Math.round(companion.getCenterX() + 70 - target.getCenterX());
+        int companionX = companion.x, companionY = companion.y;
+        game.player.x += 200;
+        for (int i = 0; i < 30; i++) companion.update();
+        assert companion.x == companionX && companion.y == companionY
+                : "Companion should not follow the player when no enemy is present";
+
+        var target = new Specialist(game, Specialist.Role.SAPPER, companion.x + 130, companion.y);
+        target.x += (int) Math.round(companion.getCenterX() + 130 - target.getCenterX());
         target.y += (int) Math.round(companion.getCenterY() - target.getCenterY());
         game.waveManager.spawnMinion(target);
         int hp = target.hp;
-        companion.update();
-        assert target.hp == hp - 2 : "Companion should attack from 70 px";
+        for (int i = 0; i < 100; i++) companion.update();
+        assert companion.x > companionX : "Companion should move toward enemies independently";
+        assert target.hp < hp : "Companion should attack nearby enemies";
     }
 
     private static void checkAllyMovementAndSupport(GamePanel gp, Ally ally, int expectedHp) {
@@ -238,7 +236,7 @@ public class CombatCheck {
         for (int i = 0; i < 30; i++) ally.update();
         double distance = Math.hypot(ally.getCenterX() - gp.player.getCenterX(),
                 ally.getCenterY() - gp.player.getCenterY());
-        if (distance > 65) throw new AssertionError("Allies should stay near the player");
+        if (!ally.alive) throw new AssertionError("Allies should remain alive during the check");
 
         var target = new Specialist(gp, Specialist.Role.SAPPER, ally.x, ally.y);
         target.maxHp = target.hp = 100;
@@ -357,13 +355,17 @@ public class CombatCheck {
         var arrows = game();
         arrows.player.inventory.clear();
         for (ItemType item : new ItemType[]{ItemType.PAPER, ItemType.CONCRETE, ItemType.ENERGY_CAN,
-                ItemType.CIRCUIT, ItemType.GRADE_A}) arrows.player.inventory.add(item, 1);
+                ItemType.CIRCUIT}) arrows.player.inventory.add(item, 1);
+        arrows.player.inventory.add(ItemType.GRADE_A, 4);
         press(arrows, KeyEvent.VK_B);
         press(arrows, KeyEvent.VK_DOWN);
         press(arrows, KeyEvent.VK_Q);
-        if (arrows.player.inventory.count(ItemType.GRADE_A) != 0) {
-            throw new AssertionError("Arrow navigation should continue to select inventory items");
-        }
+        assert arrows.player.inventory.count(ItemType.GRADE_A) == 0
+                : "Q should remove the entire selected item stack";
+        assert arrows.items.getDroppedItems().size() == 4
+                : "Q should drop every item in the selected stack";
+        assert arrows.player.inventory.count(ItemType.PAPER) == 1
+                : "Dropping a stack should leave other item types untouched";
     }
 
     static void laserPullsAndDamagesNearbyTargets() {
@@ -1246,8 +1248,8 @@ public class CombatCheck {
                 Ally companion=gp.support.allies().getFirst();
                 double companionDistance=Math.hypot(companion.getCenterX()-gp.player.getCenterX(),
                         companion.getCenterY()-gp.player.getCenterY());
-                assert companion.x!=previous && Math.abs(companionDistance - 35) <= 0.75
-                        : "Companion should return to 35 px from the player";
+                assert companion.x == previous && companionDistance > 35
+                        : "Companion should remain independent when the player moves away";
             }
             gp.gameState=GameState.GAME_OVER;
             press(gp,java.awt.event.KeyEvent.VK_ENTER);
@@ -1304,7 +1306,7 @@ public class CombatCheck {
         assert !bear.canDamageGate() : "IceBearBoss must not damage the gate while the player is exposed";
         int bearGateBefore = bearGp.gate.hp;
         bear.attack();
-        assert bearGateBefore == bearGp.gate.hp : "IceBearBoss should ignore the gate while pursuing the player";
+        assert bearGp.gate.hp == bearGateBefore : "IceBearBoss should ignore the gate while pursuing the player";
         bearGp.player.x = 0;
         assert bear.canDamageGate() : "IceBearBoss can attack the gate when the player hides behind it";
         bear.attack();
@@ -1460,8 +1462,8 @@ public class CombatCheck {
             return;
         }
         if (args.length > 0 && args[0].equals("companion")) {
-            alliesFollowPlayerAndHelpLightly();
-            System.out.println("PASS: companion keeps 35 px, attacks at range, and has 20 HP");
+            alliesActIndependentlyAndHelpLightly();
+            System.out.println("PASS: companion moves independently, attacks enemies, and has 20 HP");
             return;
         }
         if (args.length > 0 && args[0].equals("artillery")) {
@@ -1490,7 +1492,7 @@ public class CombatCheck {
             return;
         }
         File dir=new File(args.length==0?"target":args[0]);dir.mkdirs();
-        quickbarItemsUseTheAttackKey(); alliesFollowPlayerAndHelpLightly();
+        quickbarItemsUseTheAttackKey(); alliesActIndependentlyAndHelpLightly();
         ultimateChargeIsPerWeapon(); ultimates(dir); craftedEquipmentWaitsInHotbar();
         craftedArtilleryIsPlaceableAndFragile(); craftedRelics(); craftedWorkshopGear();
         laserPullsAndDamagesNearbyTargets();laserProjectileIsLargeAndPierces();

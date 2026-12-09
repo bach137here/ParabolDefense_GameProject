@@ -113,6 +113,18 @@ public final class Equipment {
         if (!selectionLocked) active = activeWeapon = index;
     }
 
+    /** Mở khóa (nếu chưa có) và nâng vũ khí lên cấp tối đa ngay lập tức. */
+    public boolean acquireMaxLevel(Weapon weapon) {
+        if (weapon == null) return false;
+        if (level(weapon) == 0) {
+            acquire(weapon);
+        }
+        if (level(weapon) == 0) return false;
+        levels.put(weapon, MAX_WEAPON_LEVEL);
+        practice.remove(weapon);
+        return true;
+    }
+
     public boolean canAddQuickItem(ItemType item) {
         if (item == null) return false;
         return (item.isStackableOnHotbar() && quickCount(item) > 0) || firstEmptySlot() >= 0;

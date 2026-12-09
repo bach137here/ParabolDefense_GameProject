@@ -6,9 +6,7 @@ import java.awt.*;
 
 /** Support allies that follow the player and attack nearby enemies. */
 public final class Ally extends Entity {
-    private static final int GUARDIAN_DISTANCE = 35;
-    // Positions are stored in whole pixels, so allow for rounding on diagonal steps.
-    private static final double DISTANCE_TOLERANCE = 0.75;
+
     private final int slot;
     private final boolean guardian;
     private int swing, cooldown, shieldCooldown, shieldFlash;
@@ -34,7 +32,7 @@ public final class Ally extends Entity {
         if (shieldFlash > 0) shieldFlash--;
         double px = gp.player.getCenterX(), py = gp.player.getCenterY();
         if (guardian) {
-            updateGuardianPosition(px, py);
+            updateIndependentPosition();
         } else {
             updateOrbit(px, py);
         }
@@ -47,25 +45,18 @@ public final class Ally extends Entity {
         }
     }
 
-    private void updateGuardianPosition(double px, double py) {
-        double offsetX = getCenterX() - px;
-        double offsetY = getCenterY() - py;
-        double distance = Math.hypot(offsetX, offsetY);
-        if (distance > 180) {
-            x = (int) Math.round(x - offsetX);
-            y = (int) Math.round(y - offsetY);
-            offsetX = getCenterX() - px;
-            offsetY = getCenterY() - py;
-            distance = Math.hypot(offsetX, offsetY);
-        }
-        double correction = GUARDIAN_DISTANCE - distance;
-        if (Math.abs(correction) <= DISTANCE_TOLERANCE || movementSpeed() <= 0) {
+    private void updateIndependentPosition() {
+        Monster target = gp.support.nearest(getCenterX(), getCenterY(),
+                Math.hypot(gp.screenWidth, gp.screenHeight));
+        if (target == null || Math.hypot(target.getCenterX() - getCenterX(),
+                target.getCenterY() - getCenterY()) <= 70) {
             stopMoving();
             return;
         }
-        double step = Math.clamp(correction / movementSpeed(), -1, 1);
-        steer(distance == 0 ? facing * step : offsetX / distance * step,
-                distance == 0 ? 0 : offsetY / distance * step);
+        double distance = Math.hypot(target.getCenterX() - getCenterX(),
+                target.getCenterY() - getCenterY());
+        steer((target.getCenterX() - getCenterX()) / distance,
+                (target.getCenterY() - getCenterY()) / distance);
     }
 
     private void updateOrbit(double px, double py) {
@@ -129,19 +120,6 @@ public final class Ally extends Entity {
         if (shieldFlash > 0) {
             g.setColor(new Color(124,226,255,170)); g.drawOval(-18,-30,38,46);
         }
-        drawHealthBar(g);
         g.dispose();
-    }
-
-    private void drawHealthBar(Graphics2D g) {
-        int width = 28;
-        int y = guardian ? -43 : -25;
-        double ratio = Math.max(0.0, (double) hp / maxHp);
-        g.setColor(new Color(20, 20, 28, 210));
-        g.fillRect(-width / 2 - 1, y - 1, width + 2, 6);
-        g.setColor(Color.DARK_GRAY);
-        g.fillRect(-width / 2, y, width, 4);
-        g.setColor(ratio > 0.5 ? new Color(65, 205, 95) : new Color(225, 65, 65));
-        g.fillRect(-width / 2, y, (int) Math.round(width * ratio), 4);
     }
 }

@@ -568,7 +568,9 @@ public final class MechaBossSuiteCheck {
         GamePanel gp = newPlayingGame();
         int startHp = gp.player.hp;
         pressKey(gp, KeyEvent.VK_F1);
-        assert !gp.debugMode : "F1 must no longer toggle debugMode";
+        assert gp.debugMode : "F1 must toggle debugMode on";
+        pressKey(gp, KeyEvent.VK_F1);
+        assert !gp.debugMode : "Second F1 press must toggle debugMode off";
         pressKey(gp, KeyEvent.VK_H);
         assert gp.player.hp == startHp : "H must no longer damage the player";
         pressKey(gp, KeyEvent.VK_F6);
@@ -693,25 +695,25 @@ public final class MechaBossSuiteCheck {
             assert r.getIngredients().size() <= 2 : "Workshop UI layout fits at most 2 ingredients";
         }
         assert recipes.get(1).getResult() == EquipmentType.HUST_ARMOR
-                && recipes.get(1).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 3, ItemType.GRADE_A, 2));
+                && recipes.get(1).getIngredients().equals(java.util.Map.of(ItemType.PAPER, 2, ItemType.GRADE_A, 2));
         assert recipes.get(5).getItemResult() == ItemType.SANDBAG
-                && recipes.get(5).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 2, ItemType.PAPER, 2));
+                && recipes.get(5).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 2, ItemType.PAPER, 1));
         assert recipes.get(6).getItemResult() == ItemType.SPIKE_BARRICADE
-                && recipes.get(6).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 3, ItemType.RED_PEN, 3));
+                && recipes.get(6).getIngredients().equals(java.util.Map.of(ItemType.CONCRETE, 2, ItemType.RED_PEN, 2));
         assert recipes.get(7).getItemResult() == ItemType.SLOW_TOWER
-                && recipes.get(7).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 3, ItemType.GRADE_A, 2));
+                && recipes.get(7).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 2, ItemType.GRADE_A, 2));
         assert recipes.get(8).getItemResult() == ItemType.AUTOTURRET
-                && recipes.get(8).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 3, ItemType.CONCRETE, 3));
+                && recipes.get(8).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 2, ItemType.CONCRETE, 2));
         assert recipes.get(12).getResult() == EquipmentType.COMPANION
-                && recipes.get(12).getIngredients().equals(java.util.Map.of(ItemType.BOSS_CORE, 2, ItemType.CALCULUS_HEART, 3));
+                && recipes.get(12).getIngredients().equals(java.util.Map.of(ItemType.BOSS_CORE, 1, ItemType.CALCULUS_HEART, 1));
         assert recipes.get(13).getItemResult() == ItemType.SNIPER_TOWER
-                && recipes.get(13).getIngredients().equals(java.util.Map.of(ItemType.RED_PEN, 4, ItemType.GRADE_A, 3));
+                && recipes.get(13).getIngredients().equals(java.util.Map.of(ItemType.RED_PEN, 3, ItemType.GRADE_A, 2));
         assert recipes.get(14).getItemResult() == ItemType.TESLA_TOWER
-                && recipes.get(14).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 5, ItemType.GRADE_A, 4));
-        assert recipes.get(15).getResult() == EquipmentType.ARTILLERY
-                && recipes.get(15).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 4, ItemType.CONCRETE, 3));
+                && recipes.get(14).getIngredients().equals(java.util.Map.of(ItemType.ENERGY_CAN, 3, ItemType.GRADE_A, 3));
+        assert recipes.get(15).getItemResult() == null && recipes.get(15).getResult() == EquipmentType.ARTILLERY
+                && recipes.get(15).getIngredients().equals(java.util.Map.of(ItemType.CIRCUIT, 3, ItemType.CONCRETE, 2));
         assert recipes.get(16).getItemResult() == ItemType.BATTLE_MECHA
-                && recipes.get(16).getIngredients().equals(java.util.Map.of(ItemType.BOSS_CORE, 3, ItemType.CALCULUS_HEART, 5));
+                && recipes.get(16).getIngredients().equals(java.util.Map.of(ItemType.BOSS_CORE, 1, ItemType.CALCULUS_HEART, 3));
 
         GamePanel gp = newPlayingGame();
         gp.gameState = GameState.WORKSHOP;

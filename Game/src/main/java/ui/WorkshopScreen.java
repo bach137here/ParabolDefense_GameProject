@@ -60,15 +60,16 @@ public final class WorkshopScreen {
             int have = gp.player.inventory.count(item);
             int y = 213 + row++ * 36;
             icon(g, gp, item.iconName(), 337, y, 28);
-            Color ingredientColor = have >= entry.getValue() ? READY : SHORT;
+            Color ingredientColor = (gp.demoShowMode || have >= entry.getValue()) ? READY : SHORT;
             text(g, item.getDisplayName(), 379, y + 21, 16, false, ingredientColor);
-            text(g, have + " / " + entry.getValue(), 700, y + 21, 16, true, ingredientColor);
+            text(g, gp.demoShowMode ? "MIỄN PHÍ" : (have + " / " + entry.getValue()), 700, y + 21, 16, true, ingredientColor);
         }
+        boolean affordable = gp.demoShowMode || recipe.canAfford(gp.player.inventory);
         String state = recipe.isMaxed(gp.player.equipment) ? "Đã đạt giới hạn"
-                : canCraftNow(recipe) ? "Sẵn sàng chế tạo"
-                : !recipe.canAfford(gp.player.inventory) ? "Thiếu nguyên liệu" : "Thanh vũ khí đầy";
+                : canCraftNow(recipe) ? (gp.demoShowMode ? "Miễn phí (Show Demo)" : "Sẵn sàng chế tạo")
+                : !affordable ? "Thiếu nguyên liệu" : "Thanh vũ khí đầy";
         text(g, statusFrames > 0 ? statusMessage : state, 337, 310, 15, true,
-                statusFrames > 0 ? statusColor : recipe.canAfford(gp.player.inventory) ? GOLD : SHORT);
+                statusFrames > 0 ? statusColor : affordable ? GOLD : SHORT);
         int x = key(g, 22, 362, "W/S", "Chọn công thức");
         x = key(g, x, 362, "E", "Chế tạo");
         key(g, x, 362, "Phím khác", "Đóng");
@@ -148,7 +149,8 @@ public final class WorkshopScreen {
     }
 
     private boolean canCraftNow(Recipe recipe) {
-        if (recipe.isMaxed(gp.player.equipment) || !recipe.canAfford(gp.player.inventory)) return false;
+        if (recipe.isMaxed(gp.player.equipment)) return false;
+        if (!gp.demoShowMode && !recipe.canAfford(gp.player.inventory)) return false;
         return gp.player.equipment.canAddQuickItem(recipe.outputType());
     }
 

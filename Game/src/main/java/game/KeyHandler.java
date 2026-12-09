@@ -50,6 +50,14 @@ public class KeyHandler implements KeyListener {
     private boolean missileHeld;
 
     // Phím triệu hồi nhanh Chiến Giáp Mecha và Boss
+    public boolean debugPressed;         // F1: bật/tắt chế độ Debug
+    private boolean debugHeld;
+    public boolean spawnWindowPressed;   // F2: bật/tắt cửa sổ spawn quái tùy chỉnh
+    private boolean spawnWindowHeld;
+    public boolean demoShowPressed;      // F3: bật/tắt chế độ Show Demo
+    private boolean demoShowHeld;
+    public boolean demoSpawnPausePressed; // P: dừng/tiếp tục spawn trong Show Demo
+    private boolean demoSpawnPauseHeld;
     public boolean demoMechaPressed;     // F7: triệu hồi Chiến Giáp Mecha
     private boolean demoMechaHeld;
     public boolean demoTouhouPressed;    // F8: triệu hồi Boss màu tím (TouhouBoss)
@@ -88,6 +96,13 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_V && !shieldHeld) { shieldPressed = true; shieldHeld = true; }
         if (code == KeyEvent.VK_X) dismantlePressed = true;
         if (code == KeyEvent.VK_SHIFT && !shiftHeld) { shiftHeld = true; dodgePressed = true; dashPressed = true; }
+        if (code == KeyEvent.VK_F1 && !debugHeld) { debugPressed = true; debugHeld = true; }
+        if (code == KeyEvent.VK_F2 && !spawnWindowHeld) { spawnWindowPressed = true; spawnWindowHeld = true; }
+        if (code == KeyEvent.VK_F3 && !demoShowHeld) { demoShowPressed = true; demoShowHeld = true; }
+        if (code == KeyEvent.VK_P && !demoSpawnPauseHeld) {
+            demoSpawnPausePressed = true;
+            demoSpawnPauseHeld = true;
+        }
         if (code == KeyEvent.VK_F7 && !demoMechaHeld) { demoMechaPressed = true; demoMechaHeld = true; }
         if (code == KeyEvent.VK_F8 && !demoTouhouHeld) { demoTouhouPressed = true; demoTouhouHeld = true; }
         if (code == KeyEvent.VK_F9 && !demoChronosHeld) { demoChronosPressed = true; demoChronosHeld = true; }
@@ -162,6 +177,10 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_SHIFT) shiftHeld = false;
         if (code == KeyEvent.VK_R) missileHeld = false;
         if (code == KeyEvent.VK_V) shieldHeld = false;
+        if (code == KeyEvent.VK_F1) debugHeld = false;
+        if (code == KeyEvent.VK_F2) spawnWindowHeld = false;
+        if (code == KeyEvent.VK_F3) demoShowHeld = false;
+        if (code == KeyEvent.VK_P) demoSpawnPauseHeld = false;
         if (code == KeyEvent.VK_F7) demoMechaHeld = false;
         if (code == KeyEvent.VK_F8) demoTouhouHeld = false;
         if (code == KeyEvent.VK_F9) demoChronosHeld = false;
@@ -189,6 +208,10 @@ public class KeyHandler implements KeyListener {
         empBombPressed = false;
         shieldPressed = false;
         missilePressed = false;
+        debugPressed = false;
+        spawnWindowPressed = false;
+        demoShowPressed = false;
+        demoSpawnPausePressed = false;
         demoMechaPressed = false;
         demoTouhouPressed = false;
         demoChronosPressed = false;

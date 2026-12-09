@@ -123,9 +123,7 @@ public class Player extends Entity {
 
         equipment.addQuickItem(ItemType.SANDBAG, 1);
         equipment.addQuickItem(ItemType.AUTOTURRET, 1);
-        equipment.addQuickItem(ItemType.SNIPER_TOWER, 1);
         inventory.add(ItemType.PAPER, 1);
-        inventory.add(ItemType.CONCRETE, 1);
     }
 
     public void getPlayerImage() {
@@ -295,6 +293,10 @@ public class Player extends Entity {
             return;
         }
         super.takeDamage(amount);
+        if (gp.demoShowMode && hp < 1) {
+            hp = 1;
+            alive = true;
+        }
         if (alive) SoundEffect.play("player_hurt");
         invincibleCounter = 45;
     }

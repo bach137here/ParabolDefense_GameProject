@@ -58,7 +58,7 @@ public class InventoryScreen {
         boolean confirm = gp.keyH.interactPressed || gp.keyH.restartPressed;
         boolean place = type != null && type.isDefense() && gp.isInCourtyard();
         if (type == null) return;
-        if (gp.keyH.dropPressed) gp.items.dropOne(type);
+        if (gp.keyH.dropPressed) gp.items.dropAll(type);
         else if (confirm && type == ItemType.BOMB && gp.isInCourtyard()) {
             if (gp.placeMine()) close();
         } else if (confirm && type == ItemType.MEDICAL_KIT) {
@@ -137,6 +137,7 @@ public class InventoryScreen {
             if (selected.isDefense() && gp.isInCourtyard()) key(g, 354, 316, "E", "Đặt công trình");
             else if (selected == ItemType.BOMB && gp.isInCourtyard()) key(g, 354, 316, "E", "Đặt mìn");
             else if (selected == ItemType.MEDICAL_KIT || selected.equipmentType() != null) key(g, 354, 316, "E", "Dùng");
+            key(g, 354, 345, "Q", "Vứt tất cả");
         }
         g.dispose();
     }

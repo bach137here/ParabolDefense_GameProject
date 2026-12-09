@@ -13,6 +13,7 @@ import entity.workshop_items.UpgradeBench;
 import entity.monster.ChronosOverlordBoss;
 import entity.monster.Monster;
 import entity.monster.TouhouBoss;
+import item.Equipment;
 import item.EquipmentType;
 import item.ItemManager;
 import item.ItemType;
@@ -21,6 +22,7 @@ import story.StoryCampaignProgress;
 import story.StoryChapter;
 import story.StoryRegistry;
 import story.StorySession;
+import ui.DebugSpawnWindow;
 import ui.HUD;
 import ui.GameMenu;
 import ui.StoryDialogueOverlay;
@@ -43,6 +45,7 @@ import java.awt.Rectangle;
 import java.awt.Window;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 import java.util.List;
 
@@ -72,7 +75,76 @@ public class GamePanel extends JPanel implements Runnable {
 
     public int FPS = 60;
     public boolean debugMode;
+    public volatile boolean demoShowMode;
+    private DebugSpawnWindow debugSpawnWindow;
+    private final ConcurrentLinkedQueue<Runnable> pendingDebugActions = new ConcurrentLinkedQueue<>();
     private boolean bossTestLocked = false;
+
+    /** Đưa thao tác từ cửa sổ Debug (EDT) vào hàng đợi để thực thi an toàn trên luồng game. */
+    public void enqueueDebugAction(Runnable action) {
+        if (action != null) {
+            pendingDebugActions.offer(action);
+        }
+    }
+
+    private void drainDebugActions() {
+        Runnable action;
+        while ((action = pendingDebugActions.poll()) != null) {
+            action.run();
+        }
+    }
+
+    private void toggleDebugMode() {
+        debugMode = !debugMode;
+    }
+
+    private void toggleDemoShowMode() {
+        demoShowMode = !demoShowMode;
+        waveManager.setDemoShowMode(demoShowMode);
+        if (demoShowMode) applyDemoLoadout();
+    }
+
+    private void applyDemoLoadout() {
+        for (int slot = 0; slot < Equipment.HOTBAR_SLOTS; slot++) {
+            ItemType item = player.equipment.quickItem(slot);
+            int count = player.equipment.quickItemCount(slot);
+            if (item == null) continue;
+            if (!player.inventory.add(item, count)) {
+                for (int i = 0; i < count; i++) items.spawn(item, player.x, player.y);
+            }
+            player.equipment.removeQuickItemAt(slot, count);
+        }
+        for (var weapon : Weapons.CATALOG) player.equipment.acquireMaxLevel(weapon);
+        for (EquipmentType type : EquipmentType.values()) {
+            int missing = type.getMaxCount() - player.equipment.count(type);
+            for (int i = 0; i < missing; i++) player.equipment.add(type);
+            switch (type) {
+                case GATE_UPGRADE -> {
+                    gate.maxHp += missing * 50;
+                    gate.hp = gate.maxHp;
+                }
+                case HUST_ARMOR -> {
+                    for (int i = 0; i < missing; i++) player.applyArmorUpgrade();
+                }
+                case BACKPACK -> player.inventory.setBonusSlots(player.equipment.count(type) * 2);
+                default -> { }
+            }
+        }
+    }
+
+    private void toggleSpawnWindow() {
+        if (GraphicsEnvironment.isHeadless()) return;
+        SwingUtilities.invokeLater(() -> {
+            if (debugSpawnWindow == null) {
+                debugSpawnWindow = new DebugSpawnWindow(this);
+            }
+            if (debugSpawnWindow.isVisible()) {
+                debugSpawnWindow.setVisible(false);
+            } else {
+                debugSpawnWindow.openWindow();
+            }
+        });
+    }
 
     public boolean isBossTestLocked() {
         return bossTestLocked;
@@ -257,6 +329,10 @@ public class GamePanel extends JPanel implements Runnable {
         defenses.clear();
         cancelDefensePlacement();
         waveManager = new WaveManager(this);
+        if (demoShowMode) {
+            waveManager.setDemoShowMode(true);
+            applyDemoLoadout();
+        }
         items = new ItemManager(this);
         storyOverlay.close();
         storyEpilogueShown = false;
@@ -289,6 +365,10 @@ public class GamePanel extends JPanel implements Runnable {
     /** Mở màn hình chính vào game (Title Screen). */
     public void openTitleScreen() {
         if (bossTestLocked) return;
+        if (demoShowMode) {
+            demoShowMode = false;
+            waveManager.setDemoShowMode(false);
+        }
         stations.close();
         crafting.close();
         items.closeInventory();
@@ -619,6 +699,27 @@ public class GamePanel extends JPanel implements Runnable {
 
     // Cập nhật trạng thái game
     public synchronized void update() {
+        drainDebugActions();
+        if (keyH.debugPressed && gameState != GameState.TITLE && gameState != GameState.INTRO) {
+            toggleDebugMode();
+            keyH.debugPressed = false;
+        }
+        if (keyH.spawnWindowPressed && gameState != GameState.TITLE && gameState != GameState.INTRO) {
+            toggleSpawnWindow();
+            keyH.spawnWindowPressed = false;
+        }
+        if (keyH.demoShowPressed) {
+            if (!bossTestLocked && (gameState == GameState.PLAYING || gameState == GameState.WORKSHOP)) {
+                toggleDemoShowMode();
+            }
+            keyH.demoShowPressed = false;
+        }
+        if (keyH.demoSpawnPausePressed) {
+            if (demoShowMode && (gameState == GameState.PLAYING || gameState == GameState.WORKSHOP)) {
+                waveManager.toggleDemoSpawnsPaused();
+            }
+            keyH.demoSpawnPausePressed = false;
+        }
         if (bossTestLocked) {
             gameState = GameState.PLAYING;
             stations.close();
@@ -1461,6 +1562,19 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     // Hiển thị các vùng va chạm để kiểm tra lỗi
+    private void drawDemoShowBadge(Graphics2D g2) {
+        String label = waveManager.areDemoSpawnsPaused()
+                ? "SHOW DEMO  ·  F3: TẮT  ·  P: TIẾP SPAWN"
+                : "SHOW DEMO  ·  F3: TẮT  ·  P: DỪNG SPAWN";
+        g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
+        int width = g2.getFontMetrics().stringWidth(label);
+        int x = screenWidth - width - 28;
+        g2.setColor(new Color(20, 32, 43, 220));
+        g2.fillRoundRect(x - 10, 10, width + 20, 28, 8, 8);
+        g2.setColor(new Color(126, 231, 203));
+        g2.drawString(label, x, 29);
+    }
+
     private void drawDebug(Graphics2D g2) {
         player.drawDebugHitbox(g2);
 
@@ -1700,6 +1814,7 @@ public class GamePanel extends JPanel implements Runnable {
         // Vẽ giao diện HUD và lớp phủ túi đồ
         g2.setTransform(camera);
         hud.draw(g2);
+        if (demoShowMode) drawDemoShowBadge(g2);
         if (!bossTestLocked && gameState != GameState.PAUSED) {
             tutorial.drawHudOverlay(g2);
         }

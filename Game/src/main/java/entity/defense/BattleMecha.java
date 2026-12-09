@@ -651,7 +651,7 @@ public class BattleMecha extends Defense {
 
     @Override
     public void takeDamage(int amount) {
-        if (isDodgeInvulnerable() || !alive || amount <= 0) {
+        if (gp.demoShowMode || isDodgeInvulnerable() || !alive || amount <= 0) {
             return;
         }
         if (isShieldActive()) {

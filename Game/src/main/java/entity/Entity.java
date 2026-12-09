@@ -301,6 +301,8 @@ public abstract class Entity implements Damageable {
 
     @Override
     public void takeDamage(int amount) {
+        if (gp != null && gp.demoShowMode
+                && (this instanceof Ally || this instanceof entity.defense.Defense)) return;
         if (isDodgeInvulnerable() || !alive || amount <= 0) return;
         hp -= amount;
         if (hp <= 0) {

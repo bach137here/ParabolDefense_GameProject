@@ -62,9 +62,15 @@ public class WaveManager {
     private boolean completed = false;
     private boolean sandboxMode = false;
     private boolean normalSpawnsDisabled = false;
+    private boolean demoShowMode;
+    private boolean demoSpawnsPaused;
+    private int demoMonsterTimer = 0;
+    private int demoBossIndex = 0;
+    private int demoBossCooldown = 0;
 
     private static final int WAVE_DELAY_SECONDS = 30;
     private static final int MAX_WAVES = 10;
+    private static final double DEMO_BOSS_HP_SCALE = 0.8;
 
     public WaveManager(GamePanel gp) {
         this(gp, null, false);
@@ -106,13 +112,44 @@ public class WaveManager {
 
     /** Tắt việc sinh quái thường theo wave (dùng khi triệu hồi Boss bằng phím tắt). */
     public void disableNormalSpawns() {
-        this.normalSpawnsDisabled = true;
-        this.waveDelay = 0;
-        this.waveWarningPlayed = false;
+        setNormalSpawnsDisabled(true);
+    }
+
+    public void setNormalSpawnsDisabled(boolean disabled) {
+        this.normalSpawnsDisabled = disabled;
+        if (disabled) {
+            this.waveDelay = 0;
+            this.waveWarningPlayed = false;
+        }
     }
 
     public boolean isNormalSpawnsDisabled() {
         return normalSpawnsDisabled;
+    }
+
+    public void setDemoShowMode(boolean enabled) {
+        demoShowMode = enabled;
+        demoSpawnsPaused = false;
+        demoMonsterTimer = 0;
+        demoBossIndex = 0;
+        demoBossCooldown = enabled ? gp.FPS * 3 : 0;
+        if (!enabled) {
+            spawnedCount = 0;
+            spawnTimer = 0;
+            normalSpawnsDisabled = false;
+        }
+    }
+
+    public boolean isDemoShowMode() {
+        return demoShowMode;
+    }
+
+    public void toggleDemoSpawnsPaused() {
+        if (demoShowMode) demoSpawnsPaused = !demoSpawnsPaused;
+    }
+
+    public boolean areDemoSpawnsPaused() {
+        return demoSpawnsPaused;
     }
 
     public void clearAll() {
@@ -193,6 +230,10 @@ public class WaveManager {
             return false;
         });
 
+        if (demoShowMode) {
+            updateDemoShow();
+            return;
+        }
         if (sandboxMode || normalSpawnsDisabled) {
             return;
         }
@@ -315,6 +356,57 @@ public class WaveManager {
                 }
             }
         }
+    }
+
+    private void updateDemoShow() {
+        if (demoSpawnsPaused) return;
+        if (++demoMonsterTimer >= 120) {
+            demoMonsterTimer = 0;
+            spawnDemoMonster();
+        }
+        if (hasActiveBoss()) return;
+        if (demoBossCooldown > 0) {
+            demoBossCooldown--;
+            return;
+        }
+        spawnDemoBoss();
+        demoBossCooldown = gp.FPS * 4;
+    }
+
+    private void spawnDemoMonster() {
+        SpawnPoint point = randomSpawnPoint();
+        MonsterType[] types = java.util.Arrays.stream(MonsterType.values())
+                .filter(type -> type != MonsterType.BOSS).toArray(MonsterType[]::new);
+        Specialist.Role[] roles = Specialist.Role.values();
+        int choice = random.nextInt(types.length + roles.length);
+        Monster monster;
+        if (choice < types.length) {
+            monster = createMonster(types[choice], point.getX(), point.getY());
+        } else {
+            Specialist.Role role = roles[choice - types.length];
+            int x = point.getX(), y = point.getY();
+            if (role == Specialist.Role.PILOT) {
+                x = 450 + random.nextInt(270);
+                y = 205 + random.nextInt(130);
+            }
+            monster = new Specialist(gp, role, x, y);
+        }
+        addMonster(monster);
+    }
+
+    private void spawnDemoBoss() {
+        int x = gp.screenWidth + 48;
+        Monster boss = switch (demoBossIndex++ % 6) {
+            case 0 -> new IceBearBoss(gp, x, 280);
+            case 1 -> new BulletHellBoss(gp, x, 280);
+            case 2 -> new CalculusBookBoss(gp, x, 230);
+            case 3 -> new TouhouBoss(gp, x, 210, false);
+            case 4 -> new TouhouBoss(gp, x, 210, true);
+            default -> new ChronosOverlordBoss(gp, x, 195);
+        };
+        boss.maxHp = Math.max(1, (int) Math.round(boss.maxHp * DEMO_BOSS_HP_SCALE));
+        boss.hp = boss.maxHp;
+        addMonster(boss);
     }
 
     private SpawnPoint randomSpawnPoint() {
@@ -554,7 +646,9 @@ public class WaveManager {
     }
 
     private static boolean isBoss(Monster monster) {
-        return monster instanceof IceBearBoss || monster.getType() == MonsterType.BOSS;
+        return monster instanceof IceBearBoss || monster instanceof CalculusBookBoss
+                || monster instanceof TouhouBoss || monster instanceof ChronosOverlordBoss
+                || monster.getType() == MonsterType.BOSS;
     }
 
     private void nextWave() {

@@ -31,12 +31,14 @@ public final class CraftingManager {
         if (gp.gameState != GameState.WORKSHOP) return Result.NOT_IN_WORKSHOP;
         if (recipe == null || !recipes.contains(recipe)) throw new IllegalArgumentException("Công thức không hợp lệ");
         if (recipe.isMaxed(gp.player.equipment)) return Result.MAXED;
-        if (!recipe.canAfford(gp.player.inventory)) return Result.MISSING_ITEMS;
+        if (!gp.demoShowMode && !recipe.canAfford(gp.player.inventory)) return Result.MISSING_ITEMS;
         ItemType itemResult = recipe.outputType();
         if (!gp.player.equipment.canAddQuickItem(itemResult)) return Result.HOTBAR_FULL;
-        for (var ingredient : recipe.getIngredients().entrySet()) {
-            if (!gp.player.inventory.remove(ingredient.getKey(), ingredient.getValue())) {
-                throw new IllegalStateException("Túi đồ thay đổi trong lúc chế tạo");
+        if (!gp.demoShowMode) {
+            for (var ingredient : recipe.getIngredients().entrySet()) {
+                if (!gp.player.inventory.remove(ingredient.getKey(), ingredient.getValue())) {
+                    throw new IllegalStateException("Túi đồ thay đổi trong lúc chế tạo");
+                }
             }
         }
         gp.player.equipment.addQuickItem(itemResult, 1);

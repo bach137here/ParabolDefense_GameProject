@@ -116,6 +116,10 @@ public class ParabolGate extends Entity {
         }
         int previousHp = hp;
         super.takeDamage(amount);
+        if (gp.demoShowMode && hp < 1) {
+            hp = 1;
+            alive = true;
+        }
         if (!alive) {
             gp.endBattle(false);
         } else if (hp < previousHp) {

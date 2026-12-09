@@ -16,6 +16,7 @@ public class ItemManager {
     private final GamePanel gp;
     private final List<DroppedItem> droppedItems = new ArrayList<>();
     private final InventoryScreen inventoryScreen;
+    private int inventoryFullWarningFrames;
 
     /** Tạo bộ quản lý vật phẩm cho màn chơi. */
     public ItemManager(GamePanel gp) {
@@ -29,13 +30,13 @@ public class ItemManager {
         droppedItems.add(new DroppedItem(gp, type, x, y));
     }
 
-    public void dropOne(ItemType type) {
-        if (gp.player.inventory.remove(type, 1)) {
-            int x = Math.clamp(gp.player.x + (int)Math.round(22 * gp.player.facingX), 0, gp.screenWidth - gp.tileSize);
-            int y = Math.clamp(gp.player.y + (int)Math.round(22 * gp.player.facingY), 0, gp.screenHeight - gp.tileSize);
-            droppedItems.add(new DroppedItem(gp, type, x, y, true));
-            SoundEffect.play("place");
-        }
+    public void dropAll(ItemType type) {
+        int count = gp.player.inventory.count(type);
+        if (count == 0 || !gp.player.inventory.remove(type, count)) return;
+        int x = Math.clamp(gp.player.x + (int)Math.round(22 * gp.player.facingX), 0, gp.screenWidth - gp.tileSize);
+        int y = Math.clamp(gp.player.y + (int)Math.round(22 * gp.player.facingY), 0, gp.screenHeight - gp.tileSize);
+        for (int i = 0; i < count; i++) droppedItems.add(new DroppedItem(gp, type, x, y, true));
+        SoundEffect.play("place");
     }
 
     /** Rải vật phẩm theo vị trí cố định quanh điểm rơi. */
@@ -55,6 +56,7 @@ public class ItemManager {
     /** Cập nhật tuổi vật phẩm và tự nhặt món chạm vùng người chơi. */
     public void update() {
         if (gp.gameState == GameState.GAME_OVER) inventoryScreen.close();
+        if (inventoryFullWarningFrames > 0) inventoryFullWarningFrames--;
         inventoryScreen.update();
         Rectangle playerHitbox = new Rectangle(
                 gp.player.x + gp.player.solidArea.x,
@@ -64,9 +66,13 @@ public class ItemManager {
         for (DroppedItem item : droppedItems) {
             item.update();
             boolean touching = item.courtyard == gp.isInCourtyard() && playerHitbox.intersects(item.pickupArea());
-            if (item.alive && item.canPickUp(touching) && gp.player.inventory.add(item.getType(), 1)) {
-                item.alive = false;
-                SoundEffect.play("pickup");
+            if (item.alive && item.canPickUp(touching)) {
+                if (gp.player.inventory.add(item.getType(), 1)) {
+                    item.alive = false;
+                    SoundEffect.play("pickup");
+                } else {
+                    inventoryFullWarningFrames = 180;
+                }
             }
         }
         droppedItems.removeIf(item -> !item.alive);
@@ -79,9 +85,20 @@ public class ItemManager {
         }
     }
 
-    /** Vẽ lớp phủ túi đồ nếu túi đang mở. */
+    /** Vẽ lớp phủ túi đồ và cảnh báo khi không còn ô trống. */
     public void drawOverlay(Graphics2D g2) {
         inventoryScreen.draw(g2);
+        if (inventoryFullWarningFrames > 0) {
+            String warning = "Túi đồ đầy! Mở túi và nhấn Q để vứt tất cả món đang chọn.";
+            g2.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 18));
+            int width = g2.getFontMetrics().stringWidth(warning);
+            int x = (gp.screenWidth - width) / 2;
+            int y = gp.screenHeight - 110;
+            g2.setColor(new java.awt.Color(18, 24, 33, 230));
+            g2.fillRoundRect(x - 14, y - 23, width + 28, 34, 10, 10);
+            g2.setColor(new java.awt.Color(255, 210, 120));
+            g2.drawString(warning, x, y);
+        }
     }
 
     /** Trả về trạng thái mở của túi đồ. */
