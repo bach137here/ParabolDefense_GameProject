@@ -154,14 +154,14 @@ public final class TitleAndIntroCheck {
         debtSession.recordFlag("close_rift");
         var debtEpilogue = StoryBeat.filterVisible(ch1.epilogueScenes(), debtSession);
         assert debtEpilogue.size() == 8;
-        assert debtEpilogue.stream().anyMatch(b -> "Dây Chuyền Lệch Pha & Hồ Sơ Cũ".equals(b.title()));
-        assert debtEpilogue.stream().anyMatch(b -> "Hàm Sóng Sụp Đổ".equals(b.title()));
+        assert debtEpilogue.stream().anyMatch(b -> "Cuốn Sổ Cũ Ở Nhà Xưởng".equals(b.title()));
+        assert debtEpilogue.stream().anyMatch(b -> "Cửa Hội Trường Đóng Sập".equals(b.title()));
 
         StorySession holdSession = new StorySession(ch1);
         holdSession.recordFlag("hold_rift");
         var holdEpilogue = StoryBeat.filterVisible(ch1.epilogueScenes(), holdSession);
         assert holdEpilogue.size() == 6;
-        assert holdEpilogue.stream().anyMatch(b -> "Bàn Tay Từ Tiêu Điểm".equals(b.title()));
+        assert holdEpilogue.stream().anyMatch(b -> "Nắm Tay Ngay Trước Cửa".equals(b.title()));
         assert holdEpilogue.stream().anyMatch(b -> "Chạy Trước Đi, Đồ Ngốc".equals(b.title()));
 
         StorySession secretSession = new StorySession(ch1);
@@ -170,9 +170,9 @@ public final class TitleAndIntroCheck {
         secretSession.recordFlag("hold_rift");
         var secretEpilogue = StoryBeat.filterVisible(ch1.epilogueScenes(), secretSession);
         assert secretEpilogue.size() == 8;
-        assert secretEpilogue.stream().anyMatch(b -> "Tọa Độ Khóa Chặt".equals(b.title()));
+        assert secretEpilogue.stream().anyMatch(b -> "Gắn Chuông Báo Hiệu".equals(b.title()));
         assert secretEpilogue.stream().noneMatch(b -> "Chạy Trước Đi, Đồ Ngốc".equals(b.title()));
-        assert secretEpilogue.stream().noneMatch(b -> "Chưa Kịp Khóa Tần Số".equals(b.title()));
+        assert secretEpilogue.stream().noneMatch(b -> "Chưa Kịp Ném Bộ Đàm".equals(b.title()));
 
         GamePanel gp = new GamePanel();
         gp.openTitleScreen();

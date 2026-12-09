@@ -20,22 +20,22 @@ public final class StoryRegistry {
             new ChapterMeta(
                     "chapter1",
                     1,
-                    "Dị Điểm Parabol · 23:59",
-                    "14 đợt giữ khe nứt đa vũ trụ · cùng Sanbaka",
+                    "Bảo Vệ Cổng Parabol · Năm 3636",
+                    "14 đợt giữ Cổng Parabol · cùng Sanbaka",
                     true
             ),
             new ChapterMeta(
                     "chapter2",
                     2,
-                    "Bóng Mờ Sau Bình Minh",
-                    "10 đợt · Vũ trụ Đạn Vòng · Phù Thủy Tầng Sâu",
+                    "Sân Khấu Đạn Vòng · Khu Hội Trường",
+                    "10 đợt · Khu Hội Trường · Phù Thủy Đạn Vòng",
                     false
             ),
             new ChapterMeta(
                     "chapter3",
                     3,
-                    "Chúa Tể 23:59",
-                    "10 đợt · Vũ trụ Thời Gian · Chiến Giáp Mecha",
+                    "Đỉnh Tháp Đồng Hồ 23:59",
+                    "10 đợt · Tháp Đồng Hồ · Chiến Giáp Mecha",
                     false
             )
     );
