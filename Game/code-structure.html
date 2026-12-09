@@ -88,7 +88,7 @@ section + section{padding-top:46px}
 }
 .sec-head h2{margin:0;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.4px;line-height:1.15}
 .sec-head p{margin:0 0 3px;color:var(--muted);font-size:13.5px;max-width:640px}
-.sec-head .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line-2),transparent);margin-bottom:9px}
+.sec-head .rule{flex:1;height:1px;padding:0;border:0;border-radius:0;min-height:0;background:linear-gradient(90deg,var(--line-2),transparent);margin-bottom:9px}
 
 /* ---------- hero ---------- */
 .hero{position:relative;padding:64px 0 30px;overflow:hidden}
@@ -294,6 +294,7 @@ section + section{padding-top:46px}
 /* ---------- tables ---------- */
 .tablewrap{border:1px solid var(--line);border-radius:14px;overflow:auto}
 table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:640px}
+.two-col table{min-width:0}
 th{
   text-align:left;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
   background:var(--panel-2);padding:10px 12px;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line-2);
@@ -887,7 +888,7 @@ footer code{font-family:var(--mono);color:var(--muted)}
     </table>
   </div>
 
-  <h3 style="margin:22px 0 10px;font-size:13px;letter-spacing:.02em;color:var(--muted)">ItemType — 29 loại vật phẩm</h3>
+  <h3 style="margin:22px 0 10px;font-size:13px;letter-spacing:.02em;color:var(--muted)">ItemType — 27 loại vật phẩm</h3>
   <div class="grid cols-4" style="gap:10px">
     <div class="card" style="padding:13px"><span class="kicker">Nguyên liệu</span><div class="chips"><span class="chip">PAPER</span><span class="chip">ENERGY_CAN</span><span class="chip">CONCRETE</span><span class="chip">CIRCUIT</span><span class="chip">CALCULUS_HEART</span><span class="chip">GRADE_A</span><span class="chip">RED_PEN</span><span class="chip">BOSS_CORE</span></div></div>
     <div class="card" style="padding:13px"><span class="kicker">Tiêu hao</span><div class="chips"><span class="chip">BOMB</span><span class="chip">BUN_BO</span><span class="chip">MEDICAL_KIT</span></div></div>
@@ -1089,7 +1090,7 @@ const CLASSES = {};
    entity — hạt nhân vòng đời thực thể
    ============================================================ */
 CLASSES.Damageable = {
-  p:'entity', k:'interface', loc:15,
+  p:'entity', k:'interface', loc:11,
   sum:'Hợp đồng tối thiểu cho mọi thứ có thể nhận sát thương: người chơi, quái, công trình, cổng Parabol và cả đạn.',
   fields:[],
   methods:[
@@ -1101,7 +1102,7 @@ CLASSES.Damageable = {
 };
 
 CLASSES.Entity = {
-  p:'entity', k:'abstract', loc:349, ext:'implements Damageable',
+  p:'entity', k:'abstract', loc:302, ext:'implements Damageable',
   sum:'Lớp cha trừu tượng của mọi thực thể trong thế giới game. Giữ toạ độ, hitbox, máu, hướng nhìn và bộ đếm hiệu ứng.',
   fields:[
     ['gp','GamePanel','Tham chiếu hub để truy cập map, âm thanh, danh sách thực thể.'],
@@ -1124,7 +1125,7 @@ CLASSES.Entity = {
 };
 
 CLASSES.Player = {
-  p:'entity', k:'class', loc:733, ext:'extends Entity',
+  p:'entity', k:'class', loc:680, ext:'extends Entity',
   sum:'Nhân vật người chơi: di chuyển 4 hướng, lướt né, bắn/chém, lái Mecha và tương tác với Xưởng.',
   fields:[
     ['inventory, equipment','Inventory / Equipment','Túi đồ và trang bị: vũ khí, hotbar 6 ô, cấp vũ khí.'],
@@ -1146,7 +1147,7 @@ CLASSES.Player = {
 };
 
 CLASSES.ParabolGate = {
-  p:'entity', k:'class', loc:161, ext:'extends Entity',
+  p:'entity', k:'class', loc:140, ext:'extends Entity',
   sum:'Cổng Parabol — mục tiêu sống còn của màn chơi. Có hitbox cấu trúc riêng và vùng tương tác để vào Xưởng.',
   fields:[
     ['structureHitboxes','List<Rectangle>','Nhiều hộp va chạm cho các phần của cổng.'],
@@ -1165,7 +1166,7 @@ CLASSES.ParabolGate = {
 };
 
 CLASSES.Projectile = {
-  p:'entity', k:'class', loc:291, ext:'extends Entity',
+  p:'entity', k:'class', loc:268, ext:'extends Entity',
   sum:'Đạn bay thẳng dùng chung cho người chơi, Autoturret, PointFMonster và BulletHellBoss. Phân phe để biết kiểm tra va chạm với ai.',
   fields:[
     ['team','Team','PLAYER_SIDE hoặc ENEMY_SIDE.'],
@@ -1186,7 +1187,7 @@ CLASSES.Projectile = {
 };
 
 CLASSES.DanmakuProjectile = {
-  p:'entity', k:'class', loc:356, ext:'extends Projectile',
+  p:'entity', k:'class', loc:318, ext:'extends Projectile',
   sum:'Đạn bullet-hell nâng cao: quỹ đạo cong, tăng tốc, xoay sprite, xuyên mục tiêu và cơ chế Graze.',
   fields:[
     ['exactX, exactY','double','Toạ độ thực để tích luỹ chuyển động cong.'],
@@ -1207,7 +1208,7 @@ CLASSES.DanmakuProjectile = {
 };
 
 CLASSES.Bomb = {
-  p:'entity', k:'final', loc:83, ext:'extends Entity',
+  p:'entity', k:'final', loc:75, ext:'extends Entity',
   sum:'Mìn đặt trên sân: kích nổ sau một nhịp, gây sát thương diện rộng và có hoạt ảnh nổ.',
   fields:[
     ['BLAST_RADIUS','int','Bán kính nổ 96 px.'],
@@ -1224,7 +1225,7 @@ CLASSES.Bomb = {
 };
 
 CLASSES.Ally = {
-  p:'entity', k:'final', loc:125, ext:'extends Entity',
+  p:'entity', k:'final', loc:112, ext:'extends Entity',
   sum:'Linh thú / đồng minh hỗ trợ: bay quanh người chơi hoặc tự do lao vào quái gần nhất.',
   fields:[
     ['slot','int','Vị trí trong đội hình hỗ trợ.'],
@@ -1242,7 +1243,7 @@ CLASSES.Ally = {
 };
 
 CLASSES.WeaponArt = {
-  p:'entity', k:'final', loc:150,
+  p:'entity', k:'final', loc:138,
   sum:'Bộ vẽ vũ khí bằng hình học pixel-art, dùng chung cho nhân vật và các màn hình UI.',
   fields:[
     ['INK, SHADE, STEEL','Color','Bảng màu viền, bóng và kim loại.'],
@@ -1261,7 +1262,7 @@ CLASSES.WeaponArt = {
    entity.defense — công trình phòng thủ
    ============================================================ */
 CLASSES.Defense = {
-  p:'defense', k:'abstract', loc:226, ext:'extends Entity',
+  p:'defense', k:'abstract', loc:193, ext:'extends Entity',
   sum:'Lớp cha của mọi công trình đặt trên sân. Chuẩn hoá nâng cấp, sửa chữa, hoàn tiền và vẽ thanh máu/tầm bắn.',
   fields:[
     ['cost','int','Giá mua ban đầu.'],
@@ -1282,7 +1283,7 @@ CLASSES.Defense = {
 };
 
 CLASSES.Sandbag = {
-  p:'defense', k:'class', loc:77, ext:'extends Defense',
+  p:'defense', k:'class', loc:64, ext:'extends Defense',
   sum:'Bao cát chặn đường, máu cao, nâng cấp tăng giáp giảm sát thương nhận vào.',
   fields:[
     ['MAX_HP','int','25 máu ở cấp 1.'],
@@ -1299,7 +1300,7 @@ CLASSES.Sandbag = {
 };
 
 CLASSES.SpikeBarricade = {
-  p:'defense', k:'class', loc:83, ext:'extends Defense',
+  p:'defense', k:'class', loc:71, ext:'extends Defense',
   sum:'Rào chắn gai: chặn đường và phản sát thương lên quái đánh vào nó.',
   fields:[
     ['MAX_HP','int','50 máu.'],
@@ -1317,7 +1318,7 @@ CLASSES.SpikeBarricade = {
 };
 
 CLASSES.Autoturret = {
-  p:'defense', k:'class', loc:202, ext:'extends Defense',
+  p:'defense', k:'class', loc:171, ext:'extends Defense',
   sum:'Tháp pháo tự động xoay nòng 4 hướng, chọn mục tiêu theo 3 chế độ ưu tiên và bắn đạn liên tục.',
   fields:[
     ['MAX_HP / COST','int','15 máu / 40 xu.'],
@@ -1336,7 +1337,7 @@ CLASSES.Autoturret = {
 };
 
 CLASSES.MachineGunEmplacement = {
-  p:'defense', k:'final', loc:153, ext:'extends Defense',
+  p:'defense', k:'final', loc:136, ext:'extends Defense',
   sum:'Súng máy đặt sàn cho phép người chơi leo lên điều khiển, bắn liên thanh và xoay 360°.',
   fields:[
     ['MAX_HP','int','55 máu.'],
@@ -1355,7 +1356,7 @@ CLASSES.MachineGunEmplacement = {
 };
 
 CLASSES.SlowTower = {
-  p:'defense', k:'class', loc:128, ext:'extends Defense',
+  p:'defense', k:'class', loc:111, ext:'extends Defense',
   sum:'Tháp làm chậm: bắn đạn slow diện rộng, giảm tốc quái trong thời gian dài.',
   fields:[
     ['MAX_HP / COST','int','15 máu / 25 xu.'],
@@ -1373,7 +1374,7 @@ CLASSES.SlowTower = {
 };
 
 CLASSES.TeslaTower = {
-  p:'defense', k:'class', loc:146, ext:'extends Defense',
+  p:'defense', k:'class', loc:123, ext:'extends Defense',
   sum:'Tháp điện phóng tia sét lan tới nhiều mục tiêu trong tầm gần, phù hợp chống bầy quái.',
   fields:[
     ['MAX_HP / COST','int','20 máu / 50 xu.'],
@@ -1392,7 +1393,7 @@ CLASSES.TeslaTower = {
 };
 
 CLASSES.SniperTower = {
-  p:'defense', k:'class', loc:324, ext:'extends Defense',
+  p:'defense', k:'class', loc:266, ext:'extends Defense',
   sum:'Tháp bắn tỉa tầm rất xa, có tỉ lệ chí mạng và xuyên nhiều mục tiêu trên một đường đạn.',
   fields:[
     ['MAX_HP / COST','int','15 máu / 40 xu.'],
@@ -1412,7 +1413,7 @@ CLASSES.SniperTower = {
 };
 
 CLASSES.ArtilleryTower = {
-  p:'defense', k:'final', loc:89, ext:'extends Defense',
+  p:'defense', k:'final', loc:73, ext:'extends Defense',
   sum:'Pháo binh bắn đạn nổ diện rộng tầm xa, phù hợp dọn bầy quái dày.',
   fields:[
     ['MAX_HP / COST','int','6 máu / 35 xu.'],
@@ -1430,7 +1431,7 @@ CLASSES.ArtilleryTower = {
 };
 
 CLASSES.BattleMecha = {
-  p:'defense', k:'class', loc:866, ext:'extends Defense',
+  p:'defense', k:'class', loc:778, ext:'extends Defense',
   sum:'Chiến giáp 96×96 cho người chơi lái: di chuyển tự do, ngắm 360°, đại bác, tên lửa, khiên Aegis, EMP và dash i-frame.',
   fields:[
     ['MAX_HP / COST','int','110 máu / 120 xu.'],
@@ -1458,7 +1459,7 @@ CLASSES.BattleMecha = {
    entity.monster — AI quái, boss và hiệu ứng chiến trường
    ============================================================ */
 CLASSES.Monster = {
-  p:'monster', k:'abstract', loc:612, ext:'extends Entity',
+  p:'monster', k:'abstract', loc:539, ext:'extends Entity',
   sum:'Lớp cha AI của toàn bộ quái: chạm người chơi, đánh công trình chặn đường, đánh cổng, hoặc di chuyển vào điểm mục tiêu.',
   fields:[
     ['type','MonsterType','Cấu hình máu, tốc độ, sát thương và phần thưởng.'],
@@ -1483,7 +1484,7 @@ CLASSES.Monster = {
 };
 
 CLASSES.MonsterType = {
-  p:'monster', k:'enum', loc:98,
+  p:'monster', k:'enum', loc:85,
   sum:'Bảng cấu hình 9 loại quái: máu, tốc độ, sát thương, nhịp đánh, hệ số phá công trình, xu thưởng và kích thước.',
   fields:[
     ['spritePrefix','String','Tiền tố tài nguyên sprite.'],
@@ -1505,7 +1506,7 @@ CLASSES.MonsterType = {
 };
 
 CLASSES.StandardMonster = {
-  p:'monster', k:'class', loc:27, ext:'extends Monster',
+  p:'monster', k:'class', loc:23, ext:'extends Monster',
   sum:'Quái đánh gần dùng chung cho các loại môn học (Giải tích, Đại số, Midterm, BTL).',
   fields:[],
   methods:[
@@ -1517,7 +1518,7 @@ CLASSES.StandardMonster = {
 };
 
 CLASSES.DeadlineGhost = {
-  p:'monster', k:'class', loc:20, ext:'extends Monster',
+  p:'monster', k:'class', loc:16, ext:'extends Monster',
   sum:'Hồn ma Deadline: chạy nhanh, máu ít, thường đi theo bầy để gây áp lực lên hàng rào.',
   fields:[],
   methods:[
@@ -1529,7 +1530,7 @@ CLASSES.DeadlineGhost = {
 };
 
 CLASSES.PointFMonster = {
-  p:'monster', k:'class', loc:167, ext:'extends Monster',
+  p:'monster', k:'class', loc:147, ext:'extends Monster',
   sum:'Quái Điểm F: giữ khoảng cách tuyến sau và bắn đạn giấy đỏ về công trình gần nhất, người chơi hoặc cổng.',
   fields:[
     ['RANGED_ATTACK_RANGE','int','Tầm bắn 210 px.'],
@@ -1544,7 +1545,7 @@ CLASSES.PointFMonster = {
 };
 
 CLASSES.Specialist = {
-  p:'monster', k:'final', loc:204, ext:'extends Monster',
+  p:'monster', k:'final', loc:187, ext:'extends Monster',
   sum:'Quái đặc nhiệm với 7 vai trò: bắn rocket, bắn bắp, hộ khiên, đặt mìn, hồi máu boss, đổ bộ và công thành.',
   fields:[
     ['role','Role','ROCKET, CORN, SHIELD, MINER, MEDIC, PILOT hoặc SAPPER.'],
@@ -1563,7 +1564,7 @@ CLASSES.Specialist = {
 };
 
 CLASSES.FieldAttack = {
-  p:'monster', k:'final', loc:89,
+  p:'monster', k:'final', loc:83,
   sum:'Đòn tấn công chiến trường không phải đạn: rocket, bắp nổ và mìn do Specialist phóng ra.',
   fields:[
     ['kind','Kind','ROCKET, CORN hoặc MINE.'],
@@ -1580,7 +1581,7 @@ CLASSES.FieldAttack = {
 };
 
 CLASSES.BulletHellBoss = {
-  p:'monster', k:'class', loc:203, ext:'extends Monster',
+  p:'monster', k:'class', loc:177, ext:'extends Monster',
   sum:'Trùm thi cuối kỳ 2 phase: tiến tới khoảng cách 360 px rồi bắn vòng đạn xoay; dưới 50% máu cuồng nộ và gọi DeadlineGhost.',
   fields:[
     ['STANDOFF_X','int','Khoảng cách giữ vị trí trước cổng.'],
@@ -1600,7 +1601,7 @@ CLASSES.BulletHellBoss = {
 };
 
 CLASSES.CalculusBookBoss = {
-  p:'monster', k:'final', loc:134, ext:'extends BulletHellBoss',
+  p:'monster', k:'final', loc:128, ext:'extends BulletHellBoss',
   sum:'Sách Giải Tích — biến thể boss nhảy cóc: có trạng thái WINDUP → AIRBORNE → RECOVER và lao vào mục tiêu.',
   fields:[
     ['walkSpeed','int','Tốc độ đi bộ riêng.'],
@@ -1618,7 +1619,7 @@ CLASSES.CalculusBookBoss = {
 };
 
 CLASSES.IceBearBoss = {
-  p:'monster', k:'final', loc:598, ext:'extends Monster',
+  p:'monster', k:'final', loc:561, ext:'extends Monster',
   sum:'Gấu băng — boss cận chiến có rìu, lăn người và 3 phép băng: chấn động, nứt đất và mưa đá.',
   fields:[
     ['action','Action','WALK, AXE_WINDUP, AXE_SWING, ROLL_WINDUP, ROLL, ICE_CAST, RECOVER.'],
@@ -1639,7 +1640,7 @@ CLASSES.IceBearBoss = {
 };
 
 CLASSES.TouhouBoss = {
-  p:'monster', k:'class', loc:1473, ext:'extends Monster',
+  p:'monster', k:'class', loc:1357, ext:'extends Monster',
   sum:'Boss Touhou đa phase (3 phase ở wave 5, 4 phase ở wave 10): đạn xoáy, hoa nở, laser, familiar và spell card tối thượng.',
   fields:[
     ['currentPhase','Phase','PHASE_1 → PHASE_4, mỗi phase có tên spell card và màu riêng.'],
@@ -1664,7 +1665,7 @@ CLASSES.TouhouBoss = {
 };
 
 CLASSES.ChronosOverlordBoss = {
-  p:'monster', k:'class', loc:1539, ext:'extends Monster',
+  p:'monster', k:'class', loc:1407, ext:'extends Monster',
   sum:'Siêu boss Chúa Tể 23:59 — raid boss 168×168 với 5 kỹ năng phối hợp, khiên 3 lõi, parry, né phản ứng và teleport.',
   fields:[
     ['DEFAULT_MAX_HP','int','1800 máu.'],
@@ -1692,7 +1693,7 @@ CLASSES.ChronosOverlordBoss = {
 };
 
 CLASSES.ChronoMinionNode = {
-  p:'monster', k:'class', loc:226, ext:'extends Monster',
+  p:'monster', k:'class', loc:200, ext:'extends Monster',
   sum:'Thực thể phụ do ChronosOverlordBoss triệu hồi: lõi khiên quay quanh boss hoặc trụ đồng hồ hồi máu và gọi quái.',
   fields:[
     ['nodeKind','NodeKind','SHIELD_ANCHOR hoặc HEALING_PYLON.'],
@@ -1712,7 +1713,7 @@ CLASSES.ChronoMinionNode = {
 };
 
 CLASSES.ChronoSkillEffect = {
-  p:'monster', k:'class', loc:288,
+  p:'monster', k:'class', loc:259,
   sum:'Hiệu ứng kỹ năng mặt đất của Chronos: thiên thạch, vùng bẻ cong thời gian và khe dịch chuyển.',
   fields:[
     ['kind','Kind','METEOR_STRIKE, TIME_WARP_ZONE hoặc TELEPORT_RIFT.'],
@@ -1736,7 +1737,7 @@ CLASSES.ChronoSkillEffect = {
    entity.workshop_items — đồ đạc trong Xưởng
    ============================================================ */
 CLASSES.Items = {
-  p:'workshop', k:'abstract', loc:21, ext:'extends Entity',
+  p:'workshop', k:'abstract', loc:16, ext:'extends Entity',
   sum:'Lớp cha cho đồ đạc tĩnh trong Xưởng: có kích thước và hitbox nhưng không tham gia chiến đấu.',
   fields:[
     ['width, height','int','Kích thước hiển thị và va chạm.']
@@ -1749,7 +1750,7 @@ CLASSES.Items = {
 };
 
 CLASSES.UpgradeBench = {
-  p:'workshop', k:'class', loc:40, ext:'extends Items',
+  p:'workshop', k:'class', loc:33, ext:'extends Items',
   sum:'Bàn nâng cấp trong Xưởng: vẽ sprite, cung cấp footprint chặn đường và kiểm tra người chơi đứng gần.',
   fields:[
     ['X, Y','int','Toạ độ cố định 365, 147.'],
@@ -1769,7 +1770,7 @@ CLASSES.UpgradeBench = {
    game — hub, vòng lặp, hạ tầng và hệ thống
    ============================================================ */
 CLASSES.Game = {
-  p:'game', k:'class', loc:32,
+  p:'game', k:'class', loc:27,
   sum:'Điểm khởi động chương trình: tạo JFrame, gắn GamePanel và hiển thị cửa sổ game.',
   fields:[],
   methods:[
@@ -1780,7 +1781,7 @@ CLASSES.Game = {
 };
 
 CLASSES.GamePanel = {
-  p:'game', k:'class', loc:1865, ext:'extends JPanel implements Runnable',
+  p:'game', k:'class', loc:1709, ext:'extends JPanel implements Runnable',
   sum:'Hub duy nhất của toàn bộ game: sở hữu thế giới, người chơi, hệ thống, UI và điều phối vòng lặp 60 FPS.',
   fields:[
     ['gameState','GameState','Trạng thái hiện tại: TITLE, INTRO, PLAYING, WORKSHOP, PAUSED, GAME_OVER.'],
@@ -1808,7 +1809,7 @@ CLASSES.GamePanel = {
 };
 
 CLASSES.GameState = {
-  p:'game', k:'enum', loc:6,
+  p:'game', k:'enum', loc:5,
   sum:'Sáu trạng thái điều hướng của game.',
   fields:[
     ['TITLE','—','Màn hình tiêu đề.'],
@@ -1824,7 +1825,7 @@ CLASSES.GameState = {
 };
 
 CLASSES.AssetManager = {
-  p:'game', k:'class', loc:79,
+  p:'game', k:'class', loc:71,
   sum:'Nơi duy nhất nạp ảnh trong game, cache theo tên và chuyển sang BufferedImage tương thích.',
   fields:[
     ['cache','Map<String,BufferedImage>','Ảnh đã nạp theo tên tài nguyên.'],
@@ -1840,7 +1841,7 @@ CLASSES.AssetManager = {
 };
 
 CLASSES.GameMap = {
-  p:'game', k:'final', loc:182,
+  p:'game', k:'final', loc:164,
   sum:'Bản đồ logic 1024×572: nạp ảnh nền, dựng vùng đi được bằng Area, kiểm tra va chạm O(1) bằng bảng tiền tố.',
   fields:[
     ['WIDTH, HEIGHT','int','1024×572.'],
@@ -1862,7 +1863,7 @@ CLASSES.GameMap = {
 };
 
 CLASSES.CollisionChecker = {
-  p:'game', k:'class', loc:97,
+  p:'game', k:'class', loc:87,
   sum:'Bộ kiểm tra va chạm dùng chung: map, công trình, thực thể và khoảng cách tầm bắn.',
   fields:[
     ['gp','GamePanel','Truy cập map hiện tại và danh sách công trình.']
@@ -1878,7 +1879,7 @@ CLASSES.CollisionChecker = {
 };
 
 CLASSES.KeyHandler = {
-  p:'game', k:'class', loc:224, ext:'implements KeyListener',
+  p:'game', k:'class', loc:206, ext:'implements KeyListener',
   sum:'Lắng nghe bàn phím, giữ cờ trạng thái (đang giữ) và cờ one-shot (vừa nhấn) cho toàn bộ game.',
   fields:[
     ['upPressed, downPressed, leftPressed, rightPressed','boolean','Trạng thái giữ phím di chuyển.'],
@@ -1900,7 +1901,7 @@ CLASSES.KeyHandler = {
 };
 
 CLASSES.MouseHandler = {
-  p:'game', k:'class', loc:121, ext:'implements MouseListener, MouseMotionListener',
+  p:'game', k:'class', loc:103, ext:'implements MouseListener, MouseMotionListener',
   sum:'Chuột được quy đổi từ toạ độ JPanel (kể cả khi resize/letterbox) về hệ logic 1024×572 để ngắm 360° cho Mecha.',
   fields:[
     ['mouseX, mouseY','double','Toạ độ logic của con trỏ.'],
@@ -1918,7 +1919,7 @@ CLASSES.MouseHandler = {
 };
 
 CLASSES.GameMusic = {
-  p:'game', k:'final', loc:202,
+  p:'game', k:'final', loc:183,
   sum:'Nhạc nền thích ứng theo trạng thái và boss, phát trên luồng riêng với fade âm lượng.',
   fields:[
     ['Track','enum','MENU, CALM, BATTLE, BOSS, ICE, CHRONOS, CALCULUS, TOUHOU, SILENCE.'],
@@ -1938,7 +1939,7 @@ CLASSES.GameMusic = {
 };
 
 CLASSES.SoundEffect = {
-  p:'game', k:'final', loc:183,
+  p:'game', k:'final', loc:169,
   sum:'Phát hiệu ứng âm thanh ngắn, cache PCM trong RAM và tái sử dụng tối đa 4 Clip mỗi âm thanh.',
   fields:[
     ['volume','float','Âm lượng toàn cục, mặc định 0.90.'],
@@ -1957,7 +1958,7 @@ CLASSES.SoundEffect = {
 };
 
 CLASSES.BattleSupport = {
-  p:'game', k:'final', loc:163,
+  p:'game', k:'final', loc:150,
   sum:'Mô phỏng đồng minh, độc từ sách phép và các đòn đánh diện rộng có độ trễ.',
   fields:[
     ['allies','List<Ally>','Linh thú đang hoạt động.'],
@@ -1979,7 +1980,7 @@ CLASSES.BattleSupport = {
 };
 
 CLASSES.Ultimate = {
-  p:'game', k:'final', loc:77,
+  p:'game', k:'final', loc:74,
   sum:'Nạp ultimate theo số kill của từng vũ khí; kích hoạt bằng F khi đủ 12 điểm và tạo hiệu ứng đặc trưng.',
   fields:[
     ['REQUIRED','int','12 điểm nạp.'],
@@ -2000,7 +2001,7 @@ CLASSES.Ultimate = {
 };
 
 CLASSES.BaseStations = {
-  p:'game', k:'final', loc:233,
+  p:'game', k:'final', loc:211,
   sum:'Các trạm vật lý trong Xưởng: bàn vũ khí, quầy bún bò và logic ăn uống hồi máu.',
   fields:[
     ['BUN_BO_PRICE','int','300 xu một tô.'],
@@ -2021,7 +2022,7 @@ CLASSES.BaseStations = {
 };
 
 CLASSES.TutorialManager = {
-  p:'game', k:'final', loc:592,
+  p:'game', k:'final', loc:534,
   sum:'Hướng dẫn trong trận theo từng bước: di chuyển, lướt né, bắn, đặt công trình, đi Xưởng, chế tạo, mua vũ khí, ăn bún rồi quay về.',
   fields:[
     ['step','Step','INACTIVE → MOVE_AND_DASH → … → DONE.'],
@@ -2038,12 +2039,12 @@ CLASSES.TutorialManager = {
     ['onInventoryOpened / onFoodCounterInteracted / onReturnedToCourtyard','Hook sự kiện từ UI và trạm.'],
     ['drawWorldHints / drawHudOverlay','Vẽ gợi ý trong thế giới và trên HUD.']
   ],
-  uses:['GamePanel','Step','Player','InventoryScreen','CraftingManager','BaseStations'],
+  uses:['GamePanel','Player','InventoryScreen','CraftingManager','BaseStations'],
   note:'Tutorial có thể bỏ qua bằng G; hoàn thành lần đầu thưởng 100 xu và mở khoá nhịp wave bình thường.'
 };
 
 CLASSES.BossTestArena = {
-  p:'game', k:'final', loc:201,
+  p:'game', k:'final', loc:175,
   sum:'Đấu trường sandbox để test nhanh 6 preset boss cùng Mecha được trang bị sẵn.',
   fields:[
     ['BossPreset','enum','TOUHOU_3P, TOUHOU_EX, CHRONOS, ICE_BEAR, BULLET_HELL, CALCULUS_BOOK.'],
@@ -2066,7 +2067,7 @@ CLASSES.BossTestArena = {
    item — vật phẩm, túi đồ, chế tạo, chiến lợi phẩm
    ============================================================ */
 CLASSES.ItemType = {
-  p:'item', k:'enum', loc:118,
+  p:'item', k:'enum', loc:103,
   sum:'27 loại vật phẩm: nguyên liệu, tiêu hao, công trình và trang bị. Là factory duy nhất tạo Defense từ túi đồ.',
   fields:[
     ['displayName','String','Tên tiếng Việt hiển thị.'],
@@ -2086,7 +2087,7 @@ CLASSES.ItemType = {
 };
 
 CLASSES.EquipmentType = {
-  p:'item', k:'enum', loc:52,
+  p:'item', k:'enum', loc:42,
   sum:'8 trang bị chế tạo được trong Xưởng, mỗi loại có hiệu ứng và số lần chế tối đa.',
   fields:[
     ['displayName, icon, description','String','Tên, icon và mô tả hiệu ứng.'],
@@ -2103,7 +2104,7 @@ CLASSES.EquipmentType = {
 };
 
 CLASSES.Inventory = {
-  p:'item', k:'class', loc:92,
+  p:'item', k:'class', loc:80,
   sum:'Túi đồ nguyên liệu: 6 ô cơ bản cộng ô thưởng từ Ba lô, lưu số lượng theo ItemType và thứ tự nhặt.',
   fields:[
     ['SLOTS','int','6 ô cơ bản.'],
@@ -2123,7 +2124,7 @@ CLASSES.Inventory = {
 };
 
 CLASSES.Equipment = {
-  p:'item', k:'final', loc:276,
+  p:'item', k:'final', loc:244,
   sum:'Trang bị chiến đấu: cấp từng vũ khí, hotbar 6 ô, vật phẩm nhanh, trang bị chế tạo và độ thành thạo.',
   fields:[
     ['MAX_WEAPON_LEVEL','int','Cấp tối đa 4.'],
@@ -2148,7 +2149,7 @@ CLASSES.Equipment = {
 };
 
 CLASSES.DroppedItem = {
-  p:'item', k:'class', loc:79, ext:'extends Entity',
+  p:'item', k:'class', loc:69, ext:'extends Entity',
   sum:'Vật phẩm rơi trên sân: có hitbox nhặt, tự biến mất sau 15 giây và nhấp nháy trước khi mất.',
   fields:[
     ['LIFETIME_FRAMES','int','900 frame (15 giây).'],
@@ -2168,7 +2169,7 @@ CLASSES.DroppedItem = {
 };
 
 CLASSES.ItemManager = {
-  p:'item', k:'class', loc:120,
+  p:'item', k:'class', loc:106,
   sum:'Quản lý vật phẩm rơi, nhặt đồ, mở túi và cảnh báo khi túi đầy.',
   fields:[
     ['SCATTER_RADIUS','int','Bán kính tản khi rơi nhiều món.'],
@@ -2189,7 +2190,7 @@ CLASSES.ItemManager = {
 };
 
 CLASSES.CraftingManager = {
-  p:'item', k:'final', loc:90,
+  p:'item', k:'final', loc:76,
   sum:'Điều phối chế tạo tại Xưởng: kiểm tra công thức, trừ nguyên liệu, thêm trang bị và phản hồi kết quả.',
   fields:[
     ['Result','enum','OK, MISSING_ITEMS, MAXED, HOTBAR_FULL, NOT_IN_WORKSHOP.'],
@@ -2210,7 +2211,7 @@ CLASSES.CraftingManager = {
 };
 
 CLASSES.Recipe = {
-  p:'item', k:'final', loc:89,
+  p:'item', k:'final', loc:76,
   sum:'Một công thức chế tạo: kết quả là EquipmentType hoặc ItemType, tối đa 2 loại nguyên liệu.',
   fields:[
     ['result','EquipmentType','Kết quả dạng trang bị (có thể null).'],
@@ -2230,7 +2231,7 @@ CLASSES.Recipe = {
 };
 
 CLASSES.RecipeBook = {
-  p:'item', k:'final', loc:46,
+  p:'item', k:'final', loc:42,
   sum:'Danh mục 17 công thức chế tạo mặc định, cân bằng theo nhịp 10 wave.',
   fields:[],
   methods:[
@@ -2241,7 +2242,7 @@ CLASSES.RecipeBook = {
 };
 
 CLASSES.LootTable = {
-  p:'item', k:'final', loc:147,
+  p:'item', k:'final', loc:135,
   sum:'Bảng rơi đồ theo nhóm quái, dùng shuffle-bag để phân phối nguyên liệu đều theo nhu cầu chế tạo thực tế.',
   fields:[
     ['GHOST / POINT_F / SPECIALIST','LootTable','Bảng cho quái thường, quái bắn xa và đặc nhiệm.'],
@@ -2257,7 +2258,7 @@ CLASSES.LootTable = {
     ['roll(Random)','Phiên bản cho test với seed.'],
     ['getDrops()','Danh sách cấu hình bất biến.']
   ],
-  uses:['Drop','ItemType','RecipeBook','Monster'],
+  uses:['ItemType','RecipeBook','Monster'],
   note:'Drop là record lồng nhau; Lõi Boss chỉ xuất hiện từ bảng BOSS nên không thể farm từ quái thường.'
 };
 
@@ -2265,7 +2266,7 @@ CLASSES.LootTable = {
    item.weapon — vũ khí theo mẫu Strategy
    ============================================================ */
 CLASSES.Weapon = {
-  p:'weapon', k:'abstract', loc:49,
+  p:'weapon', k:'abstract', loc:43,
   sum:'Lớp cha bất biến của 5 vũ khí. Khai báo hook sát thương, đạn, tầm đánh và hiệu ứng khi trúng.',
   fields:[
     ['label, icon','String','Tên và icon.'],
@@ -2288,7 +2289,7 @@ CLASSES.Weapon = {
 };
 
 CLASSES.Pistol = {
-  p:'weapon', k:'final', loc:40, ext:'extends Weapon',
+  p:'weapon', k:'final', loc:31, ext:'extends Weapon',
   sum:'Súng lục khởi đầu: bắn nhanh, đạn nhanh, lên cấp tăng tốc độ và số tia.',
   fields:[
     ['PRICE','int','0 — vũ khí miễn phí.'],
@@ -2308,7 +2309,7 @@ CLASSES.Pistol = {
 };
 
 CLASSES.Sabre = {
-  p:'weapon', k:'final', loc:22, ext:'extends Weapon',
+  p:'weapon', k:'final', loc:19, ext:'extends Weapon',
   sum:'Kiếm cận chiến: tầm 76 px, hồi chiêu 15 frame, sát thương 6; ultimate cho bất tử và giữ kiếm 20 giây.',
   fields:[
     ['PRICE','int','450 xu.'],
@@ -2325,7 +2326,7 @@ CLASSES.Sabre = {
 };
 
 CLASSES.Hammer = {
-  p:'weapon', k:'final', loc:24, ext:'extends Weapon',
+  p:'weapon', k:'final', loc:21, ext:'extends Weapon',
   sum:'Búa nặng: tầm 94 px, hồi chiêu 55 frame, có windup 0,4 giây và tạo chấn động.',
   fields:[
     ['PRICE','int','540 xu.'],
@@ -2342,7 +2343,7 @@ CLASSES.Hammer = {
 };
 
 CLASSES.MachineGun = {
-  p:'weapon', k:'final', loc:48, ext:'extends Weapon',
+  p:'weapon', k:'final', loc:37, ext:'extends Weapon',
   sum:'Súng máy tự động: bắn liên thanh 5 frame, đạn phụ giảm sát thương, lên cấp tăng số tia và kích thước đạn.',
   fields:[
     ['PRICE','int','780 xu.'],
@@ -2362,7 +2363,7 @@ CLASSES.MachineGun = {
 };
 
 CLASSES.ElectricGun = {
-  p:'weapon', k:'final', loc:76, ext:'extends Weapon',
+  p:'weapon', k:'final', loc:60, ext:'extends Weapon',
   sum:'Súng điện: đạn xuyên nhiều mục tiêu, lan sang mục tiêu gần khi trúng, lên cấp tăng số tia.',
   fields:[
     ['PRICE','int','1100 xu.'],
@@ -2382,7 +2383,7 @@ CLASSES.ElectricGun = {
 };
 
 CLASSES.Weapons = {
-  p:'weapon', k:'final', loc:15,
+  p:'weapon', k:'final', loc:11,
   sum:'Danh mục vũ khí dùng chung: 5 instance bất biến và CATALOG để UI, Xưởng và Ultimate tham chiếu.',
   fields:[
     ['PISTOL, SABRE, HAMMER','Weapon','Ba vũ khí đầu tiên.'],
@@ -2399,7 +2400,7 @@ CLASSES.Weapons = {
    story — mô hình dữ liệu và tiến trình cốt truyện
    ============================================================ */
 CLASSES.StoryChapter = {
-  p:'story', k:'record', loc:21,
+  p:'story', k:'record', loc:19,
   sum:'Dữ liệu hoàn chỉnh của một chương: id, số, tiêu đề, tóm tắt, các phân cảnh mở đầu, stage chiến đấu và kết.',
   fields:[
     ['id','String','chapter1, chapter2, chapter3.'],
@@ -2417,7 +2418,7 @@ CLASSES.StoryChapter = {
 };
 
 CLASSES.ChapterStage = {
-  p:'story', k:'record', loc:59,
+  p:'story', k:'record', loc:54,
   sum:'Cấu hình một wave trong chương: số quái, nhịp spawn, pool quái, specialist, cờ boss, hệ số máu, thời gian nghỉ và thoại.',
   fields:[
     ['stageNumber, title','int / String','Số stage và tên hiển thị.'],
@@ -2438,7 +2439,7 @@ CLASSES.ChapterStage = {
 };
 
 CLASSES.StoryBeat = {
-  p:'story', k:'record', loc:110,
+  p:'story', k:'record', loc:102,
   sum:'Một phân cảnh dẫn chuyện hoặc đoạn thoại đa nhân vật, có thể kèm lựa chọn và điều kiện cờ.',
   fields:[
     ['badge, title','String','Nhãn và tiêu đề phân cảnh.'],
@@ -2459,7 +2460,7 @@ CLASSES.StoryBeat = {
 };
 
 CLASSES.StoryChoice = {
-  p:'story', k:'record', loc:9,
+  p:'story', k:'record', loc:8,
   sum:'Một lựa chọn trong thoại: nhãn hiển thị, cờ cốt truyện được ghi và phân cảnh phản ứng.',
   fields:[
     ['label','String','Nội dung lựa chọn.'],
@@ -2472,7 +2473,7 @@ CLASSES.StoryChoice = {
 };
 
 CLASSES.StorySession = {
-  p:'story', k:'final', loc:77,
+  p:'story', k:'final', loc:66,
   sum:'Phiên chơi của một chương: giữ cờ lựa chọn, cờ kế thừa và chống áp dụng hiệu ứng hai lần.',
   fields:[
     ['chapter','StoryChapter','Chương đang chơi.'],
@@ -2491,7 +2492,7 @@ CLASSES.StorySession = {
 };
 
 CLASSES.StoryLoader = {
-  p:'story', k:'final', loc:237,
+  p:'story', k:'final', loc:220,
   sum:'Nạp kịch bản chương từ /story/chapterN.json bằng Jackson streaming parser, không cần model trung gian.',
   fields:[
     ['FACTORY','JsonFactory','Factory dùng chung cho parser streaming.']
@@ -2506,7 +2507,7 @@ CLASSES.StoryLoader = {
 };
 
 CLASSES.StoryRegistry = {
-  p:'story', k:'final', loc:74,
+  p:'story', k:'final', loc:65,
   sum:'Danh mục 3 chương và cache StoryChapter theo id; quyết định chương trước/kế tiếp.',
   fields:[
     ['CATALOG','List<ChapterMeta>','chapter1, chapter2, chapter3 kèm tiêu đề và trạng thái mở.'],
@@ -2523,7 +2524,7 @@ CLASSES.StoryRegistry = {
 };
 
 CLASSES.StoryCampaign = {
-  p:'story', k:'final', loc:24,
+  p:'story', k:'final', loc:18,
   sum:'Điểm truy cập nhanh chapter1(), chapter2(), chapter3() và chapter(id).',
   fields:[],
   methods:[
@@ -2535,7 +2536,7 @@ CLASSES.StoryCampaign = {
 };
 
 CLASSES.StoryCampaignProgress = {
-  p:'story', k:'final', loc:117,
+  p:'story', k:'final', loc:103,
   sum:'Lưu bền tiến trình chiến dịch: chương đã hoàn thành và cờ kế thừa, ghi ra ~/.echoes_story_progress.properties.',
   fields:[
     ['carriedFlags','Set<String>','Cờ mang sang chương sau.'],
@@ -2557,7 +2558,7 @@ CLASSES.StoryCampaignProgress = {
    wave — đợt quái, spawn và điều phối trận đấu
    ============================================================ */
 CLASSES.Wave = {
-  p:'wave', k:'class', loc:77,
+  p:'wave', k:'class', loc:66,
   sum:'Cấu hình từng đợt: số quái tăng dần, nhịp spawn giảm dần, pool quái mở khoá theo wave và hệ số máu.',
   fields:[
     ['waveNumber, monsterCount','int','Số đợt và số quái (8 + 2 mỗi đợt, tối đa 38).'],
@@ -2574,7 +2575,7 @@ CLASSES.Wave = {
 };
 
 CLASSES.WaveManager = {
-  p:'wave', k:'class', loc:760,
+  p:'wave', k:'class', loc:672,
   sum:'Điều phối toàn bộ vòng đời đợt quái: spawn theo đội hình, đếm quái chết, cộng xu, boss, thoại, cutscene và chuyển wave.',
   fields:[
     ['monsters, attacks','List<Monster> / List<FieldAttack>','Quái đang sống và đòn chiến trường.'],
@@ -2600,7 +2601,7 @@ CLASSES.WaveManager = {
 };
 
 CLASSES.SpawnPoint = {
-  p:'wave', k:'class', loc:20,
+  p:'wave', k:'class', loc:15,
   sum:'Cặp toạ độ spawn bất biến ở rìa phải, hành lang trên hoặc dưới.',
   fields:[
     ['x, y','int','Toạ độ logic.']
@@ -2613,7 +2614,7 @@ CLASSES.SpawnPoint = {
 };
 
 CLASSES.MonsterDialogue = {
-  p:'wave', k:'final', loc:44,
+  p:'wave', k:'final', loc:40,
   sum:'Chọn ngẫu nhiên một quái trong mỗi nhóm 10 lần spawn để nói một câu thoại từ /dialogue/monsters.json.',
   fields:[
     ['RESOURCE','String','Đường dẫn JSON thoại quái.'],
@@ -2634,7 +2635,7 @@ CLASSES.MonsterDialogue = {
    ui — HUD, màn hình, menu và overlay
    ============================================================ */
 CLASSES.HUD = {
-  p:'ui', k:'class', loc:439,
+  p:'ui', k:'class', loc:400,
   sum:'Vẽ HUD trên không gian màn hình: máu cổng, đếm ngược wave, ultimate, hotbar, trạng thái Mecha và gợi ý phím.',
   fields:[
     ['gp','GamePanel','Nguồn dữ liệu để vẽ trạng thái.'],
@@ -2652,7 +2653,7 @@ CLASSES.HUD = {
 };
 
 CLASSES.TitleScreen = {
-  p:'ui', k:'final', loc:601,
+  p:'ui', k:'final', loc:531,
   sum:'Màn hình tiêu đề: menu chính, hướng dẫn, chọn chương cốt truyện và modal âm lượng.',
   fields:[
     ['ITEMS','List<String>','Các mục menu: chơi, cốt truyện, hướng dẫn, cài đặt, thoát.'],
@@ -2674,7 +2675,7 @@ CLASSES.TitleScreen = {
 };
 
 CLASSES.GameMenu = {
-  p:'ui', k:'final', loc:328,
+  p:'ui', k:'final', loc:287,
   sum:'Bộ vẽ menu tạm dừng, menu kết quả, hướng dẫn, chọn chương và bảng lựa chọn công trình.',
   fields:[
     ['PAUSE','String[]','Các mục menu tạm dừng.'],
@@ -2696,7 +2697,7 @@ CLASSES.GameMenu = {
 };
 
 CLASSES.MenuPanel = {
-  p:'ui', k:'final', loc:162,
+  p:'ui', k:'final', loc:144,
   sum:'Bảng màu và primitive pixel-art dùng chung: khung vát góc, nút, ô slot, header, icon và keycap.',
   fields:[
     ['INK, EDGE, BG, DIVIDER','Color','Màu nền, viền và đường chia.'],
@@ -2715,7 +2716,7 @@ CLASSES.MenuPanel = {
 };
 
 CLASSES.UIFont = {
-  p:'ui', k:'final', loc:111,
+  p:'ui', k:'final', loc:99,
   sum:'Nguồn font thống nhất: ưu tiên Segoe UI để hiển thị tiếng Việt, fallback SansSerif cho ký hiệu đặc biệt.',
   fields:[
     ['PRIMARY','String','Tên font chính được chọn.'],
@@ -2733,7 +2734,7 @@ CLASSES.UIFont = {
 };
 
 CLASSES.InventoryScreen = {
-  p:'ui', k:'class', loc:144,
+  p:'ui', k:'class', loc:130,
   sum:'Màn hình túi đồ 4 cột: điều hướng, vứt đồ, dùng vật phẩm, đặt công trình và kích hoạt trang bị.',
   fields:[
     ['COLUMNS, CELL, GAP','int','4 cột, ô 120 px, khoảng cách 12.'],
@@ -2753,7 +2754,7 @@ CLASSES.InventoryScreen = {
 };
 
 CLASSES.WorkshopScreen = {
-  p:'ui', k:'final', loc:168,
+  p:'ui', k:'final', loc:153,
   sum:'Bàn chế tạo: danh sách công thức cuộn 4 dòng, chi tiết nguyên liệu, trạng thái đủ/thiếu và phản hồi chế tạo.',
   fields:[
     ['VISIBLE_ROWS','int','4 dòng hiển thị.'],
@@ -2773,7 +2774,7 @@ CLASSES.WorkshopScreen = {
 };
 
 CLASSES.ArmoryScreen = {
-  p:'ui', k:'final', loc:77,
+  p:'ui', k:'final', loc:73,
   sum:'Bàn vũ khí: xem 5 vũ khí, giá, cấp, độ thành thạo, mua/nâng cấp và mô tả ultimate.',
   fields:[],
   methods:[
@@ -2785,7 +2786,7 @@ CLASSES.ArmoryScreen = {
 };
 
 CLASSES.StoryIntroScreen = {
-  p:'ui', k:'final', loc:1092,
+  p:'ui', k:'final', loc:930,
   sum:'Màn hình dẫn chuyện: mở đầu chương, cutscene giữa trận và kết chương, hỗ trợ lựa chọn nhánh và hiệu ứng chữ chạy.',
   fields:[
     ['Mode','enum','OPENING, CUTSCENE, EPILOGUE.'],
@@ -2808,7 +2809,7 @@ CLASSES.StoryIntroScreen = {
 };
 
 CLASSES.StoryDialogueOverlay = {
-  p:'ui', k:'final', loc:690,
+  p:'ui', k:'final', loc:619,
   sum:'Lớp phủ hội thoại trong trận: giữ nguyên cảnh phía sau, hiển thị chân dung, chữ chạy, lựa chọn và nút tiếp tục.',
   fields:[
     ['queue','List<StoryBeat>','Các beat đang chờ.'],
@@ -2830,7 +2831,7 @@ CLASSES.StoryDialogueOverlay = {
 };
 
 CLASSES.DebugSpawnWindow = {
-  p:'ui', k:'class', loc:552, ext:'extends JFrame',
+  p:'ui', k:'class', loc:482, ext:'extends JFrame',
   sum:'Cửa sổ debug cho phép spawn quái, boss, vũ khí và vật phẩm với tham số tuỳ chỉnh.',
   fields:[
     ['MonsterPreset, WeaponPreset, ItemPreset','record','Preset cho từng nhóm spawn.'],
@@ -2908,7 +2909,7 @@ TREES.defense = {
   label:'Công trình',
   hint:'Defense là Template Method; mỗi lớp con tự cài onUpgrade(), tầm bắn và cách tấn công.',
   nodes:[
-    { id:'Defense', sub:'abstract · 226 dòng', children:[
+    { id:'Defense', sub:'abstract · 193 dòng', children:[
       { id:'Sandbag', sub:'25 HP · 10 xu' },
       { id:'SpikeBarricade', sub:'50 HP · phản gai' },
       { id:'Autoturret', sub:'15 HP · 3 chế độ', children:[
@@ -2943,7 +2944,7 @@ TREES.monster = {
   label:'Quái & Boss',
   hint:'Monster giữ AI chung; các lớp con thêm hành vi. Đường nét đứt là quan hệ sở hữu/tham chiếu.',
   nodes:[
-    { id:'Monster', sub:'abstract · 612 dòng', children:[
+    { id:'Monster', sub:'abstract · 539 dòng', children:[
       { id:'StandardMonster', sub:'theo MonsterType', children:[
         { id:'MonsterType', sub:'dữ liệu', edge:'ref' },
         { id:'LootTable', sub:'loot', edge:'ref' }
@@ -2968,11 +2969,11 @@ TREES.monster = {
         { id:'FieldAttack', sub:'AOE băng', edge:'ref' },
         { id:'LootTable', sub:'Lõi Boss', edge:'ref' }
       ]},
-      { id:'TouhouBoss', sub:'3–4 phase · 1473 dòng', children:[
+      { id:'TouhouBoss', sub:'3–4 phase · 1357 dòng', children:[
         { id:'DanmakuProjectile', sub:'đạn cong', edge:'ref' },
         { id:'LootTable', sub:'Lõi Boss', edge:'ref' }
       ]},
-      { id:'ChronosOverlordBoss', sub:'raid boss · 1539 dòng', children:[
+      { id:'ChronosOverlordBoss', sub:'raid boss · 1407 dòng', children:[
         { id:'ChronoMinionNode', sub:'lõi & trụ' },
         { id:'ChronoSkillEffect', sub:'AOE thời gian' },
         { id:'DanmakuProjectile', sub:'đạn', edge:'ref' },
@@ -3011,19 +3012,19 @@ TREES.systems = {
   hint:'GamePanel là hub: sở hữu mọi hệ thống, thực thể và màn hình. Các nhóm giúp đọc theo miền trách nhiệm.',
   nodes:[
     { id:'Game', sub:'entry point', children:[
-      { id:'GamePanel', sub:'hub · 1865 dòng', children:[
-        { label:'Vòng lặp & input', kind:'group', children:[
+      { id:'GamePanel', sub:'hub · 1709 dòng', children:[
+        { label:'Vòng lặp & input', kind:'group', collapsed:true, children:[
           { id:'GameState', sub:'6 trạng thái' },
           { id:'KeyHandler', sub:'bàn phím' },
           { id:'MouseHandler', sub:'chuột → logic' }
         ]},
-        { label:'Thế giới & va chạm', kind:'group', children:[
+        { label:'Thế giới & va chạm', kind:'group', collapsed:true, children:[
           { id:'GameMap', sub:'courtyard / workshop' },
           { id:'ParabolGate', sub:'mục tiêu' },
           { id:'CollisionChecker', sub:'va chạm' },
           { id:'AssetManager', sub:'cache ảnh' }
         ]},
-        { label:'Chiến đấu', kind:'group', children:[
+        { label:'Chiến đấu', kind:'group', collapsed:true, children:[
           { id:'WaveManager', sub:'đợt quái', children:[
             { id:'Wave', sub:'cấu hình đợt' },
             { id:'SpawnPoint', sub:'điểm spawn' },
@@ -3034,7 +3035,7 @@ TREES.systems = {
           ]},
           { id:'Ultimate', sub:'nạp theo kill' }
         ]},
-        { label:'Kinh tế & chế tạo', kind:'group', children:[
+        { label:'Kinh tế & chế tạo', kind:'group', collapsed:true, children:[
           { id:'ItemManager', sub:'vật rơi', children:[
             { id:'DroppedItem', sub:'pickup' }
           ]},
@@ -3046,10 +3047,10 @@ TREES.systems = {
           ]},
           { id:'BaseStations', sub:'bàn vũ khí & bún' }
         ]},
-        { label:'Hướng dẫn', kind:'group', children:[
+        { label:'Hướng dẫn', kind:'group', collapsed:true, children:[
           { id:'TutorialManager', sub:'10 bước' }
         ]},
-        { label:'Cốt truyện', kind:'group', children:[
+        { label:'Cốt truyện', kind:'group', collapsed:true, children:[
           { id:'StoryCampaignProgress', sub:'lưu tiến trình' },
           { id:'StoryIntroScreen', sub:'opening/cutscene' },
           { id:'StoryDialogueOverlay', sub:'overlay trong trận' }
@@ -3062,13 +3063,13 @@ TREES.systems = {
           { id:'ArmoryScreen', sub:'bàn vũ khí' },
           { id:'DebugSpawnWindow', sub:'cửa sổ debug' }
         ]},
-        { label:'Âm thanh', kind:'group', children:[
+        { label:'Âm thanh', kind:'group', collapsed:true, children:[
           { id:'GameMusic', sub:'nhạc thích ứng' },
           { id:'SoundEffect', sub:'SFX' }
         ]}
-      ]},
-      { id:'BossTestArena', sub:'sandbox boss', edge:'ref' }
-    ]}
+      ]}
+    ]},
+    { id:'BossTestArena', sub:'sandbox độc lập · main riêng' }
   ]
 };
 
@@ -3380,8 +3381,9 @@ TREES.order = ['entity','defense','monster','weapon','systems','ui','story'];
     }
 
     const tx = node._x + (isGroup ? 13 : 17);
+    const titleY = sub ? node._y + 17 : node._y + 24;
     grp.appendChild(svgEl('text', {
-      x: tx, y: node._y + 17, 'class': 'tt',
+      x: tx, y: titleY, 'class': 'tt',
       fill: isSel ? '#ffffff' : (isGroup ? '#d7e3f3' : '#e9eff8')
     }, title));
     if (sub) {
@@ -3450,10 +3452,13 @@ TREES.order = ['entity','defense','monster','weapon','systems','ui','story'];
           const x2 = child._x + child._w / 2;
           const y2 = child._y;
           const mid = y1 + (y2 - y1) / 2;
-          const path = `M${x1} ${y1} L${x1} ${mid} L${x2} ${mid} L${x2} ${y2}`;
+          const isRef = child.edge === 'ref';
+          const path = isRef
+            ? `M${x1} ${y1} C ${x1} ${mid}, ${x2} ${mid}, ${x2} ${y2}`
+            : `M${x1} ${y1} L${x1} ${mid} L${x2} ${mid} L${x2} ${y2}`;
           edgeLayer.appendChild(svgEl('path', {
             d: path,
-            'class': 'tedge' + (child.edge === 'ref' ? ' ref' : '')
+            'class': 'tedge' + (isRef ? ' ref' : '')
           }));
         });
         nodeLayer.appendChild(drawNode(nodeLayer, node, colorOf(node)));
@@ -3475,6 +3480,14 @@ TREES.order = ['entity','defense','monster','weapon','systems','ui','story'];
     treeKey = key;
     scale = scales[key] || 1;
     const tree = TREES[key];
+    if (scales[key] == null && tree && tree.nodes) {
+      const dims = buildLayout(tree.nodes);
+      const aw = Math.max(240, stage.clientWidth - 32);
+      if (dims.width > aw) {
+        const fit = Math.max(0.72, Math.min(1, aw / dims.width));
+        if (fit < scale) { scale = fit; scales[key] = fit; }
+      }
+    }
     selectedNode = tree && tree.nodes ? tree.nodes[0] : null;
     $$('.tree-tab').forEach(b => {
       const on = b.dataset.tree === key;
