@@ -129,6 +129,14 @@ public class ChronoSkillEffect {
                 defense.takeDamage(defenseDmg);
             }
         }
+        if (gp.gameState == game.GameState.WORKSHOP && gp.gate != null && gp.gate.alive) {
+            java.awt.Rectangle gateBox = gp.gate.getHitbox();
+            double nx = Math.clamp(x, gateBox.x, gateBox.x + gateBox.width);
+            double ny = Math.clamp(y, gateBox.y, gateBox.y + gateBox.height);
+            if (Math.hypot(x - nx, y - ny) <= radius) {
+                gp.gate.takeDamage(2);
+            }
+        }
 
         // Bắn vòng 6 mảnh đạn sao tỏa ra từ tâm vụ nổ thiên thạch
         for (int i = 0; i < 6; i++) {
@@ -137,7 +145,8 @@ public class ChronoSkillEffect {
                     gp, x, y, ang, 3.4, Projectile.Team.ENEMY_SIDE, "projectile/danmaku_star_gold", false, 2
             )
                     .setMotion(0.012, 0.01, 1.5, 5.8)
-                    .setPassesOverDefenses(true, false)
+                    .setPassesOverDefenses(false, false)
+                    .setWorkshopGateDamage(2)
                     .setCoreHitboxSize(8)
                     .setRenderSize(26);
             gp.projectiles.add(shard);
@@ -157,7 +166,8 @@ public class ChronoSkillEffect {
                         gp, x, y, ang, 2.4, Projectile.Team.ENEMY_SIDE, "projectile/danmaku_orb_blue", false, 2
                 )
                         .setMotion(0.025, 0.01, 1.5, 6.0)
-                        .setPassesOverDefenses(true, false)
+                        .setPassesOverDefenses(false, false)
+                        .setWorkshopGateDamage(2)
                         .setCoreHitboxSize(8)
                         .setRenderSize(26);
                 gp.projectiles.add(orb);

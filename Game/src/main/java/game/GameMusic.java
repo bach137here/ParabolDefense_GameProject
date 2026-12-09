@@ -130,11 +130,12 @@ final class GameMusic {
                 fadeOut(scene);
                 if (scene != requested) return;
                 closeClip();
-                current = scene.track();
-                if (current.resource != null) {
-                    clip = SoundEffect.openClip(current.resource);
+                Track targetTrack = scene.track();
+                if (targetTrack.resource != null) {
+                    clip = SoundEffect.openClip(targetTrack.resource);
                     setMutedFloor();
                 }
+                current = targetTrack;
             }
             if (clip == null || scene != requested) return;
             if (scene.paused()) {

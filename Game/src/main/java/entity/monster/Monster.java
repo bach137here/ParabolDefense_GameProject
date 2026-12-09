@@ -53,15 +53,24 @@ public abstract class Monster extends Entity {
 
     private boolean enteredMap = false;
 
+    /** Cho phép lớp con (Boss) chặn, phản đòn hoặc giảm sát thương trước khi trừ máu. */
+    protected int resolveIncomingDamage(int amount) {
+        return amount;
+    }
+
     @Override
     public void takeDamage(int amount) {
         takeDamage(amount, gp.ultimate.currentWeapon());
     }
 
     public void takeDamage(int amount, Weapon sourceWeapon) {
+        int resolved = resolveIncomingDamage(amount);
+        if (resolved <= 0) {
+            return;
+        }
         boolean wasAlive = alive;
         int previousHp = hp;
-        super.takeDamage(amount);
+        super.takeDamage(resolved);
         if (wasAlive && !alive) {
             SoundEffect.play("monster_die");
             gp.ultimate.onKill(sourceWeapon);

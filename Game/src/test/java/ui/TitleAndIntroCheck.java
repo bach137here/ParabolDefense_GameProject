@@ -399,7 +399,8 @@ public final class TitleAndIntroCheck {
         assert gp.gameState == GameState.PLAYING : "ESC should skip mid-game cutscene back to PLAYING";
 
         // Epilogue flow and renders (8 scenes for hold_rift + ask_origin + face_debt branch)
-        gp.getStorySession().recordFlag("ask_origin");
+        StoryBeat ch1OpeningChoice = ch1.introScenes().get(3);
+        gp.getStorySession().recordChoice(ch1OpeningChoice, ch1OpeningChoice.choices().get(1));
         gp.getStorySession().recordFlag("face_debt");
         gp.gameState = GameState.INTRO;
         story.openEpilogue(ch1, gp.getStorySession());
@@ -437,6 +438,10 @@ public final class TitleAndIntroCheck {
             prevCount = st.monsterCount();
             prevInterval = st.spawnInterval();
             assert st.hasTouhouBoss() == (st.stageNumber() == 10);
+            if (st.hasCutscene()) {
+                assert !st.hasDialogue()
+                        : "Ch2 cutscene wave " + st.stageNumber() + " should not repeat post-cutscene overlay dialogue";
+            }
         }
 
         GamePanel gp = new GamePanel();
@@ -497,6 +502,8 @@ public final class TitleAndIntroCheck {
         for (int t = 0; t < 20; t++) gp.update();
         if (!story.isTextFullyRevealed()) pressKey(gp, KeyEvent.VK_ENTER);
         assert story.hasActiveChoices();
+        assert story.getChoiceBounds(0).x >= 190
+                : "Choices on LEFT_PLAYER beat must not overlap the left portrait card (x=34..178)";
         renderPng(gp, new File(dir, "story_ch2_witch_cutscene.png"));
         pressKey(gp, KeyEvent.VK_ENTER); // ch2_listen_shadow
         assert gp.getStorySession().hasFlag("ch2_listen_shadow");
@@ -558,6 +565,10 @@ public final class TitleAndIntroCheck {
             assert st.hasCalculusBoss() == (st.stageNumber() == 7);
             assert st.hasTouhouBoss() == (st.stageNumber() == 8);
             assert st.hasChronosBoss() == (st.stageNumber() == 10);
+            if (st.hasCutscene()) {
+                assert !st.hasDialogue()
+                        : "Ch3 cutscene wave " + st.stageNumber() + " should not repeat post-cutscene overlay dialogue";
+            }
         }
 
         GamePanel gp = new GamePanel();
@@ -608,8 +619,40 @@ public final class TitleAndIntroCheck {
         pressKey(gp, KeyEvent.VK_ENTER);
         pressKey(gp, KeyEvent.VK_ENTER);
         assert gp.gameState == GameState.PLAYING;
-        assert gp.player.equipment.quickCount(item.ItemType.BATTLE_MECHA) == 1
-                : "Wave 5 Mecha cutscene choice must grant BattleMecha on quickbar";
+        assert gp.player.equipment.quickCount(item.ItemType.BATTLE_MECHA) == 0
+                : "Wave 5 choice must no longer grant a free BattleMecha";
+        assert gp.player.inventory.count(item.ItemType.GRADE_A) >= 2
+                : "ch3_sync_mecha choice must grant 2 Grade A";
+
+        // Verify hotbar Q drop & re-pickup straight back onto 6-slot hotbar
+        assert gp.player.equipment.addQuickItem(item.ItemType.SANDBAG, 2);
+        int sandbagSlot = -1;
+        for (int i = 0; i < item.Equipment.HOTBAR_SLOTS; i++) {
+            if (gp.player.equipment.quickItem(i) == item.ItemType.SANDBAG) { sandbagSlot = i; break; }
+        }
+        assert sandbagSlot >= 0;
+        int sandbagBefore = gp.player.equipment.quickCount(item.ItemType.SANDBAG);
+        gp.player.equipment.select(sandbagSlot);
+        pressKey(gp, KeyEvent.VK_Q);
+        assert gp.player.equipment.quickCount(item.ItemType.SANDBAG) == sandbagBefore - 1
+                : "Pressing Q must drop 1 item from active 6-slot hotbar";
+        assert gp.items.getDroppedItems().stream().anyMatch(d -> d.getType() == item.ItemType.SANDBAG)
+                : "Dropped hotbar item must spawn on the ground";
+        // Walk away then walk back onto dropped item -> must return to hotbar
+        int oldPx = gp.player.x;
+        int oldPy = gp.player.y;
+        gp.player.x = 640;
+        gp.player.y = 320;
+        gp.update();
+        var drop = gp.items.getDroppedItems().stream()
+                .filter(d -> d.getType() == item.ItemType.SANDBAG).findFirst().orElseThrow();
+        gp.player.x = drop.x;
+        gp.player.y = drop.y;
+        gp.update();
+        assert gp.player.equipment.quickCount(item.ItemType.SANDBAG) == sandbagBefore
+                : "Picking up dropped quickbar item must return it to 6-slot hotbar";
+        gp.player.x = oldPx;
+        gp.player.y = oldPy;
 
         // Wave 10 CHRONOS_FINAL_BATTLE cutscene
         gp.playStoryCutscene(ch3.stages().get(9).cutscene());
@@ -656,6 +699,15 @@ public final class TitleAndIntroCheck {
             pressKey(gp, KeyEvent.VK_ENTER);
         }
         assert gp.gameState == GameState.GAME_OVER;
+
+        // Replaying Chapter 3 must reset chapter3-own flags (keep Ch1/Ch2 flags, avoid duplicate endings)
+        gp.startStoryIntro("chapter3");
+        assert gp.getStorySession().hasFlag("ch2_listen_shadow")
+                : "Replaying Ch3 must keep inherited Ch2 flags";
+        assert !gp.getStorySession().hasFlag("ch3_ending_guide")
+                && !gp.getStorySession().hasFlag("ch3_ending_return")
+                && !gp.getStorySession().hasFlag("ch3_sync_mecha")
+                : "Replaying Ch3 must not carry over stale Ch3 choice flags";
     }
     static void pauseAndGameOverReturnToTitle() {
         GamePanel gp = new GamePanel();

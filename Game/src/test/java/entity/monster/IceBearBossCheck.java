@@ -16,16 +16,19 @@ public final class IceBearBossCheck {
         gp.player.y = 280;
         IceBearBoss bear = new IceBearBoss(gp, 450, 280);
         assert bear.speed == 2 : "Ice Bear should move faster than a standard monster";
-        gp.player.x = 500;
+        assert bear.canDamageGate() : "Ice Bear can attack the gate like a regular monster";
+        gp.player.x = 800;
+        int startBearX = bear.x;
+        bear.update();
+        assert bear.x < startBearX : "Ice Bear should march toward the gate when player is far away";
         int gateHp = gp.gate.hp;
-        assert !bear.canDamageGate();
         bear.attack();
-        assert gp.gate.hp == gateHp : "Ice Bear should pursue an exposed player, not attack the gate";
-        gp.player.x = 0;
-        assert bear.canDamageGate() : "Hiding behind the gate should make it the boss's target";
-        bear.attack();
-        assert gp.gate.hp == gateHp - 2 : "Ice Bear's gate damage should remain low";
+        assert gp.gate.hp == gateHp - bear.attackPower : "Ice Bear should attack the gate normally";
+
+        gp = new GamePanel();
         gp.player.x = 490;
+        gp.player.y = 280;
+        bear = new IceBearBoss(gp, 450, 280);
         int hp = gp.player.hp;
         for (int i = 0; i < 29; i++) bear.update();
         assert gp.player.hp == hp : "Axe must telegraph before damage";

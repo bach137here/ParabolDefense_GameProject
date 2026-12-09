@@ -334,7 +334,7 @@
       "dialogue": [
         {
           "badge": "WAVE 5 · TUYẾN KÝ ỨC",
-          "title": "Phù Chú Quen Mắt",
+          "title": "Vòng Đạn Quen Mắt",
           "speakerName": "SANBAKA",
           "speakerRole": "Tiền bối bí ẩn",
           "portraitAsset": "story/sanbaka_battle",
@@ -342,7 +342,7 @@
           "sceneKey": "IN_GAME_OVERLAY",
           "requiresFlag": "ask_origin",
           "lines": [
-            "Vòng phù chú tím vàng của Phù thủy Đạn Vòng kia... tôi từng thấy nó ở một vũ trụ không có mặt trời. Đừng đứng vào vân sáng giao thoa — lách theo vân tối mà bắn!"
+            "Vòng đạn lửa chữ F của Trùm Thi Cuối Kỳ kia... tôi từng thấy nó ở một vũ trụ không có mặt trời. Đừng đứng vào vân sáng giao thoa — lách theo vân tối mà bắn!"
           ]
         },
         {
@@ -355,7 +355,7 @@
           "sceneKey": "IN_GAME_OVERLAY",
           "hideIfFlag": "ask_origin",
           "lines": [
-            "Phù thủy Đạn Vòng tới rồi! Máy đo báo đạn của nó xếp theo vân giao thoa — vân sáng là đạn, vân tối là đường sống. Thí nghiệm khe Young đấy, áp dụng ngay!"
+            "Trùm Thi Cuối Kỳ tới rồi! Máy đo báo vòng đạn lửa chữ F của nó xếp theo vân giao thoa — vân sáng là đạn, vân tối là đường sống. Thí nghiệm khe Young đấy, áp dụng ngay!"
           ]
         }
       ]
@@ -623,7 +623,7 @@
           "sceneKey": "IN_GAME_OVERLAY",
           "requiresFlag": "tempted_escape",
           "lines": [
-            "Cẩn thận! Phù thủy Đạn Vòng bắt được nhịp dao động lúc đợt 7 cậu muốn bỏ cuộc nên đang cộng hưởng thẳng vào khe nứt! Di chuyển liên tục, chứng minh là cậu đổi ý rồi đi!"
+            "Cẩn thận! Phù thủy Đạn Vòng với vòng phù chú tím vàng đã bắt được nhịp dao động lúc đợt 7 cậu muốn bỏ cuộc nên đang cộng hưởng thẳng vào khe nứt! Di chuyển liên tục, chứng minh là cậu đổi ý rồi đi!"
           ]
         },
         {
@@ -636,7 +636,7 @@
           "sceneKey": "IN_GAME_OVERLAY",
           "hideIfFlag": "tempted_escape",
           "lines": [
-            "Phù thủy Đạn Vòng lần hai — tần số bắn đã cộng hưởng với khe nứt! Đừng đứng yên, dao động cưỡng bức là nó bắt trúng cậu đấy!"
+            "Phù thủy Đạn Vòng với vòng phù chú tím vàng bước ra rồi — tần số bắn đã cộng hưởng với khe nứt! Đừng đứng yên, dao động cưỡng bức là nó bắt trúng cậu đấy!"
           ]
         }
       ]
@@ -1098,15 +1098,15 @@
       ]
     },
     {
-      "badge": "HẾT CHƯƠNG I · BETA",
+      "badge": "HẾT CHƯƠNG I",
       "title": "Hồ Sơ Tuyến Truyện & Credit",
       "speakerName": "SANBAKA",
-      "speakerRole": "Bản thử nghiệm Beta",
+      "speakerRole": "Tổng kết Chương I",
       "portraitAsset": "story/sanbaka_confident",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "GATE_DUSK",
       "lines": [
-        "Cảm ơn cậu đã hoàn thành Chương I! Hãy thử chơi lại với các lựa chọn khác để mở hết nhánh sự kiện và Tuyến Ẩn Neo Lượng Tử trước khi bước sang Chương II: Bóng Mờ Sau Bình Minh.",
+        "Cảm ơn cậu đã hoàn thành Chương I! Cậu có thể bước tiếp sang Chương II: Bóng Mờ Sau Bình Minh, hoặc chơi lại với lựa chọn khác để mở hết các nhánh sự kiện và Tuyến Ẩn Neo Lượng Tử.",
         "Credit nhân vật: Sanbaka — Cốt truyện hoàn toàn hư cấu, lấy cảm hứng từ đời sống sinh viên Bách Khoa; các khái niệm khoa học được đơn giản hóa cho vui và không liên hệ tổ chức, cá nhân hay sự kiện có thật."
       ]
     }

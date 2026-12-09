@@ -140,6 +140,14 @@ public class BattleMecha extends Defense {
         return piloted && alive && energy >= EMP_COST && empCooldown == 0;
     }
 
+    public int getEmpCooldown() {
+        return empCooldown;
+    }
+
+    public int getEmpMaxCooldown() {
+        return EMP_COOLDOWN;
+    }
+
     public boolean isShieldActive() {
         return piloted && alive && shieldActiveFrames > 0 && shieldHp > 0;
     }
@@ -566,8 +574,10 @@ public class BattleMecha extends Defense {
         double cy = getCenterY();
         int[] cleared = {0};
         gp.projectiles.removeIf(p -> {
-            if (p instanceof DanmakuProjectile dp && dp.isEnemyDanmaku()
-                    && Math.hypot(dp.getCenterX() - cx, dp.getCenterY() - cy) <= EMP_RADIUS) {
+            boolean isEnemyShot = (p instanceof DanmakuProjectile dp && dp.isEnemyDanmaku())
+                    || p.isEnemyProjectile();
+            if (isEnemyShot
+                    && Math.hypot(p.getCenterX() - cx, p.getCenterY() - cy) <= EMP_RADIUS) {
                 cleared[0]++;
                 return true;
             }

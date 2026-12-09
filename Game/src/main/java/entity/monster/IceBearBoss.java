@@ -46,18 +46,14 @@ public final class IceBearBoss extends Monster {
         return action == Action.ROLL;
     }
 
-    private boolean playerBehindGate() {
-        return playerAvailable() && gp.player.getCenterX() < gp.gate.getInteractZone().x;
-    }
-
     @Override
     public boolean canDamageGate() {
-        return gp.isInCourtyard() && playerBehindGate();
+        return true;
     }
 
     @Override
     public void attack() {
-        performAttack(gp.gate, 0.5);
+        performAttack(gp.gate, 1.0);
     }
 
     @Override
@@ -116,7 +112,10 @@ public final class IceBearBoss extends Monster {
 
     private boolean axeInRange(Entity target) {
         if (target == null || !target.alive) return false;
-        if (target == gp.gate) return canDamageGate() && distanceTo(target) <= 48;
+        if (target == gp.gate) {
+            return Math.hypot(x - (gp.gate.getInteractZone().x + 18),
+                    y - (gp.gate.y + gp.gate.solidArea.getCenterY() - solidArea.getCenterY())) <= 48;
+        }
         if (target == gp.player) return playerAvailable() && distanceTo(target) <= 65;
         if (target instanceof Ally ally) return ally.alive && distanceTo(ally) <= 65;
         if (target instanceof Defense) {
@@ -136,7 +135,7 @@ public final class IceBearBoss extends Monster {
             }
             case AXE_SWING -> {
                 if (actionTick == 8 && axeInRange(axeTarget)) {
-                    axeTarget.takeDamage(axeTarget == gp.gate ? 2 : attackPower);
+                    axeTarget.takeDamage(attackPower);
 
                     //Phản dame hoặc giảm sát thương nếu target là công trình phòng thủ
                     if(axeTarget instanceof Defense) {
@@ -188,7 +187,7 @@ public final class IceBearBoss extends Monster {
         Ally allyTarget = playerAvailable()
                 ? gp.support.nearestAlly(getCenterX(), getCenterY(), 150) : null;
         Entity target = allyTarget != null ? allyTarget
-                : playerAvailable() ? (playerBehindGate() ? gp.gate : gp.player) : null;
+                : playerAvailable() && distanceTo(gp.player) < 170 ? gp.player : gp.gate;
         if (target == null || !target.alive) {
             dx = dy = 0;
             moving = false;
@@ -321,12 +320,13 @@ public final class IceBearBoss extends Monster {
     }
 
     private void hitDuringRoll() {
-        if (!hitPlayer && playerAvailable() && distanceTo(gp.player) <= 45) {
+        entity.defense.BattleMecha controlledMecha = gp.controlledMecha();
+        if (!hitPlayer && controlledMecha == null && playerAvailable() && distanceTo(gp.player) <= 45) {
             gp.player.takeDamage(3);
             hitPlayer = true;
         }
         if (!hitGate && gp.gate.alive && axeInRange(gp.gate)) {
-            gp.gate.takeDamage(2);
+            gp.gate.takeDamage(4);
             hitGate = true;
             rollCooldown = 270;
             changeAction(Action.RECOVER);
@@ -345,6 +345,10 @@ public final class IceBearBoss extends Monster {
         if (!hitDefense) {
             for (Defense defense : gp.defenses) {
                 if (defense.alive && axeInRange(defense)) {
+                    if (defense instanceof entity.defense.BattleMecha mecha && mecha.isPiloted() && mecha.isDodgeActive()) {
+                        mecha.onPerfectSkillDodge();
+                        continue;
+                    }
                     defense.takeDamage(5);
                     hitDefense = true;
                     rollCooldown = 270;

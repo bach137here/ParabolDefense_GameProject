@@ -43,6 +43,8 @@ public class Projectile extends Entity {
     protected int maxLife = MAX_LIFE;
     protected int renderSize = 48;
     protected boolean hitsGate = true;
+    protected boolean hitsGateOnlyInWorkshop = false;
+    protected int gateDamage = -1;
     private boolean piercing;
     private boolean overcharged;
     private final Set<Monster> hitMonsters = new HashSet<>();
@@ -53,7 +55,21 @@ public class Projectile extends Entity {
 
     public Projectile setHitsGate(boolean hitsGate) {
         this.hitsGate = hitsGate;
+        this.hitsGateOnlyInWorkshop = false;
+        this.gateDamage = -1;
         return this;
+    }
+
+    /** Cho phép đạn boss chỉ đánh cổng khi người chơi ở Workshop với sát thương cố định. */
+    public Projectile setWorkshopGateDamage(int gateDamage) {
+        this.hitsGate = false;
+        this.hitsGateOnlyInWorkshop = true;
+        this.gateDamage = Math.max(1, gateDamage);
+        return this;
+    }
+
+    public boolean isEnemyProjectile() {
+        return team == Team.ENEMY_SIDE;
     }
 
     public void setSourceWeapon(Weapon weapon) { setSourceWeapon(weapon, 1); }
@@ -124,11 +140,7 @@ public class Projectile extends Entity {
         this.slowDuration = slowDuration;
         this.moving = animated;
         this.boundToPavement = false;
-        this.inWorkshop = gp.gameState == game.GameState.WORKSHOP
-                && team == Team.PLAYER_SIDE
-                && (spriteKey.startsWith("projectile/player_bullet")
-                    || spriteKey.startsWith("projectile/paper_shot")
-                    || spriteKey.startsWith("projectile/electric_bullet"));
+        this.inWorkshop = false;
         this.solidArea = new Rectangle(16, 16, 16, 16);
     }
 
@@ -158,6 +170,9 @@ public class Projectile extends Entity {
         // Đạn địch ưu tiên bị chặn bởi công trình phòng thủ trước khi chạm người chơi/cổng
         for (Defense defense : gp.defenses) {
             if (defense instanceof entity.defense.BattleMecha mecha && mecha.isPiloted() && mecha.isDodgeActive()) {
+                if (gp.cChecker.isColliding(this, mecha)) {
+                    mecha.onPerfectSkillDodge();
+                }
                 continue;
             }
             if (defense instanceof entity.defense.BattleMecha mecha && mecha.isPiloted()
@@ -180,14 +195,16 @@ public class Projectile extends Entity {
                     return;
                 }
             }
-            if (!gp.player.isDodgeActive() && gp.cChecker.isColliding(this, gp.player)) {
+            if (gp.controlledMecha() == null && !gp.player.isDodgeActive() && gp.cChecker.isColliding(this, gp.player)) {
                 gp.player.takeDamage(attackPower);
                 alive = false;
                 return;
             }
         }
-        if (hitsGate && gp.gate.alive && gp.cChecker.isColliding(this, gp.gate)) {
-            gp.gate.takeDamage(attackPower);
+        boolean canHitGate = hitsGate
+                || (hitsGateOnlyInWorkshop && gp.gameState == game.GameState.WORKSHOP);
+        if (canHitGate && gp.gate.alive && gp.cChecker.isColliding(this, gp.gate)) {
+            gp.gate.takeDamage(gateDamage > 0 ? gateDamage : attackPower);
             alive = false;
         }
     }
@@ -252,6 +269,9 @@ public class Projectile extends Entity {
         }
         if (!monster.canDamageGate()) {
             hitsGate = false;
+            hitsGateOnlyInWorkshop = false;
+        } else if (monster instanceof entity.monster.BulletHellBoss) {
+            setWorkshopGateDamage(2);
         }
         dx = -dx;
         dy = -dy;

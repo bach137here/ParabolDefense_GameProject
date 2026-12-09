@@ -24,12 +24,12 @@ public final class StoryCampaignProgress {
         }
     }
 
-    /** Ghi nhận toàn bộ cờ lựa chọn từ phiên chơi vừa kết thúc để truyền sang chương kế tiếp. */
+    /** Ghi nhận toàn bộ cờ lựa chọn từ phiên chơi vừa kết thúc, thay thế các cờ cũ thuộc riêng chương đó. */
     public void absorb(StorySession session) {
         if (session == null) {
             return;
         }
-        boolean changed = false;
+        boolean changed = carriedFlags.removeAll(session.getChapter().ownChoiceFlags());
         for (String flag : session.getFlags()) {
             if (flag != null && !flag.isBlank()) {
                 changed |= carriedFlags.add(flag.strip());

@@ -35,13 +35,17 @@ public final class ArmoryScreen {
         }
         Weapon weapon = offers.get(selected);
         int level = gear.level(weapon);
+        boolean droppedOnFloor = level == 0 && gp.items.hasDroppedWeapon(weapon);
         boolean maxed = level >= Equipment.MAX_WEAPON_LEVEL;
-        String action = level == 0 ? "Mua vũ khí" : maxed ? "Đã đạt cấp tối đa" : "Nâng cấp " + level + " → " + (level + 1);
+        String action = droppedOnFloor ? "Đang nằm trên sàn"
+                : level == 0 ? "Mua vũ khí" : maxed ? "Đã đạt cấp tối đa" : "Nâng cấp " + level + " → " + (level + 1);
         text(g, action, 22, 214, 20, true, TEXT);
         int featureLevel = maxed ? level : Math.max(1, level + 1);
         String featureLabel = level == 0 ? "Đặc tính: " : maxed ? "Đang có: " : "Mở khóa tiếp: ";
         text(g, featureLabel + weapon.featureAtLevel(featureLevel), 23, 238, 14, true, GOLD);
-        if (level == 0) {
+        if (droppedOnFloor) {
+            text(g, "Nhặt lại trên sàn để sử dụng hoặc nâng cấp", 23, 265, 15, true, MUTED);
+        } else if (level == 0) {
             cost(g, gp, "items/coin", gp.waveManager.getCoins(), weapon.price, 23);
         } else if (!maxed) {
             int hits = gear.mastery(weapon), need = gear.masteryRequired(weapon);
@@ -64,7 +68,7 @@ public final class ArmoryScreen {
         else ultimate = "Ba loạt đạn vòng tròn";
         text(g, "Ulti [F]   " + ultimate, 22, 322, 14, true, MUTED);
         int x = key(g, 22, 366, "A/D", "Chọn");
-        if (!maxed) x = key(g, x, 366, "E", level == 0 ? "Mua" : "Nâng cấp");
+        if (!maxed && !droppedOnFloor) x = key(g, x, 366, "E", level == 0 ? "Mua" : "Nâng cấp");
         if (level > 0 && !gear.selectionLocked() && !gear.isDeployed(weapon)) x = key(g, x, 366, "1–6", "Gán ô");
         key(g, x, 366, "Phím khác", "Đóng");
         g.dispose();

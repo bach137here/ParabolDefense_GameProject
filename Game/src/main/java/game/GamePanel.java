@@ -174,6 +174,13 @@ public class GamePanel extends JPanel implements Runnable {
         this.addKeyListener(keyH);
         this.addMouseListener(mouseH);
         this.addMouseMotionListener(mouseH);
+        this.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override
+            public void focusLost(java.awt.event.FocusEvent e) {
+                keyH.releaseAll();
+                mouseH.clearAll();
+            }
+        });
         this.setFocusable(true);
         setFocusTraversalKeysEnabled(false);
         registerKeyboardAction(e -> toggleDisplayMode(),
@@ -183,7 +190,9 @@ public class GamePanel extends JPanel implements Runnable {
 
     // Khởi động game
     public void startGameThread() {
-        player.setDefaultValue();
+        if (!bossTestLocked) {
+            player.setDefaultValue();
+        }
 
         gameThread = new Thread(this);
         gameThread.start();
@@ -202,8 +211,14 @@ public class GamePanel extends JPanel implements Runnable {
         long nextTick = System.nanoTime() + frameNanos;
 
         while (gameThread != null) {
-            update();
-            music.update(gameState, isWorldRunning() ? waveManager.getMonsters() : List.of());
+            GameState musicState;
+            List<Monster> musicMonsters;
+            synchronized (this) {
+                update();
+                musicState = gameState;
+                musicMonsters = isWorldRunning() ? List.copyOf(waveManager.getMonsters()) : List.of();
+            }
+            music.update(musicState, musicMonsters);
             repaint();
 
             long remaining = nextTick - System.nanoTime();
@@ -228,9 +243,7 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     private void clearTransientInputState() {
-        keyH.clearDirections();
-        keyH.shootPressed = false;
-        keyH.resetOneShotKeys();
+        keyH.releaseAll();
         mouseH.clearAll();
     }
 
@@ -269,8 +282,7 @@ public class GamePanel extends JPanel implements Runnable {
     private void restartGame() {
         if (bossTestLocked) return;
         if (activeStoryChapter != null) {
-            activeStorySession = new StorySession(activeStoryChapter, storyProgress.getCarriedFlags());
-            startStoryChapter(activeStoryChapter);
+            startStoryIntro(activeStoryChapter.id());
             return;
         }
         resetWorldState();
@@ -433,13 +445,11 @@ public class GamePanel extends JPanel implements Runnable {
             giveStoryItem(ItemType.PAPER, 2);
         }
         if (activeStorySession.tryMarkEffectApplied("ch3_overload_mecha")) {
-            giveQuickStoryItem(ItemType.BATTLE_MECHA, 1);
             waveManager.addBonusScore(350);
             giveStoryItem(ItemType.CALCULUS_HEART, 2);
             gate.hp = Math.max(30, gate.hp - 20);
         }
         if (activeStorySession.tryMarkEffectApplied("ch3_sync_mecha")) {
-            giveQuickStoryItem(ItemType.BATTLE_MECHA, 1);
             player.hp = player.maxHp;
             gate.maxHp += 40;
             gate.hp = Math.min(gate.maxHp, gate.hp + 40);
@@ -452,7 +462,7 @@ public class GamePanel extends JPanel implements Runnable {
         int dropY = Math.clamp(player.y, 180, 350);
         for (int i = 0; i < amount; i++) {
             if (!player.equipment.addQuickItem(type, 1)) {
-                items.spawn(type, dropX, dropY);
+                items.spawnPersistent(type, dropX, dropY);
             }
         }
     }
@@ -462,7 +472,7 @@ public class GamePanel extends JPanel implements Runnable {
         int dropY = Math.clamp(player.y, 180, 350);
         for (int i = 0; i < amount; i++) {
             if (!player.inventory.add(type, 1)) {
-                items.spawn(type, dropX, dropY);
+                items.spawnPersistent(type, dropX, dropY);
             }
         }
     }
@@ -476,11 +486,20 @@ public class GamePanel extends JPanel implements Runnable {
         if (visible.isEmpty()) {
             return;
         }
+        closeActiveGameplayModals();
         clearTransientInputState();
         player.cancelAttackCharge();
         stateBeforeCutscene = (gameState == GameState.WORKSHOP) ? GameState.WORKSHOP : GameState.PLAYING;
         storyIntro.openCutscene(activeStoryChapter, activeStorySession, visible);
         gameState = GameState.INTRO;
+    }
+
+    private void closeActiveGameplayModals() {
+        stations.close();
+        crafting.close();
+        items.closeInventory();
+        cancelDefensePlacement();
+        managedDefense = null;
     }
 
     /** Kết thúc cutscene giữa trận và quay lại PLAYING hoặc WORKSHOP. */
@@ -570,7 +589,7 @@ public class GamePanel extends JPanel implements Runnable {
         if (waveManager.getWaveNumber() == 1 && waveManager.isCurrentWaveCleared()) {
             tutorial.ensureStarterPistolUpgradeReady();
         }
-        player.cancelAttackCharge();
+        player.clearWeaponActions();
         cancelDefensePlacement();
         gameState = GameState.WORKSHOP;
         SoundEffect.play("interact");
@@ -579,7 +598,7 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     private void leaveWorkshop() {
-        player.cancelAttackCharge();
+        player.clearWeaponActions();
         gameState = GameState.PLAYING;
         SoundEffect.play("interact");
         Rectangle opening = gate.getInteractZone();
@@ -614,6 +633,7 @@ public class GamePanel extends JPanel implements Runnable {
             frame.dispose();
             windowedFrame = null;
         }
+        clearTransientInputState();
         requestFocusInWindow();
     }
 
@@ -660,7 +680,7 @@ public class GamePanel extends JPanel implements Runnable {
             boolean clickedOutside = mouseH.leftClicked
                     && (GameMenu.guideCloseButton(screenWidth, screenHeight).contains(mouseH.mouseX, mouseH.mouseY)
                     || !GameMenu.guidePanel(screenWidth, screenHeight).contains(mouseH.mouseX, mouseH.mouseY));
-            if (keyH.escapePressed || clickedOutside) {
+            if (keyH.escapePressed || keyH.restartPressed || keyH.attackTapped || keyH.interactPressed || clickedOutside) {
                 pauseGuideOpen = false;
                 SoundEffect.play("ui_click");
             }
@@ -674,8 +694,11 @@ public class GamePanel extends JPanel implements Runnable {
             mouseH.resetOneShotClicks();
             return;
         }
-        if (items.isInventoryOpen() && keyH.escapePressed) {
-            items.closeInventory();
+        if (keyH.escapePressed && (items.isInventoryOpen() || crafting.isOpen() || stations.isOpen() || isPlacingDefense())) {
+            if (items.isInventoryOpen()) items.closeInventory();
+            else if (crafting.isOpen()) crafting.close();
+            else if (stations.isOpen()) stations.close();
+            else cancelDefensePlacement();
             SoundEffect.play("ui_click");
             keyH.resetOneShotKeys();
             mouseH.resetOneShotClicks();
@@ -736,12 +759,18 @@ public class GamePanel extends JPanel implements Runnable {
             else items.closeInventory();
         }
         if (!dismissedMenu && gameState == GameState.WORKSHOP) stations.handleInput();
+        if (isWorldRunning() && keyH.dropPressed && !menuWasOpen
+                && player.pilotedMecha() == null && player.mannedMachineGun() == null
+                && !player.equipment.selectionLocked()) {
+            items.dropActiveHotbarItem();
+            keyH.dropPressed = false;
+        }
         if (isWorldRunning() && keyH.attackTapped && !menuWasOpen && !isPlacingDefense()
                 && player.pilotedMecha() == null && player.mannedMachineGun() == null) {
             if (player.equipment.quickItem(player.equipment.activeSlot()) != null) {
                 useSelectedQuickbarItem();
                 keyH.attackTapped = false;
-            } else if (player.equipment.selectedWeapon() == Weapons.MACHINE) {
+            } else if (isInCourtyard() && player.equipment.selectedWeapon() == Weapons.MACHINE) {
                 startDefensePlacement(ItemType.MACHINE_GUN);
                 keyH.attackTapped = false;
             }
@@ -749,9 +778,10 @@ public class GamePanel extends JPanel implements Runnable {
         if (isWorldRunning() && keyH.interactPressed && !menuWasOpen && !isPlacingDefense()) {
             BattleMecha nearbyMecha = isInCourtyard() ? findNearbyMecha() : null;
             MachineGunEmplacement nearbyGun = isInCourtyard() ? findNearbyMachineGun() : null;
-            if (nearbyMecha != null && player.pilotedMecha() == null && player.mannedMachineGun() == null
-                    && !ultimate.active(Weapons.SABRE)) {
-                nearbyMecha.mount(player);
+            if (nearbyMecha != null && player.pilotedMecha() == null && player.mannedMachineGun() == null) {
+                if (!ultimate.active(Weapons.SABRE)) {
+                    nearbyMecha.mount(player);
+                }
             } else if (nearbyGun != null
                     && player.mannedMachineGun() == null && player.pilotedMecha() == null) {
                 if (bossTestLocked) {
@@ -783,7 +813,7 @@ public class GamePanel extends JPanel implements Runnable {
             keyH.interactPressed = false;
         }
         if (keyH.dismantlePressed && isPlacingDefense()) cancelDefensePlacement();
-        if (gameState == GameState.PLAYING && isInCourtyard() && !menuWasOpen) {
+        if (gameState == GameState.PLAYING && isInCourtyard() && !menuWasOpen && !waveManager.isStoryMode()) {
             handleDemoSummonHotkeys();
         }
 
@@ -840,6 +870,7 @@ public class GamePanel extends JPanel implements Runnable {
             List<StoryBeat> visibleDialogue = StoryBeat.filterVisible(
                     waveManager.consumePendingDialogue(), activeStorySession);
             if (!visibleDialogue.isEmpty()) {
+                closeActiveGameplayModals();
                 clearTransientInputState();
                 player.cancelAttackCharge();
                 storyOverlay.show(visibleDialogue, activeStorySession);
@@ -1107,6 +1138,9 @@ public class GamePanel extends JPanel implements Runnable {
             gate.hp = Math.min(gate.maxHp, gate.hp + 50);
         } else if (type == EquipmentType.HUST_ARMOR) {
             player.applyArmorUpgrade();
+        } else if (type == EquipmentType.AUTO_CARD) {
+            int machineLevel = player.equipment.level(Weapons.MACHINE);
+            if (machineLevel > 0) syncDeployedMachineGunLevel(machineLevel);
         }
         return true;
     }

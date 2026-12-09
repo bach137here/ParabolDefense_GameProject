@@ -3,18 +3,18 @@
   "number": 3,
   "title": "Chúa Tể 23:59",
   "subtitle": "10 đợt · Vũ trụ Thời Gian · Chiến Giáp Mecha",
-  "summary": "Bị cắt đường về sau khi rời Vũ trụ Đạn Vòng, Sinh Viên và Sanbaka kích hoạt Chiến Giáp Mecha — đồ án tốt nghiệp hợp nhất qua 3 chương — để đối đầu Chúa Tể 23:59 và đưa chiếc đồng hồ chạm tới bình minh 00:01.",
+  "summary": "Bị cắt đường về sau khi rời Vũ trụ Đạn Vòng, Sinh Viên và Sanbaka vượt qua 10 đợt quân thời gian, rèn vũ khí và chế tạo Chiến Giáp Mecha trong Xưởng để đối đầu Chúa Tể 23:59 và đưa chiếc đồng hồ chạm tới bình minh 00:01.",
   "introScenes": [
     {
-      "badge": "CHƯƠNG III · MẮC KẸT",
-      "title": "Đường Về Đã Khóa",
-      "speakerName": "SANBAKA",
-      "speakerRole": "Nhìn quanh hư không",
-      "portraitAsset": "story/sanbaka_panic",
-      "speakerSide": "RIGHT_HEROINE",
-      "sceneKey": "CHRONOS_AMBUSH",
+      "badge": "CHƯƠNG III · 23:59:59",
+      "title": "Đặt Chân Vào Lõi Thời Gian",
+      "speakerName": "SINH VIÊN",
+      "speakerRole": "Quan sát Thành Trì",
+      "portraitAsset": "player/player_right_1",
+      "speakerSide": "LEFT_PLAYER",
+      "sceneKey": "TIME_CITADEL",
       "lines": [
-        "Các trụ thời gian đã kéo toàn bộ Cổng Parabol và mảnh phòng Lab vào tận lõi của Vũ trụ Thời Gian. Nếu không hạ gục kẻ cầm đầu, chúng ta sẽ kẹt mãi trước mốc 00:00!"
+        "Bầu trời ở đây là một mặt đồng hồ khổng lồ với hàng loạt thiên thạch treo lơ lửng. Cổng Parabol và cả phòng Lab đã bị kéo thẳng vào Thành Trì 23:59."
       ]
     },
     {
@@ -52,7 +52,7 @@
       "sceneKey": "TIME_CITADEL",
       "hideIfFlag": "ch2_listen_shadow",
       "lines": [
-        "Tôi đã quét xong cấu trúc các trụ Chronos: chúng dùng mỏ neo để kéo chậm bước di chuyển của người chơi. Phải đập gãy nhịp của chúng trước!"
+        "Tôi đã quét xong cấu trúc các trụ thời gian: chúng tạo vùng xoáy để kéo chậm bước di chuyển của cậu. Phải đập gãy nhịp của chúng trước!"
       ]
     },
     {
@@ -102,15 +102,15 @@
       ]
     },
     {
-      "badge": "BẢN VẼ CUỐI",
-      "title": "Kích Hoạt Đồ Án Tốt Nghiệp",
+      "badge": "TIẾN ĐỘ XƯỞNG",
+      "title": "Bản Vẽ Đồ Án Trong Xưởng",
       "speakerName": "SANBAKA",
       "speakerRole": "Kỹ sư trưởng",
       "portraitAsset": "story/sanbaka_confident",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "WORKSHOP_BLUEPRINT",
       "lines": [
-        "Tôi sẽ hoàn tất khâu lắp lõi Chiến Giáp Mecha ở xưởng trong 4 đợt đầu. Hãy cầm chân quân đoàn thời gian tới Đợt 5 — lúc đó Át Chủ Bài sẽ ra sân!"
+        "Bản vẽ Chiến Giáp Mecha đã nạp sẵn vào bàn chế tạo — cậu gom đủ Lõi Boss và Trái tim giải tích là có thể tự rèn trong Xưởng! Cầm chân quân đoàn đồng hồ tới Đợt 5, tôi sẽ hiệu chỉnh xong mạch tiếp viện cho nửa sau!"
       ]
     }
   ],
@@ -139,7 +139,7 @@
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Ở Vũ trụ Thời Gian, tốc độ tràn quân nhanh hơn cả hai chương trước. Dựng ngay hàng rào bảo cát hoặc tháp pháo ở tuyến đầu!"
+            "Ở Vũ trụ Thời Gian, tốc độ tràn quân nhanh hơn cả hai chương trước. Dựng ngay bao cát, hàng rào gai hoặc tháp pháo ở tuyến đầu!"
           ]
         },
         {
@@ -180,7 +180,7 @@
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Tôi đang hàn nốt khung giáp của Mecha! Cậu nhớ nhặt vật phẩm rơi và nâng cấp vũ khí chính nhé!"
+            "Đợt quân ở đây đông hơn hẳn hai chương trước nên vật phẩm rơi ra cũng dày hơn. Nhặt sạch Linh kiện và Mảnh bê tông để nâng cấp vũ khí và trụ phòng thủ sớm nhé!"
           ]
         }
       ]
@@ -231,21 +231,21 @@
       "dialogue": [
         {
           "badge": "WAVE 4",
-          "title": "Sắp Hoàn Thành Lắp Ráp",
+          "title": "Sắp Hoàn Thành Mạch Tiếp Viện",
           "speakerName": "SANBAKA",
           "speakerRole": "Hào hứng",
           "portraitAsset": "story/sanbaka_confident",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "95% hoàn thiện rồi! Sống sót qua đợt này là Chiến Giáp Mecha sẵn sàng xuất kích ở Đợt 5!"
+            "Mạch hiệu chỉnh năng lượng trong xưởng lên 95% rồi! Sống sót qua đợt này để nhận gói tiếp viện lớn cho nửa sau Thành Trì!"
           ]
         }
       ]
     },
     {
       "stageNumber": 5,
-      "title": "Đồ Án Tốt Nghiệp Xuất Kích",
+      "title": "Bản Vẽ Đồ Án Tốt Nghiệp",
       "monsterCount": 34,
       "spawnInterval": 56,
       "monsterPool": ["GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -260,43 +260,43 @@
       "cutscene": [
         {
           "badge": "ĐỒ ÁN TỐT NGHIỆP",
-          "title": "Chiến Giáp Mecha Thức Tỉnh",
+          "title": "Hoàn Thiện Hệ Thống Điều Khiển",
           "speakerName": "SANBAKA",
           "speakerRole": "Chủ nhiệm đề tài",
           "portraitAsset": "story/sanbaka_confident",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "MECHA_AWAKENING",
           "lines": [
-            "Hoàn tất! Toàn bộ giấy nháp, bê tông, linh kiện điện tử và Trái tim giải tích qua 2 chương trước đã hợp nhất thành Chiến Giáp Mecha!",
-            "Đây là Đồ Án Tốt Nghiệp của riêng hai chúng ta — đủ hỏa lực, tên lửa dẫn đường và lá chắn để phá nát xiềng xích thời gian!"
+            "Hoàn tất! Toàn bộ thông số điều khiển cho Đồ Án Tốt Nghiệp: Chiến Giáp Mecha đã được đồng bộ xong trong Xưởng!",
+            "Chỉ cần gom đủ 3 Lõi Boss và 5 Trái tim giải tích ở bàn chế tạo là cậu có thể tự tay rèn Chiến Giáp Mecha bất cứ lúc nào để phá nát xiềng xích thời gian!"
           ]
         },
         {
-          "badge": "CHIẾN GIÁP MECHA",
-          "title": "Sẵn Sàng Vào Buồng Lái",
+          "badge": "SỔ TAY VẬN HÀNH",
+          "title": "Ghi Nhớ Thao Tác Buồng Lái",
           "speakerName": "SINH VIÊN",
-          "speakerRole": "Phi công thử nghiệm",
+          "speakerRole": "Đọc bản vẽ Mecha",
           "portraitAsset": "defense/mecha_idle_1",
           "speakerSide": "LEFT_PLAYER",
           "sceneKey": "MECHA_AWAKENING",
           "lines": [
-            "(Khoang lái mở ra với ánh sáng xanh lơ rực rỡ. Đặt Mecha xuống sân bằng phím số và nhấn [E] để lái, [R] phóng tên lửa, [C] lướt né, [V] bật khiên, [F] khai hỏa đại pháo!)"
+            "(Mình đã ghi nhớ xong toàn bộ phím lái khi chế tạo được Mecha: đặt xuống sân bằng phím số và nhấn [E] để lái, [Chuột phải] bắn đại pháo, [SHIFT] lướt né, [R] phóng tên lửa, [V] bật khiên, [F] kích hoạt xung EMP xóa đạn!)"
           ]
         },
         {
           "badge": "HIỆU CHỈNH LÕI",
-          "title": "Cấu Hình Chiến Giáp Mecha",
+          "title": "Chọn Gói Tiếp Viện Đợt 5",
           "speakerName": "SANBAKA",
           "speakerRole": "Bàn điều khiển",
           "portraitAsset": "story/sanbaka_battle",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "MECHA_AWAKENING",
           "lines": [
-            "Chọn chế độ vận hành cho Chiến Giáp Mecha ngay bây giờ — tôi sẽ chuyển thẳng Mecha vào thanh nhanh của cậu!"
+            "Mạch năng lượng trong xưởng vừa sạc đầy một xung lớn — cậu muốn ép xung đổi lấy xu và Trái tim giải tích, hay đồng bộ để hồi máu và gia cố Cổng Parabol?"
           ],
           "choices": [
             {
-              "label": "Ép xung lò phản ứng Mecha! Tăng mạnh điểm & 2 Trái tim giải tích (chấp nhận cổng rung chấn)!",
+              "label": "Ép xung lò phản ứng! Nhận +350 xu & 2 Trái tim giải tích (chấp nhận cổng rung chấn)!",
               "flagKey": "ch3_overload_mecha",
               "reaction": {
                 "badge": "QUÁ TẢI",
@@ -307,7 +307,7 @@
                 "speakerSide": "RIGHT_HEROINE",
                 "sceneKey": "MECHA_AWAKENING",
                 "lines": [
-                  "Đã nhận Chiến Giáp Mecha với công suất cực đại! Nhớ rằng ở Đợt 10, Chúa Tể 23:59 có thể tung thêm cận vệ phản ứng lại luồng năng lượng này!"
+                  "Đã xả xung tăng công suất! Nhận ngay xu và 2 Trái tim giải tích — nhớ rằng ở Đợt 10, Chúa Tể 23:59 có thể gọi thêm hộ vệ khi cảm nhận luồng năng lượng này!"
                 ]
               }
             },
@@ -323,27 +323,14 @@
                 "speakerSide": "RIGHT_HEROINE",
                 "sceneKey": "MECHA_AWAKENING",
                 "lines": [
-                  "Đã chuyển Chiến Giáp Mecha vào thanh nhanh và đồng bộ lá chắn với Cổng Parabol! Hãy đặt nó ra sân và càn quét đi!"
+                  "Đã đồng bộ lá chắn năng lượng với Cổng Parabol! Máu đầy, giáp cổng tăng mạnh và thêm 2 Điểm A giải tích — giữ vững đội hình tiến lên thôi!"
                 ]
               }
             }
           ]
         }
       ],
-      "dialogue": [
-        {
-          "badge": "WAVE 5 · XUẤT KÍCH",
-          "title": "Thử Lửa Chiến Giáp",
-          "speakerName": "SANBAKA",
-          "speakerRole": "Cổ vũ",
-          "portraitAsset": "story/sanbaka_battle",
-          "speakerSide": "RIGHT_HEROINE",
-          "sceneKey": "IN_GAME_OVERLAY",
-          "lines": [
-            "Chọn ô Chiến Giáp Mecha trên thanh nhanh rồi đặt xuống sân, sau đó nhấn E để lên lái càn quét đội hình địch!"
-          ]
-        }
-      ]
+      "dialogue": []
     },
     {
       "stageNumber": 6,
@@ -414,20 +401,7 @@
           ]
         }
       ],
-      "dialogue": [
-        {
-          "badge": "WAVE 7",
-          "title": "Phá Vỡ Cuốn Giáo Trình",
-          "speakerName": "SANBAKA",
-          "speakerRole": "Tiếp ứng",
-          "portraitAsset": "story/sanbaka_battle",
-          "speakerSide": "RIGHT_HEROINE",
-          "sceneKey": "IN_GAME_OVERLAY",
-          "lines": [
-            "Giáo Trình Giải Tích I lại hiện nguyên hình rồi — dùng Mecha hoặc vũ khí mạnh nhất để đánh sập nó!"
-          ]
-        }
-      ]
+      "dialogue": []
     },
     {
       "stageNumber": 8,
@@ -453,7 +427,7 @@
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Ảo ảnh cuối của Phù Thủy Đạn Vòng đang canh cửa điện của Chronos! Vượt qua đợt này là tới trận quyết chiến!"
+            "Ảo ảnh cuối của Phù Thủy Đạn Vòng đang canh cửa ngai điện của Chúa Tể 23:59! Vượt qua đợt này là tới trận quyết chiến!"
           ]
         }
       ]
@@ -482,7 +456,7 @@
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Đợt sau Chúa Tể 23:59 sẽ đích thân bước xuống sân! Khi hắn dựng trụ thời gian và khiên bất tử, hãy tập trung phá hủy các ChronoMinionNode ngay lập tức!"
+            "Đợt sau Chúa Tể 23:59 sẽ đích thân bước xuống sân! Khi hắn dựng khiên thời gian bất tử, hãy tập trung bắn gãy các trụ vệ tinh xung quanh ngay lập tức — tranh thủ sửa cổng và hồi chiêu cuối đi!"
           ]
         }
       ]
@@ -511,12 +485,12 @@
           "speakerSide": "LEFT_ENEMY",
           "sceneKey": "CHRONOS_FINAL_BATTLE",
           "lines": [
-            "Ta là ranh giới giữa nỗ lực và bỏ cuộc! Mọi chiếc đồng hồ trong ngai điện này đều khóa chết ở 23:59 — thử dùng cỗ máy đồ án của các ngươi chạm vào ta xem!"
+            "Ta là ranh giới giữa nỗ lực và bỏ cuộc! Mọi chiếc đồng hồ trong ngai điện này đều khóa chết ở 23:59 — thử xem đồ án và ý chí của các ngươi chạm nổi vào ta không!"
           ]
         },
         {
-          "badge": "QUÁ TẢI MECHA",
-          "title": "Phản Ứng Từ Lò Phản Ứng",
+          "badge": "QUÁ TẢI LÒ PHẢN ỨNG",
+          "title": "Phản Ứng Từ Xung Đợt 5",
           "speakerName": "SANBAKA",
           "speakerRole": "Cảnh báo gấp",
           "portraitAsset": "story/sanbaka_panic",
@@ -524,11 +498,11 @@
           "sceneKey": "CHRONOS_FINAL_BATTLE",
           "requiresFlag": "ch3_overload_mecha",
           "lines": [
-            "Chúa Tể 23:59 phát hiện năng lượng quá tải của Mecha nên gọi thêm một Dư Ảnh Đạn Vòng làm hộ vệ! Dùng hỏa lực hạng nặng của Mecha nghiền nát cả hai!"
+            "Chúa Tể 23:59 phát hiện luồng năng lượng quá tải từ Đợt 5 nên gọi thêm một Dư Ảnh Đạn Vòng làm hộ vệ! Dồn toàn bộ hỏa lực mạnh nhất nghiền nát cả hai!"
           ]
         },
         {
-          "badge": "ĐỒNG BỘ MECHA",
+          "badge": "ĐỒNG BỘ PHÒNG TUYẾN",
           "title": "Phòng Tuyến Hợp Nhất",
           "speakerName": "SANBAKA",
           "speakerRole": "Tin tưởng tuyệt đối",
@@ -537,7 +511,7 @@
           "sceneKey": "CHRONOS_FINAL_BATTLE",
           "hideIfFlag": "ch3_overload_mecha",
           "lines": [
-            "Cổng Parabol và Chiến Giáp Mecha đã liên kết hoàn hảo! Không có bất kỳ kẻ phá đám nào thoát nổi vòng bảo vệ này — tiến lên đi!"
+            "Phòng tuyến quanh Cổng Parabol đã đồng bộ hoàn hảo! Không có bất kỳ kẻ phá đám nào thoát nổi vòng bảo vệ này — tiến lên đi!"
           ]
         },
         {
@@ -549,36 +523,11 @@
           "speakerSide": "LEFT_PLAYER",
           "sceneKey": "CHRONOS_FINAL_BATTLE",
           "lines": [
-            "Đêm nay kết thúc tại đây! Phá trụ thời gian, né mưa thiên thạch và đưa đồng hồ chạm tới ngày mai!"
+            "Đêm nay kết thúc tại đây! Đập tan chiếc đồng hồ 23:59 này và đưa thời gian bước sang ngày mai!"
           ]
         }
       ],
-      "dialogue": [
-        {
-          "badge": "WAVE 10 · CAO TRÀO",
-          "title": "Phá Trụ Thời Gian!",
-          "speakerName": "SANBAKA",
-          "speakerRole": "Tổng lực",
-          "portraitAsset": "story/sanbaka_battle",
-          "speakerSide": "RIGHT_HEROINE",
-          "sceneKey": "IN_GAME_OVERLAY",
-          "lines": [
-            "Khi Chúa Tể 23:59 bật khiên thời gian, hãy bắn gãy các trụ vệ tinh xung quanh rồi dồn sát thương thẳng vào hắn!"
-          ]
-        },
-        {
-          "badge": "WAVE 10",
-          "title": "Không Còn 'Để Mai'",
-          "speakerName": "SINH VIÊN",
-          "speakerRole": "Bứt phá",
-          "portraitAsset": "player/player_right_1",
-          "speakerSide": "LEFT_PLAYER",
-          "sceneKey": "IN_GAME_OVERLAY",
-          "lines": [
-            "Lên nào — đẩy kim đồng hồ sang ngày mới!"
-          ]
-        }
-      ]
+      "dialogue": []
     }
   ],
   "epilogueScenes": [
@@ -623,7 +572,7 @@
           "flagKey": "ch3_ending_return",
           "reaction": {
             "badge": "TRỞ VỀ",
-            "title": "Đồng Hành Ở Học Kỳ Mới",
+            "title": "Hẹn Sáng Thứ Hai",
             "speakerName": "SANBAKA",
             "speakerRole": "Rạng rỡ giữa nắng sớm",
             "portraitAsset": "story/sanbaka_smug",
@@ -639,7 +588,7 @@
           "flagKey": "ch3_ending_guide",
           "reaction": {
             "badge": "NGƯỜI DẪN ĐƯỜNG",
-            "title": "Ngọn Hải Đăng Đa Vũ Trụ",
+            "title": "Lời Hứa Bên Kia Cổng",
             "speakerName": "SANBAKA",
             "speakerRole": "Khẽ cúi đầu cảm ơn",
             "portraitAsset": "story/sanbaka_confident",
@@ -653,7 +602,7 @@
       ]
     },
     {
-      "badge": "KẾT THÚC A · 00:01",
+      "badge": "KẾT THÚC A · NGÀY MỚI",
       "title": "Bình Minh Học Kỳ Mới",
       "speakerName": "SANBAKA",
       "speakerRole": "Sinh viên đồng hành",
@@ -662,11 +611,11 @@
       "sceneKey": "TRUE_DAWN",
       "requiresFlag": "ch3_ending_return",
       "lines": [
-        "(07:30 sáng trước Cổng Parabol, nắng đầu thu trải vàng sân trường. Sanbaka đeo cặp bước tới bên cạnh, trên tay cầm sẵn quyển đề cương Giải Tích I còn thơm mùi giấy mới: 'Nhanh lên, sắp vào tiết một rồi!')"
+        "(Khi đồng hồ vượt qua 00:01 và đêm dài khép lại — 07:30 sáng trước Cổng Parabol, nắng đầu thu trải vàng sân trường. Sanbaka đeo cặp bước tới bên cạnh, trên tay cầm sẵn quyển đề cương Giải Tích I còn thơm mùi giấy mới: 'Nhanh lên, sắp vào tiết một rồi!')"
       ]
     },
     {
-      "badge": "KẾT THÚC B · 00:01",
+      "badge": "KẾT THÚC B · NGÀY MỚI",
       "title": "Ngọn Hải Đăng Cổng Parabol",
       "speakerName": "SINH VIÊN",
       "speakerRole": "Trên giảng đường buổi sáng",
@@ -675,7 +624,7 @@
       "sceneKey": "TRUE_DAWN",
       "requiresFlag": "ch3_ending_guide",
       "lines": [
-        "(Sân trường buổi sáng rộn ràng tiếng bước chân. Khi ngang qua Cổng Parabol, một vệt sáng vàng ấm khẽ lóe lên cùng tiếng nhắc quen thuộc: 'Nộp bài đúng hạn nhé, cậu nhóc!' — Sanbaka đang bảo vệ hàng nghìn sinh viên khác qua đêm 23:59.)"
+        "(Đồng hồ đã sang ngày mới, sân trường buổi sáng rộn ràng tiếng bước chân. Khi ngang qua Cổng Parabol, một vệt sáng vàng ấm khẽ lóe lên cùng tiếng nhắc quen thuộc: 'Nộp bài đúng hạn nhé, cậu nhóc!' — Sanbaka đang bảo vệ hàng nghìn sinh viên khác qua đêm 23:59.)"
       ]
     },
     {
@@ -693,14 +642,14 @@
     },
     {
       "badge": "HOÀN THÀNH CHIẾN DỊCH",
-      "title": "Echoes · Hết Chương III",
+      "title": "Parabol Defense · Hết Chương III",
       "speakerName": "SANBAKA",
       "speakerRole": "Lời chào cuối chiến dịch",
       "portraitAsset": "story/sanbaka_smug",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "TRUE_DAWN",
       "lines": [
-        "Cảm ơn bạn đã hoàn thành trọn vẹn cả 3 chương của Echoes! Dù ở thực tại hay đa vũ trụ, đừng bao giờ để đồng hồ kẹt lại ở 23:59 nhé!"
+        "Cảm ơn bạn đã hoàn thành trọn vẹn cả 3 chương của Parabol Defense! Dù ở thực tại hay đa vũ trụ, đừng bao giờ để đồng hồ kẹt lại ở 23:59 nhé!"
       ]
     }
   ]

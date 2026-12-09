@@ -95,6 +95,16 @@ public enum ItemType {
                 || this == SNIPER_TOWER || this == BATTLE_MECHA;
     }
 
+    /** Trả về true nếu vật phẩm thuộc loại dùng/đặt nhanh trên thanh 6 ô phía dưới màn hình. */
+    public boolean isQuickbarItem() {
+        return isDefense() || this == BUN_BO || this == BOMB || this == MEDICAL_KIT || equipmentType != null;
+    }
+
+    /** Trả về true nếu là nguyên liệu thô (có thời gian tồn tại trên mặt đất trước khi biến mất). */
+    public boolean isMaterial() {
+        return !isQuickbarItem();
+    }
+
     /** Tạo đối tượng Defense tương ứng tại tọa độ (x, y). */
     public Defense createDefense(GamePanel gamePanel, int x, int y) {
         return switch (this) {

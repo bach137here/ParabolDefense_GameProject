@@ -159,7 +159,8 @@ public class Autoturret extends Defense {
         double myY = getCenterY();
 
         for (Monster monster : gp.waveManager.getMonsters()) {
-            if (!monster.isAlive()) {
+            if (!monster.isAlive()
+                    || (monster instanceof entity.monster.Specialist s && s.airborne())) {
                 continue;
             }
             double dist = Math.hypot(monster.getCenterX() - myX, monster.getCenterY() - myY);

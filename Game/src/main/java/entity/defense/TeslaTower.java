@@ -130,7 +130,8 @@ public class TeslaTower extends Defense {
         List <Monster> targets = new ArrayList<>();
 
         for(Monster monster : gp.waveManager.getMonsters()) {
-            if(!monster.isAlive()){
+            if(!monster.isAlive()
+                    || (monster instanceof entity.monster.Specialist s && s.airborne())){
                 continue;
             }
             double distance = Math.hypot(monster.getCenterX() - getCenterX(), monster.getCenterY() - getCenterY());

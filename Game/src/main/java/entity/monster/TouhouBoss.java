@@ -3,7 +3,9 @@ package entity.monster;
 import entity.DanmakuProjectile;
 import entity.Projectile;
 import entity.defense.BattleMecha;
+import entity.defense.Defense;
 import game.GamePanel;
+import game.GameState;
 import game.SoundEffect;
 
 import java.awt.AlphaComposite;
@@ -15,6 +17,8 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.geom.Line2D;
 import java.awt.image.BufferedImage;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * <b>Boss Touhou đa Phase ({@code TouhouBoss})</b> — kích thước 144x144.
@@ -108,6 +112,10 @@ public class TouhouBoss extends Monster {
     protected static final int ARENA_HOVER_X = 760;
     protected static final int TRANSITION_DURATION = 60;
     protected static final int FAMILIAR_COUNT = 4;
+    private static final int WORKSHOP_GATE_DAMAGE = 2;
+
+    private boolean laserHitGate = false;
+    private final Set<Defense> laserHitDefenses = new HashSet<>();
 
     protected final boolean finalWave;
     protected final int maxPhaseCount;
@@ -239,7 +247,18 @@ public class TouhouBoss extends Monster {
 
     @Override
     public boolean canDamageGate() {
-        return false;
+        return gp.gameState == GameState.WORKSHOP;
+    }
+
+    @Override
+    public void attack() {
+        if (!canDamageGate() || attackCooldown > 0 || gp.gate == null || !gp.gate.isAlive()) {
+            return;
+        }
+        gp.gate.takeDamage(WORKSHOP_GATE_DAMAGE);
+        attackCooldown = attackInterval;
+        attackAnimation = 12;
+        SoundEffect.play("claw");
     }
 
     @Override
@@ -259,15 +278,14 @@ public class TouhouBoss extends Monster {
     }
 
     @Override
-    public void takeDamage(int amount) {
+    protected int resolveIncomingDamage(int amount) {
         // Bất tử ngắn trong lúc đang chuyển Spell Card / Bullet Clear
         if (phaseTransitionTicks > 0 || amount <= 0) {
-            return;
+            return 0;
         }
         // Giữ nguyên sát thương one-shot (>= maxHp) phục vụ kiểm thử wave tự động
         if (amount >= maxHp) {
-            super.takeDamage(amount);
-            return;
+            return amount;
         }
         double mult = (currentPhase.ordinal() >= Phase.PHASE_3.ordinal()) ? 0.80 : 0.85;
         if (activeBuff == SpellBuff.IRON_BARRIER) {
@@ -275,8 +293,7 @@ public class TouhouBoss extends Monster {
         } else if (recoveryTicks > 0) {
             mult = 1.15;
         }
-        int mitigated = Math.max(1, (int) Math.round(amount * mult));
-        super.takeDamage(mitigated);
+        return Math.max(1, (int) Math.round(amount * mult));
     }
 
     @Override
@@ -433,7 +450,8 @@ public class TouhouBoss extends Monster {
         )
                 .setRotateWithVelocity(rotate)
                 .setMotion(angVel, accel, 1.0, 7.6)
-                .setPassesOverDefenses(true, false)
+                .setPassesOverDefenses(false, false)
+                .setWorkshopGateDamage(WORKSHOP_GATE_DAMAGE)
                 .setCoreHitboxSize(6)
                 .setRenderSize(30);
         gp.projectiles.add(proj);
@@ -796,11 +814,27 @@ public class TouhouBoss extends Monster {
             if (targetEnt.isDodgeActive()) {
                 targetEnt.onPerfectSkillDodge();
             } else if (!targetEnt.isDodgeInvulnerable()) {
-                targetEnt.takeDamage(6);
                 double pDx = targetEnt.getCenterX() - meteor.x;
                 double pDy = targetEnt.getCenterY() - meteor.y;
                 double len = Math.max(1.0, Math.hypot(pDx, pDy));
                 targetEnt.applyKnockup(14, (pDx / len) * 26.0, (pDy / len) * 26.0);
+                targetEnt.takeDamage(6);
+            }
+        }
+        // Đánh các công trình phòng thủ trong bán kính vụ nổ thiên thạch sắt
+        for (Defense defense : gp.defenses) {
+            if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())) continue;
+            if (Math.hypot(defense.getCenterX() - meteor.x, defense.getCenterY() - meteor.y) <= meteor.radius) {
+                defense.takeDamage(3);
+            }
+        }
+        // Khi người chơi ở Workshop, thiên thạch rơi gần cổng gây 2 sát thương lên cổng
+        if (canDamageGate() && gp.gate != null && gp.gate.isAlive()) {
+            Rectangle gateBox = gp.gate.getHitbox();
+            double nx = Math.clamp(meteor.x, gateBox.x, gateBox.x + gateBox.width);
+            double ny = Math.clamp(meteor.y, gateBox.y, gateBox.y + gateBox.height);
+            if (Math.hypot(meteor.x - nx, meteor.y - ny) <= meteor.radius) {
+                gp.gate.takeDamage(WORKSHOP_GATE_DAMAGE);
             }
         }
         // Nổ văng 6 mảnh thép từ tính tỏa tròn
@@ -822,6 +856,8 @@ public class TouhouBoss extends Monster {
                 SoundEffect.play("shoot_electric");
             }
             if (--laserWarningTicks == 0) {
+                laserHitGate = false;
+                laserHitDefenses.clear();
                 laserRecoilTicks = 14;
                 castAnimTicks = Math.max(castAnimTicks, 14);
                 laserActiveTicks = switch (currentPhase) {
@@ -863,6 +899,21 @@ public class TouhouBoss extends Monster {
                         gp.player.takeDamage(5);
                     }
                 }
+            }
+            for (Defense defense : gp.defenses) {
+                if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())
+                        || laserHitDefenses.contains(defense)) {
+                    continue;
+                }
+                if (Line2D.ptSegDist(cx, cy, endX, endY, defense.getCenterX(), defense.getCenterY()) <= 20.0) {
+                    defense.takeDamage(3);
+                    laserHitDefenses.add(defense);
+                }
+            }
+            if (canDamageGate() && !laserHitGate && gp.gate != null && gp.gate.isAlive()
+                    && gp.gate.getHitbox().intersectsLine(cx, cy, endX, endY)) {
+                gp.gate.takeDamage(WORKSHOP_GATE_DAMAGE);
+                laserHitGate = true;
             }
         }
     }

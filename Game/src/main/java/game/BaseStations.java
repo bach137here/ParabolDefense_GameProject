@@ -123,13 +123,14 @@ public final class BaseStations {
             if (gp.tutorial != null) gp.tutorial.onFoodCounterInteracted();
             return;
         }
-        if (gp.waveManager.spendCoins(BUN_BO_PRICE)) {
+        if (gp.waveManager.spendAtArmory(BUN_BO_PRICE, false)) {
             gp.player.equipment.addQuickItem(ItemType.BUN_BO, 1);
             mealMessage = "Đã mua bún bò!";
             mealAlert = false;
             SoundEffect.play("buy");
         } else {
-            mealMessage = "Cần " + BUN_BO_PRICE + " xu";
+            mealMessage = gp.waveManager.getCoins() < BUN_BO_PRICE
+                    ? "Cần " + BUN_BO_PRICE + " xu" : "Giữ xu mua kiếm để phá khiên";
             mealAlert = true;
             SoundEffect.play("ui_error");
         }
@@ -179,6 +180,10 @@ public final class BaseStations {
     private void transact(Weapon weapon) {
         var gear = gp.player.equipment;
         if (gear.level(weapon) == 0) {
+            if (gp.items.hasDroppedWeapon(weapon)) {
+                feedback = "Vũ khí đang nằm trên sàn";
+                return;
+            }
             if (weapon == Weapons.MACHINE && gp.hasDeployedMachineGun()) {
                 feedback = "Chỉ được sở hữu 1 súng máy";
                 return;

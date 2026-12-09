@@ -73,7 +73,7 @@ public class HUD {
         }
         drawTopLeftStatus(g, left - 4);
 
-        if (gp.isInCourtyard()) drawUltimate(g);
+        if (gp.isInCourtyard() && gp.controlledMecha() == null) drawUltimate(g);
         if (!gp.items.isInventoryOpen() && !gp.crafting.isOpen() && !gp.isPlacingDefense()
                 && !gp.stations.isOpen() && !gp.getStoryOverlay().isActive()) {
             BattleMecha mecha = gp.controlledMecha();
@@ -83,14 +83,16 @@ public class HUD {
                 return;
             }
             var equipment = gp.player.equipment;
-            var active = equipment.weapon();
             Object selected = equipment.entry(equipment.activeSlot());
             String label = mountedGun != null ? "Súng máy đặt sàn"
                     : selected instanceof item.ItemType item
                     ? (item.isStackableOnHotbar()
-                        ? item.getDisplayName() + " ×" + equipment.quickCount(item)
-                        : item.getDisplayName() + "  ·  Giữ SPACE để ăn")
-                    : active.label + "  ·  Cấp " + equipment.level(active);
+                        ? item.getDisplayName() + " ×" + equipment.quickCount(item) + "  ·  [Q] Thả"
+                        : item.getDisplayName() + "  ·  Giữ SPACE ăn  ·  [Q] Thả")
+                    : selected instanceof Weapon active
+                    ? active.label + "  ·  Cấp " + equipment.level(active)
+                            + (equipment.selectionLocked() || gp.ultimate.active(active) ? "" : "  ·  [Q] Thả")
+                    : "Tay không";
             int labelWidth = UIFont.stringWidth(g, label, Font.BOLD, 14);
             int weaponLabelX = (gp.screenWidth - labelWidth) / 2;
             MenuPanel.smallFrame(g, weaponLabelX - 10, gp.screenHeight - 84, labelWidth + 20, 22,
@@ -316,6 +318,7 @@ public class HUD {
 
     private void drawUltimate(Graphics2D source) {
         Weapon weapon = gp.ultimate.currentWeapon();
+        if (weapon == null) return;
         int charge = gp.ultimate.charge(weapon);
         boolean ready = charge >= game.Ultimate.REQUIRED;
         int size = 46, x = gp.screenWidth - size - 12, y = 10;
@@ -367,11 +370,13 @@ public class HUD {
 
         String[] keys = {"Chuột P", "V", "R", "F", "E"};
         String[] labels = {"Pháo nặng", "Khiên", "Tên lửa", "EMP", "Rời Mecha"};
+        double empEnergyRatio = Math.clamp(mecha.getEnergy() / 50.0, 0.0, 1.0);
+        double empCooldownRatio = 1.0 - Math.clamp((double) mecha.getEmpCooldown() / Math.max(1, mecha.getEmpMaxCooldown()), 0.0, 1.0);
         double[] readyRatios = {
                 1.0 - Math.clamp((double) mecha.getCannonCooldown() / Math.max(1, mecha.getCannonMaxCooldown()), 0.0, 1.0),
                 1.0 - Math.clamp((double) mecha.getShieldCooldown() / Math.max(1, mecha.getShieldMaxCooldown()), 0.0, 1.0),
                 1.0 - Math.clamp((double) mecha.getMissileCooldown() / Math.max(1, mecha.getMissileMaxCooldown()), 0.0, 1.0),
-                Math.clamp(mecha.getEnergy() / 50.0, 0.0, 1.0),
+                Math.min(empEnergyRatio, empCooldownRatio),
                 -1.0 // Hành động rời Mecha không có thanh hồi chiêu
         };
         Color[] accents = {
@@ -395,7 +400,7 @@ public class HUD {
         for (int i = 0; i < count; i++) {
             int sx = startX + i * (slotW + gap);
             boolean hasMeter = readyRatios[i] >= 0.0;
-            boolean ready = !hasMeter || readyRatios[i] >= 0.999;
+            boolean ready = i == 3 ? mecha.canCastEmpBomb() : (!hasMeter || readyRatios[i] >= 0.999);
             Color border = (activeFlags[i] || (hasMeter && ready)) ? accents[i] : MenuPanel.EDGE;
 
             // Khung pixel-art vát góc đồng bộ với MenuPanel

@@ -9,7 +9,7 @@ public class KeyHandler implements KeyListener {
     public volatile boolean upPressed, downPressed, leftPressed, rightPressed;
     private volatile int verticalPriority = KeyEvent.VK_W;
     private volatile int horizontalPriority = KeyEvent.VK_D;
-    public boolean shootPressed;         // SPACE: giữ phím là bắn liên tục (true khi đang giữ)
+    public volatile boolean shootPressed; // SPACE: giữ phím là bắn liên tục (true khi đang giữ)
 
     // Phím "nhấn 1 lần": GamePanel reset về false ở cuối mỗi frame
     public boolean tutorialSkipPressed;  // G: bỏ qua hướng dẫn trực tiếp
@@ -24,6 +24,7 @@ public class KeyHandler implements KeyListener {
     public boolean restartPressed;
     public boolean escapePressed;
     public boolean optionsPressed;
+    private boolean optionsHeld;
     private boolean escapeHeld;
     private boolean enterHeld;
     public boolean interactPressed;      // E hoặc ENTER: đặt công trình / tương tác
@@ -66,14 +67,21 @@ public class KeyHandler implements KeyListener {
             inventoryPressed = true;
             inventoryHeld = true;
         }
-        anyKeyPressed = true;
+        boolean repeatedDir;
+        synchronized (directions) {
+            repeatedDir = isDirectionKey(code) && directions.get(code);
+        }
+        boolean repeatedInteract = code == KeyEvent.VK_E && interactHeld;
+        if (!repeatedDir && !repeatedInteract) {
+            anyKeyPressed = true;
+        }
         if (code >= KeyEvent.VK_1 && code <= KeyEvent.VK_6) slotPressed = code - KeyEvent.VK_1;
         directionChanged(code, true);
         if (code == KeyEvent.VK_Q && !dropHeld) { dropPressed = true; dropHeld = true; }
         if (code == KeyEvent.VK_SPACE && !shootPressed) { shootPressed = true; attackTapped = true; }
         if (code == KeyEvent.VK_G && !tutorialSkipHeld) { tutorialSkipPressed = true; tutorialSkipHeld = true; }
         if (code == KeyEvent.VK_ESCAPE && !escapeHeld) { escapePressed = true; escapeHeld = true; }
-        if (code == KeyEvent.VK_O) optionsPressed = true;
+        if (code == KeyEvent.VK_O && !optionsHeld) { optionsPressed = true; optionsHeld = true; }
         if (code == KeyEvent.VK_E && !interactHeld) {
             interactPressed = true;
             interactHeld = true;
@@ -99,6 +107,13 @@ public class KeyHandler implements KeyListener {
 
     private final java.util.BitSet directions = new java.util.BitSet();
 
+    private static boolean isDirectionKey(int code) {
+        return code == KeyEvent.VK_W || code == KeyEvent.VK_UP
+                || code == KeyEvent.VK_S || code == KeyEvent.VK_DOWN
+                || code == KeyEvent.VK_A || code == KeyEvent.VK_LEFT
+                || code == KeyEvent.VK_D || code == KeyEvent.VK_RIGHT;
+    }
+
     private void directionChanged(int code, boolean pressed) {
         int direction = switch (code) {
             case KeyEvent.VK_W, KeyEvent.VK_UP -> KeyEvent.VK_W;
@@ -107,34 +122,59 @@ public class KeyHandler implements KeyListener {
             case KeyEvent.VK_D, KeyEvent.VK_RIGHT -> KeyEvent.VK_D;
             default -> 0;
         };
-        if (direction == 0 || directions.get(code) == pressed) return;
-        directions.set(code, pressed);
-        boolean horizontal = direction == KeyEvent.VK_A || direction == KeyEvent.VK_D;
-        if (pressed && horizontal) horizontalPriority = direction;
-        if (pressed && !horizontal) verticalPriority = direction;
-        switch (direction) {
-            case KeyEvent.VK_W -> {
-                navUpPressed |= pressed;
-                upPressed = directions.get(KeyEvent.VK_W) || directions.get(KeyEvent.VK_UP);
-            }
-            case KeyEvent.VK_S -> {
-                navDownPressed |= pressed;
-                downPressed = directions.get(KeyEvent.VK_S) || directions.get(KeyEvent.VK_DOWN);
-            }
-            case KeyEvent.VK_A -> {
-                navLeftPressed |= pressed;
-                leftPressed = directions.get(KeyEvent.VK_A) || directions.get(KeyEvent.VK_LEFT);
-            }
-            case KeyEvent.VK_D -> {
-                navRightPressed |= pressed;
-                rightPressed = directions.get(KeyEvent.VK_D) || directions.get(KeyEvent.VK_RIGHT);
+        synchronized (directions) {
+            if (direction == 0 || directions.get(code) == pressed) return;
+            directions.set(code, pressed);
+            boolean horizontal = direction == KeyEvent.VK_A || direction == KeyEvent.VK_D;
+            if (pressed && horizontal) horizontalPriority = direction;
+            if (pressed && !horizontal) verticalPriority = direction;
+            switch (direction) {
+                case KeyEvent.VK_W -> {
+                    navUpPressed |= pressed;
+                    upPressed = directions.get(KeyEvent.VK_W) || directions.get(KeyEvent.VK_UP);
+                }
+                case KeyEvent.VK_S -> {
+                    navDownPressed |= pressed;
+                    downPressed = directions.get(KeyEvent.VK_S) || directions.get(KeyEvent.VK_DOWN);
+                }
+                case KeyEvent.VK_A -> {
+                    navLeftPressed |= pressed;
+                    leftPressed = directions.get(KeyEvent.VK_A) || directions.get(KeyEvent.VK_LEFT);
+                }
+                case KeyEvent.VK_D -> {
+                    navRightPressed |= pressed;
+                    rightPressed = directions.get(KeyEvent.VK_D) || directions.get(KeyEvent.VK_RIGHT);
+                }
             }
         }
     }
 
     public void clearDirections() {
-        directions.clear();
-        upPressed = downPressed = leftPressed = rightPressed = false;
+        synchronized (directions) {
+            directions.clear();
+            upPressed = downPressed = leftPressed = rightPressed = false;
+        }
+    }
+
+    /** Nhả sạch toàn bộ phím giữ, cờ chống lặp và phím 1 nhịp khi mất focus hoặc đổi chế độ cửa sổ. */
+    public void releaseAll() {
+        clearDirections();
+        shootPressed = false;
+        tutorialSkipHeld = false;
+        dropHeld = false;
+        ultimateHeld = false;
+        escapeHeld = false;
+        enterHeld = false;
+        interactHeld = false;
+        inventoryHeld = false;
+        optionsHeld = false;
+        shiftHeld = false;
+        shieldHeld = false;
+        missileHeld = false;
+        demoMechaHeld = false;
+        demoTouhouHeld = false;
+        demoChronosHeld = false;
+        resetOneShotKeys();
     }
 
     public int movementX() {
@@ -159,6 +199,7 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_E) interactHeld = false;
         if (code == KeyEvent.VK_ENTER) enterHeld = false;
         if (code == KeyEvent.VK_ESCAPE) escapeHeld = false;
+        if (code == KeyEvent.VK_O) optionsHeld = false;
         if (code == KeyEvent.VK_SHIFT) shiftHeld = false;
         if (code == KeyEvent.VK_R) missileHeld = false;
         if (code == KeyEvent.VK_V) shieldHeld = false;

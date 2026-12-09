@@ -204,7 +204,7 @@ public final class StoryDialogueOverlay {
             return new Rectangle();
         }
         Rectangle box = computeDialogueBounds(beat, DIALOGUE_X, DIALOGUE_W, DIALOGUE_BOTTOM);
-        return getChoiceRect(beat.choices(), index, box.y);
+        return getChoiceRect(beat, index, box.y);
     }
 
     private void advanceToNextBeat() {
@@ -263,6 +263,7 @@ public final class StoryDialogueOverlay {
         }
 
         if (gp.keyH.escapePressed) {
+            ensureDefaultChoices(queue, beatIndex, session);
             SoundEffect.play("ui_click");
             close();
             return;
@@ -292,7 +293,7 @@ public final class StoryDialogueOverlay {
 
             Rectangle box = computeDialogueBounds(beat, DIALOGUE_X, DIALOGUE_W, DIALOGUE_BOTTOM);
             for (int i = 0; i < count; i++) {
-                if (getChoiceRect(beat.choices(), i, box.y).contains(mx, my)) {
+                if (getChoiceRect(beat, i, box.y).contains(mx, my)) {
                     if (clicked) {
                         selectedChoice = i;
                         confirmChoice(i);
@@ -342,7 +343,7 @@ public final class StoryDialogueOverlay {
         drawSpeakerVisuals(g, gp, beat, 690, 114, 292, 324, box.y - 178, tick, transitionTicks, TRANSITION_FRAMES);
 
         if (hasActiveChoices()) {
-            drawChoices(g, beat.choices(), selectedChoice, box.y);
+            drawChoices(g, beat, selectedChoice, box.y);
         }
 
         drawDialogueCard(g, beat, box.x, box.y, box.width, box.height, revealedChars);
@@ -376,7 +377,47 @@ public final class StoryDialogueOverlay {
         return total;
     }
 
+    static void ensureDefaultChoices(List<StoryBeat> beats, int fromIndex, StorySession session) {
+        if (beats == null || session == null) return;
+        for (int i = Math.max(0, fromIndex); i < beats.size(); i++) {
+            StoryBeat b = beats.get(i);
+            if (b == null || !b.hasChoices() || !b.isVisibleFor(session)) continue;
+            if (!hasChosenFlag(b, session)) {
+                session.recordChoice(b, defaultChoiceFor(b));
+            }
+        }
+    }
+
+    static boolean hasChosenFlag(StoryBeat beat, StorySession session) {
+        if (beat == null || session == null) return false;
+        for (StoryChoice choice : beat.choices()) {
+            if (choice.flagKey() != null && !choice.flagKey().isBlank() && session.hasFlag(choice.flagKey())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static StoryChoice defaultChoiceFor(StoryBeat beat) {
+        StoryChoice first = beat.choices().getFirst();
+        String key = first.flagKey() == null ? "" : first.flagKey().strip();
+        if (beat.choices().size() > 1
+                && ("overclock_core".equals(key) || "ch2_break_seal".equals(key) || "ch3_overload_mecha".equals(key))) {
+            return beat.choices().get(1);
+        }
+        return first;
+    }
+
+    static Rectangle getChoiceRect(StoryBeat beat, int index, int dialogueTopY) {
+        boolean hasLeftCard = beat != null && beat.speakerSide() != StoryBeat.SpeakerSide.RIGHT_HEROINE;
+        return getChoiceRect(beat == null ? List.of() : beat.choices(), index, dialogueTopY, hasLeftCard);
+    }
+
     static Rectangle getChoiceRect(List<StoryChoice> choices, int index, int dialogueTopY) {
+        return getChoiceRect(choices, index, dialogueTopY, false);
+    }
+
+    private static Rectangle getChoiceRect(List<StoryChoice> choices, int index, int dialogueTopY, boolean avoidLeftCard) {
         int count = choices == null ? 0 : choices.size();
         FontMetrics fm = measureMetrics(Font.BOLD, 13);
         int maxLabelW = 0;
@@ -385,18 +426,30 @@ public final class StoryDialogueOverlay {
                 maxLabelW = Math.max(maxLabelW, fm.stringWidth(c.label()));
             }
         }
-        int w = Math.clamp(maxLabelW + 84, 620, 944);
+        int startX = avoidLeftCard ? 194 : 34;
+        int maxAllowedW = avoidLeftCard ? 798 : 944;
+        int minAllowedW = avoidLeftCard ? 540 : 620;
+        int w = Math.clamp(maxLabelW + 84, minAllowedW, maxAllowedW);
         int h = 34;
         int gap = 8;
         int bottomY = dialogueTopY - 34;
         int y = bottomY - (count - 1 - index) * (h + gap) - h;
-        return new Rectangle(34, y, w, h);
+        return new Rectangle(startX, y, w, h);
+    }
+
+    static void drawChoices(Graphics2D g, StoryBeat beat, int selectedIndex, int dialogueTopY) {
+        boolean avoidLeftCard = beat != null && beat.speakerSide() != StoryBeat.SpeakerSide.RIGHT_HEROINE;
+        drawChoices(g, beat == null ? List.of() : beat.choices(), selectedIndex, dialogueTopY, avoidLeftCard);
     }
 
     static void drawChoices(Graphics2D g, List<StoryChoice> choices, int selectedIndex, int dialogueTopY) {
+        drawChoices(g, choices, selectedIndex, dialogueTopY, false);
+    }
+
+    private static void drawChoices(Graphics2D g, List<StoryChoice> choices, int selectedIndex, int dialogueTopY, boolean avoidLeftCard) {
         int count = choices.size();
         for (int i = 0; i < count; i++) {
-            Rectangle r = getChoiceRect(choices, i, dialogueTopY);
+            Rectangle r = getChoiceRect(choices, i, dialogueTopY, avoidLeftCard);
             boolean selected = i == selectedIndex;
             cutSmall(g, r.x, r.y + 3, r.width, r.height, INK);
             cutSmall(g, r.x, r.y, r.width, r.height, INK);
@@ -412,7 +465,13 @@ public final class StoryDialogueOverlay {
             } else {
                 keycap(g, r.x + 11, r.y + 6, 22, 20, num);
             }
-            text(g, choices.get(i).label(), r.x + 42, r.y + 21, 13, selected, selected ? INK : TEXT);
+            String label = choices.get(i).label();
+            int fontSize = 13;
+            int maxTextW = r.width - 74;
+            while (fontSize > 10 && UIFont.stringWidth(g, label, selected ? Font.BOLD : Font.PLAIN, fontSize) > maxTextW) {
+                fontSize--;
+            }
+            text(g, label, r.x + 42, r.y + 21, fontSize, selected, selected ? INK : TEXT);
             if (selected) {
                 text(g, "▶", r.x + r.width - 24, r.y + 21, 13, true, INK);
             }
@@ -470,11 +529,20 @@ public final class StoryDialogueOverlay {
         cut(g, x, drawY, w, h, 5, enemy ? new Color(34, 20, 26) : BG);
         fill(g, x + 9, drawY + 28, w - 18, 1, enemy ? new Color(96, 46, 56) : DIVIDER);
         String portrait = beat.portraitAsset() == null ? "" : beat.portraitAsset();
+        String speaker = beat.speakerName() == null ? "" : beat.speakerName().strip();
         String cardLabel;
         if (enemy) {
-            if (portrait.startsWith("monster/touhou")) {
+            if ("CẢNH BÁO HỆ THỐNG".equals(speaker)) {
+                cardLabel = "CẢNH BÁO DỊ ĐIỂM";
+            } else if ("TIẾNG VỌNG KHE NỨT".equals(speaker)) {
+                cardLabel = "TIẾNG VỌNG 23:59";
+            } else if ("GẤU BĂNG".equals(speaker)) {
+                cardLabel = "GẤU BĂNG";
+            } else if ("GIÁO TRÌNH GIẢI TÍCH I".equals(speaker)) {
+                cardLabel = "GIẢI TÍCH I";
+            } else if (portrait.startsWith("monster/touhou_boss")) {
                 cardLabel = "PHÙ THỦY TẦNG SÂU";
-            } else if (portrait.startsWith("monster/chronos")) {
+            } else if (portrait.startsWith("monster/chronos_boss")) {
                 cardLabel = "CHÚA TỂ 23:59";
             } else {
                 cardLabel = "DƯ ẢNH 23:59";
