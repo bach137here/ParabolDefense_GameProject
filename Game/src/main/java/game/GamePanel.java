@@ -772,6 +772,9 @@ public class GamePanel extends JPanel implements Runnable {
             keyH.interactPressed = false;
         }
         if (keyH.dismantlePressed && isPlacingDefense()) cancelDefensePlacement();
+        if (gameState == GameState.PLAYING && isInCourtyard() && !menuWasOpen) {
+            handleDemoSummonHotkeys();
+        }
 
         if (isWorldRunning()) {
 
@@ -1008,6 +1011,47 @@ public class GamePanel extends JPanel implements Runnable {
             return null;
         }
         return mecha;
+    }
+
+    private void handleDemoSummonHotkeys() {
+        if (keyH.demoMechaPressed) {
+            summonBattleMecha();
+        }
+        if (keyH.demoTouhouPressed) {
+            waveManager.disableNormalSpawns();
+            waveManager.spawnMinion(new TouhouBoss(this, screenWidth + 48, 210, true));
+        }
+        if (keyH.demoChronosPressed) {
+            waveManager.disableNormalSpawns();
+            waveManager.spawnMinion(new ChronosOverlordBoss(this, screenWidth + 48, 195));
+        }
+    }
+
+    private void summonBattleMecha() {
+        int[] front = computePreviewTileOrigin();
+        int baseX = (int) Math.floor(player.getCenterX() / tileSize) * tileSize;
+        int baseY = (int) Math.floor(player.getCenterY() / tileSize) * tileSize;
+        int[][] candidates = {
+                front,
+                {baseX + tileSize, baseY},
+                {baseX - tileSize, baseY},
+                {baseX, baseY + tileSize},
+                {baseX, baseY - tileSize},
+                {baseX + tileSize, baseY + tileSize},
+                {baseX + tileSize, baseY - tileSize},
+                {baseX - tileSize, baseY + tileSize},
+                {baseX - tileSize, baseY - tileSize},
+                {baseX, baseY},
+                {320, 240}
+        };
+        for (int[] pos : candidates) {
+            BattleMecha mecha = new BattleMecha(this, pos[0], pos[1]);
+            if (placeDefense(mecha)) {
+                return;
+            }
+        }
+        defenses.add(new BattleMecha(this, 320, 240));
+        SoundEffect.play("place");
     }
 
     public boolean placeMine() {

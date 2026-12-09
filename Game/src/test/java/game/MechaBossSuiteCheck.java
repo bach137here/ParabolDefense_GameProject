@@ -11,6 +11,8 @@ import entity.monster.ChronosOverlordBoss;
 import entity.monster.DeadlineGhost;
 import entity.monster.IceBearBoss;
 import entity.monster.Monster;
+import entity.monster.MonsterType;
+import entity.monster.PointFMonster;
 import entity.monster.TouhouBoss;
 import item.CraftingManager;
 import item.EquipmentType;
@@ -573,12 +575,50 @@ public final class MechaBossSuiteCheck {
         assert gp.player.inventory.count(ItemType.BATTLE_MECHA) == 0
                 && gp.defenses.stream().noneMatch(BattleMecha.class::isInstance)
                 : "F6 must no longer inject Battle Mecha into player inventory";
+
+        // F7 summons BattleMecha onto the courtyard without disabling normal spawns
         pressKey(gp, KeyEvent.VK_F7);
-        assert gp.waveManager.getMonsters().stream().noneMatch(TouhouBoss.class::isInstance)
-                : "F7 must no longer spawn TouhouBoss";
+        assert gp.defenses.stream().anyMatch(BattleMecha.class::isInstance)
+                : "F7 must summon BattleMecha onto the courtyard";
+        assert !gp.waveManager.isNormalSpawnsDisabled()
+                : "F7 alone must not disable normal wave spawns";
+
+        // F8 summons purple boss (TouhouBoss) and stops normal wave monsters from spawning
         pressKey(gp, KeyEvent.VK_F8);
-        assert gp.waveManager.getMonsters().stream().noneMatch(ChronosOverlordBoss.class::isInstance)
-                : "F8 must no longer spawn ChronosOverlordBoss";
+        assert gp.waveManager.getMonsters().stream().anyMatch(TouhouBoss.class::isInstance)
+                : "F8 must summon TouhouBoss (purple boss)";
+        assert gp.waveManager.isNormalSpawnsDisabled()
+                : "F8 must disable normal wave spawning";
+        long nonBossBeforeF8Ticks = gp.waveManager.getMonsters().stream()
+                .filter(m -> !(m instanceof TouhouBoss))
+                .count();
+        for (int t = 0; t < 240; t++) {
+            gp.waveManager.update();
+        }
+        long nonBossAfterF8Ticks = gp.waveManager.getMonsters().stream()
+                .filter(m -> !(m instanceof TouhouBoss))
+                .count();
+        assert nonBossAfterF8Ticks == nonBossBeforeF8Ticks
+                : "No normal wave monsters may spawn after F8 summons TouhouBoss";
+        assert gp.waveManager.getNextWaveRemainingFrames() == 0
+                : "Wave countdown must be stopped when normal spawns are disabled";
+
+        // F9 summons yellow boss (ChronosOverlordBoss) and stops normal wave monsters from spawning
+        GamePanel gpChronos = newPlayingGame();
+        pressKey(gpChronos, KeyEvent.VK_F9);
+        assert gpChronos.waveManager.getMonsters().stream().anyMatch(ChronosOverlordBoss.class::isInstance)
+                : "F9 must summon ChronosOverlordBoss (yellow boss)";
+        assert gpChronos.waveManager.isNormalSpawnsDisabled()
+                : "F9 must disable normal wave spawning";
+        for (int t = 0; t < 240; t++) {
+            gpChronos.waveManager.update();
+        }
+        assert gpChronos.waveManager.getMonsters().stream()
+                .noneMatch(m -> m.getType() != MonsterType.BOSS
+                        && !(m instanceof ChronoMinionNode)
+                        && !(m instanceof DeadlineGhost)
+                        && !(m instanceof PointFMonster))
+                : "No regular wave monsters may spawn after F9 summons ChronosOverlordBoss";
 
         // Story mode wave boss checks (Wave 10 & 13 TouhouBoss)
         GamePanel storyGame = new GamePanel();

@@ -49,6 +49,14 @@ public class KeyHandler implements KeyListener {
     public boolean missilePressed;       // R: phóng loạt Tên Lửa Tự Dẫn khi đang lái Mecha
     private boolean missileHeld;
 
+    // Phím triệu hồi nhanh Chiến Giáp Mecha và Boss
+    public boolean demoMechaPressed;     // F7: triệu hồi Chiến Giáp Mecha
+    private boolean demoMechaHeld;
+    public boolean demoTouhouPressed;    // F8: triệu hồi Boss màu tím (TouhouBoss)
+    private boolean demoTouhouHeld;
+    public boolean demoChronosPressed;   // F9: triệu hồi Boss màu vàng (ChronosOverlordBoss)
+    private boolean demoChronosHeld;
+
     @Override
     public void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
@@ -80,6 +88,9 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_V && !shieldHeld) { shieldPressed = true; shieldHeld = true; }
         if (code == KeyEvent.VK_X) dismantlePressed = true;
         if (code == KeyEvent.VK_SHIFT && !shiftHeld) { shiftHeld = true; dodgePressed = true; dashPressed = true; }
+        if (code == KeyEvent.VK_F7 && !demoMechaHeld) { demoMechaPressed = true; demoMechaHeld = true; }
+        if (code == KeyEvent.VK_F8 && !demoTouhouHeld) { demoTouhouPressed = true; demoTouhouHeld = true; }
+        if (code == KeyEvent.VK_F9 && !demoChronosHeld) { demoChronosPressed = true; demoChronosHeld = true; }
         if (code == KeyEvent.VK_ENTER && !enterHeld) {
             restartPressed = true;
             enterHeld = true;
@@ -151,6 +162,9 @@ public class KeyHandler implements KeyListener {
         if (code == KeyEvent.VK_SHIFT) shiftHeld = false;
         if (code == KeyEvent.VK_R) missileHeld = false;
         if (code == KeyEvent.VK_V) shieldHeld = false;
+        if (code == KeyEvent.VK_F7) demoMechaHeld = false;
+        if (code == KeyEvent.VK_F8) demoTouhouHeld = false;
+        if (code == KeyEvent.VK_F9) demoChronosHeld = false;
     }
 
     public void resetOneShotKeys() {
@@ -175,6 +189,9 @@ public class KeyHandler implements KeyListener {
         empBombPressed = false;
         shieldPressed = false;
         missilePressed = false;
+        demoMechaPressed = false;
+        demoTouhouPressed = false;
+        demoChronosPressed = false;
     }
 
     @Override

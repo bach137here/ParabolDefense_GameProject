@@ -61,6 +61,7 @@ public class WaveManager {
     private boolean bulletHellBossSpawned = false;
     private boolean completed = false;
     private boolean sandboxMode = false;
+    private boolean normalSpawnsDisabled = false;
 
     private static final int WAVE_DELAY_SECONDS = 30;
     private static final int MAX_WAVES = 10;
@@ -101,6 +102,17 @@ public class WaveManager {
 
     public boolean isSandboxMode() {
         return sandboxMode;
+    }
+
+    /** Tắt việc sinh quái thường theo wave (dùng khi triệu hồi Boss bằng phím tắt). */
+    public void disableNormalSpawns() {
+        this.normalSpawnsDisabled = true;
+        this.waveDelay = 0;
+        this.waveWarningPlayed = false;
+    }
+
+    public boolean isNormalSpawnsDisabled() {
+        return normalSpawnsDisabled;
     }
 
     public void clearAll() {
@@ -181,7 +193,7 @@ public class WaveManager {
             return false;
         });
 
-        if (sandboxMode) {
+        if (sandboxMode || normalSpawnsDisabled) {
             return;
         }
         if (gp.tutorial != null && gp.tutorial.isBlockingWaveSpawn()) {
@@ -579,6 +591,9 @@ public class WaveManager {
     }
 
     public int getNextWaveRemainingFrames() {
+        if (sandboxMode || normalSpawnsDisabled) {
+            return 0;
+        }
         if (gp.tutorial != null && gp.tutorial.isHoldingWaveBreak()) {
             return 0;
         }
