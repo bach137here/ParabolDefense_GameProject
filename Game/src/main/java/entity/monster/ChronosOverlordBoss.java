@@ -518,7 +518,7 @@ public class ChronosOverlordBoss extends Monster {
                     ? ChronoBuff.TEMPORAL_ARMOR
                     : ChronoBuff.TIME_ACCELERATION;
             activateBuff(chosen, 220);
-            SoundEffect.play("ui_click");
+            SoundEffect.play("shield");
         }
     }
 
@@ -748,7 +748,7 @@ public class ChronosOverlordBoss extends Monster {
                     ChronoSkillEffect.Kind.TIME_WARP_ZONE, secondX, target[1], 98, 0, 0, 320
             ).bindAssets(gp.assets));
         }
-        SoundEffect.play("ui_click");
+        SoundEffect.play("boss_charge");
         finishSkill();
     }
 
@@ -774,7 +774,7 @@ public class ChronosOverlordBoss extends Monster {
                     teleportTargetY + solidArea.y + solidArea.height / 2.0,
                     60, 0, 35, 25
             ).bindAssets(gp.assets));
-            SoundEffect.play("ui_click");
+            SoundEffect.play("shoot_electric");
         }
 
         if (stateTicks <= 25) {
@@ -1041,7 +1041,7 @@ public class ChronosOverlordBoss extends Monster {
                     evadeFeedbackTicks = 26;
                     skillState = SkillState.EVADE_SIDESTEP;
                     stateTicks = 0;
-                    SoundEffect.play("ui_click");
+                    SoundEffect.play("dash");
                     return true;
                 }
             }
@@ -1069,7 +1069,7 @@ public class ChronosOverlordBoss extends Monster {
         dy = 0;
         moving = true;
         if (parryWindowTicks == 50) {
-            SoundEffect.play("ui_click");
+            SoundEffect.play("shield");
         }
         if (--parryWindowTicks <= 0) {
             if (!parryCounterTriggered) {

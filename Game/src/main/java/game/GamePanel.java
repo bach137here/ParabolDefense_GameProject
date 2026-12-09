@@ -203,7 +203,7 @@ public class GamePanel extends JPanel implements Runnable {
 
             if (delta >= 1) {
                 update();
-                music.update(gameState, isWorldRunning() && waveManager.hasActiveBoss());
+                music.update(gameState, waveManager.getMonsters());
                 repaint();
                 delta--;
             }
@@ -215,7 +215,7 @@ public class GamePanel extends JPanel implements Runnable {
                 break;
             }
         }
-        music.update(GameState.GAME_OVER, false);
+        music.update(GameState.GAME_OVER, java.util.List.of());
     }
 
     private void clearTransientInputState() {

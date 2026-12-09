@@ -157,8 +157,13 @@ Các tệp WAV sử dụng PCM 16-bit ở 22.050 Hz. Nhạc nền dùng stereo, 
 | `game_over.wav` | ~0.95s | Cổng hết HP -> `GAME_OVER` |
 | `ui_click.wav` | ~0.05s | Bấm nút / chọn công thức / mở túi đồ |
 | `bgm_menu.wav` | ~80s | Menu và cảnh dẫn chuyện |
-| `bgm_battle.wav` | ~97s | Trận thường và xưởng |
-| `bgm_boss.wav` | ~76s | Trận đấu boss |
+| `bgm_battle.wav` | ~97s | Trận đông quái |
+| `bgm_calm.wav` | ~27s | Xưởng và lúc ít quái |
+| `bgm_ice.wav` | ~21s | Ice Bear |
+| `bgm_calculus.wav` | ~13s | Calculus Book |
+| `bgm_chronos.wav` | ~19s | Chronos |
+| `bgm_touhou.wav` | ~13s | Touhou |
+| `bgm_boss.wav` | ~76s | Bullet Hell Boss |
 
 ---
 

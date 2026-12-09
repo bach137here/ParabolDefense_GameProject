@@ -18,7 +18,6 @@ import javax.sound.sampled.UnsupportedAudioFileException;
 /** Tiện ích phát âm thanh ngắn, tự bỏ qua an toàn khi chạy headless hoặc thiếu thiết bị âm thanh. */
 public final class SoundEffect {
 
-    private static final long MIN_REPEAT_NANOS = TimeUnit.MILLISECONDS.toNanos(65);
     private static final Map<String, Long> lastPlayback = new HashMap<>();
     private static final ThreadPoolExecutor playback = new ThreadPoolExecutor(
             1, 1, 0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(16),
@@ -43,7 +42,14 @@ public final class SoundEffect {
     private static void playOnAudioThread(String resourceName) {
         long now = System.nanoTime();
         Long last = lastPlayback.get(resourceName);
-        if (last != null && now - last < MIN_REPEAT_NANOS) {
+        long repeatMillis = switch (resourceName) {
+            case "monster_murmur" -> 4200;
+            case "boss_growl" -> 2200;
+            case "claw", "monster_die" -> 380;
+            case "hit", "coin", "pickup" -> 150;
+            default -> 65;
+        };
+        if (last != null && now - last < TimeUnit.MILLISECONDS.toNanos(repeatMillis)) {
             return;
         }
         lastPlayback.put(resourceName, now);

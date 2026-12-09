@@ -57,3 +57,12 @@ PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
 LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
 NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Các hiệu ứng sau cũng lấy từ Freedoom 0.13.0 theo giấy phép trên.
+monster_murmur.wav ← sounds/dsposact.wav
+boss_growl.wav ← sounds/dssgtsit.wav
+claw.wav ← sounds/dsclaw.wav
+
+Các bản nhạc riêng của dự án gồm bgm_calm, bgm_ice, bgm_calculus,
+bgm_chronos và bgm_touhou. Chúng dùng chung âm sắc phím mềm và bass tròn,
+với giai điệu, nhịp độ và cách nhấn riêng cho từng cảnh.

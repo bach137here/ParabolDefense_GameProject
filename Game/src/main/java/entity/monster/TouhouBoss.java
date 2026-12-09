@@ -388,7 +388,7 @@ public class TouhouBoss extends Monster {
             SpellBuff chosen = cycle[buffCycleIndex++ % cycle.length];
             int duration = (chosen == SpellBuff.SOUL_REGEN) ? 180 : 220;
             activateBuff(chosen, duration);
-            SoundEffect.play("ui_click");
+            SoundEffect.play("heal");
         }
     }
 
@@ -736,7 +736,7 @@ public class TouhouBoss extends Monster {
             pendingShards.add(new PendingMetalShard(sx, sy, shotAng, delayTicks + i * 3, shardSpeed));
         }
         castAnimTicks = Math.max(castAnimTicks, 20);
-        SoundEffect.play("ui_click");
+        SoundEffect.play("boss_charge");
     }
 
     protected void summonIronMeteorAtTarget(double radius, int warnTicks) {
@@ -816,7 +816,7 @@ public class TouhouBoss extends Monster {
             if (laserWarningTicks == 60 || laserWarningTicks == 48 || laserWarningTicks == 45
                     || laserWarningTicks == 38 || laserWarningTicks == 30 || laserWarningTicks == 24
                     || laserWarningTicks == 19) {
-                SoundEffect.play("ui_click");
+                SoundEffect.play("shoot_electric");
             }
             if (--laserWarningTicks == 0) {
                 laserRecoilTicks = 14;
@@ -987,7 +987,7 @@ public class TouhouBoss extends Monster {
             spawnBeatDropPolygon(6, 3, 3.55, spiralAngle, 22, 24, 5.0, 0.50);
             spiralAngle += 0.24;
             castAnimTicks = 20;
-            SoundEffect.play("ui_click");
+            SoundEffect.play("boss_volley");
         }
     }
 
@@ -1010,7 +1010,7 @@ public class TouhouBoss extends Monster {
                     multiLaserAngles = new double[]{aim - 0.16, aim + 0.16};
                     laserWarningTicks = 36;
                     laserSpinSpeed = 0.0;
-                    SoundEffect.play("ui_click");
+                    SoundEffect.play("boss_charge");
                 }
                 spiralAngle += 0.24;
                 castAnimTicks = 20;
@@ -1046,7 +1046,7 @@ public class TouhouBoss extends Monster {
                     };
                     laserWarningTicks = 38;
                     laserSpinSpeed = ((patternTimer / (beatFrames * 4)) % 2 == 0) ? 0.010 : -0.010;
-                    SoundEffect.play("ui_click");
+                    SoundEffect.play("boss_charge");
                 }
             }
             case 3 -> {

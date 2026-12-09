@@ -432,7 +432,12 @@ public class WaveManager {
     private void addMonster(Monster monster) {
         monster.setDialogue(dialogue.nextLine());
         monsters.add(monster);
-        if (isBoss(monster)) SoundEffect.play("boss_spawn");
+        if (isBoss(monster)) {
+            SoundEffect.play("boss_spawn");
+            SoundEffect.play("boss_growl");
+        } else {
+            SoundEffect.play("monster_murmur");
+        }
         if (monster instanceof BulletHellBoss || monster instanceof IceBearBoss) {
             int waveNum = currentWave.getWaveNumber();
             int medicCount = (waveNum <= 4) ? 1 : (waveNum <= 10 ? 2 : 3);
