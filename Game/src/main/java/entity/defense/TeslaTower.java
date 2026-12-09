@@ -6,7 +6,6 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 import item.ItemType;
 import entity.monster.Monster;
@@ -22,7 +21,7 @@ public class TeslaTower extends Defense {
     private int maxTargets = 3; // Số lượng mục tiêu tối đa có thể tấn công cùng lúc
     private int flashTimer = 0; // Đếm frame đổi sang sprite tesla_tower_2 khi vừa bắn
 
-    private final List<int[]> activeArcs = new CopyOnWriteArrayList<>();
+    private final List<int[]> activeArcs = new ArrayList<>();
 
     public TeslaTower(GamePanel gp, int x, int y) {
         super(gp, x, y, MAX_HP, COST);

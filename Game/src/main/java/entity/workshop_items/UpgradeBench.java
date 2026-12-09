@@ -22,17 +22,15 @@ public class UpgradeBench extends Items {
     @Override
     public void draw(Graphics2D source) {
         Graphics2D g2 = (Graphics2D) source.create();
-        g2.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING,
-                java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g2.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 13));
+        ui.UIFont.enableTextAntialiasing(g2);
         String text = nearPlayer() ? "[E] Bàn chế tạo" : "Bàn chế tạo";
-        int textWidth = g2.getFontMetrics().stringWidth(text);
+        int textWidth = ui.UIFont.stringWidth(g2, text, java.awt.Font.BOLD, 13);
         int boxW = textWidth + 20;
         int boxH = 24;
         int cx = x + WIDTH / 2;
         ui.GameMenu.tooltipBox(g2, cx - boxW / 2, y - 22, boxW, boxH, false);
         g2.setColor(new java.awt.Color(249, 201, 118));
-        g2.drawString(text, cx - textWidth / 2, y - 5);
+        ui.UIFont.draw(g2, text, cx - textWidth / 2, y - 5, java.awt.Font.BOLD, 13);
         g2.dispose();
     }
 

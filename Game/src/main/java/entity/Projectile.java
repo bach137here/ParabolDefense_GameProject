@@ -42,6 +42,7 @@ public class Projectile extends Entity {
     protected int life = 0;
     protected int maxLife = MAX_LIFE;
     protected int renderSize = 48;
+    protected boolean hitsGate = true;
     private boolean piercing;
     private boolean overcharged;
     private final Set<Monster> hitMonsters = new HashSet<>();
@@ -49,6 +50,11 @@ public class Projectile extends Entity {
     private Weapon sourceWeapon;
 
     public Team getTeam() { return team; }
+
+    public Projectile setHitsGate(boolean hitsGate) {
+        this.hitsGate = hitsGate;
+        return this;
+    }
 
     public void setSourceWeapon(Weapon weapon) { setSourceWeapon(weapon, 1); }
 
@@ -180,7 +186,7 @@ public class Projectile extends Entity {
                 return;
             }
         }
-        if (gp.cChecker.isColliding(this, gp.gate)) {
+        if (hitsGate && gp.gate.alive && gp.cChecker.isColliding(this, gp.gate)) {
             gp.gate.takeDamage(attackPower);
             alive = false;
         }
@@ -241,6 +247,12 @@ public class Projectile extends Entity {
         }
 
         team = Team.ENEMY_SIDE;
+        if (attackPower > 0) {
+            attackPower = Math.max(1, attackPower / 2);
+        }
+        if (!monster.canDamageGate()) {
+            hitsGate = false;
+        }
         dx = -dx;
         dy = -dy;
         life = 0;

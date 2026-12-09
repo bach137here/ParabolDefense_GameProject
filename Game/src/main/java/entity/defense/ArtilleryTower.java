@@ -31,7 +31,7 @@ public final class ArtilleryTower extends Defense {
 
     @Override
     public String getStatusText() {
-        return getDisplayName() + " (" + hp + "/" + maxHp + " HP)";
+        return getDisplayName() + " Lv." + level + " (" + hp + "/" + maxHp + " HP)";
     }
 
     @Override

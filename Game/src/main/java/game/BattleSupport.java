@@ -6,6 +6,7 @@ import entity.monster.Specialist;
 import item.EquipmentType;
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /** Simulation for crafted allies, poison and delayed area strikes. */
@@ -17,6 +18,11 @@ public final class BattleSupport {
     private int tick, shake;
     private Ally guardian;
 
+    private static final Color SPELL_FILL = new Color(81, 201, 145, 38);
+    private static final Color SPELL_ARC = new Color(115, 235, 159, 152);
+    private static final Color LIGHTNING_ARC = new Color(168, 248, 255);
+    private final List<Ally> alliesView = Collections.unmodifiableList(allies);
+
     BattleSupport(GamePanel gp) { this.gp = gp; }
 
     public void reset() {
@@ -25,7 +31,7 @@ public final class BattleSupport {
         tick = shake = 0;
     }
 
-    public List<Ally> allies() { return List.copyOf(allies); }
+    public List<Ally> allies() { return alliesView; }
     public boolean block() { return gp.isInCourtyard() && guardian != null && guardian.block(); }
     public int shakeOffset() { return shake > 0 ? (shake % 4 < 2 ? 2 : -2) : 0; }
     public void quake(int x, int y) { strikes.add(new Strike(x,y,x,y,0,72,14)); shake = 9; }
@@ -88,15 +94,15 @@ public final class BattleSupport {
     void draw(Graphics2D g) {
         if (owns(EquipmentType.SPELLBOOK)) {
             int x=(int)gp.player.getCenterX(), y=(int)gp.player.getCenterY();
-            g.setColor(new Color(81,201,145,38)); g.fillOval(x-89,y-89,178,178);
-            g.setColor(new Color(115,235,159,152));
+            g.setColor(SPELL_FILL); g.fillOval(x-89,y-89,178,178);
+            g.setColor(SPELL_ARC);
             for(int i=0;i<5;i++) g.drawArc(x-89,y-89,178,178,tick/2+i*72,48);
         }
         for (Strike strike : strikes) strike.draw(g);
     }
 
     void drawArcs(Graphics2D g) {
-        g.setColor(new Color(168,248,255));
+        g.setColor(LIGHTNING_ARC);
         for (Arc a : arcs) {
             int mx=(a.x+a.tx)/2, my=(a.y+a.ty)/2;
             g.drawPolyline(new int[]{a.x,mx-4,mx+5,a.tx},new int[]{a.y,my-7,my+6,a.ty},4);

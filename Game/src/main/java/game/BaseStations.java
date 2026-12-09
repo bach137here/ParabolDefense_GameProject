@@ -208,22 +208,21 @@ public final class BaseStations {
         label(g, nearBench() ? "[E] Khu nâng cấp" : "Khu nâng cấp", BENCH.x + BENCH.width / 2, BENCH.y - 8, false);
         int foodCenter = FOOD_COUNTER.x + FOOD_COUNTER.width / 2;
         String foodText = mealMessageTicks > 0 ? mealMessage
-                : nearFoodStall() ? "[E] Mua bún bò · " + BUN_BO_PRICE + " xu" : "Bún bò · hồi máu";
+                : nearFoodStall() ? "[E] Mua bún bò · " + BUN_BO_PRICE + " xu" : "Bún bò - Hồi 50% máu";
         label(g, foodText, foodCenter, FOOD_COUNTER.y + FOOD_COUNTER.height - 16, mealMessageTicks > 0 && mealAlert);
     }
 
     private void label(Graphics2D source, String text, int cx, int baseline, boolean alert) {
         Graphics2D g = (Graphics2D) source.create();
-        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
-        int width = g.getFontMetrics().stringWidth(text);
+        ui.UIFont.enableTextAntialiasing(g);
+        int width = ui.UIFont.stringWidth(g, text, Font.BOLD, 13);
         int boxW = width + 20;
         int boxH = 24;
         int boxX = cx - boxW / 2;
         int boxY = baseline - 17;
         GameMenu.tooltipBox(g, boxX, boxY, boxW, boxH, alert);
         g.setColor(alert ? new Color(255, 158, 139) : new Color(249, 201, 118));
-        g.drawString(text, cx - width / 2, baseline);
+        ui.UIFont.draw(g, text, cx - width / 2, baseline, Font.BOLD, 13);
         g.dispose();
     }
 

@@ -564,20 +564,21 @@ public final class MechaBossSuiteCheck {
 
     static void demoHotkeysAndWaveDistribution() {
         GamePanel gp = newPlayingGame();
+        int startHp = gp.player.hp;
+        pressKey(gp, KeyEvent.VK_F1);
+        assert !gp.debugMode : "F1 must no longer toggle debugMode";
+        pressKey(gp, KeyEvent.VK_H);
+        assert gp.player.hp == startHp : "H must no longer damage the player";
         pressKey(gp, KeyEvent.VK_F6);
-        assert gp.player.inventory.count(ItemType.BATTLE_MECHA) == 1
-                || gp.defenses.stream().anyMatch(BattleMecha.class::isInstance)
-                : "F6 should grant or deploy a Battle Mecha";
-        gp.player.inventory.clear();
-        pressKey(gp, KeyEvent.VK_F6);
-        assert gp.player.inventory.count(ItemType.BATTLE_MECHA) == 1
-                : "F6 should add Battle Mecha to inventory when a slot is free";
+        assert gp.player.inventory.count(ItemType.BATTLE_MECHA) == 0
+                && gp.defenses.stream().noneMatch(BattleMecha.class::isInstance)
+                : "F6 must no longer inject Battle Mecha into player inventory";
         pressKey(gp, KeyEvent.VK_F7);
-        assert gp.waveManager.getMonsters().stream().anyMatch(TouhouBoss.class::isInstance)
-                : "F7 should spawn TouhouBoss";
+        assert gp.waveManager.getMonsters().stream().noneMatch(TouhouBoss.class::isInstance)
+                : "F7 must no longer spawn TouhouBoss";
         pressKey(gp, KeyEvent.VK_F8);
-        assert gp.waveManager.getMonsters().stream().anyMatch(ChronosOverlordBoss.class::isInstance)
-                : "F8 should spawn ChronosOverlordBoss";
+        assert gp.waveManager.getMonsters().stream().noneMatch(ChronosOverlordBoss.class::isInstance)
+                : "F8 must no longer spawn ChronosOverlordBoss";
 
         // Story mode wave boss checks (Wave 10 & 13 TouhouBoss)
         GamePanel storyGame = new GamePanel();

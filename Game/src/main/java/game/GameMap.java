@@ -11,21 +11,26 @@ import entity.workshop_items.UpgradeBench;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.util.Arrays;
 
 final class GameMap {
     static final int WIDTH = 1024;
     static final int HEIGHT = 572;
 
     private static final int ROAD_EDGE = 102;
+    private static final int PREFIX_STRIDE = WIDTH + 1;
 
     private final BufferedImage ground;
     private final Area walkable;
+    /** Tổng tiền tố 2D số ô bị chặn để kiểm tra contains(rx, ry, rw, rh) trong O(1). */
+    private final int[] blockedPrefix;
     private final Rectangle exitOpening;
     private final boolean exitOnLeft;
 
     private GameMap(String imagePath, Area walkable, Rectangle exitOpening, boolean exitOnLeft) {
         this.ground = loadImage(imagePath);
         this.walkable = walkable;
+        this.blockedPrefix = buildBlockedPrefix(walkable);
         this.exitOpening = exitOpening;
         this.exitOnLeft = exitOnLeft;
     }
@@ -73,7 +78,25 @@ final class GameMap {
         return new GameMap("/maps/workshop.png", area, exitOpening, false);
     }
 
+    boolean contains(int rx, int ry, int rw, int rh) {
+        if (rw <= 0 || rh <= 0 || rx < 0 || ry < 0 || rx + rw > WIDTH || ry + rh > HEIGHT) {
+            return false;
+        }
+        int x2 = rx + rw;
+        int y2 = ry + rh;
+        int blockedCells = blockedPrefix[y2 * PREFIX_STRIDE + x2]
+                - blockedPrefix[ry * PREFIX_STRIDE + x2]
+                - blockedPrefix[y2 * PREFIX_STRIDE + rx]
+                + blockedPrefix[ry * PREFIX_STRIDE + rx];
+        return blockedCells == 0;
+    }
+
     boolean contains(Rectangle hitbox) {
+        return contains(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
+    }
+
+    /** Dùng trong test hồi quy để đối chiếu độ khớp tuyệt đối giữa bảng tiền tố và hình học Area. */
+    boolean containsByArea(Rectangle hitbox) {
         return walkable.contains(hitbox);
     }
 
@@ -84,9 +107,10 @@ final class GameMap {
         if (exitOnLeft ? stepX >= 0 || stepX > gap : stepX <= 0 || stepX < gap) {
             return false;
         }
-        Rectangle atExit = new Rectangle(hitbox);
-        atExit.translate(gap, 0);
-        return exitOpening.contains(atExit) && contains(atExit);
+        int atX = hitbox.x + gap;
+        int atY = hitbox.y;
+        return exitOpening.contains(atX, atY, hitbox.width, hitbox.height)
+                && contains(atX, atY, hitbox.width, hitbox.height);
     }
 
     void draw(Graphics2D g2) {
@@ -98,12 +122,59 @@ final class GameMap {
         g2.draw(walkable);
     }
 
+    private static int[] buildBlockedPrefix(Area walkable) {
+        boolean[] blocked = new boolean[WIDTH * HEIGHT];
+        fillBlockedMask(walkable, blocked, 0, 0, WIDTH, HEIGHT);
+        int[] prefix = new int[PREFIX_STRIDE * (HEIGHT + 1)];
+        for (int y = 0; y < HEIGHT; y++) {
+            int rowSum = 0;
+            int rowOffset = (y + 1) * PREFIX_STRIDE;
+            int prevOffset = y * PREFIX_STRIDE;
+            int maskRow = y * WIDTH;
+            for (int x = 0; x < WIDTH; x++) {
+                if (blocked[maskRow + x]) {
+                    rowSum++;
+                }
+                prefix[rowOffset + x + 1] = prefix[prevOffset + x + 1] + rowSum;
+            }
+        }
+        return prefix;
+    }
+
+    private static void fillBlockedMask(Area walkable, boolean[] blocked, int x, int y, int w, int h) {
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        if (walkable.contains(x, y, w, h)) {
+            return;
+        }
+        if (!walkable.intersects(x, y, w, h)) {
+            for (int row = y; row < y + h; row++) {
+                Arrays.fill(blocked, row * WIDTH + x, row * WIDTH + x + w, true);
+            }
+            return;
+        }
+        if (w == 1 && h == 1) {
+            blocked[y * WIDTH + x] = true;
+            return;
+        }
+        if (w >= h) {
+            int left = w / 2;
+            fillBlockedMask(walkable, blocked, x, y, left, h);
+            fillBlockedMask(walkable, blocked, x + left, y, w - left, h);
+        } else {
+            int top = h / 2;
+            fillBlockedMask(walkable, blocked, x, y, w, top);
+            fillBlockedMask(walkable, blocked, x, y + top, w, h - top);
+        }
+    }
+
     private static BufferedImage loadImage(String path) {
         try (InputStream input = GameMap.class.getResourceAsStream(path)) {
             if (input == null) throw new IOException("Không tìm thấy " + path);
             BufferedImage image = ImageIO.read(input);
             if (image == null) throw new IOException("Ảnh không hợp lệ: " + path);
-            return image;
+            return AssetManager.toCompatibleImage(image);
         } catch (IOException e) {
             throw new UncheckedIOException("Không thể nạp ảnh bản đồ " + path, e);
         }

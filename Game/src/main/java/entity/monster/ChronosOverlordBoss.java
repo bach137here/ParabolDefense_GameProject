@@ -17,9 +17,9 @@ import java.awt.RenderingHints;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Line2D;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * <b>Siêu Boss Chúa Tể 23:59 ({@code ChronosOverlordBoss})</b> — Raid Boss kích thước 168x168
@@ -166,9 +166,9 @@ public class ChronosOverlordBoss extends Monster {
     private int recoveryMaxTicks = 1;
     private boolean pendingStanceRecovery = false;
 
-    protected final List<ChronoSkillEffect> activeEffects = new CopyOnWriteArrayList<>();
-    protected final List<ChronoMinionNode> activeAnchors = new CopyOnWriteArrayList<>();
-    protected final List<ChronoMinionNode> activePylons = new CopyOnWriteArrayList<>();
+    protected final List<ChronoSkillEffect> activeEffects = new ArrayList<>();
+    protected final List<ChronoMinionNode> activeAnchors = new ArrayList<>();
+    protected final List<ChronoMinionNode> activePylons = new ArrayList<>();
     private final Random rng = new Random();
     private int sweepSpinDir = 1;
 
@@ -295,6 +295,11 @@ public class ChronosOverlordBoss extends Monster {
 
     public List<ChronoSkillEffect> getActiveEffects() {
         return activeEffects;
+    }
+
+    @Override
+    public boolean canDamageGate() {
+        return false;
     }
 
     @Override
@@ -911,15 +916,13 @@ public class ChronosOverlordBoss extends Monster {
                         Math.cos(angToTarget - meleeAimAngle)));
                 if (dist <= CLEAVE_RANGE && delta <= Math.PI / 3.0) {
                     Entity targetEnt = getTargetEntity();
-                    if (targetEnt != null) {
+                    if (targetEnt != null && targetEnt != gp.gate) {
                         if (targetEnt.isDodgeActive()) {
                             targetEnt.onPerfectSkillDodge();
                         } else if (!targetEnt.isDodgeInvulnerable()) {
                             targetEnt.takeDamage(8);
-                            if (targetEnt != gp.gate) {
-                                targetEnt.applyKnockup(32, Math.cos(meleeAimAngle) * 48.0,
-                                        Math.sin(meleeAimAngle) * 48.0);
-                            }
+                            targetEnt.applyKnockup(32, Math.cos(meleeAimAngle) * 48.0,
+                                    Math.sin(meleeAimAngle) * 48.0);
                         }
                     }
                 }
@@ -987,14 +990,12 @@ public class ChronosOverlordBoss extends Monster {
                 double dist = Math.hypot(target[0] - cx, target[1] - cy);
                 if (dist <= SLAM_RADIUS) {
                     Entity targetEnt = getTargetEntity();
-                    if (targetEnt != null) {
+                    if (targetEnt != null && targetEnt != gp.gate) {
                         if (targetEnt.isDodgeActive()) {
                             targetEnt.onPerfectSkillDodge();
                         } else if (!targetEnt.isDodgeInvulnerable()) {
                             targetEnt.takeDamage(6);
-                            if (targetEnt != gp.gate) {
-                                targetEnt.applyStun(55);
-                            }
+                            targetEnt.applyStun(55);
                         }
                     }
                 }
@@ -1103,7 +1104,7 @@ public class ChronosOverlordBoss extends Monster {
         finishSkill();
     }
 
-    /** Trả về Entity mục tiêu hiện tại để gây sát thương & khống chế. */
+    /** Trả về Entity mục tiêu hiện tại để gây sát thương & khống chế (không bao giờ nhắm Cổng Parabol). */
     protected Entity getTargetEntity() {
         BattleMecha mecha = gp.controlledMecha();
         if (mecha != null) {
@@ -1112,7 +1113,7 @@ public class ChronosOverlordBoss extends Monster {
         if (gp.isInCourtyard() && gp.player != null && gp.player.alive) {
             return gp.player;
         }
-        return gp.gate;
+        return null;
     }
 
     /** Skill 5: Dựng Trụ Đồng Hồ Hồi Máu trên sân & gọi Hồn Ma Deadline + Điểm F hộ vệ. */
@@ -1410,7 +1411,8 @@ public class ChronosOverlordBoss extends Monster {
         }
         if (evadeFeedbackTicks > 0) {
             Graphics2D ef = (Graphics2D) g2.create();
-            ef.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
+            ui.UIFont.enableTextAntialiasing(ef);
+            ef.setFont(ui.UIFont.bold(13));
             ef.setColor(new Color(76, 240, 255, Math.min(255, evadeFeedbackTicks * 12)));
             ef.drawString("EVADE!", (int) Math.round(cx) - 24, y + 6);
             ef.dispose();
@@ -1418,27 +1420,30 @@ public class ChronosOverlordBoss extends Monster {
         if (isParrying()) {
             Graphics2D pg = (Graphics2D) g2.create();
             pg.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            ui.UIFont.enableTextAntialiasing(pg);
             int pr = 86 + (int) Math.round(Math.sin(hoverTick * 0.35) * 4);
             pg.setColor(new Color(255, 225, 110, 55));
             pg.fillOval((int) Math.round(cx - pr), (int) Math.round(cy - pr), pr * 2, pr * 2);
             pg.setColor(new Color(255, 240, 175, 235));
             pg.setStroke(new BasicStroke(4f));
             pg.drawOval((int) Math.round(cx - pr), (int) Math.round(cy - pr), pr * 2, pr * 2);
-            pg.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
+            pg.setFont(ui.UIFont.bold(12));
             pg.setColor(new Color(255, 236, 130));
             pg.drawString("PARRY! NGƯNG BẮN", (int) Math.round(cx) - 64, y);
             pg.dispose();
         }
         if (parryFeedbackTicks > 0) {
             Graphics2D pf = (Graphics2D) g2.create();
-            pf.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 15));
+            ui.UIFont.enableTextAntialiasing(pf);
+            pf.setFont(ui.UIFont.bold(15));
             pf.setColor(new Color(255, 92, 115, Math.min(255, parryFeedbackTicks * 10)));
             pf.drawString("PARRIED!", (int) Math.round(cx) - 32, y - 4);
             pf.dispose();
         }
         if (staggerVulnerableTicks > 0) {
             Graphics2D sf = (Graphics2D) g2.create();
-            sf.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
+            ui.UIFont.enableTextAntialiasing(sf);
+            sf.setFont(ui.UIFont.bold(12));
             sf.setColor(new Color(120, 245, 255));
             sf.drawString("STAGGER +35% DMG", (int) Math.round(cx) - 58, y + 6);
             sf.dispose();
@@ -1452,81 +1457,82 @@ public class ChronosOverlordBoss extends Monster {
     public void drawSuperBossHud(Graphics2D g2) {
         if (!alive) return;
         Graphics2D hud = (Graphics2D) g2.create();
-        hud.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        hud.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
         int barW = 580;
         int barX = (gp.screenWidth - barW) / 2;
-        int barY = 50;
+        int barY = 54;
         double ratio = Math.clamp((double) hp / maxHp, 0.0, 1.0);
-
-        hud.setColor(new Color(20, 16, 36, 230));
-        hud.fillRoundRect(barX - 4, barY - 4, barW + 8, 18, 8, 8);
-        hud.setColor(new Color(55, 28, 65));
-        hud.fillRoundRect(barX, barY, barW, 10, 5, 5);
+        Color frameBg = new Color(0x17272A);
+        Color ink = new Color(0x101D20);
 
         Color barColor = hasActiveShield()
                 ? new Color(76, 240, 255)
                 : (isOverdrive() ? new Color(230, 46, 77) : new Color(165, 82, 245));
-        hud.setColor(barColor);
-        hud.fillRoundRect(barX, barY, (int) Math.round(barW * ratio), 10, 5, 5);
+        ui.GameMenu.pixelBox(hud, barX - 6, barY - 5, barW + 12, 20, barColor, frameBg);
+        hud.setColor(ink);
+        hud.fillRect(barX - 1, barY - 1, barW + 2, 12);
+        hud.setColor(new Color(44, 28, 54));
+        hud.fillRect(barX, barY, barW, 10);
+        int fillW = (int) Math.round(barW * ratio);
+        if (fillW > 0) {
+            hud.setColor(barColor);
+            hud.fillRect(barX, barY, fillW, 10);
+            hud.setColor(new Color(255, 255, 255, 70));
+            hud.fillRect(barX, barY, fillW, 2);
+        }
 
         // Vạch chia các mốc Khiên (80%, 50% thức tỉnh, 20%)
-        hud.setColor(new Color(245, 200, 86, 200));
+        hud.setColor(new Color(249, 201, 118));
         for (double mark : new double[]{0.20, 0.50, 0.80}) {
             int mx = barX + (int) Math.round(barW * mark);
             hud.fillRect(mx - 1, barY, 2, 10);
         }
 
-        hud.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
         String status = hasActiveShield()
                 ? "KHIÊN BẤT TỬ (Phá " + getAliveAnchorCount() + " Lõi Khiên!)"
                 : combatStance.label + (isOverdrive() ? " · THỨC TỈNH 23:59" : "");
         String title = "CHÚA TỂ 23:59  •  " + status + "  (" + hp + "/" + maxHp + ")";
-        hud.setColor(Color.BLACK);
-        hud.drawString(title, barX + 1, barY + 27);
+        hud.setColor(ink);
+        ui.UIFont.draw(hud, title, barX + 1, barY + 29, Font.BOLD, 13);
         hud.setColor(hasActiveShield() ? new Color(115, 245, 255) : combatStance.color);
-        hud.drawString(title, barX, barY + 26);
+        ui.UIFont.draw(hud, title, barX, barY + 28, Font.BOLD, 13);
 
-        int badgeY = barY + 34;
+        int badgeY = barY + 36;
         if (activeBuff != ChronoBuff.NONE) {
-            hud.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
-            int bw = hud.getFontMetrics().stringWidth(activeBuff.label) + 20;
+            int bw = ui.UIFont.stringWidth(hud, activeBuff.label, Font.BOLD, 11) + 22;
             int bx = (gp.screenWidth - bw) / 2;
-            hud.setColor(new Color(20, 16, 36, 225));
-            hud.fillRoundRect(bx, badgeY, bw, 18, 8, 8);
+            ui.GameMenu.pixelBox(hud, bx, badgeY, bw, 20, activeBuff.color, frameBg);
             hud.setColor(activeBuff.color);
-            hud.drawRoundRect(bx, badgeY, bw, 18, 8, 8);
-            hud.drawString(activeBuff.label, bx + 10, badgeY + 13);
+            ui.UIFont.draw(hud, activeBuff.label, bx + 11, badgeY + 13, Font.BOLD, 11);
             double buffRatio = Math.clamp((double) buffTicks / Math.max(1, buffMaxTicks), 0.0, 1.0);
-            hud.fillRect(bx + 6, badgeY + 15, (int) Math.round((bw - 12) * buffRatio), 2);
-            badgeY += 22;
+            hud.fillRect(bx + 6, badgeY + 16, (int) Math.round((bw - 12) * buffRatio), 2);
+            badgeY += 24;
         }
         if (recoveryTicks > 0) {
             String recText = "HỒI NHỊP ĐỒNG HỒ • SƠ HỞ (+15% DMG)";
-            hud.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
-            int rw = hud.getFontMetrics().stringWidth(recText) + 20;
+            int rw = ui.UIFont.stringWidth(hud, recText, Font.BOLD, 11) + 22;
             int rx = (gp.screenWidth - rw) / 2;
-            hud.setColor(new Color(18, 28, 42, 225));
-            hud.fillRoundRect(rx, badgeY, rw, 18, 8, 8);
-            hud.setColor(new Color(92, 245, 215));
-            hud.drawRoundRect(rx, badgeY, rw, 18, 8, 8);
-            hud.drawString(recText, rx + 10, badgeY + 13);
+            Color recColor = new Color(92, 245, 215);
+            ui.GameMenu.pixelBox(hud, rx, badgeY, rw, 20, recColor, frameBg);
+            hud.setColor(recColor);
+            ui.UIFont.draw(hud, recText, rx + 11, badgeY + 13, Font.BOLD, 11);
             double recRatio = Math.clamp((double) recoveryTicks / Math.max(1, recoveryMaxTicks), 0.0, 1.0);
-            hud.fillRect(rx + 6, badgeY + 15, (int) Math.round((rw - 12) * recRatio), 2);
+            hud.fillRect(rx + 6, badgeY + 16, (int) Math.round((rw - 12) * recRatio), 2);
         }
 
         if (skillBannerTicks > 0 && activeSkillBanner != null) {
             float alpha = Math.min(1.0f, skillBannerTicks / 25.0f);
             hud.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
-            hud.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 17));
-            int bw = hud.getFontMetrics().stringWidth(activeSkillBanner) + 36;
+            int bw = ui.UIFont.stringWidth(hud, activeSkillBanner, Font.BOLD, 17) + 40;
             int bx = (gp.screenWidth - bw) / 2;
             int by = 104;
-            hud.setColor(new Color(22, 16, 40, 215));
-            hud.fillRoundRect(bx, by, bw, 32, 10, 10);
-            hud.setColor(new Color(245, 200, 86));
-            hud.drawRoundRect(bx, by, bw, 32, 10, 10);
-            hud.drawString(activeSkillBanner, bx + 18, by + 22);
+            Color gold = new Color(249, 201, 118);
+            ui.GameMenu.pixelBox(hud, bx, by, bw, 32, gold, frameBg);
+            hud.setColor(gold);
+            hud.fillRect(bx + 8, by + 8, 3, 16);
+            hud.fillRect(bx + bw - 11, by + 8, 3, 16);
+            ui.UIFont.draw(hud, activeSkillBanner, bx + 20, by + 22, Font.BOLD, 17);
         }
         hud.dispose();
     }

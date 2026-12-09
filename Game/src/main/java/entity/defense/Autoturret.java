@@ -88,7 +88,9 @@ public class Autoturret extends Defense {
 
     @Override
     public String getStatusText() {
-        return "Tháp pháo Lv." + level + " | DMG:" + (attackPower + gp.player.equipment.count(item.EquipmentType.AUTO_CARD)) + " | Ngắm: " + targetPriority.getLabel();
+        return "Tháp pháo Lv." + level + " (" + hp + "/" + maxHp + " HP) · DMG "
+                + (attackPower + gp.player.equipment.count(item.EquipmentType.AUTO_CARD))
+                + " · " + targetPriority.getLabel();
     }
 
     @Override

@@ -193,7 +193,8 @@ public abstract class Defense extends Entity {
         // Huy hiệu cấp độ nhỏ khi đã nâng cấp từ Lv.2 trở lên
         if (level > 1) {
             Graphics2D badgeG = (Graphics2D) g2.create();
-            badgeG.setFont(new Font("SansSerif", Font.BOLD, 10));
+            ui.UIFont.enableTextAntialiasing(badgeG);
+            badgeG.setFont(ui.UIFont.bold(10));
             String tag = "Lv" + level;
             int badgeY = showHealth ? (barY - 3) : (spriteTop - 3);
             badgeG.setColor(new Color(18, 18, 31, 210));

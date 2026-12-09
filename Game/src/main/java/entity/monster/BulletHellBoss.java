@@ -51,6 +51,11 @@ public class BulletHellBoss extends Monster {
     }
 
     @Override
+    public boolean canDamageGate() {
+        return false;
+    }
+
+    @Override
     protected void dropLoot() {
         dropBossLoot();
     }
@@ -95,14 +100,7 @@ public class BulletHellBoss extends Monster {
             return;
         }
 
-        if (isInGateAttackRange()) {
-            Rectangle gateBox = gp.gate.getHitbox();
-            stopAndFace(gateBox.getCenterX(), gateBox.getCenterY());
-            performAttack(gp.gate, 1.0);
-            return;
-        }
-
-        // Tuần tra quanh điểm uy hiếp thay vì đứng yên sau khi tới vị trí bắn.
+        // Tuần tra quanh điểm uy hiếp thay vì đứng yên sau khi tới vị trí bắn (không gây sát thương lên cổng).
         if (hasEnteredMap() && x <= STANDOFF_X) {
             patrolWhileFiring();
             return;
@@ -153,7 +151,7 @@ public class BulletHellBoss extends Monster {
                     true,
                     BULLET_SPEED,
                     1
-            ));
+            ).setHitsGate(false));
         }
 
         spiralAngle += phase2 ? 0.35 : 0.22;

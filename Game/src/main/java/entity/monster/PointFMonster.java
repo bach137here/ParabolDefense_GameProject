@@ -34,6 +34,9 @@ public class PointFMonster extends Monster {
 
     @Override
     public void setAction() {
+        if (walkIntoArenaIfNeeded()) {
+            return;
+        }
         if (gp.isInCourtyard() && gp.player != null && gp.player.isAlive()) {
             Ally ally = gp.support.nearestAlly(getCenterX(), getCenterY(), RANGED_ATTACK_RANGE);
             double playerDistance = Math.hypot(

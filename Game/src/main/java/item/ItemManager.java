@@ -6,15 +6,15 @@ import game.SoundEffect;
 import ui.InventoryScreen;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 /** Quản lý vật phẩm trên bản đồ và việc người chơi nhặt chúng. */
 public class ItemManager {
     private static final int SCATTER_RADIUS = 14;
 
     private final GamePanel gp;
-    private final CopyOnWriteArrayList<DroppedItem> droppedItems = new CopyOnWriteArrayList<>();
+    private final List<DroppedItem> droppedItems = new ArrayList<>();
     private final InventoryScreen inventoryScreen;
 
     /** Tạo bộ quản lý vật phẩm cho màn chơi. */

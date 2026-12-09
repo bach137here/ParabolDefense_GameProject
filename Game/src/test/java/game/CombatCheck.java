@@ -336,17 +336,18 @@ public class CombatCheck {
         var gp = game();
         gp.player.inventory.clear();
         gp.player.inventory.add(ItemType.BACKPACK, 1);
-        for (int key : new int[]{KeyEvent.VK_W, KeyEvent.VK_ESCAPE}) {
-            press(gp, KeyEvent.VK_B);
-            assert gp.items.isInventoryOpen();
-            press(gp, KeyEvent.VK_W);
-            assert gp.items.isInventoryOpen();
-            press(gp, key);
-            assert gp.items.isInventoryOpen();
-            press(gp, KeyEvent.VK_B);
-            assert !gp.items.isInventoryOpen() && gp.gameState == GameState.PLAYING;
-            assert gp.player.inventory.count(ItemType.BACKPACK) == 1;
-        }
+        press(gp, KeyEvent.VK_B);
+        assert gp.items.isInventoryOpen();
+        press(gp, KeyEvent.VK_W);
+        assert gp.items.isInventoryOpen();
+        press(gp, KeyEvent.VK_ESCAPE);
+        assert !gp.items.isInventoryOpen() && gp.gameState == GameState.PLAYING
+                : "ESC must close inventory without pausing";
+        assert gp.player.inventory.count(ItemType.BACKPACK) == 1;
+        press(gp, KeyEvent.VK_B);
+        assert gp.items.isInventoryOpen();
+        press(gp, KeyEvent.VK_B);
+        assert !gp.items.isInventoryOpen() && gp.gameState == GameState.PLAYING;
         press(gp, KeyEvent.VK_B);
         press(gp, KeyEvent.VK_E);
         assert gp.player.inventory.capacity() == 8 && !gp.items.isInventoryOpen();
@@ -477,16 +478,32 @@ public class CombatCheck {
     }
 
     static void shieldAndMelee() {
-        var gp=game();var shield=new Specialist(gp,Specialist.Role.SHIELD,560,250);
+        var gp = game();
+        var shield = new Specialist(gp, Specialist.Role.SHIELD, 560, 250);
         gp.waveManager.spawnMinion(shield);
-        var bullet=new Projectile(gp,530,250,1,0);
-        int hp=gp.player.hp;
-        for(int i=0;i<40 && bullet.alive;i++) bullet.update();
-        assert gp.player.hp<hp && shield.hp==shield.maxHp;
+        var bullet = new Projectile(gp, 530, 250, 1, 0);
+        int hp = gp.player.hp;
+        for (int i = 0; i < 40 && bullet.alive; i++) bullet.update();
+        assert gp.player.hp < hp && shield.hp == shield.maxHp;
         assert gp.projectiles.isEmpty();
-        hp=gp.player.hp;
-        for(int i=0;i<180;i++) shield.update();
-        assert gp.player.hp==hp;
+        hp = gp.player.hp;
+        for (int i = 0; i < 180; i++) shield.update();
+        assert gp.player.hp == hp;
+
+        // Reflected shot damage must be 50% of original damage (min 1 when original > 0, 0 stays 0)
+        var gp2 = game();
+        var shield2 = new Specialist(gp2, Specialist.Role.SHIELD, 560, 250);
+        gp2.waveManager.spawnMinion(shield2);
+        var strongShot = new Projectile(gp2, 530, 250, 1, 0,
+                Projectile.Team.PLAYER_SIDE, "projectile/electric_bullet_", true, 8, 12);
+        int hpBefore = gp2.player.hp;
+        for (int i = 0; i < 40 && strongShot.alive; i++) strongShot.update();
+        assert gp2.player.hp == hpBefore - 6
+                : "Reflected 12-dmg shot must deal 50% (6 dmg), got " + (hpBefore - gp2.player.hp);
+        var zeroShot = new Projectile(gp2, 530, 250, 1, 0,
+                Projectile.Team.PLAYER_SIDE, "projectile/ice_shot_", true, 8, 0);
+        for (int i = 0; i < 40 && zeroShot.alive; i++) zeroShot.update();
+        assert zeroShot.attackPower == 0 : "Reflected 0-dmg shot must remain 0 dmg";
     }
 
     static void sabreDashesAndDamagesAlongItsPath() {
@@ -599,12 +616,36 @@ public class CombatCheck {
         }
         assert seenAllDrops.size() == 8 : "All 8 crafting materials must be droppable across monsters and bosses";
         assert bossCores == 2000;
-        assert heartDrops > 250 && heartDrops < 420;
-        // Expected drops per common material over 2000*(0.09+0.07+0.06) = 440 each
+        assert heartDrops > 160 && heartDrops < 310 : "CALCULUS_HEART drop count out of balanced range: " + heartDrops;
+        // Verify exact proportionality to effective demand (RecipeBook * maxCount + upgrade/repair sinks, excluding BOSS_CORE)
+        var effectiveDemand = LootTable.effectiveIngredientDemand();
+        assert !effectiveDemand.containsKey(ItemType.BOSS_CORE);
+        int totalDemand = effectiveDemand.values().stream().mapToInt(Integer::intValue).sum();
+        for (LootTable.Drop drop : LootTable.GHOST.getDrops()) {
+            double expected = 0.56 * effectiveDemand.get(drop.type()) / totalDemand;
+            assert Math.abs(drop.chance() - expected) < 1e-9
+                    : "Drop rate for " + drop.type() + " must match effective demand";
+        }
+        assert commonCounts.get(ItemType.CONCRETE) > commonCounts.get(ItemType.ENERGY_CAN)
+                && commonCounts.get(ItemType.PAPER) > commonCounts.get(ItemType.ENERGY_CAN)
+                : "High-consumption CONCRETE and PAPER must drop more often than ENERGY_CAN";
         for (ItemType m : commonMaterials) {
             int count = commonCounts.get(m);
-            assert count > 360 && count < 520 : "Common material " + m + " drop rate skewed: " + count;
+            assert count > 240 && count < 850 : "Common material " + m + " drop count out of range: " + count;
         }
+        // Verify live shuffle-bag roll() delivers all 7 common materials within 30 drops (zero dry streaks)
+        var bagSeen = EnumSet.noneOf(ItemType.class);
+        int collected = 0;
+        for (int tries = 0; tries < 300 && collected < 30; tries++) {
+            var res = LootTable.GHOST.roll();
+            if (!res.isEmpty()) {
+                assert res.getFirst() != ItemType.BOSS_CORE;
+                bagSeen.add(res.getFirst());
+                collected++;
+            }
+        }
+        assert collected == 30 && bagSeen.size() == 7
+                : "Shuffle-bag roll() must yield all 7 normal materials within 30 drops, saw " + bagSeen;
 
         var recipes = RecipeBook.defaults();
         assert recipes.size() == 17;
@@ -1226,6 +1267,188 @@ public class CombatCheck {
         }
         assert gp.waveManager.isCompleted() && seen.size()==Specialist.Role.values().length : seen;
     }
+    static void bossesIgnoreGateWaveWarningAndUnifiedDefenseMenu() throws Exception {
+        // 1. Non-IceBear bosses cannot damage ParabolGate (direct attack, bullets, or skills)
+        var gp = game();
+        int gateHp = gp.gate.hp;
+        var bhBoss = new BulletHellBoss(gp, gp.gate.x + gp.gate.solidArea.x + gp.gate.solidArea.width - 8, 250);
+        gp.waveManager.spawnMinion(bhBoss);
+        assert !bhBoss.canDamageGate();
+        bhBoss.attack();
+        assert gp.gate.hp == gateHp : "BulletHellBoss must not damage gate via melee";
+        for (int i = 0; i < 120; i++) {
+            bhBoss.update();
+            for (var p : gp.projectiles) p.update();
+            gp.projectiles.removeIf(p -> !p.alive);
+        }
+        assert gp.gate.hp == gateHp : "BulletHellBoss ring bullets must not damage gate";
+
+        var calcBoss = new CalculusBookBoss(gp, gp.gate.x + gp.gate.solidArea.x + gp.gate.solidArea.width - 8, 250);
+        assert !calcBoss.canDamageGate();
+        calcBoss.attack();
+        assert gp.gate.hp == gateHp : "CalculusBookBoss must not damage gate";
+
+        var touhou = new entity.monster.TouhouBoss(gp, 700, 210, false);
+        assert !touhou.canDamageGate();
+        touhou.attack();
+        assert gp.gate.hp == gateHp : "TouhouBoss must not damage gate";
+
+        var chronos = new entity.monster.ChronosOverlordBoss(gp, 700, 210);
+        assert !chronos.canDamageGate();
+        chronos.attack();
+        assert gp.gate.hp == gateHp : "ChronosOverlordBoss must not damage gate";
+
+        // IceBearBoss STILL damages ParabolGate
+        var bearGp = game();
+        var bear = new IceBearBoss(bearGp, 200, 250);
+        assert bear.canDamageGate() : "IceBearBoss must still be able to damage gate";
+        int bearGateBefore = bearGp.gate.hp;
+        bear.attack();
+        assert bearGp.gate.hp < bearGateBefore : "IceBearBoss melee attack must still damage gate";
+
+        // 2. wave_warning.wav loads cleanly via Java AudioSystem
+        var url = SoundEffect.class.getResource("/sounds/wave_warning.wav");
+        assert url != null : "wave_warning.wav must exist on classpath";
+        try (var stream = javax.sound.sampled.AudioSystem.getAudioInputStream(url)) {
+            assert stream.getFrameLength() > 0 : "wave_warning.wav must contain valid audio frames";
+        }
+
+        // 3. All 7 defense structures support Repair, Upgrade, Move (preserving level & HP), and Dismantle
+        ItemType[] allTowers = {
+            ItemType.SANDBAG, ItemType.AUTOTURRET, ItemType.SLOW_TOWER,
+            ItemType.TESLA_TOWER, ItemType.SNIPER_TOWER, ItemType.ARTILLERY, ItemType.SPIKE_BARRICADE
+        };
+        for (ItemType type : allTowers) {
+            var world = game();
+            world.player.x = 384;
+            world.player.y = 240;
+            world.player.facingX = 1;
+            world.player.facingY = 0;
+            var def = type.createDefense(world, world.player.x + 32, world.player.y);
+            world.defenses.add(def);
+            def.hp = Math.max(1, def.maxHp - 3);
+            world.player.inventory.clear();
+            world.player.inventory.add(ItemType.PAPER, 2);
+            world.player.inventory.add(ItemType.CONCRETE, 4);
+
+            // Repair (index 0)
+            press(world, KeyEvent.VK_E);
+            press(world, KeyEvent.VK_E);
+            assert def.hp == def.maxHp : type + " must be repairable";
+
+            // Upgrade (index 1)
+            press(world, KeyEvent.VK_E);
+            press(world, KeyEvent.VK_S);
+            press(world, KeyEvent.VK_E);
+            assert def.getLevel() == 2 : type + " must be upgradeable to Lv.2";
+
+            // Move (index 2) -> relocate to new tile preserving Lv.2
+            int oldX = def.x, oldY = def.y;
+            press(world, KeyEvent.VK_E);
+            press(world, KeyEvent.VK_S);
+            press(world, KeyEvent.VK_S);
+            press(world, KeyEvent.VK_E);
+            assert world.isPlacingDefense() && !world.defenses.contains(def) : type + " must enter move preview";
+            // Cancel with X first to verify safe restoration
+            press(world, KeyEvent.VK_X);
+            assert !world.isPlacingDefense() && world.defenses.contains(def) && def.x == oldX && def.y == oldY
+                    : type + " cancel move must restore original tile";
+            // Move again and confirm at new tile
+            press(world, KeyEvent.VK_E);
+            press(world, KeyEvent.VK_S);
+            press(world, KeyEvent.VK_S);
+            press(world, KeyEvent.VK_E);
+            world.player.x = 480;
+            world.player.y = 240;
+            press(world, KeyEvent.VK_SPACE);
+            assert !world.isPlacingDefense() && world.defenses.contains(def)
+                    && def.getLevel() == 2 && (def.x != oldX || def.y != oldY)
+                    : type + " must relocate preserving Lv.2";
+
+            // Dismantle (last option via wrap-up W)
+            world.player.x = def.x;
+            world.player.y = def.y;
+            press(world, KeyEvent.VK_E);
+            press(world, KeyEvent.VK_W);
+            press(world, KeyEvent.VK_E);
+            assert world.defenses.contains(def);
+            press(world, KeyEvent.VK_E);
+            assert !world.defenses.contains(def) : type + " must be dismantlable";
+        }
+    }
+
+    static void offscreenSpawnedMonstersDoNotClipCornerWalls() {
+        var gp = game();
+        gp.player.x = 240;
+        gp.player.y = 260;
+        gp.defenses.add(new Sandbag(gp, 260, 320));
+
+        // 1) Bottom offscreen spawns must walk through bottom opening [512..749], never diagonally across bottom-left wall
+        java.util.List<Monster> bottomMonsters = java.util.List.of(
+                new StandardMonster(gp, MonsterType.GIAI_TICH_2, 580, gp.screenHeight + 24),
+                new Specialist(gp, Specialist.Role.SHIELD, 580, gp.screenHeight + 24),
+                new Specialist(gp, Specialist.Role.SAPPER, 580, gp.screenHeight + 24),
+                new PointFMonster(gp, 580, gp.screenHeight + 24),
+                new IceBearBoss(gp, 580, gp.screenHeight + 24)
+        );
+        for (Monster m : bottomMonsters) {
+            gp.waveManager.spawnMinion(m);
+            for (int tick = 0; tick < 240; tick++) {
+                m.update();
+                var hb = m.getHitbox();
+                if (!m.hasEnteredMap() && hb.y + hb.height > 496) {
+                    assert hb.x >= 512 && hb.x + hb.width <= 749
+                            : m.getClass().getSimpleName() + " clipped bottom corner wall at hitbox " + hb;
+                }
+            }
+            assert m.hasEnteredMap() : m.getClass().getSimpleName() + " failed to enter arena from bottom";
+            assert !gp.cChecker.willCollide(m, 0, 0) : m.getClass().getSimpleName() + " stuck inside wall after entering";
+        }
+
+        // 2) Top offscreen spawns must walk through top opening [465..701], never diagonally across top-left wall
+        Monster topGhost = new StandardMonster(gp, MonsterType.GIAI_TICH_2, 560, -60);
+        gp.waveManager.spawnMinion(topGhost);
+        for (int tick = 0; tick < 240; tick++) {
+            topGhost.update();
+            var hb = topGhost.getHitbox();
+            if (!topGhost.hasEnteredMap() && hb.y < 62) {
+                assert hb.x >= 465 && hb.x + hb.width <= 701
+                        : "Top GIAI_TICH_2 clipped top corner wall at hitbox " + hb;
+            }
+        }
+        assert topGhost.hasEnteredMap() && !gp.cChecker.willCollide(topGhost, 0, 0)
+                : "Top offscreen monster failed to enter arena cleanly";
+    }
+
+    static void prefixSumMapMatchesAreaGeometry() {
+        var gp = game();
+        GameMap[] maps = { gp.courtyardMap(), gp.workshopMap() };
+        int[][] sizes = { {1, 1}, {18, 18}, {32, 32}, {48, 36} };
+        for (GameMap map : maps) {
+            // Coarse sweep across entire screen + out-of-bounds margins
+            for (int[] sz : sizes) {
+                for (int y = -16; y <= GameMap.HEIGHT + 8; y += 13) {
+                    for (int x = -16; x <= GameMap.WIDTH + 8; x += 13) {
+                        var rect = new java.awt.Rectangle(x, y, sz[0], sz[1]);
+                        assert map.contains(rect) == map.containsByArea(rect)
+                                : "Prefix-sum mismatch for " + rect;
+                    }
+                }
+            }
+            // Pixel-dense sweep across courtyard bottom-left diagonal polygon edge
+            for (int y = 470; y <= 540; y++) {
+                for (int x = 125; x <= 260; x++) {
+                    var unit = new java.awt.Rectangle(x, y, 1, 1);
+                    assert map.contains(unit) == map.containsByArea(unit)
+                            : "Diagonal unit mismatch at " + unit;
+                    var box = new java.awt.Rectangle(x, y, 20, 20);
+                    assert map.contains(box) == map.containsByArea(box)
+                            : "Diagonal box mismatch at " + box;
+                }
+            }
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         if (args.length > 0 && args[0].equals("quickbar")) {
             quickbarItemsUseTheAttackKey();
@@ -1277,6 +1500,9 @@ public class CombatCheck {
         hammerJumpsBeforeAreaDamage();specialAttacks();sabreDashesAndDamagesAlongItsPath();
         yellowCalculusChasesQuicklyNearby();calculusMonstersDrawWeapons();bulletHellBossMovesWhileFiring();
         bossDefensesAndFinalLeap();
+        bossesIgnoreGateWaveWarningAndUnifiedDefenseMenu();
+        offscreenSpawnedMonstersDoNotClipCornerWalls();
+        prefixSumMapMatchesAreaGeometry();
         workshopLayoutKeepsStationsAndParabolExitUsable();waves();
         System.out.println("PASS: six-slot hotbar, per-weapon upgrades, combat roles and ten waves");
     }

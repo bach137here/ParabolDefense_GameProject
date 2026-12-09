@@ -12,7 +12,6 @@ import java.util.List;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.Random;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.awt.geom.Line2D;
 import java.awt.BasicStroke;
 import java.awt.Font;
@@ -32,7 +31,7 @@ public class SniperTower extends Defense {
     private boolean facingLeft = false;
     private int shotStartX, shotStartY, shotEndX, shotEndY;
     private boolean lastShotCrit = false; //Vết đạn
-    private final List<int[]> hitPoints = new CopyOnWriteArrayList<>();
+    private final List<int[]> hitPoints = new ArrayList<>();
 
     public SniperTower(GamePanel gp, int x, int y) {
         super(gp, x, y, MAX_HP, COST);

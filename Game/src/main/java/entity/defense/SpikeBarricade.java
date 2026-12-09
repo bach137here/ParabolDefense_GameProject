@@ -78,6 +78,6 @@ public class SpikeBarricade extends Defense{
 
     @Override
     public String getStatusText() {
-        return super.getStatusText() +"Lv." + level + " | Giảm sát thương: " + damageReduction + " | Sát thương phản lại: " + thornDamage;
+        return getDisplayName() + " Lv." + level + " (" + hp + "/" + maxHp + " HP, Giáp -" + damageReduction + ", Phản " + thornDamage + ")";
     }
 }

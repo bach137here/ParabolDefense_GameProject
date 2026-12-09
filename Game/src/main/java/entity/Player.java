@@ -315,7 +315,6 @@ public class Player extends Entity {
             equipment.select(keyH.slotPressed);
             if (equipment.activeSlot() != previousSlot) SoundEffect.play("equip");
         }
-        if (keyH.debugDamagePressed && !gp.isBossTestLocked()) takeDamage(1);
         if (pilotedMecha == null && !inMenu && !isStunned() && !isAirborne()
                 && keyH.dodgePressed && dodgeDashCooldown == 0
                 && !gp.crafting.isOpen() && !gp.items.isInventoryOpen() && gp.controlledMachineGun() == null) {
@@ -622,7 +621,8 @@ public class Player extends Entity {
             g2.setColor(new java.awt.Color(249, 201, 118));
             g2.fillRect(barX, eatY, (int) Math.round(40 * progress), 3);
             Graphics2D eatLabel = (Graphics2D) g2.create();
-            eatLabel.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 11));
+            ui.UIFont.enableTextAntialiasing(eatLabel);
+            eatLabel.setFont(ui.UIFont.bold(11));
             String eatText = "Đang ăn...";
             int tw = eatLabel.getFontMetrics().stringWidth(eatText);
             eatLabel.setColor(new java.awt.Color(16, 29, 32));
@@ -636,7 +636,8 @@ public class Player extends Entity {
         }
         if (dodgeFeedbackFrames > 0) {
             Graphics2D df = (Graphics2D) g2.create();
-            df.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 12));
+            ui.UIFont.enableTextAntialiasing(df);
+            df.setFont(ui.UIFont.bold(12));
             df.setColor(new java.awt.Color(92, 245, 255, Math.min(255, dodgeFeedbackFrames * 14)));
             df.drawString("DODGE!", (int) Math.round(getCenterX()) - 22, barY - 6);
             df.dispose();

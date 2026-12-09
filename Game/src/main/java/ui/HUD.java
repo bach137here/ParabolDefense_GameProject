@@ -20,28 +20,36 @@ public class HUD {
     public HUD(GamePanel gp) { this.gp = gp; }
 
     public void draw(Graphics2D g) {
+        UIFont.enableTextAntialiasing(g);
         int width = gp.screenWidth * 2 / 5;
         int left = (gp.screenWidth - width) / 2;
         double hp = Math.clamp((double) gp.gate.hp / gp.gate.maxHp, 0, 1);
-        g.setColor(new Color(18, 24, 33, 235));
-        g.fillRoundRect(left - 3, 9, width + 6, 35, 10, 10);
-        g.setColor(new Color(65, 46, 48));
-        g.fillRect(left, 12, width, 29);
-        g.setColor(hp > .5 ? new Color(36, 132, 86) :
-                hp > .25 ? new Color(176, 110, 36) : new Color(170, 52, 58));
-        g.fillRect(left, 12, (int) (width * hp), 29);
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 17));
+        drawHudFrame(g, left - 4, 9, width + 8, 35, MenuPanel.EDGE);
+        int barX = left + 2;
+        int barY = 14;
+        int barW = width - 4;
+        int barH = 24;
+        MenuPanel.fill(g, barX - 1, barY - 1, barW + 2, barH + 2, MenuPanel.INK);
+        MenuPanel.fill(g, barX, barY, barW, barH, new Color(58, 38, 42));
+        int fillW = (int) Math.round(barW * hp);
+        Color barColor = hp > .5 ? new Color(42, 146, 94) :
+                hp > .25 ? new Color(186, 120, 42) : new Color(182, 58, 64);
+        Color barHighlight = hp > .5 ? new Color(84, 194, 132) :
+                hp > .25 ? new Color(235, 168, 76) : new Color(232, 102, 102);
+        if (fillW > 0) {
+            MenuPanel.fill(g, barX, barY, fillW, barH, barColor);
+            MenuPanel.fill(g, barX, barY, fillW, 3, barHighlight);
+            MenuPanel.fill(g, barX, barY + barH - 3, fillW, 3, new Color(16, 24, 28, 95));
+        }
         String gate = "CỔNG PARABOL   " + gp.gate.hp + " / " + gp.gate.maxHp;
-        int labelX = (gp.screenWidth - g.getFontMetrics().stringWidth(gate)) / 2;
-        g.setColor(Color.BLACK);
-        g.drawString(gate, labelX + 1, 34);
-        g.setColor(Color.WHITE);
-        g.drawString(gate, labelX, 33);
-        g.setFont(g.getFont().deriveFont(14f));
+        int labelX = (gp.screenWidth - UIFont.stringWidth(g, gate, Font.BOLD, 17)) / 2;
+        g.setColor(MenuPanel.INK);
+        UIFont.draw(g, gate, labelX + 1, 33, Font.BOLD, 17);
+        g.setColor(MenuPanel.TEXT);
+        UIFont.draw(g, gate, labelX, 32, Font.BOLD, 17);
         boolean bossTestLocked = gp.isBossTestLocked();
         boolean storyMode = gp.waveManager.isStoryMode();
         var chapter = gp.waveManager.getStoryChapter();
-        var stage = gp.waveManager.getCurrentStage();
         int countdown = bossTestLocked ? 0 : gp.waveManager.getNextWaveCountdownSeconds();
         int remainingBreakFrames = bossTestLocked ? 0 : gp.waveManager.getNextWaveRemainingFrames();
         String breakBanner = bossTestLocked || gp.tutorial == null ? null : gp.tutorial.hudBreakBanner();
@@ -50,22 +58,20 @@ public class HUD {
                     ? "Wave " + (gp.waveManager.getWaveNumber() + 1) + "/" + gp.waveManager.getTotalWaves()
                             + " bắt đầu sau: " + countdown + " giây"
                     : "Đợt kế tiếp trong " + countdown + " giây";
-            int timerWidth = g.getFontMetrics().stringWidth(timer);
+            int timerWidth = UIFont.stringWidth(g, timer, Font.BOLD, 14);
             int timerX = (gp.screenWidth - timerWidth) / 2;
-            g.setColor(new Color(18, 24, 33, 225));
-            g.fillRoundRect(timerX - 8, 47, timerWidth + 16, 23, 6, 6);
-            g.setColor(Color.WHITE);
-            g.drawString(timer, timerX, 64);
+            MenuPanel.smallFrame(g, timerX - 10, 48, timerWidth + 20, 23, MenuPanel.EDGE, MenuPanel.BG);
+            g.setColor(MenuPanel.TEXT);
+            UIFont.draw(g, timer, timerX, 64, Font.BOLD, 14);
             drawWaveWarningPopup(g, countdown, remainingBreakFrames);
         } else if (breakBanner != null) {
-            int bannerW = g.getFontMetrics().stringWidth(breakBanner);
+            int bannerW = UIFont.stringWidth(g, breakBanner, Font.BOLD, 14);
             int bannerX = (gp.screenWidth - bannerW) / 2;
-            g.setColor(new Color(18, 24, 33, 232));
-            g.fillRoundRect(bannerX - 10, 47, bannerW + 20, 23, 6, 6);
-            g.setColor(new Color(249, 201, 118));
-            g.drawString(breakBanner, bannerX, 64);
+            MenuPanel.smallFrame(g, bannerX - 12, 48, bannerW + 24, 23, MenuPanel.GOLD, MenuPanel.BG);
+            g.setColor(MenuPanel.GOLD);
+            UIFont.draw(g, breakBanner, bannerX, 64, Font.BOLD, 14);
         }
-        drawTopLeftStatus(g, left - 3);
+        drawTopLeftStatus(g, left - 4);
 
         if (gp.isInCourtyard()) drawUltimate(g);
         if (!gp.items.isInventoryOpen() && !gp.crafting.isOpen() && !gp.isPlacingDefense()
@@ -85,20 +91,18 @@ public class HUD {
                         ? item.getDisplayName() + " ×" + equipment.quickCount(item)
                         : item.getDisplayName() + "  ·  Giữ SPACE để ăn")
                     : active.label + "  ·  Cấp " + equipment.level(active);
-            int labelWidth = g.getFontMetrics().stringWidth(label);
-            int weaponLabelX = (gp.screenWidth - labelWidth)/2;
-            g.setColor(new Color(20,25,33,220));
-            g.fillRoundRect(weaponLabelX-8,gp.screenHeight-82,labelWidth+16,22,7,7);
-            g.setColor(new Color(249,225,164));
-            g.drawString(label,weaponLabelX,gp.screenHeight-66);
+            int labelWidth = UIFont.stringWidth(g, label, Font.BOLD, 14);
+            int weaponLabelX = (gp.screenWidth - labelWidth) / 2;
+            MenuPanel.smallFrame(g, weaponLabelX - 10, gp.screenHeight - 84, labelWidth + 20, 22,
+                    MenuPanel.EDGE, MenuPanel.BG);
+            g.setColor(MenuPanel.LIGHT);
+            UIFont.draw(g, label, weaponLabelX, gp.screenHeight - 68, Font.BOLD, 14);
             int slotWidth = 49, gap = 5, totalWidth = Equipment.HOTBAR_SLOTS * slotWidth + (Equipment.HOTBAR_SLOTS - 1) * gap;
-            int startX = (gp.screenWidth - totalWidth) / 2, sy = gp.screenHeight - 56;
+            int startX = (gp.screenWidth - totalWidth) / 2, sy = gp.screenHeight - 57;
             for (int i = 0; i < Equipment.HOTBAR_SLOTS; i++) {
                 int sx = startX + i * (slotWidth + gap);
-                g.setColor(i == equipment.activeSlot() ? new Color(255, 209, 109) : new Color(126, 139, 143));
-                g.fillRect(sx, sy, slotWidth, slotWidth);
-                g.setColor(new Color(30, 38, 46));
-                g.fillRect(sx + 2, sy + 2, slotWidth - 4, slotWidth - 4);
+                boolean activeSlot = i == equipment.activeSlot();
+                MenuPanel.slot(g, sx, sy, slotWidth, slotWidth, activeSlot);
                 Object entry = equipment.entry(i);
                 if (entry instanceof item.weapon.Weapon weapon) {
                     g.drawImage(gp.assets.getImage(weapon.icon), sx + 8, sy + 7, 33, 33, null);
@@ -106,14 +110,19 @@ public class HUD {
                     g.drawImage(gp.assets.getImage(item.iconName()), sx + 8, sy + 7, 33, 33, null);
                     int count = equipment.quickItemCount(i);
                     if (count > 1) {
-                        g.setFont(g.getFont().deriveFont(Font.BOLD, 12f));
-                        g.setColor(Color.WHITE);
-                        g.drawString(String.valueOf(count), sx + slotWidth - 15, sy + slotWidth - 5);
+                        String countStr = String.valueOf(count);
+                        int cw = UIFont.stringWidth(g, countStr, Font.BOLD, 12);
+                        g.setColor(MenuPanel.INK);
+                        UIFont.draw(g, countStr, sx + slotWidth - cw - 5, sy + slotWidth - 6, Font.BOLD, 12);
+                        g.setColor(MenuPanel.GOLD);
+                        UIFont.draw(g, countStr, sx + slotWidth - cw - 6, sy + slotWidth - 7, Font.BOLD, 12);
                     }
                 }
-                g.setFont(g.getFont().deriveFont(Font.BOLD, 12f));
-                g.setColor(Color.WHITE);
-                g.drawString(String.valueOf(i + 1), sx + 4, sy + 14);
+                String keyNum = String.valueOf(i + 1);
+                g.setColor(MenuPanel.INK);
+                UIFont.draw(g, keyNum, sx + 6, sy + 15, Font.BOLD, 11);
+                g.setColor(activeSlot ? MenuPanel.GOLD : MenuPanel.TEXT);
+                UIFont.draw(g, keyNum, sx + 5, sy + 14, Font.BOLD, 11);
             }
         }
     }
@@ -135,8 +144,8 @@ public class HUD {
         if (gp.isBossTestLocked()) {
             String mode = "TEST BOSS";
             String tag = "BẤT TỬ";
-            Font modeFont = new Font(Font.SANS_SERIF, Font.BOLD, 13);
-            Font tagFont = new Font(Font.SANS_SERIF, Font.BOLD, 12);
+            Font modeFont = UIFont.bold(13);
+            Font tagFont = UIFont.bold(12);
             int modeW = g.getFontMetrics(modeFont).stringWidth(mode);
             int tagW = g.getFontMetrics(tagFont).stringWidth(tag);
             int pillW = tagW + 16;
@@ -174,8 +183,8 @@ public class HUD {
                 : "ĐỢT " + gp.waveManager.getWaveNumber();
         String coinsText = String.valueOf(gp.waveManager.getCoins());
 
-        Font waveFont = new Font(Font.SANS_SERIF, Font.BOLD, endlessMode ? 13 : 14);
-        Font coinFont = new Font(Font.SANS_SERIF, Font.BOLD, 14);
+        Font waveFont = UIFont.bold(endlessMode ? 13 : 14);
+        Font coinFont = UIFont.bold(14);
         int waveW = g.getFontMetrics(waveFont).stringWidth(waveLabel);
         int coinTextW = g.getFontMetrics(coinFont).stringWidth(coinsText);
 
@@ -185,16 +194,15 @@ public class HUD {
 
         int row1MinW = 10 + 3 + 8 + waveW + 14 + coinBoxW + 8;
         int stageRowW = 0;
-        Font stageFont = new Font(Font.SANS_SERIF, Font.BOLD, 12);
+        Font stageFont = UIFont.bold(12);
         String stageTitle = showStageRow ? stage.title() : null;
         if (stageTitle != null) {
             int size = 12;
-            while (size > 10 && g.getFontMetrics(new Font(Font.SANS_SERIF, Font.BOLD, size))
-                    .stringWidth(stageTitle) > maxW - 22) {
+            while (size > 10 && UIFont.stringWidth(g, stageTitle, Font.BOLD, size) > maxW - 22) {
                 size--;
             }
-            stageFont = new Font(Font.SANS_SERIF, Font.BOLD, size);
-            stageRowW = g.getFontMetrics(stageFont).stringWidth(stageTitle) + 22;
+            stageFont = UIFont.bold(size);
+            stageRowW = UIFont.stringWidth(g, stageTitle, Font.BOLD, size) + 22;
         }
 
         int boxW = Math.min(maxW, Math.max(showStageRow ? 228 : 196, Math.max(row1MinW, stageRowW)));
@@ -280,10 +288,8 @@ public class HUD {
         String header = "⚠   CẢNH BÁO · ĐỢT " + (gp.waveManager.getWaveNumber() + 1) + "   ⚠";
         String body = "Quái vật xuất hiện trong " + countdown + " giây";
 
-        Font headerFont = new Font(Font.SANS_SERIF, Font.BOLD, 16);
-        Font bodyFont = new Font(Font.SANS_SERIF, Font.BOLD, 27);
-        int headerW = g.getFontMetrics(headerFont).stringWidth(header);
-        int bodyW = g.getFontMetrics(bodyFont).stringWidth(body);
+        int headerW = UIFont.stringWidth(g, header, Font.BOLD, 16);
+        int bodyW = UIFont.stringWidth(g, body, Font.BOLD, 27);
         int boxW = Math.max(540, Math.max(headerW, bodyW) + 84);
         int boxH = 112;
         int boxX = (gp.screenWidth - boxW) / 2;
@@ -297,16 +303,14 @@ public class HUD {
         MenuPanel.fill(g, boxX + 26, boxY + 44, boxW - 52, 2,
                 brightBeat ? new Color(255, 132, 108, 175) : new Color(120, 147, 136, 140));
 
-        g.setFont(headerFont);
         g.setColor(brightBeat ? new Color(255, 142, 118) : MenuPanel.GOLD);
-        g.drawString(header, boxX + (boxW - headerW) / 2, boxY + 32);
+        UIFont.draw(g, header, boxX + (boxW - headerW) / 2, boxY + 32, Font.BOLD, 16);
 
-        g.setFont(bodyFont);
         int bodyX = boxX + (boxW - bodyW) / 2;
         g.setColor(MenuPanel.INK);
-        g.drawString(body, bodyX + 2, boxY + 86);
+        UIFont.draw(g, body, bodyX + 2, boxY + 86, Font.BOLD, 27);
         g.setColor(brightBeat ? new Color(255, 240, 186) : MenuPanel.TEXT);
-        g.drawString(body, bodyX, boxY + 84);
+        UIFont.draw(g, body, bodyX, boxY + 84, Font.BOLD, 27);
         g.dispose();
     }
 
@@ -328,7 +332,7 @@ public class HUD {
             g.setStroke(new BasicStroke(5, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g.setColor(new Color(139, 255, 215));
             g.draw(ring);
-            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 19));
+            g.setFont(UIFont.bold(19));
             String prompt = "F";
             g.setColor(Color.WHITE);
             g.drawString(prompt, x + (size - g.getFontMetrics().stringWidth(prompt)) / 2,
@@ -338,7 +342,7 @@ public class HUD {
             g.setColor(new Color(99, 225, 200));
             g.draw(new Arc2D.Double(x + 4, y + 4, size - 8, size - 8, 90, -360 * progress, Arc2D.OPEN));
         }
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
+        g.setFont(UIFont.bold(13));
         g.setColor(new Color(246, 206, 119));
         String label = gp.ultimate.active(weapon) ? gp.ultimate.seconds() + "s" : "ULTI";
         g.drawString(label, x - g.getFontMetrics().stringWidth(label) - 9, y + 27);
@@ -385,8 +389,8 @@ public class HUD {
                 false
         };
 
-        Font keyFont = new Font(Font.SANS_SERIF, Font.BOLD, 11);
-        Font labelFont = new Font(Font.SANS_SERIF, Font.BOLD, 12);
+        Font keyFont = UIFont.bold(11);
+        Font labelFont = UIFont.bold(12);
 
         for (int i = 0; i < count; i++) {
             int sx = startX + i * (slotW + gap);

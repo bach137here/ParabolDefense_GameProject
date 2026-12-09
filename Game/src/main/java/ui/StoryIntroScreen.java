@@ -35,17 +35,15 @@ public final class StoryIntroScreen {
         EPILOGUE
     }
 
-    private static final Color HUST_CRIMSON = StoryDialogueOverlay.HUST_CRIMSON;
-    private static final Color HUST_CRIMSON_DARK = StoryDialogueOverlay.HUST_CRIMSON_DARK;
-
+    private static final int DIALOGUE_X = StoryDialogueOverlay.DIALOGUE_X;
+    private static final int DIALOGUE_W = StoryDialogueOverlay.DIALOGUE_W;
+    private static final int DIALOGUE_BOTTOM = StoryDialogueOverlay.DIALOGUE_BOTTOM;
+    private static final int SCENE_SUNBEAM_BOTTOM = 416;
     private static final Rectangle SKIP_BUTTON = new Rectangle(874, 12, 126, 30);
-    private static final Rectangle PREV_BUTTON = new Rectangle(694, 484, 118, 30);
-    private static final Rectangle NEXT_BUTTON = new Rectangle(822, 484, 162, 30);
-
-    private static final int DIALOGUE_X = 24;
-    private static final int DIALOGUE_Y = 376;
-    private static final int DIALOGUE_W = 976;
-    private static final int DIALOGUE_H = 148;
+    private static final Rectangle NEXT_BUTTON = new Rectangle(
+            DIALOGUE_X + DIALOGUE_W - 14 - 162, DIALOGUE_BOTTOM - 42, 162, 30);
+    private static final Rectangle PREV_BUTTON = new Rectangle(
+            NEXT_BUTTON.x - 10 - 118, DIALOGUE_BOTTOM - 42, 118, 30);
     private static final int CHARS_PER_TICK = 2;
     private static final int TRANSITION_FRAMES = 12;
 
@@ -166,12 +164,16 @@ public final class StoryIntroScreen {
         return selectedChoice;
     }
 
+    private Rectangle currentDialogueBounds() {
+        return StoryDialogueOverlay.computeDialogueBounds(currentScene(), DIALOGUE_X, DIALOGUE_W, DIALOGUE_BOTTOM);
+    }
+
     public Rectangle getChoiceBounds(int index) {
         StoryBeat beat = currentScene();
         if (index < 0 || index >= beat.choices().size()) {
             return new Rectangle();
         }
-        return StoryDialogueOverlay.getChoiceRect(index, beat.choices().size(), DIALOGUE_Y);
+        return StoryDialogueOverlay.getChoiceRect(beat.choices(), index, currentDialogueBounds().y);
     }
 
     private void jumpToScene(int targetIndex) {
@@ -307,8 +309,9 @@ public final class StoryIntroScreen {
                 return;
             }
 
+            Rectangle box = currentDialogueBounds();
             for (int i = 0; i < count; i++) {
-                if (StoryDialogueOverlay.getChoiceRect(i, count, DIALOGUE_Y).contains(mx, my)) {
+                if (StoryDialogueOverlay.getChoiceRect(beat.choices(), i, box.y).contains(mx, my)) {
                     if (clicked) {
                         selectedChoice = i;
                         confirmChoice(i);
@@ -350,15 +353,15 @@ public final class StoryIntroScreen {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
         StoryBeat beat = currentScene();
+        Rectangle box = StoryDialogueOverlay.computeDialogueBounds(beat, DIALOGUE_X, DIALOGUE_W, DIALOGUE_BOTTOM);
         drawStageScene(g, beat);
         StoryDialogueOverlay.drawSpeakerVisuals(
-                g, gp, beat, 668, 54, 324, 360, DIALOGUE_Y - 178, tick, transitionTicks, TRANSITION_FRAMES);
+                g, gp, beat, 668, 54, 324, 360, box.y - 178, tick, transitionTicks, TRANSITION_FRAMES);
         if (hasActiveChoices()) {
-            StoryDialogueOverlay.drawChoices(g, beat.choices(), selectedChoice, DIALOGUE_Y);
+            StoryDialogueOverlay.drawChoices(g, beat.choices(), selectedChoice, box.y);
         }
-        drawTopHeader(g, beat);
-        drawDialogueSection(g, beat);
-        drawFooterBar(g);
+        drawTopHeader(g);
+        drawDialogueSection(g, beat, box);
 
         g.dispose();
     }
@@ -391,7 +394,7 @@ public final class StoryIntroScreen {
                 && beat.sceneKey() != StoryBeat.SceneKey.TRUE_DAWN) {
             g.setPaint(new GradientPaint(520, 0, new Color(10, 14, 18, 0),
                     gp.screenWidth, 0, new Color(10, 14, 18, 175)));
-            g.fillRect(520, 54, gp.screenWidth - 520, 340);
+            g.fillRect(520, 54, gp.screenWidth - 520, 365);
         }
         g.dispose();
     }
@@ -457,11 +460,10 @@ public final class StoryIntroScreen {
         int mFrame = (tick / 18) % 2 + 1;
         int sFrame = (tick / 14) % 2 + 1;
 
-        fill(g, 28, 76, 244, 276, new Color(22, 32, 36, 224));
-        g.setColor(LINE);
-        g.drawRect(28, 76, 244, 276);
-        fill(g, 29, 77, 242, 4, HUST_CRIMSON);
-        text(g, "PHÒNG LAB DÃ CHIẾN", 68, 102, 14, true, GOLD);
+        cut(g, 28, 80, 244, 276, 0, INK);
+        popupFrame(g, 28, 76, 244, 276);
+        fill(g, 40, 110, 220, 1, DIVIDER);
+        GameMenu.center(g, "PHÒNG LAB DÃ CHIẾN", 28 + 122, 102, 14, LIGHT);
 
         g.drawImage(gp.assets.getImage("player/player_right_" + pFrame), 76, 152, 64, 64, null);
         g.drawImage(gp.assets.getImage("defense/mecha_idle_" + mFrame), 160, 142, 72, 72, null);
@@ -492,14 +494,11 @@ public final class StoryIntroScreen {
             int cx = startX + i * (cardW + gap);
             int cy = startY + 22;
             int hoverBob = (int) Math.round(Math.sin(tick * 0.06 + i * 0.9) * 2);
-            fill(g, cx, cy, cardW, cardH, new Color(22, 36, 44, 225));
-            g.setColor(new Color(86, 138, 152));
-            g.drawRect(cx, cy, cardW, cardH);
-            fill(g, cx + 1, cy + 1, cardW - 2, 3, HUST_CRIMSON);
+            smallFrame(g, cx, cy, cardW, cardH, EDGE, PANEL);
+            fill(g, cx + 6, cy + cardH - 5, cardW - 12, 2, INK);
 
             g.drawImage(gp.assets.getImage(cards[i][0]), cx + 31, cy + 12 + hoverBob, 48, 48, null);
-            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
-            int lw = g.getFontMetrics().stringWidth(cards[i][1]);
+            int lw = UIFont.stringWidth(g, cards[i][1], Font.BOLD, 12);
             text(g, cards[i][1], cx + (cardW - lw) / 2, cy + 78, 12, true, TEXT);
         }
     }
@@ -701,7 +700,7 @@ public final class StoryIntroScreen {
         for (int i = 0; i < 3; i++) {
             int baseX = 180 + i * 165;
             int[] xs = {baseX, baseX + 76, baseX - 18, baseX - 94};
-            int[] ys = {54, 54, 376, 376};
+            int[] ys = {54, 54, SCENE_SUNBEAM_BOTTOM, SCENE_SUNBEAM_BOTTOM};
             g.fillPolygon(xs, ys, 4);
         }
 
@@ -722,12 +721,7 @@ public final class StoryIntroScreen {
     }
 
     private static void drawBanner(Graphics2D g, int x, String label, Color bg, Color border) {
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
-        int width = g.getFontMetrics().stringWidth(label) + 28;
-        fill(g, x, 72, width, 28, bg);
-        g.setColor(border);
-        g.drawRect(x, 72, width, 28);
-        text(g, label, x + 14, 91, 13, true, TEXT);
+        // Ẩn các thẻ thông báo phụ ở góc trên-trái khu vực cảnh để giữ màn hình hội thoại gọn gàng.
     }
 
     private void drawFinalBossTeaserScene(Graphics2D g) {
@@ -940,10 +934,10 @@ public final class StoryIntroScreen {
         int pFrame = (tick / 12) % 4 + 1;
         int bob = (int) Math.round(Math.sin(tick * 0.08) * 3);
 
-        fill(g, 114, 114, 168, 220, new Color(18, 34, 46, 230));
-        g.setColor(new Color(110, 215, 245));
-        g.drawRect(114, 114, 168, 220);
-        text(g, "ĐỒ ÁN TỐT NGHIỆP", 132, 138, 13, true, GOLD);
+        cut(g, 114, 118, 168, 220, 0, INK);
+        popupFrame(g, 114, 114, 168, 220);
+        fill(g, 126, 146, 144, 1, DIVIDER);
+        GameMenu.center(g, "ĐỒ ÁN TỐT NGHIỆP", 114 + 84, 138, 13, LIGHT);
 
         g.drawImage(gp.assets.getImage("defense/mecha_idle_" + mFrame), 144, 156 + bob, 108, 108, null);
         g.drawImage(gp.assets.getImage("defense/mecha_turret"), 182, 150 + bob, 44, 44, null);
@@ -1015,7 +1009,7 @@ public final class StoryIntroScreen {
         for (int i = 0; i < 4; i++) {
             int baseX = 140 + i * 155;
             int[] xs = {baseX, baseX + 82, baseX - 18, baseX - 100};
-            int[] ys = {54, 54, 376, 376};
+            int[] ys = {54, 54, SCENE_SUNBEAM_BOTTOM, SCENE_SUNBEAM_BOTTOM};
             g.fillPolygon(xs, ys, 4);
         }
 
@@ -1037,55 +1031,48 @@ public final class StoryIntroScreen {
                 new Color(120, 78, 26, 224), new Color(255, 228, 148));
     }
 
-    private void drawTopHeader(Graphics2D g, StoryBeat beat) {
-        fill(g, 0, 0, gp.screenWidth, 54, new Color(14, 20, 22, 236));
-        fill(g, 0, 0, gp.screenWidth, 3, HUST_CRIMSON);
-        fill(g, 0, 53, gp.screenWidth, 1, LINE);
+    private void drawTopHeader(Graphics2D g) {
+        fill(g, 0, 0, gp.screenWidth, 54, new Color(23, 39, 42, 244));
+        fill(g, 0, 51, gp.screenWidth, 2, EDGE);
+        fill(g, 0, 53, gp.screenWidth, 1, INK);
 
-        String badgeText = beat.badge() + " · " + (sceneIndex + 1) + "/" + scenes.size();
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
-        int badgeW = Math.max(118, g.getFontMetrics().stringWidth(badgeText) + 24);
-        fill(g, 24, 12, badgeW, 30, HUST_CRIMSON_DARK);
-        g.setColor(HUST_CRIMSON);
-        g.drawRect(24, 12, badgeW, 30);
-        text(g, badgeText, 36, 32, 13, true, GOLD);
-
-        text(g, beat.title(), 36 + badgeW, 33, 18, true, TEXT);
-
+        double mx = gp.mouseH.mouseX;
+        double my = gp.mouseH.mouseY;
         for (int i = 0; i < scenes.size(); i++) {
             Rectangle dot = getDotBounds(i);
             boolean active = i == sceneIndex;
+            boolean hovered = dot.contains(mx, my);
             boolean done = i < sceneIndex;
-            fill(g, dot.x, dot.y, dot.width, dot.height,
-                    active ? GOLD : (done ? HUST_CRIMSON : SURFACE));
-            g.setColor(active ? TEXT : LINE);
-            g.drawRect(dot.x, dot.y, dot.width, dot.height);
-            text(g, String.valueOf(i + 1), dot.x + 5, dot.y + 13, 11, true, active ? PANEL : TEXT);
+            smallFrame(g, dot.x, dot.y, dot.width, dot.height,
+                    (active || hovered) ? LIGHT : (done ? GOLD : EDGE),
+                    (active || hovered) ? GOLD : (done ? SURFACE : PANEL));
+            String idxText = String.valueOf(i + 1);
+            int iw = UIFont.stringWidth(g, idxText, Font.BOLD, 11);
+            text(g, idxText, dot.x + (dot.width - iw) / 2, dot.y + dot.height / 2 + 4,
+                    11, true, (active || hovered) ? INK : (done ? LIGHT : MUTED));
         }
 
-        fill(g, SKIP_BUTTON.x, SKIP_BUTTON.y, SKIP_BUTTON.width, SKIP_BUTTON.height, SURFACE);
-        g.setColor(LINE);
-        g.drawRect(SKIP_BUTTON.x, SKIP_BUTTON.y, SKIP_BUTTON.width, SKIP_BUTTON.height);
-        text(g, "Bỏ qua [ESC]", SKIP_BUTTON.x + 17, SKIP_BUTTON.y + 20, 13, true, MUTED);
+        boolean skipHovered = SKIP_BUTTON.contains(mx, my);
+        smallButton(g, SKIP_BUTTON.x, SKIP_BUTTON.y, SKIP_BUTTON.width, SKIP_BUTTON.height,
+                "Bỏ qua [ESC]", 13, skipHovered, true);
     }
 
-    private void drawDialogueSection(Graphics2D g, StoryBeat beat) {
+    private void drawDialogueSection(Graphics2D g, StoryBeat beat, Rectangle box) {
         StoryDialogueOverlay.drawDialogueCard(
-                g, beat, DIALOGUE_X, DIALOGUE_Y, DIALOGUE_W, DIALOGUE_H, revealedChars);
+                g, beat, box.x, box.y, box.width, box.height, revealedChars);
 
+        double mx = gp.mouseH.mouseX;
+        double my = gp.mouseH.mouseY;
         boolean hasPrev = sceneIndex > 0;
-        fill(g, PREV_BUTTON.x, PREV_BUTTON.y, PREV_BUTTON.width, PREV_BUTTON.height,
-                hasPrev ? SURFACE : new Color(28, 36, 38));
-        g.setColor(hasPrev ? LINE : new Color(48, 58, 60));
-        g.drawRect(PREV_BUTTON.x, PREV_BUTTON.y, PREV_BUTTON.width, PREV_BUTTON.height);
-        text(g, "◀ Cảnh trước", PREV_BUTTON.x + 16, PREV_BUTTON.y + 20, 12, true,
-                hasPrev ? TEXT : new Color(92, 104, 102));
+        boolean prevHovered = hasPrev && PREV_BUTTON.contains(mx, my);
+        smallButton(g, PREV_BUTTON.x, PREV_BUTTON.y, PREV_BUTTON.width, PREV_BUTTON.height,
+                "◀ Cảnh trước", 12, prevHovered, hasPrev);
 
         boolean ready = isTextFullyRevealed();
         boolean lastScene = sceneIndex == scenes.size() - 1;
         String nextLabel;
         if (hasActiveChoices()) {
-            nextLabel = "Chọn đáp án ▲";
+            nextLabel = "Lựa chọn ▲";
         } else if (!ready) {
             nextLabel = "Hiện hết ▶";
         } else if (lastScene) {
@@ -1098,38 +1085,8 @@ public final class StoryIntroScreen {
             nextLabel = "Cảnh tiếp ▶";
         }
 
-        fill(g, NEXT_BUTTON.x, NEXT_BUTTON.y, NEXT_BUTTON.width, NEXT_BUTTON.height,
-                lastScene && ready && !hasActiveChoices() ? HUST_CRIMSON
-                        : (ready && !hasActiveChoices() ? new Color(68, 70, 54) : SURFACE));
-        g.setColor(ready ? GOLD : LINE);
-        g.drawRect(NEXT_BUTTON.x, NEXT_BUTTON.y, NEXT_BUTTON.width, NEXT_BUTTON.height);
-        text(g, nextLabel, NEXT_BUTTON.x + 22, NEXT_BUTTON.y + 20, 13, true,
-                ready ? GOLD : TEXT);
-    }
-
-    private void drawFooterBar(Graphics2D g) {
-        fill(g, 0, gp.screenHeight - 40, gp.screenWidth, 40, new Color(14, 20, 22, 232));
-        fill(g, 0, gp.screenHeight - 40, gp.screenWidth, 1, LINE);
-
-        int x = 24;
-        int base = gp.screenHeight - 14;
-        if (hasActiveChoices()) {
-            x = key(g, x, base, "↑ / ↓ · 1-2", "Chọn phương án");
-            x = key(g, x, base, "ENTER / Click", "Xác nhận");
-        } else {
-            x = key(g, x, base, "ENTER / SPACE / Click", "Tiếp tục");
-            x = key(g, x, base, "A / ←", "Cảnh trước");
-        }
-        String escLabel = switch (mode) {
-            case OPENING -> "Vào trận ngay";
-            case CUTSCENE -> "Bỏ qua cảnh";
-            case EPILOGUE -> "Kết thúc";
-        };
-        key(g, x, base, "ESC", escLabel);
-
-        String tag = "Chương " + chapter.number() + ": " + chapter.title() + " · " + chapter.stages().size() + " Wave";
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
-        int tw = g.getFontMetrics().stringWidth(tag);
-        text(g, tag, gp.screenWidth - tw - 24, base, 12, true, MUTED);
+        boolean nextHovered = NEXT_BUTTON.contains(mx, my);
+        smallButton(g, NEXT_BUTTON.x, NEXT_BUTTON.y, NEXT_BUTTON.width, NEXT_BUTTON.height,
+                nextLabel, 13, (ready && !hasActiveChoices()) || nextHovered, true);
     }
 }

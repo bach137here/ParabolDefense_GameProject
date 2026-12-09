@@ -1,61 +1,93 @@
 package item;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
-/** Bảng xác suất rơi vật phẩm của từng nhóm quái (mỗi con rớt tối đa 1 nguyên liệu). */
+/**
+ * Bảng xác suất rơi vật phẩm của từng nhóm quái:
+ * <ul>
+ *     <li>Nguyên liệu thường tỷ lệ theo tổng nhu cầu thực tế (công thức chế tạo × {@code maxCount}
+ *         cộng tiêu hao nâng cấp công trình bằng Bê tông và sửa chữa bằng Giấy nháp).</li>
+ *     <li>Dùng cơ chế rút bài chia đều (shuffle-bag) khi chơi thật ({@link #roll()}) để tránh chuỗi
+ *         lệch quá nhiều một nguyên liệu trong khi nguyên liệu khác mãi không rơi.</li>
+ *     <li>Lõi Boss chỉ rơi từ Boss ({@link #BOSS}).</li>
+ * </ul>
+ */
 public final class LootTable {
     private static final Random SHARED_RANDOM = new Random();
+    private static final int SHUFFLE_BAG_TARGET_SIZE = 30;
 
-    /** Nhóm Ghost / Deadline: tổng 56% rớt đúng 1 món (ưu tiên đều 6 nguyên liệu thường + Trái tim giải tích hiếm). */
-    public static final LootTable GHOST = new LootTable(List.of(
-        new Drop(ItemType.PAPER, 0.09, 1, 1),
-        new Drop(ItemType.RED_PEN, 0.09, 1, 1),
-        new Drop(ItemType.ENERGY_CAN, 0.09, 1, 1),
-        new Drop(ItemType.CONCRETE, 0.07, 1, 1),
-        new Drop(ItemType.CIRCUIT, 0.07, 1, 1),
-        new Drop(ItemType.GRADE_A, 0.07, 1, 1),
-        new Drop(ItemType.CALCULUS_HEART, 0.08, 1, 1)
-    ));
-    /** Nhóm Điểm F / BTL / Thi giữa kỳ: tổng 56% rớt đúng 1 món (đối xứng tỉ lệ với GHOST). */
-    public static final LootTable POINT_F = new LootTable(List.of(
-        new Drop(ItemType.CONCRETE, 0.09, 1, 1),
-        new Drop(ItemType.CIRCUIT, 0.09, 1, 1),
-        new Drop(ItemType.GRADE_A, 0.09, 1, 1),
-        new Drop(ItemType.PAPER, 0.07, 1, 1),
-        new Drop(ItemType.RED_PEN, 0.07, 1, 1),
-        new Drop(ItemType.ENERGY_CAN, 0.07, 1, 1),
-        new Drop(ItemType.CALCULUS_HEART, 0.08, 1, 1)
-    ));
-    /** Nhóm Specialist: tổng 36% rớt đúng 1 trong 6 nguyên liệu thường với xác suất bằng nhau (6% mỗi loại). */
-    public static final LootTable SPECIALIST = new LootTable(List.of(
-        new Drop(ItemType.PAPER, 0.06, 1, 1),
-        new Drop(ItemType.CONCRETE, 0.06, 1, 1),
-        new Drop(ItemType.CIRCUIT, 0.06, 1, 1),
-        new Drop(ItemType.ENERGY_CAN, 0.06, 1, 1),
-        new Drop(ItemType.RED_PEN, 0.06, 1, 1),
-        new Drop(ItemType.GRADE_A, 0.06, 1, 1)
-    ));
+    /** Nhóm Ghost / Deadline: tổng 56% rớt đúng 1 nguyên liệu thường theo nhu cầu thực tế. */
+    public static final LootTable GHOST = proportionalToRecipes(0.56);
+    /** Nhóm Điểm F / BTL / Thi giữa kỳ: tổng 56% rớt đúng 1 nguyên liệu thường theo nhu cầu thực tế. */
+    public static final LootTable POINT_F = proportionalToRecipes(0.56);
+    /** Nhóm Specialist: tổng 40% rớt đúng 1 nguyên liệu thường theo nhu cầu thực tế. */
+    public static final LootTable SPECIALIST = proportionalToRecipes(0.40);
     /** Boss: nguồn duy nhất rớt Lõi Boss (chắc chắn 1 Lõi Boss mỗi con). */
     public static final LootTable BOSS = new LootTable(List.of(
         new Drop(ItemType.BOSS_CORE, 1.0, 1, 1)
     ));
 
+    /**
+     * Tính tổng nhu cầu thực tế của từng nguyên liệu thường (loại trừ Lõi Boss):
+     * - Công thức trang bị có {@code maxCount > 1} (Nâng cấp cổng ×3, Áo giáp ×3, Thẻ nâng cấp ×3)
+     *   được nhân đúng theo số lần có thể chế tối đa.
+     * - Cộng thêm tiêu hao ngoài bàn chế tạo: Mảnh bê tông (+15 cho nâng cấp công trình Lv.1→3)
+     *   và Giấy nháp (+6 cho sửa chữa công trình).
+     */
+    public static Map<ItemType, Integer> effectiveIngredientDemand() {
+        Map<ItemType, Integer> demand = new LinkedHashMap<>();
+        for (Recipe recipe : RecipeBook.defaults()) {
+            int multiplier = recipe.getResult() != null ? recipe.getResult().getMaxCount() : 1;
+            for (var entry : recipe.getIngredients().entrySet()) {
+                ItemType type = entry.getKey();
+                if (type == ItemType.BOSS_CORE) continue;
+                demand.merge(type, entry.getValue() * multiplier, Integer::sum);
+            }
+        }
+        demand.merge(ItemType.CONCRETE, 15, Integer::sum);
+        demand.merge(ItemType.PAPER, 6, Integer::sum);
+        return Collections.unmodifiableMap(demand);
+    }
+
+    private static LootTable proportionalToRecipes(double totalDropChance) {
+        Map<ItemType, Integer> demand = effectiveIngredientDemand();
+        int totalDemand = demand.values().stream().mapToInt(Integer::intValue).sum();
+        List<Drop> generated = new ArrayList<>(demand.size());
+        for (var entry : demand.entrySet()) {
+            double chance = totalDropChance * entry.getValue() / totalDemand;
+            generated.add(new Drop(entry.getKey(), chance, 1, 1));
+        }
+        return new LootTable(generated);
+    }
+
+    /** Trả về danh sách cấu hình rơi bất biến của bảng hiện tại. */
+    public List<Drop> getDrops() {
+        return drops;
+    }
+
     private final List<Drop> drops;
+    private final double totalChance;
+    private final List<ItemType> shuffleBag = new ArrayList<>();
 
     /** Tạo bảng từ danh sách cấu hình rơi (tổng xác suất <= 1.0 để mỗi lượt rớt tối đa 1 món). */
     public LootTable(List<Drop> drops) {
         if (drops == null) {
             throw new IllegalArgumentException("Danh sách rơi không được null");
         }
-        double totalChance = 0.0;
+        double sum = 0.0;
         for (Drop drop : drops) {
-            totalChance += drop.chance();
+            sum += drop.chance();
         }
-        if (totalChance > 1.0 + 1e-9) {
+        if (sum > 1.0 + 1e-9) {
             throw new IllegalArgumentException("Tổng xác suất rơi không được vượt quá 1.0");
         }
         this.drops = List.copyOf(drops);
+        this.totalChance = sum;
     }
 
     /** Một cấu hình rơi gồm loại, xác suất và khoảng số lượng. */
@@ -68,12 +100,36 @@ public final class LootTable {
         }
     }
 
-    /** Tung bảng bằng bộ sinh số ngẫu nhiên dùng chung. */
+    /** Tung bảng khi chơi thật: dùng shuffle-bag theo tỷ lệ chuẩn để tránh lệch cực đoan giữa các nguyên liệu. */
     public List<ItemType> roll() {
-        return roll(SHARED_RANDOM);
+        if (drops.isEmpty() || totalChance <= 0.0) {
+            return List.of();
+        }
+        if (drops.size() == 1) {
+            return SHARED_RANDOM.nextDouble() < totalChance ? List.of(drops.get(0).type()) : List.of();
+        }
+        synchronized (shuffleBag) {
+            if (SHARED_RANDOM.nextDouble() >= totalChance) {
+                return List.of();
+            }
+            if (shuffleBag.isEmpty()) {
+                refillShuffleBag();
+            }
+            return List.of(shuffleBag.remove(shuffleBag.size() - 1));
+        }
     }
 
-    /** Tung bảng một lần duy nhất: trả về danh sách có tối đa 1 vật phẩm. */
+    private void refillShuffleBag() {
+        for (Drop drop : drops) {
+            int copies = Math.max(1, (int) Math.round(SHUFFLE_BAG_TARGET_SIZE * (drop.chance() / totalChance)));
+            for (int i = 0; i < copies; i++) {
+                shuffleBag.add(drop.type());
+            }
+        }
+        Collections.shuffle(shuffleBag, SHARED_RANDOM);
+    }
+
+    /** Tung bảng một lần duy nhất theo xác suất độc lập (dùng cho kiểm thử định sẵn seed). */
     public List<ItemType> roll(Random rng) {
         if (rng == null) {
             throw new IllegalArgumentException("Random không được null");

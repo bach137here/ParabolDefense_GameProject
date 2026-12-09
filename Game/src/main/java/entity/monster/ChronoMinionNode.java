@@ -86,6 +86,11 @@ public class ChronoMinionNode extends Monster {
     }
 
     @Override
+    public boolean canDamageGate() {
+        return false;
+    }
+
+    @Override
     public void move() {
         // Node tự cập nhật vị trí quỹ đạo (SHIELD_ANCHOR) hoặc đứng cố định trên sân (HEALING_PYLON)
         dx = 0;

@@ -116,8 +116,7 @@ public class InventoryScreen {
             ItemType item = items.get(i);
             icon(g, gp, item.iconName(), x + 28, y + 10, 64);
             String count = "×" + inventory.count(item);
-            g.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 14));
-            int badge = g.getFontMetrics().stringWidth(count) + 12;
+            int badge = UIFont.stringWidth(g, count, java.awt.Font.BOLD, 14) + 12;
             cutSmall(g, x + CELL - badge - 7, y + 58, badge, 21, INK);
             text(g, count, x + CELL - badge - 1, y + 74, 14, true, active ? GOLD : TEXT);
         }

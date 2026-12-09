@@ -66,13 +66,25 @@ public class ParabolGate extends Entity {
         return y + Math.round((float) spriteY * DRAW_HEIGHT / SPRITE_HEIGHT);
     }
 
-    public boolean collidesWithStructure(Rectangle hitbox) {
-        for (Rectangle obstacle : structureHitboxes) {
-            if (obstacle.intersects(hitbox)) {
+    public boolean collidesWithStructure(int rx, int ry, int rw, int rh) {
+        if (rw <= 0 || rh <= 0) {
+            return false;
+        }
+        int rx2 = rx + rw;
+        int ry2 = ry + rh;
+        for (int i = 0; i < structureHitboxes.size(); i++) {
+            Rectangle o = structureHitboxes.get(i);
+            if (o.width > 0 && o.height > 0
+                    && rx < o.x + o.width && rx2 > o.x
+                    && ry < o.y + o.height && ry2 > o.y) {
                 return true;
             }
         }
         return false;
+    }
+
+    public boolean collidesWithStructure(Rectangle hitbox) {
+        return collidesWithStructure(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
     }
 
     public Rectangle getInteractZone() {
@@ -80,7 +92,16 @@ public class ParabolGate extends Entity {
     }
 
     public boolean isPlayerNear(Player player) {
-        return player != null && interactZone.intersects(player.getHitbox());
+        if (player == null) {
+            return false;
+        }
+        int px = player.x + player.solidArea.x;
+        int py = player.y + player.solidArea.y;
+        int pw = player.solidArea.width;
+        int ph = player.solidArea.height;
+        return pw > 0 && ph > 0
+                && px < interactZone.x + interactZone.width && px + pw > interactZone.x
+                && py < interactZone.y + interactZone.height && py + ph > interactZone.y;
     }
 
     @Override

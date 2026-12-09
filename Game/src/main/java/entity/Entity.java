@@ -307,7 +307,9 @@ public abstract class Entity implements Damageable {
             hp = 0;
             alive = false;
         }
-        System.out.println(getClass().getSimpleName() + " HP: " + hp);
+        if (gp != null && gp.debugMode) {
+            System.out.println(getClass().getSimpleName() + " HP: " + hp);
+        }
     }
 
     @Override

@@ -1,6 +1,11 @@
 package game;
 
 import javax.imageio.ImageIO;
+import java.awt.AlphaComposite;
+import java.awt.Graphics2D;
+import java.awt.GraphicsConfiguration;
+import java.awt.GraphicsEnvironment;
+import java.awt.Transparency;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -16,6 +21,29 @@ public class AssetManager {
 
     private final Map<String, BufferedImage> cache = new HashMap<>();
     private final java.util.Set<String> missingImages = new java.util.HashSet<>();
+
+    /** Chuyển ảnh sang định dạng tương thích màn hình để tăng tốc blit Java2D. */
+    public static BufferedImage toCompatibleImage(BufferedImage src) {
+        if (src == null || GraphicsEnvironment.isHeadless()) {
+            return src;
+        }
+        GraphicsConfiguration gc = GraphicsEnvironment
+                .getLocalGraphicsEnvironment()
+                .getDefaultScreenDevice()
+                .getDefaultConfiguration();
+        if (src.getColorModel().equals(gc.getColorModel())) {
+            return src;
+        }
+        int transparency = src.getColorModel().hasAlpha()
+                ? Transparency.TRANSLUCENT
+                : Transparency.OPAQUE;
+        BufferedImage copy = gc.createCompatibleImage(src.getWidth(), src.getHeight(), transparency);
+        Graphics2D g = copy.createGraphics();
+        g.setComposite(AlphaComposite.Src);
+        g.drawImage(src, 0, 0, null);
+        g.dispose();
+        return copy;
+    }
 
     public BufferedImage getOptionalImage(String name) {
         if (missingImages.contains(name)) return null;
@@ -42,7 +70,7 @@ public class AssetManager {
             if (input == null) throw new IOException("Không tìm thấy " + path);
             BufferedImage image = ImageIO.read(input);
             if (image == null) throw new IOException("Ảnh không hợp lệ: " + path);
-            return image;
+            return toCompatibleImage(image);
         } catch (IOException e) {
             throw new UncheckedIOException("Không thể nạp ảnh " + name, e);
         }

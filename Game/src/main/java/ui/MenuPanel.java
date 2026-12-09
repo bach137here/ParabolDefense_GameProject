@@ -35,6 +35,38 @@ final class MenuPanel {
         fill(g, x, y + 2, w, h - 4, color);
     }
 
+    /** Vẽ khung pixel-art vát góc nhỏ (2px) có bóng đổ, đồng bộ với pop-up Pause. */
+    static void smallFrame(Graphics2D g, int x, int y, int w, int h, Color border, Color fillColor) {
+        cutSmall(g, x, y + 2, w, h, INK);
+        cutSmall(g, x, y, w, h, INK);
+        cutSmall(g, x + 1, y + 1, w - 2, h - 2, border);
+        cutSmall(g, x + 2, y + 2, w - 4, h - 4, fillColor);
+    }
+
+    /** Vẽ nút bấm pixel-art gọn (vát góc 2px) giữ nguyên font chữ thường dễ đọc. */
+    static void smallButton(Graphics2D g, int x, int y, int w, int h, String label,
+                            int fontSize, boolean active, boolean enabled) {
+        if (enabled) {
+            cutSmall(g, x, y + 3, w, h, INK);
+        }
+        cutSmall(g, x, y, w, h, INK);
+        Color border = !enabled ? DIVIDER : active ? LIGHT : EDGE;
+        Color body = !enabled ? BG : active ? GOLD : PANEL;
+        cutSmall(g, x + 2, y + 2, w - 4, h - 4, border);
+        cutSmall(g, x + 3, y + 3, w - 6, h - 6, body);
+        if (enabled && h >= 22) {
+            fill(g, x + 5, y + h - 6, w - 10, 3, active ? BEVEL : INK);
+        }
+        if (label != null && !label.isEmpty()) {
+            int size = fontSize;
+            while (size > 10 && UIFont.stringWidth(g, label, Font.BOLD, size) > w - 16) {
+                size--;
+            }
+            g.setColor(!enabled ? new Color(104, 120, 116) : active ? INK : TEXT);
+            UIFont.drawCentered(g, label, x + w / 2, y + h / 2 + size / 3, Font.BOLD, size);
+        }
+    }
+
     static void popupFrame(Graphics2D g, int x, int y, int w, int h) {
         cut(g, x, y, w, h, 0, INK);
         cut(g, x, y, w, h, 3, EDGE);
@@ -43,13 +75,11 @@ final class MenuPanel {
 
     static void popupHeader(Graphics2D g, int x, int w, int baseline, int maxFontSize, String title, Color accent) {
         int size = maxFontSize;
-        while (size > 16 && g.getFontMetrics(new Font(Font.SANS_SERIF, Font.BOLD, size))
-                .stringWidth(title) > w - 120) size--;
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, size));
-        int titleW = g.getFontMetrics().stringWidth(title);
+        while (size > 16 && UIFont.stringWidth(g, title, Font.BOLD, size) > w - 120) size--;
+        int titleW = UIFont.stringWidth(g, title, Font.BOLD, size);
         int cx = x + w / 2;
         g.setColor(accent);
-        g.drawString(title, cx - titleW / 2, baseline);
+        UIFont.draw(g, title, cx - titleW / 2, baseline, Font.BOLD, size);
         int gap = 18;
         int line = Math.min(56, w / 2 - titleW / 2 - gap - 28);
         if (line > 0) {
@@ -65,9 +95,8 @@ final class MenuPanel {
         cutSmall(g, x + 1, y + 1, w - 2, h - 2, EDGE);
         cutSmall(g, x + 2, y + 2, w - 4, h - 4, PANEL);
         fill(g, x + 4, y + h - 4, w - 8, 2, INK);
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
         g.setColor(GOLD);
-        g.drawString(label, x + (w - g.getFontMetrics().stringWidth(label)) / 2, y + h / 2 + 4);
+        UIFont.drawCentered(g, label, x + w / 2, y + h / 2 + 4, Font.BOLD, 13);
     }
 
     // Vẽ một khung menu pixel-art đồng bộ với pop-up Pause
@@ -94,9 +123,8 @@ final class MenuPanel {
     }
 
     static void text(Graphics2D g, String value, int x, int baseline, int size, boolean bold, Color color) {
-        g.setFont(new Font(Font.SANS_SERIF, bold ? Font.BOLD : Font.PLAIN, size));
         g.setColor(color);
-        g.drawString(value, x, baseline);
+        UIFont.draw(g, value, x, baseline, bold ? Font.BOLD : Font.PLAIN, size);
     }
 
     // Glow effect for selected slot
@@ -126,10 +154,9 @@ final class MenuPanel {
 
     // Vẽ một phím vát góc và hành động tương ứng trong thanh hướng dẫn
     static int key(Graphics2D g, int x, int baseline, String key, String action) {
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
-        int width = Math.max(26, g.getFontMetrics().stringWidth(key) + 16);
+        int width = Math.max(26, UIFont.stringWidth(g, key, Font.BOLD, 13) + 16);
         keycap(g, x, baseline - 16, width, 22, key);
         text(g, action, x + width + 8, baseline, 14, false, TEXT);
-        return x + width + 8 + g.getFontMetrics().stringWidth(action) + 20;
+        return x + width + 8 + UIFont.stringWidth(g, action, Font.PLAIN, 14) + 20;
     }
 }

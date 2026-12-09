@@ -8,8 +8,10 @@ import entity.monster.Specialist;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 
 /**
@@ -42,7 +44,6 @@ public class DanmakuProjectile extends Projectile {
 
     protected boolean rotateWithVelocity;
     protected boolean passesOverDefenses = true;
-    protected boolean hitsGate = false;
 
     //Đạn Mecha có thể xuyên qua quái (ví dụ: đạn plasma) hoặc không (ví dụ: đạn pháo)
     protected boolean piercing = false;
@@ -91,6 +92,7 @@ public class DanmakuProjectile extends Projectile {
         this.exactY = centerY - gp.tileSize / 2.0;
         this.exactSpeed = speed;
         this.maxLife = 300; // Đạn Touhou tồn tại lâu hơn (5 giây) để bay hết màn hình
+        this.hitsGate = false;
         setCoreHitboxSize(10);
     }
 
@@ -291,6 +293,9 @@ public class DanmakuProjectile extends Projectile {
         }
     }
 
+    private static final Color MISSILE_OUTER_GLOW = new Color(255, 165, 55, 210);
+    private static final Color MISSILE_INNER_GLOW = new Color(255, 240, 175, 230);
+
     @Override
     public void draw(Graphics2D g2) {
         if (!alive) return;
@@ -305,18 +310,20 @@ public class DanmakuProjectile extends Projectile {
             return;
         }
 
-        Graphics2D rotated = (Graphics2D) g2.create();
+        AffineTransform prevTx = g2.getTransform();
         int cx = (int) Math.round(getCenterX());
         int cy = (int) Math.round(getCenterY());
-        rotated.rotate(Math.atan2(dy, dx), cx, cy);
+        g2.rotate(Math.atan2(dy, dx), cx, cy);
         if (missileVisual) {
-            rotated.setColor(new java.awt.Color(255, 165, 55, 210));
-            rotated.fillOval(cx - renderSize / 2 - 4, cy - 4, 12, 8);
-            rotated.setColor(new java.awt.Color(255, 240, 175, 230));
-            rotated.fillOval(cx - renderSize / 2, cy - 2, 7, 4);
+            Color prevColor = g2.getColor();
+            g2.setColor(MISSILE_OUTER_GLOW);
+            g2.fillOval(cx - renderSize / 2 - 4, cy - 4, 12, 8);
+            g2.setColor(MISSILE_INNER_GLOW);
+            g2.fillOval(cx - renderSize / 2, cy - 2, 7, 4);
+            g2.setColor(prevColor);
         }
-        rotated.drawImage(image, drawX, drawY, renderSize, renderSize, null);
-        rotated.dispose();
+        g2.drawImage(image, drawX, drawY, renderSize, renderSize, null);
+        g2.setTransform(prevTx);
     }
 
     private void steerTowardNearestMonster() {

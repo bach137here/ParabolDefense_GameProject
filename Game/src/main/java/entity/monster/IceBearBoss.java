@@ -10,7 +10,6 @@ import java.awt.*;
 import java.awt.geom.*;
 import java.awt.image.BufferedImage;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 /** Ice Bear: a patient axe fighter with a telegraphed, steer-free snowball charge. */
 public final class IceBearBoss extends Monster {
@@ -28,7 +27,7 @@ public final class IceBearBoss extends Monster {
     private boolean hitPlayer, hitGate, hitDefense, hitAlly;
     private record Puff(double x, double y, int born) { }
     // Updates run on the game thread while Swing paints on the EDT.
-    private final List<Puff> snow = new CopyOnWriteArrayList<>();
+    private final List<Puff> snow = new java.util.ArrayList<>();
     // Rotate the pose before enlarging it so the bear and axe share one pixel grid.
     private static final int PIXEL_SCALE = 2;
     private final BufferedImage sprite = new BufferedImage(88, 88, BufferedImage.TYPE_INT_ARGB);
@@ -60,10 +59,16 @@ public final class IceBearBoss extends Monster {
         if (axeCooldown > 0) axeCooldown--;
         if (rollCooldown > 0) rollCooldown--;
         if (spellCooldown > 0) spellCooldown--;
-        snow.removeIf(p -> age - p.born() > 28);
+        synchronized (snow) {
+            snow.removeIf(p -> age - p.born() > 28);
+        }
         super.update();
         if (action == Action.ROLL) {
-            if (age % 3 == 0) snow.add(new Puff(x + 24, y + 38, age));
+            if (age % 3 == 0) {
+                synchronized (snow) {
+                    snow.add(new Puff(x + 24, y + 38, age));
+                }
+            }
             hitDuringRoll();
             if (collisionOn || actionTick >= 60) {
                 rollCooldown = 270;
@@ -176,9 +181,9 @@ public final class IceBearBoss extends Monster {
         double targetX = target == gp.gate ? gp.gate.getInteractZone().x + 18 : target.x;
         double targetY = target == gp.gate
                 ? gp.gate.y + gp.gate.solidArea.getCenterY() - solidArea.getCenterY() : target.y;
-        boolean corridor = target == gp.gate && x > 480 && (y < 200 || y > 360);
+        boolean corridor = (!hasEnteredMap() || target == gp.gate) && x > 480 && (y < 200 || y > 360);
         if (corridor) {
-            targetX = x;
+            targetX = y > 360 ? Math.clamp(x, 540, 660) : Math.clamp(x, 515, 625);
             targetY = 280;
         }
         double diffX = targetX - x;
@@ -340,11 +345,14 @@ public final class IceBearBoss extends Monster {
         Graphics2D g = (Graphics2D) graphics.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         int renderAge = age;
-        for (Puff p : snow) {
-            double life = Math.max(0, Math.min(1, (renderAge - p.born()) / 28.0));
-            g.setColor(new Color(218, 245, 255, (int) (150 * (1 - life))));
-            double radius = 4 + life * 9;
-            g.fill(new Ellipse2D.Double(p.x() - radius, p.y() - radius, radius * 2, radius));
+        synchronized (snow) {
+            for (int i = 0; i < snow.size(); i++) {
+                Puff p = snow.get(i);
+                double life = Math.max(0, Math.min(1, (renderAge - p.born()) / 28.0));
+                g.setColor(new Color(218, 245, 255, (int) (150 * (1 - life))));
+                double radius = 4 + life * 9;
+                g.fill(new Ellipse2D.Double(p.x() - radius, p.y() - radius, radius * 2, radius));
+            }
         }
         if (action == Action.ICE_CAST) drawSpell(g);
         g.translate(x + 24, y + 30);
@@ -552,18 +560,23 @@ public final class IceBearBoss extends Monster {
 
     private void drawBossLabel(Graphics2D graphics) {
         Graphics2D g = (Graphics2D) graphics.create();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         int left = x - 15;
-        int top = y - 49;
-        g.setColor(new Color(31, 58, 73, 220));
-        g.fillRoundRect(left, top, 78, 7, 7, 7);
-        g.setColor(new Color(147, 222, 239));
-        g.fillRoundRect(left + 1, top + 1, (int) (76.0 * hp / maxHp), 5, 5, 5);
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 10));
-        g.setColor(new Color(31, 58, 73));
-        g.drawString("ICE BEAR", x - 1, top - 5);
+        int top = y - 50;
+        ui.GameMenu.pixelBoxFlat(g, left - 2, top - 2, 82, 11, new Color(0x789388), new Color(0x17272A));
+        g.setColor(new Color(0x101D20));
+        g.fillRect(left, top, 78, 7);
+        int fillW = (int) Math.round(76.0 * Math.clamp((double) hp / maxHp, 0.0, 1.0));
+        if (fillW > 0) {
+            g.setColor(new Color(147, 222, 239));
+            g.fillRect(left + 1, top + 1, fillW, 5);
+            g.setColor(new Color(224, 250, 255));
+            g.fillRect(left + 1, top + 1, fillW, 2);
+        }
+        g.setColor(new Color(0x101D20));
+        ui.UIFont.draw(g, "ICE BEAR", x - 1, top - 5, Font.BOLD, 10);
         g.setColor(new Color(243, 253, 255));
-        g.drawString("ICE BEAR", x - 2, top - 6);
+        ui.UIFont.draw(g, "ICE BEAR", x - 2, top - 6, Font.BOLD, 10);
         g.dispose();
     }
 }

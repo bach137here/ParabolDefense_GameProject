@@ -95,7 +95,7 @@ public final class TitleAndIntroCheck {
         assert "chapter2".equals(StoryRegistry.previousChapterId("chapter3"));
 
         StoryChapter ch1 = StoryCampaign.chapter1();
-        assert ch1.introScenes().size() == 5 : "Expected 5 opening scenes in chapter1.json";
+        assert ch1.introScenes().size() == 4 : "Expected 4 opening scenes in chapter1.json";
         assert ch1.epilogueScenes().size() == 14 : "Expected 14 epilogue beats in chapter1.json";
         var stages = ch1.stages();
         assert stages.size() == 14 : "Story campaign must have 14 waves";
@@ -205,7 +205,7 @@ public final class TitleAndIntroCheck {
         StoryIntroScreen story = gp.getStoryIntro();
         assert story.getMode() == StoryIntroScreen.Mode.OPENING;
         assert story.getSceneIndex() == 0;
-        assert story.getSceneCount() == 5;
+        assert story.getSceneCount() == 4;
 
         // First Enter while typewriter is mid-line reveals full text without skipping scene
         pressKey(gp, KeyEvent.VK_ENTER);
@@ -240,7 +240,7 @@ public final class TitleAndIntroCheck {
         pressKey(gp, KeyEvent.VK_ENTER);
         assert gp.getStorySession().hasFlag("ask_origin")
                 : "Confirming choice must record its flag in StorySession";
-        assert story.getSceneCount() == 6 : "Choice reaction should be inserted into opening sequence";
+        assert story.getSceneCount() == 5 : "Choice reaction should be inserted into opening sequence";
 
         for (int t = 0; t < 15; t++) {
             gp.update();
@@ -250,9 +250,7 @@ public final class TitleAndIntroCheck {
         }
         renderPng(gp, new File(dir, "story_choice_reaction.png"));
 
-        // Advance past reaction and final opening scene into Wave 1
-        pressKey(gp, KeyEvent.VK_ENTER); // final opening scene
-        pressKey(gp, KeyEvent.VK_ENTER); // reveal
+        // Advance past reaction directly into Wave 1
         pressKey(gp, KeyEvent.VK_ENTER); // start Wave 1
 
         assert gp.gameState == GameState.PLAYING : "Advancing past opening should start 14-wave gameplay";

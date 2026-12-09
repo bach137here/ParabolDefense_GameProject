@@ -15,6 +15,11 @@ public class Game {
         window.setTitle("Parabol Defense");
 
         GamePanel gamePanel = new GamePanel();
+        try {
+            window.setIconImage(gamePanel.assets.getImage("ui/gate_icon"));
+        } catch (RuntimeException ignored) {
+            /* keep default icon if resource missing */
+        }
         window.add(gamePanel);
         window.pack();
         window.setLocationRelativeTo(null);

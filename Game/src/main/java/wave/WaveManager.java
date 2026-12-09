@@ -19,9 +19,9 @@ import story.StoryBeat;
 import story.StoryChapter;
 
 import java.awt.Graphics2D;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Điều phối toàn bộ vòng đời các đợt quái: sinh quái theo đội hình {@link Wave},
@@ -32,8 +32,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class WaveManager {
 
     private final GamePanel gp;
-    private final List<Monster> monsters = new CopyOnWriteArrayList<>();
-    private final List<FieldAttack> attacks = new CopyOnWriteArrayList<>();
+    private final List<Monster> monsters = new ArrayList<>();
+    private final List<FieldAttack> attacks = new ArrayList<>();
     public void launch(FieldAttack attack) { attacks.add(attack); }
     public void drawAttacks(Graphics2D g) { for (var attack : attacks) attack.draw(g); }
 
@@ -53,6 +53,7 @@ public class WaveManager {
     private int spawnTimer = 0;
     private int waveDelay = 0;
     private int customBreakSeconds = 0;
+    private boolean waveWarningPlayed = false;
     private int coins = 1200;
     private int totalCoinsEarned = 0;
     private int monstersDefeated = 0;
@@ -130,9 +131,20 @@ public class WaveManager {
         this.customBreakSeconds = Math.max(1, seconds);
     }
 
+    private int targetMonsterCount(ChapterStage stage) {
+        if (stage != null) {
+            return stage.monsterCount();
+        }
+        int base = currentWave.getMonsterCount();
+        int waveNum = currentWave.getWaveNumber();
+        if (endlessMode && (isEndlessIceBearWave(waveNum) || isEndlessBossWave(waveNum))) {
+            return Math.max(8, base * 4 / 5);
+        }
+        return base;
+    }
+
     public boolean isCurrentWaveCleared() {
-        ChapterStage stage = getCurrentStage();
-        int targetCount = stage != null ? stage.monsterCount() : currentWave.getMonsterCount();
+        int targetCount = targetMonsterCount(getCurrentStage());
         return spawnedCount >= targetCount && monsters.isEmpty();
     }
 
@@ -154,19 +166,20 @@ public class WaveManager {
             return;
         }
 
-        // Cập nhật các quái đang tồn tại
-        for (Monster monster : monsters) {
-            monster.update();
+        // Cập nhật các quái đang tồn tại (dùng chỉ số để an toàn khi Boss triệu hồi thêm quái con)
+        for (int i = 0; i < monsters.size(); i++) {
+            monsters.get(i).update();
         }
 
-        // Loại bỏ quái đã chết và cộng xu theo độ khó của loại quái
-        for (Monster monster : monsters) {
+        // Loại bỏ quái đã chết trong 1 lượt duyệt O(N) và cộng xu theo độ khó của loại quái
+        monsters.removeIf(monster -> {
             if (!monster.alive) {
                 addCoins(monster.getCoinReward());
                 monstersDefeated++;
-                monsters.remove(monster);
+                return true;
             }
-        }
+            return false;
+        });
 
         if (sandboxMode) {
             return;
@@ -178,7 +191,7 @@ public class WaveManager {
         spawnTimer++;
         ChapterStage stage = getCurrentStage();
         int interval = stage != null ? stage.spawnInterval() : currentWave.getSpawnInterval();
-        int targetCount = stage != null ? stage.monsterCount() : currentWave.getMonsterCount();
+        int targetCount = targetMonsterCount(stage);
 
         // Tạo quái thường theo nhịp độ của wave / màn hiện tại
         if (spawnedCount < targetCount) {
@@ -194,12 +207,13 @@ public class WaveManager {
             return;
         }
 
-        // Ice Bear vào sân sau đội hình thường (Đợt 4 & 8 ở chuẩn, mỗi 4 đợt ở Endless, hoặc màn trùm Chương 1).
+        // Ice Bear vào sân sau đội hình thường (Đợt 4 & 8 ở chuẩn, tách riêng khỏi đợt boss lớn ở Endless, hoặc màn trùm Chương 1).
+        int waveNum = currentWave.getWaveNumber();
         boolean needIceBear = stage != null
                 ? stage.hasIceBearBoss()
                 : endlessMode
-                        ? (currentWave.getWaveNumber() % 4 == 0)
-                        : (currentWave.getWaveNumber() == 4 || currentWave.getWaveNumber() == 8);
+                        ? isEndlessIceBearWave(waveNum)
+                        : (waveNum == 4 || waveNum == 8);
         if (!iceBearSpawned && needIceBear) {
 
             if (spawnTimer >= interval) {
@@ -213,7 +227,6 @@ public class WaveManager {
         }
 
         // Boss Đạn Vòng / Touhou Boss / Giáo Trình Giải Tích I / Chúa Tể 23:59.
-        int waveNum = currentWave.getWaveNumber();
         boolean needBulletHell = stage != null
                 ? (stage.hasBulletHellBoss() || stage.hasCalculusBoss() || stage.hasTouhouBoss() || stage.hasChronosBoss())
                 : endlessMode
@@ -265,12 +278,21 @@ public class WaveManager {
         if (monsters.isEmpty()) {
             if (gp.tutorial != null && gp.tutorial.isHoldingWaveBreak()) {
                 waveDelay = 0;
+                waveWarningPlayed = false;
                 return;
             }
             waveDelay++;
             int delaySeconds = customBreakSeconds > 0
                     ? customBreakSeconds
                     : (stage != null ? stage.breakSeconds() : WAVE_DELAY_SECONDS);
+
+            boolean hasNextWave = endlessMode || currentWave.getWaveNumber() < getTotalWaves();
+            int remainingFrames = gp.FPS * delaySeconds - waveDelay;
+            if (hasNextWave && !waveWarningPlayed
+                    && remainingFrames <= 10 * gp.FPS && remainingFrames > 7 * gp.FPS) {
+                waveWarningPlayed = true;
+                SoundEffect.play("wave_warning");
+            }
 
             if (waveDelay >= gp.FPS * delaySeconds) {
 
@@ -286,7 +308,7 @@ public class WaveManager {
     private SpawnPoint randomSpawnPoint() {
         // 3 hướng tiếp cận phía trước cổng (loại bỏ cạnh trái sau lưng ParabolGate)
         int rightY = 210 + random.nextInt(130);
-        int topBottomX = 530 + random.nextInt(110);
+        int topBottomX = 530 + random.nextInt(80);
 
         SpawnPoint[] points = {
                 new SpawnPoint(gp.screenWidth + 48, rightY),      // Cạnh phải (chủ đạo)
@@ -361,12 +383,16 @@ public class WaveManager {
         };
     }
 
+    private static boolean isEndlessIceBearWave(int waveNum) {
+        return waveNum == 3 || (waveNum >= 16 && waveNum % 10 == 8);
+    }
+
     private static boolean isEndlessBossWave(int waveNum) {
         if (waveNum <= 15) {
-            return waveNum == 5 || waveNum == 7 || waveNum == 10 || waveNum == 13 || waveNum == 15;
+            return waveNum == 5 || waveNum == 8 || waveNum == 10 || waveNum == 12 || waveNum == 15;
         }
         int mod = waveNum % 10;
-        return mod == 0 || mod == 5 || mod == 7 || mod == 8;
+        return mod == 0 || mod == 3 || mod == 5;
     }
 
     /** Tần suất xuất hiện quái đặc biệt: 1/5 ở Đợt 2-4, 1/4 ở Đợt 5-8, 1/3 từ Đợt 9 trở đi. */
@@ -380,13 +406,13 @@ public class WaveManager {
         return 3;
     }
 
-    /** Hệ số tăng máu Boss ở Endless từ Đợt 16 trở đi (+12% mỗi chu kỳ 5 đợt). */
+    /** Hệ số tăng máu Boss ở Endless từ Đợt 16 trở đi (+10% mỗi chu kỳ 5 đợt). */
     private static double endlessBossScale(int waveNum) {
         if (waveNum <= 15) {
             return 1.0;
         }
         int tier = (waveNum - 11) / 5;
-        return 1.0 + tier * 0.12;
+        return 1.0 + tier * 0.10;
     }
 
     private static void setBossHp(Monster boss, int targetHp) {
@@ -396,22 +422,50 @@ public class WaveManager {
 
     private Monster createEndlessBoss(int waveNum, int spawnX) {
         Monster boss = switch (waveNum) {
-            case 5 -> new BulletHellBoss(gp, spawnX, 280);
-            case 7 -> {
+            case 5 -> {
+                BulletHellBoss bh = new BulletHellBoss(gp, spawnX, 280);
+                setBossHp(bh, 340);
+                yield bh;
+            }
+            case 8 -> {
                 CalculusBookBoss book = new CalculusBookBoss(gp, spawnX, 230);
-                setBossHp(book, 580);
+                setBossHp(book, 520);
                 yield book;
             }
-            case 10 -> new TouhouBoss(gp, spawnX, 210, false);
-            case 13 -> new ChronosOverlordBoss(gp, spawnX, 195);
-            case 15 -> new TouhouBoss(gp, spawnX, 210, true);
+            case 10 -> {
+                TouhouBoss touhou = new TouhouBoss(gp, spawnX, 210, false);
+                setBossHp(touhou, 680);
+                yield touhou;
+            }
+            case 12 -> {
+                TouhouBoss touhouEx = new TouhouBoss(gp, spawnX, 210, true);
+                setBossHp(touhouEx, 920);
+                yield touhouEx;
+            }
+            case 15 -> {
+                ChronosOverlordBoss chronos = new ChronosOverlordBoss(gp, spawnX, 195);
+                setBossHp(chronos, 1250);
+                yield chronos;
+            }
             default -> {
                 int mod = waveNum % 10;
-                if (mod == 0) yield new ChronosOverlordBoss(gp, spawnX, 195);
-                if (mod == 5) yield new TouhouBoss(gp, spawnX, 210, true);
-                if (mod == 7) yield new CalculusBookBoss(gp, spawnX, 230);
+                if (mod == 0) {
+                    ChronosOverlordBoss chronos = new ChronosOverlordBoss(gp, spawnX, 195);
+                    setBossHp(chronos, 1350);
+                    yield chronos;
+                }
+                if (mod == 5) {
+                    TouhouBoss touhouEx = new TouhouBoss(gp, spawnX, 210, true);
+                    setBossHp(touhouEx, 1080);
+                    yield touhouEx;
+                }
+                if ((waveNum / 10) % 2 == 0) {
+                    CalculusBookBoss book = new CalculusBookBoss(gp, spawnX, 230);
+                    setBossHp(book, 920);
+                    yield book;
+                }
                 BulletHellBoss bh = new BulletHellBoss(gp, spawnX, 280);
-                setBossHp(bh, 1100);
+                setBossHp(bh, 780);
                 yield bh;
             }
         };
@@ -424,7 +478,13 @@ public class WaveManager {
     private void spawnBoss() {
         IceBearBoss bear = new IceBearBoss(gp, gp.screenWidth + 40, 280);
         int waveNum = currentWave.getWaveNumber();
-        if (waveNum > 12) {
+        if (endlessMode) {
+            if (waveNum >= 16) {
+                setBossHp(bear, (int) Math.round(680 * endlessBossScale(waveNum)));
+            } else if (waveNum > 6) {
+                setBossHp(bear, 480);
+            }
+        } else if (waveNum > 12) {
             setBossHp(bear, (int) Math.round(900 * endlessBossScale(waveNum)));
         } else if (waveNum > 8) {
             setBossHp(bear, 900);
@@ -454,7 +514,9 @@ public class WaveManager {
         if (isBoss(monster)) SoundEffect.play("boss_spawn");
         if (monster instanceof BulletHellBoss || monster instanceof IceBearBoss) {
             int waveNum = currentWave.getWaveNumber();
-            int medicCount = (waveNum <= 4) ? 1 : (waveNum <= 10 ? 2 : 3);
+            int medicCount = endlessMode
+                    ? (waveNum <= 6 ? 1 : 2)
+                    : (waveNum <= 4 ? 1 : (waveNum <= 10 ? 2 : 3));
             int[][] offsets = {{32, 36}, {30, 20}, {20, 25}};
             for (int i = 0; i < medicCount; i++) {
                 Specialist medic = new Specialist(gp, Specialist.Role.MEDIC,
@@ -485,6 +547,7 @@ public class WaveManager {
         spawnTimer = 0;
         waveDelay = 0;
         customBreakSeconds = 0;
+        waveWarningPlayed = false;
         bulletHellBossSpawned = false;
         ChapterStage stage = getCurrentStage();
         if (stage != null) {

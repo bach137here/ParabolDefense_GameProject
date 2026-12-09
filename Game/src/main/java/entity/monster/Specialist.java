@@ -43,6 +43,7 @@ public final class Specialist extends Monster {
         }
         if (healingFlash>0) healingFlash--;
         if (timer>0) timer--;
+        if (walkIntoArenaIfNeeded()) return;
         if (role==Role.SHIELD) {
             Entity target=gp.isInCourtyard()?gp.player:gp.gate;
             if (distance(target)>30) moveTowards(target.getCenterX(),target.getCenterY());

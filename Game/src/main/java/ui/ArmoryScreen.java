@@ -15,8 +15,7 @@ public final class ArmoryScreen {
         Graphics2D g = MenuPanel.open(source, gp, 744, 384, "Bàn vũ khí");
         Equipment gear = gp.player.equipment;
         String coinsText = String.valueOf(gp.waveManager.getCoins());
-        g.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 16));
-        int coinBoxW = Math.max(88, 42 + g.getFontMetrics().stringWidth(coinsText) + 14);
+        int coinBoxW = Math.max(88, 42 + UIFont.stringWidth(g, coinsText, java.awt.Font.BOLD, 16) + 14);
         int coinBoxX = 744 - 24 - coinBoxW;
         cutSmall(g, coinBoxX, 20, coinBoxW, 28, INK);
         cutSmall(g, coinBoxX + 1, 21, coinBoxW - 2, 26, EDGE);

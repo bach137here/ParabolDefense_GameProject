@@ -187,6 +187,11 @@ public abstract class Monster extends Entity {
         super.move();
     }
 
+    /** Boss (trừ Gấu Băng) không thể gây sát thương lên Cổng Parabol. */
+    public boolean canDamageGate() {
+        return true;
+    }
+
     /** Gây sát thương trực tiếp (không cooldown - chỉ dùng thông qua {@link #performAttack}). */
     public void attack(Damageable target) {
         attack(target, attackPower);
@@ -194,6 +199,9 @@ public abstract class Monster extends Entity {
 
     /** Gây sát thương trực tiếp với lượng sát thương chỉ định. */
     protected void attack(Damageable target, int damage) {
+        if (target == gp.gate && !canDamageGate()) {
+            return;
+        }
         if (target != null && target.isAlive() && damage > 0) {
             target.takeDamage(damage);
         }
@@ -211,7 +219,8 @@ public abstract class Monster extends Entity {
      * @param damageMultiplier hệ số sát thương (ví dụ 2.0 khi quái BTL phá công trình)
      */
     protected boolean performAttack(Damageable target, double damageMultiplier) {
-        if (attackCooldown > 0 || target == null || !target.isAlive()) {
+        if (attackCooldown > 0 || target == null || !target.isAlive()
+                || (target == gp.gate && !canDamageGate())) {
             return false;
         }
         int finalDamage = Math.max(1, (int) Math.round(attackPower * damageMultiplier));
@@ -259,14 +268,48 @@ public abstract class Monster extends Entity {
             attackAnimation--;
         }
         if (allyContactCooldown > 0) allyContactCooldown--;
+        if (!enteredMap && !gp.cChecker.willCollide(this, 0, 0)) {
+            enteredMap = true;
+        }
         super.update();
         checkAllyContact();
+    }
+
+    /**
+     * Bắt buộc quái mới spawn ở ngoài biên đi thẳng qua lối mở hành lang trước khi kích hoạt AI
+     * đuổi người chơi / công trình / đồng minh, tránh đi chéo xuyên qua tường khi {@code !enteredMap}.
+     */
+    protected boolean walkIntoArenaIfNeeded() {
+        if (enteredMap) {
+            return false;
+        }
+        if (!gp.cChecker.willCollide(this, 0, 0)) {
+            enteredMap = true;
+            return false;
+        }
+        double cx = getCenterX();
+        double cy = getCenterY();
+        if (x + solidArea.x + solidArea.width > gp.screenWidth) {
+            moveTowards(Math.min(cx - 48, 760), Math.clamp(cy, 200, 355));
+        } else if (y + solidArea.y < 150) {
+            moveTowards(Math.clamp(cx, 540, 645), 280);
+        } else if (y + solidArea.y + solidArea.height > 425) {
+            moveTowards(Math.clamp(cx, 565, 690), 280);
+        } else {
+            moveTowards(580, 280);
+        }
+        return true;
     }
 
     @Override
     public void setAction() {
         // 1. Va chạm trực tiếp với người chơi -> gây sát thương tiếp xúc
         checkPlayerContact();
+
+        // 1b. Quái chưa bước hẳn vào sân phải đi thẳng qua khe hành lang trước
+        if (walkIntoArenaIfNeeded()) {
+            return;
+        }
 
         // 2. Nếu có công trình chặn ngay trước mặt -> dừng lại và đánh công trình theo cooldown
         Defense blockingDefense = findBlockingDefense();
@@ -281,8 +324,8 @@ public abstract class Monster extends Entity {
         boolean chasingPlayer = prefersPlayer() && gp.isInCourtyard()
                 && gp.player != null && gp.player.isAlive();
 
-        // 3. Nếu đã áp sát Cổng Parabol -> dừng lại và đánh cổng
-        if (!chasingPlayer && isInGateAttackRange()) {
+        // 3. Nếu đã áp sát Cổng Parabol -> dừng lại và đánh cổng (trừ Boss không gây sát thương cổng)
+        if (!chasingPlayer && canDamageGate() && isInGateAttackRange()) {
             Rectangle gateBox = gp.gate.getHitbox();
             stopAndFace(gateBox.getCenterX(), gateBox.getCenterY());
             performAttack(gp.gate, 1.0);
@@ -375,7 +418,8 @@ public abstract class Monster extends Entity {
      */
     protected Point chooseTargetPoint() {
         if (x > 480 && (y < 200 || y > 360)) {
-            return new Point(x, 280);
+            double laneX = y > 360 ? Math.clamp(getCenterX(), 565, 690) : Math.clamp(getCenterX(), 540, 645);
+            return new Point((int) Math.round(laneX), 280);
         }
         Rectangle gateBox = gp.gate.getHitbox();
         int targetX = gateBox.x + gateBox.width;
@@ -421,6 +465,7 @@ public abstract class Monster extends Entity {
         double myX = getCenterX();
         double myY = getCenterY();
         double minSpacing = 28.0;
+        double minSpacingSq = minSpacing * minSpacing;
 
         for (Monster other : gp.waveManager.getMonsters()) {
             if (other == this || !other.isAlive()) {
@@ -428,8 +473,9 @@ public abstract class Monster extends Entity {
             }
             double ox = myX - other.getCenterX();
             double oy = myY - other.getCenterY();
-            double dist = Math.hypot(ox, oy);
-            if (dist > 0 && dist < minSpacing) {
+            double distSq = ox * ox + oy * oy;
+            if (distSq > 0.0 && distSq < minSpacingSq) {
+                double dist = Math.sqrt(distSq);
                 double strength = (minSpacing - dist) / minSpacing;
                 pushX += (ox / dist) * strength * 0.65;
                 pushY += (oy / dist) * strength * 0.65;
@@ -500,7 +546,8 @@ public abstract class Monster extends Entity {
         if (!alive || dialogue == null || !dialogueVisible()) return;
         Graphics2D g = (Graphics2D) graphics.create();
         try {
-            var font = new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 14);
+            ui.UIFont.enableTextAntialiasing(g);
+            var font = ui.UIFont.bold(13);
             var attributed = new java.text.AttributedString(dialogue);
             attributed.addAttribute(java.awt.font.TextAttribute.FONT, font);
             var layout = new java.awt.font.LineBreakMeasurer(attributed.getIterator(), g.getFontRenderContext());
@@ -516,11 +563,7 @@ public abstract class Monster extends Entity {
             int cx = (int) getCenterX();
             int left = Math.clamp(cx - width / 2, 4, gp.screenWidth - width - 4);
             int top = Math.clamp(y - height - 22, 47, Math.max(47, gp.screenHeight - height - 8));
-            g.setColor(new Color(26, 31, 43));
-            g.fillRoundRect(left, top, width, height, 10, 10);
-            g.fillPolygon(new int[]{cx - 4, cx + 5, cx}, new int[]{top + height - 1, top + height - 1, top + height + 5}, 3);
-            g.setColor(new Color(255, 249, 222));
-            g.fillRoundRect(left + 2, top + 2, width - 4, height - 4, 8, 8);
+            ui.GameMenu.pixelSpeechBubble(g, left, top, width, height, cx);
             g.setColor(new Color(37, 34, 38));
             int baseline = top + 18;
             for (var row : rows) {

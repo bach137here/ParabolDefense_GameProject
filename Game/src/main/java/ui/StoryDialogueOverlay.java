@@ -1,6 +1,7 @@
 package ui;
 
 import entity.monster.IceBearBoss;
+import game.AssetManager;
 import game.GamePanel;
 import game.SoundEffect;
 import java.awt.AlphaComposite;
@@ -30,13 +31,92 @@ public final class StoryDialogueOverlay {
     static final Color HUST_CRIMSON = new Color(184, 41, 47);
     static final Color HUST_CRIMSON_DARK = new Color(118, 25, 31);
 
-    private static final int DIALOGUE_X = 24;
-    private static final int DIALOGUE_Y = 392;
-    private static final int DIALOGUE_W = 976;
-    private static final int DIALOGUE_H = 152;
-    private static final Rectangle CONTINUE_BUTTON = new Rectangle(822, 502, 162, 30);
+    static final int DIALOGUE_X = 14;
+    static final int DIALOGUE_W = 996;
+    static final int DIALOGUE_BOTTOM = 556;
+    private static final int MIN_DIALOGUE_H = 148;
+    private static final int MAX_DIALOGUE_H = 264;
+    private static final int TEXT_PAD_X = 20;
+    private static final int BODY_FONT_SIZE = 15;
+    private static final int LINE_HEIGHT = 22;
+    private static final int PARAGRAPH_GAP = 4;
+    private static final Rectangle CONTINUE_BUTTON = new Rectangle(
+            DIALOGUE_X + DIALOGUE_W - 14 - 162, DIALOGUE_BOTTOM - 42, 162, 30);
     private static final int CHARS_PER_TICK = 2;
     private static final int TRANSITION_FRAMES = 10;
+
+    private static final BufferedImage MEASURE_CANVAS = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+    private static final FontMetrics BODY_METRICS = createMetrics(Font.PLAIN, BODY_FONT_SIZE);
+    private static final FontMetrics CHOICE_METRICS = createMetrics(Font.BOLD, 13);
+
+    private static StoryBeat lastBoundsBeat;
+    private static int lastBoundsX;
+    private static int lastBoundsW;
+    private static int lastBoundsBottom;
+    private static Rectangle lastBoundsResult;
+    private static BufferedImage iceBearPortraitCache;
+    private static int iceBearCacheW;
+    private static int iceBearCacheH;
+
+    private static FontMetrics createMetrics(int style, int size) {
+        Graphics2D mg = MEASURE_CANVAS.createGraphics();
+        UIFont.enableTextAntialiasing(mg);
+        FontMetrics fm = mg.getFontMetrics(UIFont.of(style, size));
+        mg.dispose();
+        return fm;
+    }
+
+    private static FontMetrics measureMetrics(int style, int size) {
+        if (style == Font.PLAIN && size == BODY_FONT_SIZE) {
+            return BODY_METRICS;
+        }
+        if (style == Font.BOLD && size == 13) {
+            return CHOICE_METRICS;
+        }
+        return createMetrics(style, size);
+    }
+
+    static Rectangle computeDialogueBounds(StoryBeat beat, int boxX, int boxW, int bottomY) {
+        if (beat == null || beat.lines().isEmpty()) {
+            return new Rectangle(boxX, bottomY - MIN_DIALOGUE_H, boxW, MIN_DIALOGUE_H);
+        }
+        if (beat == lastBoundsBeat && boxX == lastBoundsX && boxW == lastBoundsW
+                && bottomY == lastBoundsBottom && lastBoundsResult != null) {
+            return new Rectangle(lastBoundsResult);
+        }
+        FontMetrics fm = measureMetrics(Font.PLAIN, BODY_FONT_SIZE);
+        int maxTextWidth = boxW - TEXT_PAD_X * 2;
+        int totalLines = 0;
+        for (String paragraph : beat.lines()) {
+            List<String> wrapped = wrapText(paragraph, fm, maxTextWidth);
+            totalLines += Math.max(1, wrapped.size());
+        }
+        int paragraphs = beat.lines().size();
+        int neededH = 86 + Math.max(0, totalLines - 1) * LINE_HEIGHT + Math.max(0, paragraphs - 1) * PARAGRAPH_GAP;
+        int boxH = Math.clamp(neededH, MIN_DIALOGUE_H, MAX_DIALOGUE_H);
+        Rectangle result = new Rectangle(boxX, bottomY - boxH, boxW, boxH);
+        lastBoundsBeat = beat;
+        lastBoundsX = boxX;
+        lastBoundsW = boxW;
+        lastBoundsBottom = bottomY;
+        lastBoundsResult = result;
+        return new Rectangle(result);
+    }
+
+    private static BufferedImage getIceBearPortrait(GamePanel gp, int clipW, int clipH, int offsetX, int offsetY) {
+        if (iceBearPortraitCache != null && iceBearCacheW == clipW && iceBearCacheH == clipH) {
+            return iceBearPortraitCache;
+        }
+        BufferedImage img = new BufferedImage(clipW, clipH, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D bearG = img.createGraphics();
+        bearG.translate(offsetX, offsetY);
+        new IceBearBoss(gp, 0, 0).draw(bearG);
+        bearG.dispose();
+        iceBearPortraitCache = AssetManager.toCompatibleImage(img);
+        iceBearCacheW = clipW;
+        iceBearCacheH = clipH;
+        return iceBearPortraitCache;
+    }
 
     private final GamePanel gp;
     private final List<StoryBeat> queue = new ArrayList<>();
@@ -123,7 +203,8 @@ public final class StoryDialogueOverlay {
         if (beat == null || index < 0 || index >= beat.choices().size()) {
             return new Rectangle();
         }
-        return getChoiceRect(index, beat.choices().size(), DIALOGUE_Y);
+        Rectangle box = computeDialogueBounds(beat, DIALOGUE_X, DIALOGUE_W, DIALOGUE_BOTTOM);
+        return getChoiceRect(beat.choices(), index, box.y);
     }
 
     private void advanceToNextBeat() {
@@ -209,8 +290,9 @@ public final class StoryDialogueOverlay {
                 return;
             }
 
+            Rectangle box = computeDialogueBounds(beat, DIALOGUE_X, DIALOGUE_W, DIALOGUE_BOTTOM);
             for (int i = 0; i < count; i++) {
-                if (getChoiceRect(i, count, DIALOGUE_Y).contains(mx, my)) {
+                if (getChoiceRect(beat.choices(), i, box.y).contains(mx, my)) {
                     if (clicked) {
                         selectedChoice = i;
                         confirmChoice(i);
@@ -255,40 +337,33 @@ public final class StoryDialogueOverlay {
 
         fill(g, 0, 0, gp.screenWidth, gp.screenHeight, new Color(10, 14, 18, 125));
 
-        drawSpeakerVisuals(g, gp, beat, 690, 114, 292, 324, DIALOGUE_Y - 178, tick, transitionTicks, TRANSITION_FRAMES);
+        Rectangle box = computeDialogueBounds(beat, DIALOGUE_X, DIALOGUE_W, DIALOGUE_BOTTOM);
+
+        drawSpeakerVisuals(g, gp, beat, 690, 114, 292, 324, box.y - 178, tick, transitionTicks, TRANSITION_FRAMES);
 
         if (hasActiveChoices()) {
-            drawChoices(g, beat.choices(), selectedChoice, DIALOGUE_Y);
+            drawChoices(g, beat.choices(), selectedChoice, box.y);
         }
 
-        drawDialogueCard(g, beat, DIALOGUE_X, DIALOGUE_Y, DIALOGUE_W, DIALOGUE_H, revealedChars);
+        drawDialogueCard(g, beat, box.x, box.y, box.width, box.height, revealedChars);
 
         String stageTag = beat.badge() + " · " + beat.title() + " (" + (beatIndex + 1) + "/" + queue.size() + ")";
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
-        int tagW = g.getFontMetrics().stringWidth(stageTag) + 24;
-        int tagX = DIALOGUE_X + DIALOGUE_W - tagW - 14;
-        int tagY = DIALOGUE_Y - 22;
-        fill(g, tagX, tagY, tagW, 28, new Color(22, 31, 34, 235));
-        g.setColor(HUST_CRIMSON);
-        g.drawRect(tagX, tagY, tagW, 28);
-        text(g, stageTag, tagX + 12, tagY + 19, 12, true, GOLD);
-
-        String hint = hasActiveChoices()
-                ? "↑/↓ hoặc 1-2: Chọn đáp án   ·   ENTER / Click: Xác nhận"
-                : "ENTER / SPACE / Click: Tiếp tục   ·   ESC: Vào trận ngay";
-        text(g, hint, DIALOGUE_X + 20, DIALOGUE_Y + DIALOGUE_H - 16, 12, false, MUTED);
+        int tagW = UIFont.stringWidth(g, stageTag, Font.BOLD, 12) + 30;
+        int tagX = box.x + box.width - tagW - 16;
+        int tagY = box.y - 22;
+        smallFrame(g, tagX, tagY, tagW, 28, EDGE, PANEL);
+        fill(g, tagX + 7, tagY + 7, 3, 14, GOLD);
+        text(g, stageTag, tagX + 16, tagY + 19, 12, true, GOLD);
 
         boolean ready = isTextFullyRevealed();
         boolean lastBeat = beatIndex == queue.size() - 1 && !hasActiveChoices();
         String btnLabel = hasActiveChoices()
-                ? "Chọn đáp án ▲"
+                ? "Lựa chọn ▲"
                 : (!ready ? "Hiện hết ▶" : (lastBeat ? "Bắt đầu màn ▶" : "Tiếp tục ▶"));
 
-        fill(g, CONTINUE_BUTTON.x, CONTINUE_BUTTON.y, CONTINUE_BUTTON.width, CONTINUE_BUTTON.height,
-                ready && !hasActiveChoices() ? HUST_CRIMSON : SURFACE);
-        g.setColor(ready ? GOLD : LINE);
-        g.drawRect(CONTINUE_BUTTON.x, CONTINUE_BUTTON.y, CONTINUE_BUTTON.width, CONTINUE_BUTTON.height);
-        text(g, btnLabel, CONTINUE_BUTTON.x + 22, CONTINUE_BUTTON.y + 20, 13, true, ready ? GOLD : TEXT);
+        boolean continueHovered = CONTINUE_BUTTON.contains(gp.mouseH.mouseX, gp.mouseH.mouseY);
+        smallButton(g, CONTINUE_BUTTON.x, CONTINUE_BUTTON.y, CONTINUE_BUTTON.width, CONTINUE_BUTTON.height,
+                btnLabel, 13, (ready && !hasActiveChoices()) || continueHovered, true);
 
         g.dispose();
     }
@@ -301,36 +376,45 @@ public final class StoryDialogueOverlay {
         return total;
     }
 
-    static Rectangle getChoiceRect(int index, int count, int dialogueTopY) {
-        int w = 606;
+    static Rectangle getChoiceRect(List<StoryChoice> choices, int index, int dialogueTopY) {
+        int count = choices == null ? 0 : choices.size();
+        FontMetrics fm = measureMetrics(Font.BOLD, 13);
+        int maxLabelW = 0;
+        if (choices != null) {
+            for (StoryChoice c : choices) {
+                maxLabelW = Math.max(maxLabelW, fm.stringWidth(c.label()));
+            }
+        }
+        int w = Math.clamp(maxLabelW + 84, 620, 944);
         int h = 34;
         int gap = 8;
         int bottomY = dialogueTopY - 34;
         int y = bottomY - (count - 1 - index) * (h + gap) - h;
-        return new Rectangle(42, y, w, h);
+        return new Rectangle(34, y, w, h);
     }
 
     static void drawChoices(Graphics2D g, List<StoryChoice> choices, int selectedIndex, int dialogueTopY) {
         int count = choices.size();
         for (int i = 0; i < count; i++) {
-            Rectangle r = getChoiceRect(i, count, dialogueTopY);
+            Rectangle r = getChoiceRect(choices, i, dialogueTopY);
             boolean selected = i == selectedIndex;
-            if (selected) {
-                glow(g, r.x, r.y, r.width, r.height);
-            }
-            fill(g, r.x, r.y, r.width, r.height,
-                    selected ? new Color(56, 32, 36, 244) : new Color(24, 34, 38, 236));
-            g.setColor(selected ? GOLD : LINE);
-            g.drawRect(r.x, r.y, r.width, r.height);
-            if (selected) {
-                fill(g, r.x + 1, r.y + 1, 4, r.height - 2, HUST_CRIMSON);
-            }
+            cutSmall(g, r.x, r.y + 3, r.width, r.height, INK);
+            cutSmall(g, r.x, r.y, r.width, r.height, INK);
+            cutSmall(g, r.x + 2, r.y + 2, r.width - 4, r.height - 4, selected ? LIGHT : EDGE);
+            cutSmall(g, r.x + 3, r.y + 3, r.width - 6, r.height - 6, selected ? GOLD : PANEL);
+            fill(g, r.x + 6, r.y + r.height - 6, r.width - 12, 3, selected ? BEVEL : INK);
 
-            fill(g, r.x + 12, r.y + 7, 22, 20, selected ? GOLD : SURFACE);
-            text(g, String.valueOf(i + 1), r.x + 19, r.y + 22, 12, true, selected ? PANEL : TEXT);
-            text(g, choices.get(i).label(), r.x + 44, r.y + 22, 13, selected, selected ? GOLD : TEXT);
+            String num = String.valueOf(i + 1);
             if (selected) {
-                text(g, "▶", r.x + r.width - 24, r.y + 22, 13, true, GOLD);
+                cutSmall(g, r.x + 11, r.y + 6, 22, 20, INK);
+                int nw = UIFont.stringWidth(g, num, Font.BOLD, 12);
+                text(g, num, r.x + 11 + (22 - nw) / 2, r.y + 20, 12, true, GOLD);
+            } else {
+                keycap(g, r.x + 11, r.y + 6, 22, 20, num);
+            }
+            text(g, choices.get(i).label(), r.x + 42, r.y + 21, 13, selected, selected ? INK : TEXT);
+            if (selected) {
+                text(g, "▶", r.x + r.width - 24, r.y + 21, 13, true, INK);
             }
         }
     }
@@ -380,11 +464,11 @@ public final class StoryDialogueOverlay {
         int bob = (int) Math.round(Math.sin(tick * 0.08) * 2.5);
         int drawY = y + bob;
 
-        fill(g, x + 4, drawY + 4, w, h, new Color(0, 0, 0, 140));
-        fill(g, x, drawY, w, h, enemy ? new Color(34, 18, 26, 240) : new Color(24, 34, 38, 240));
-        g.setColor(enemy ? HUST_CRIMSON : GOLD);
-        g.drawRect(x, drawY, w, h);
-        fill(g, x + 1, drawY + 1, w - 2, 24, enemy ? HUST_CRIMSON_DARK : new Color(44, 58, 60));
+        cut(g, x, drawY + 4, w, h, 0, INK);
+        cut(g, x, drawY, w, h, 0, INK);
+        cut(g, x, drawY, w, h, 3, enemy ? SHORT : EDGE);
+        cut(g, x, drawY, w, h, 5, enemy ? new Color(34, 20, 26) : BG);
+        fill(g, x + 9, drawY + 28, w - 18, 1, enemy ? new Color(96, 46, 56) : DIVIDER);
         String portrait = beat.portraitAsset() == null ? "" : beat.portraitAsset();
         String cardLabel;
         if (enemy) {
@@ -404,27 +488,37 @@ public final class StoryDialogueOverlay {
         } else {
             cardLabel = "SINH VIÊN BÁCH KHOA";
         }
+        int labelW = UIFont.stringWidth(g, cardLabel, Font.BOLD, 11);
         text(g, cardLabel,
-                x + 12, drawY + 17, 11, true, enemy ? GOLD : TEXT);
+                x + (w - labelW) / 2, drawY + 20, 11, true, enemy ? SHORT : LIGHT);
+
+        int matX = x + 12;
+        int matY = drawY + 34;
+        int matW = w - 24;
+        int matH = h - 46;
+        cutSmall(g, matX, matY, matW, matH, INK);
+        cutSmall(g, matX + 1, matY + 1, matW - 2, matH - 2, enemy ? new Color(46, 26, 34) : PANEL);
 
         if ("story/ice_bear".equals(beat.portraitAsset())) {
-            Graphics2D bearG = (Graphics2D) g.create();
-            bearG.setClip(x + 2, drawY + 26, w - 4, h - 28);
-            bearG.translate(x + w / 2 - 24, drawY + h / 2 - 14);
-            new IceBearBoss(gp, 0, 0).draw(bearG);
-            bearG.dispose();
+            int clipX = matX + 2;
+            int clipY = matY + 2;
+            int clipW = matW - 4;
+            int clipH = matH - 4;
+            BufferedImage bearPortrait = getIceBearPortrait(
+                    gp, clipW, clipH, (x + w / 2 - 24) - clipX, (drawY + h / 2 - 14) - clipY);
+            g.drawImage(bearPortrait, clipX, clipY, null);
             g.dispose();
             return;
         }
 
         BufferedImage img = gp.assets.getImage(beat.portraitAsset());
-        int maxW = w - 24;
-        int maxH = h - 38;
+        int maxW = matW - 12;
+        int maxH = matH - 12;
         double scale = Math.min((double) maxW / img.getWidth(), (double) maxH / img.getHeight());
         int sw = Math.max(1, (int) Math.round(img.getWidth() * scale));
         int sh = Math.max(1, (int) Math.round(img.getHeight() * scale));
-        int sx = x + (w - sw) / 2;
-        int sy = drawY + 28 + (maxH - sh) / 2;
+        int sx = matX + (matW - sw) / 2;
+        int sy = matY + (matH - sh) / 2;
 
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
                 img.getWidth() <= 96 ? RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR
@@ -493,42 +587,62 @@ public final class StoryDialogueOverlay {
             int boxH,
             int revealedChars
     ) {
-        fill(g, boxX + 4, boxY + 5, boxW, boxH, new Color(0, 0, 0, 145));
-        fill(g, boxX, boxY, boxW, boxH, LINE);
-        fill(g, boxX + 1, boxY + 1, boxW - 2, boxH - 2, new Color(22, 31, 34, 244));
-        fill(g, boxX + 1, boxY + 1, boxW - 2, 4, HUST_CRIMSON);
+        cut(g, boxX, boxY + 4, boxW, boxH, 0, INK);
+        popupFrame(g, boxX, boxY, boxW, boxH);
+        fill(g, boxX + 12, boxY + boxH - 8, boxW - 24, 2, INK);
 
         boolean enemySpeaker = beat.speakerSide() == StoryBeat.SpeakerSide.LEFT_ENEMY;
         int badgeX = boxX + 18;
         int badgeY = boxY - 22;
         String roleText = beat.speakerRole().isBlank() ? "" : "  ·  " + beat.speakerRole();
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
-        int nameW = g.getFontMetrics().stringWidth(beat.speakerName());
-        g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
-        int roleW = g.getFontMetrics().stringWidth(roleText);
-        int badgeW = Math.max(300, nameW + roleW + 32);
+        int nameW = UIFont.stringWidth(g, beat.speakerName(), Font.BOLD, 14);
+        int roleW = UIFont.stringWidth(g, roleText, Font.PLAIN, 12);
+        int badgeW = Math.max(280, nameW + roleW + 40);
         int badgeH = 32;
-        fill(g, badgeX, badgeY, badgeW, badgeH, enemySpeaker ? new Color(72, 20, 38) : HUST_CRIMSON_DARK);
-        g.setColor(enemySpeaker ? new Color(220, 120, 235) : GOLD);
-        g.drawRect(badgeX, badgeY, badgeW, badgeH);
-        text(g, beat.speakerName(), badgeX + 14, badgeY + 21, 14, true,
-                enemySpeaker ? new Color(255, 196, 230) : GOLD);
+        Color badgeBorder = enemySpeaker ? SHORT : GOLD;
+        Color badgeFill = enemySpeaker ? new Color(46, 24, 32) : PANEL;
+        cutSmall(g, badgeX, badgeY + 2, badgeW, badgeH, INK);
+        cutSmall(g, badgeX, badgeY, badgeW, badgeH, INK);
+        cutSmall(g, badgeX + 2, badgeY + 2, badgeW - 4, badgeH - 4, badgeBorder);
+        cutSmall(g, badgeX + 3, badgeY + 3, badgeW - 6, badgeH - 6, badgeFill);
+        fill(g, badgeX + 5, badgeY + badgeH - 5, badgeW - 10, 2, INK);
+        fill(g, badgeX + 9, badgeY + 8, 3, badgeH - 16, badgeBorder);
+        text(g, beat.speakerName(), badgeX + 19, badgeY + 21, 14, true,
+                enemySpeaker ? SHORT : LIGHT);
         if (!roleText.isEmpty()) {
-            text(g, roleText, badgeX + 14 + nameW, badgeY + 20, 12, false, TEXT);
+            text(g, roleText, badgeX + 19 + nameW, badgeY + 20, 12, false, MUTED);
         }
 
-        Font bodyFont = new Font(Font.SANS_SERIF, Font.PLAIN, 15);
-        g.setFont(bodyFont);
-        FontMetrics fm = g.getFontMetrics();
-
-        int textX = boxX + 20;
+        int textX = boxX + TEXT_PAD_X;
         int textY = boxY + 32;
-        int maxTextWidth = boxW - 44;
-        int lineHeight = 22;
+        int maxTextWidth = boxW - TEXT_PAD_X * 2;
+        int maxBottomY = boxY + boxH - 46;
+
+        int fontSize = BODY_FONT_SIZE;
+        int lineHeight = LINE_HEIGHT;
+        int paraGap = PARAGRAPH_GAP;
+        FontMetrics fm = g.getFontMetrics(UIFont.plain(fontSize));
+        while (fontSize > 12) {
+            int fullLines = 0;
+            for (String p : beat.lines()) {
+                fullLines += Math.max(1, wrapText(p, fm, maxTextWidth).size());
+            }
+            int lastBaseline = textY + Math.max(0, fullLines - 1) * lineHeight
+                    + Math.max(0, beat.lines().size() - 1) * paraGap;
+            if (lastBaseline <= maxBottomY) {
+                break;
+            }
+            fontSize--;
+            lineHeight = Math.max(17, lineHeight - 2);
+            paraGap = Math.max(2, paraGap - 1);
+            fm = g.getFontMetrics(UIFont.plain(fontSize));
+        }
+        g.setFont(UIFont.plain(fontSize));
 
         int remaining = revealedChars;
         int cursorY = textY;
-        for (String paragraph : beat.lines()) {
+        for (int pIdx = 0; pIdx < beat.lines().size(); pIdx++) {
+            String paragraph = beat.lines().get(pIdx);
             if (remaining <= 0) {
                 break;
             }
@@ -538,12 +652,15 @@ public final class StoryDialogueOverlay {
             remaining -= paragraph.length();
 
             for (String wrapped : wrapText(visibleParagraph, fm, maxTextWidth)) {
-                if (cursorY > boxY + boxH - 46) {
+                if (cursorY > boxY + boxH - 12) {
                     break;
                 }
                 g.setColor(TEXT);
                 g.drawString(wrapped, textX, cursorY);
                 cursorY += lineHeight;
+            }
+            if (pIdx < beat.lines().size() - 1) {
+                cursorY += paraGap;
             }
         }
     }

@@ -56,8 +56,10 @@ public final class TutorialManager {
     private int startY;
     private boolean movedEnough;
     private boolean dashedOnce;
+    private boolean openedInventoryOnce;
     private boolean shotOnce;
     private boolean stationOpened;
+    private boolean pistolUpgraded;
     private boolean starterPistolMasteryGranted;
     private int exitBlockedTicks;
     private int exitBlockedSoundCooldown;
@@ -108,8 +110,10 @@ public final class TutorialManager {
     private void clearStepTrackers() {
         movedEnough = false;
         dashedOnce = false;
+        openedInventoryOnce = false;
         shotOnce = false;
         stationOpened = false;
+        pistolUpgraded = false;
         starterPistolMasteryGranted = false;
         exitBlockedTicks = 0;
         exitBlockedSoundCooldown = 0;
@@ -177,18 +181,27 @@ public final class TutorialManager {
         }
     }
 
+    /** Gọi ngay khi người chơi bấm phím B để mở túi đồ. */
+    public void onInventoryOpened() {
+        if (step == Step.MOVE_AND_DASH) {
+            openedInventoryOnce = true;
+        }
+    }
+
     /**
      * Đảm bảo sau giai đoạn khởi đầu (Đợt 1), nếu người chơi chưa bắn trúng quái nào
-     * thì vẫn tính là 1 đòn trúng cho Súng ngắn cấp 1 để nâng cấp được trong Xưởng.
+     * thì vẫn tính là 1 đòn trúng cho Súng ngắn cấp 1 và đủ xu để nâng cấp được trong Xưởng.
      */
     public void ensureStarterPistolUpgradeReady() {
-        if (starterPistolMasteryGranted) {
-            return;
-        }
-        starterPistolMasteryGranted = true;
         var gear = gp.player.equipment;
-        if (gear.level(Weapons.PISTOL) == 1 && gear.mastery(Weapons.PISTOL) < 1) {
-            gear.practice(Weapons.PISTOL);
+        if (!starterPistolMasteryGranted) {
+            starterPistolMasteryGranted = true;
+            if (gear.level(Weapons.PISTOL) == 1 && gear.mastery(Weapons.PISTOL) < 1) {
+                gear.practice(Weapons.PISTOL);
+            }
+        }
+        if (gear.level(Weapons.PISTOL) == 1) {
+            gp.waveManager.ensureMinimumCoins(gear.upgradeCost(Weapons.PISTOL));
         }
     }
 
@@ -263,7 +276,10 @@ public final class TutorialManager {
                 if (gp.player.isDashing() || gp.keyH.dodgePressed) {
                     dashedOnce = true;
                 }
-                if (movedEnough && dashedOnce) {
+                if (gp.items.isInventoryOpen()) {
+                    openedInventoryOnce = true;
+                }
+                if (movedEnough && dashedOnce && openedInventoryOnce && !gp.items.isInventoryOpen()) {
                     advanceTo(Step.SHOOT);
                 }
             }
@@ -308,9 +324,14 @@ public final class TutorialManager {
                 }
             }
             case WORKSHOP_ARMORY -> {
+                ensureStarterPistolUpgradeReady();
                 if (gp.stations.isOpen()) {
                     stationOpened = true;
-                } else if (stationOpened) {
+                }
+                if (gp.player.equipment.level(Weapons.PISTOL) >= 2) {
+                    pistolUpgraded = true;
+                }
+                if (stationOpened && pistolUpgraded && !gp.stations.isOpen()) {
                     advanceTo(Step.WORKSHOP_FOOD);
                 }
             }
@@ -341,12 +362,9 @@ public final class TutorialManager {
         if (gp.isInCourtyard()) {
             if (step == Step.PLACE_DEFENSE) {
                 int alpha = (int) (45 + 35 * pulse);
-                g.setColor(new Color(112, 224, 146, alpha));
-                g.fillRoundRect(240, 192, 192, 144, 12, 12);
-                g.setColor(new Color(142, 245, 175, (int) (140 + 95 * pulse)));
-                g.setStroke(new BasicStroke(2.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND,
-                        0, new float[]{8f, 6f}, (tick * 0.5f) % 14f));
-                g.drawRoundRect(240, 192, 192, 144, 12, 12);
+                drawCutSmall(g, 240, 192, 192, 144, new Color(112, 224, 146, alpha));
+                drawPixelHighlightBorder(g, 240, 192, 192, 144,
+                        new Color(142, 245, 175, (int) (155 + 90 * pulse)));
                 drawLabelPill(g, "Đặt công trình tại đây", 336, 184, false);
             } else if (step == Step.GO_TO_WORKSHOP) {
                 Rectangle gateZone = gp.gate.getInteractZone();
@@ -396,28 +414,25 @@ public final class TutorialManager {
             drawCutSmall(g, cardX + 2, cardY + 2, cardW - 4, cardH - 4, BG);
 
             // Header bar
-            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
             g.setColor(CARD_ACCENT);
-            g.drawString("HƯỚNG DẪN · " + stepIndexLabel(), cardX + 12, cardY + 19);
+            ui.UIFont.draw(g, "HƯỚNG DẪN · " + stepIndexLabel(), cardX + 12, cardY + 19, Font.BOLD, 12);
 
             String skipHint = "[G] Bỏ qua";
-            int sw = g.getFontMetrics().stringWidth(skipHint);
+            int sw = ui.UIFont.stringWidth(g, skipHint, Font.BOLD, 12);
             g.setColor(MUTED);
-            g.drawString(skipHint, cardX + cardW - sw - 12, cardY + 19);
+            ui.UIFont.draw(g, skipHint, cardX + cardW - sw - 12, cardY + 19, Font.BOLD, 12);
 
             g.setColor(DIVIDER);
             g.fillRect(cardX + 10, cardY + 25, cardW - 20, 1);
 
-            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
             g.setColor(LIGHT);
-            g.drawString(title, cardX + 12, cardY + 44);
+            ui.UIFont.draw(g, title, cardX + 12, cardY + 44, Font.BOLD, 14);
 
-            g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
             for (int i = 0; i < lines.length; i++) {
                 String line = lines[i];
                 Color c = line.startsWith("✓") ? READY_GREEN : TEXT;
                 g.setColor(c);
-                g.drawString(line, cardX + 12, cardY + 64 + i * 18);
+                ui.UIFont.draw(g, line, cardX + 12, cardY + 64 + i * 18, Font.PLAIN, 12);
             }
         }
 
@@ -450,9 +465,9 @@ public final class TutorialManager {
             case PLACE_DEFENSE -> "Đặt công trình phòng thủ";
             case CLEAR_WAVE_1 -> "Đẩy lùi Đợt 1";
             case GO_TO_WORKSHOP -> "Đi sang Xưởng";
-            case WORKSHOP_CRAFTING -> "Trạm 1: Bàn chế tạo";
-            case WORKSHOP_ARMORY -> "Trạm 2: Khu nâng cấp vũ khí";
-            case WORKSHOP_FOOD -> "Trạm 3: Quầy Bún bò";
+            case WORKSHOP_CRAFTING -> "Bàn chế tạo";
+            case WORKSHOP_ARMORY -> "Khu nâng cấp vũ khí";
+            case WORKSHOP_FOOD -> "Quầy Bún bò";
             case RETURN_TO_COURTYARD -> "Quay về sân chính";
             default -> "";
         };
@@ -463,10 +478,10 @@ public final class TutorialManager {
             case MOVE_AND_DASH -> new String[]{
                     (movedEnough ? "✓ " : "• ") + "Bấm WASD / phím mũi tên để di chuyển",
                     (dashedOnce ? "✓ " : "• ") + "Bấm SHIFT để lướt né đạn",
-                    "• Bấm B để mở túi đồ"
+                    (openedInventoryOnce ? "✓ " : "• ") + "Bấm B để mở túi đồ"
             };
             case SHOOT -> new String[]{
-                    "• Giữ hoặc bấm SPACE để bắn thử"
+                    "• Bấm SPACE để bắn"
             };
             case PLACE_DEFENSE -> new String[]{
                     "• Bấm 2, 3 hoặc 4 chọn Bao cát / Tháp",
@@ -477,20 +492,17 @@ public final class TutorialManager {
                     "• [B] Mở túi đồ  ·  [F] Chiêu cuối"
             };
             case GO_TO_WORKSHOP -> new String[]{
-                    "• Thời gian sang Đợt 2 đang tạm dừng",
-                    "• Đi sát khe Cổng bên trái vào Xưởng"
+                    "• Đi vào xưởng bên kia cánh cổng"
             };
             case WORKSHOP_CRAFTING -> new String[]{
-                    "• Lại gần Bàn chế tạo bấm [E] để xem",
-                    "• Dùng nguyên liệu chế tháp, giáp, hồi sức"
+                    (stationOpened ? "✓ " : "• ") + "Lại gần bàn chế tạo và bấm [E] để xem"
             };
             case WORKSHOP_ARMORY -> new String[]{
-                    "• Lại gần Khu nâng cấp bấm [E] để xem",
-                    "• Nâng súng bằng Đòn trúng + Xu"
+                    (stationOpened ? "✓ " : "• ") + "Lại gần khu nâng cấp và bấm [E] để xem",
+                    (pistolUpgraded ? "✓ " : "• ") + "Nâng cấp súng ngắn"
             };
             case WORKSHOP_FOOD -> new String[]{
-                    "• Lại gần Quầy Bún bò bấm [E] mua 1 bát",
-                    "• Ra sân chọn ô & giữ SPACE hồi 50% HP"
+                    "• Lại gần quầy bún bò và bấm [E] để mua"
             };
             case RETURN_TO_COURTYARD -> new String[]{
                     "✓ Đã mở khóa lối ra Xưởng!",
@@ -502,15 +514,24 @@ public final class TutorialManager {
 
     private void highlightStation(Graphics2D g, Rectangle area, boolean hasTopLabel, double pulse, int bob) {
         int pad = 6;
-        g.setColor(new Color(249, 201, 118, (int) (35 + 30 * pulse)));
-        g.fillRoundRect(area.x - pad, area.y - pad, area.width + pad * 2, area.height + pad * 2, 10, 10);
-        g.setColor(new Color(255, 224, 128, (int) (155 + 90 * pulse)));
-        g.setStroke(new BasicStroke(2.5f));
-        g.drawRoundRect(area.x - pad, area.y - pad, area.width + pad * 2, area.height + pad * 2, 10, 10);
+        int hx = area.x - pad;
+        int hy = area.y - pad;
+        int hw = area.width + pad * 2;
+        int hh = area.height + pad * 2;
+        drawCutSmall(g, hx, hy, hw, hh, new Color(249, 201, 118, (int) (35 + 30 * pulse)));
+        drawPixelHighlightBorder(g, hx, hy, hw, hh, new Color(255, 224, 128, (int) (165 + 85 * pulse)));
 
         int cx = area.x + area.width / 2;
         int arrowTipY = area.y - (hasTopLabel ? 30 : 12) + bob;
         drawArrowDown(g, cx, arrowTipY, CARD_ACCENT);
+    }
+
+    private static void drawPixelHighlightBorder(Graphics2D g, int x, int y, int w, int h, Color color) {
+        g.setColor(color);
+        g.fillRect(x + 2, y, w - 4, 2);
+        g.fillRect(x + 2, y + h - 2, w - 4, 2);
+        g.fillRect(x, y + 2, 2, h - 4);
+        g.fillRect(x + w - 2, y + 2, 2, h - 4);
     }
 
     private static void drawCutSmall(Graphics2D g, int x, int y, int w, int h, Color color) {
@@ -559,14 +580,13 @@ public final class TutorialManager {
     }
 
     private void drawLabelPill(Graphics2D g, String text, int cx, int baseline, boolean alert) {
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
-        int tw = g.getFontMetrics().stringWidth(text);
+        int tw = ui.UIFont.stringWidth(g, text, Font.BOLD, 13);
         int boxW = tw + 20;
         int boxH = 24;
         int boxX = Math.clamp(cx - boxW / 2, 8, gp.screenWidth - boxW - 8);
         int boxY = baseline - 17;
         GameMenu.tooltipBox(g, boxX, boxY, boxW, boxH, alert);
         g.setColor(alert ? ALERT_RED : CARD_ACCENT);
-        g.drawString(text, boxX + 10, baseline);
+        ui.UIFont.draw(g, text, boxX + 10, baseline, Font.BOLD, 13);
     }
 }

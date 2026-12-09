@@ -238,6 +238,11 @@ public class TouhouBoss extends Monster {
     }
 
     @Override
+    public boolean canDamageGate() {
+        return false;
+    }
+
+    @Override
     protected void dropLoot() {
         dropBossLoot();
     }
@@ -1291,85 +1296,92 @@ public class TouhouBoss extends Monster {
     public void drawBossHud(Graphics2D g2) {
         if (!alive) return;
         Graphics2D hud = (Graphics2D) g2.create();
-        hud.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        hud.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
         int barW = 540;
         int barX = (gp.screenWidth - barW) / 2;
-        int barY = 52;
+        int barY = 54;
         double ratio = Math.clamp((double) hp / maxHp, 0.0, 1.0);
+        Color frameBg = new Color(0x17272A);
+        Color ink = new Color(0x101D20);
 
-        hud.setColor(new Color(18, 16, 30, 220));
-        hud.fillRoundRect(barX - 4, barY - 4, barW + 8, 16, 8, 8);
-        hud.setColor(new Color(55, 32, 48));
-        hud.fillRoundRect(barX, barY, barW, 8, 5, 5);
-        hud.setColor(currentPhase.accentColor);
-        hud.fillRoundRect(barX, barY, (int) Math.round(barW * ratio), 8, 5, 5);
+        ui.GameMenu.pixelBox(hud, barX - 6, barY - 5, barW + 12, 18, currentPhase.accentColor, frameBg);
+        hud.setColor(ink);
+        hud.fillRect(barX - 1, barY - 1, barW + 2, 10);
+        hud.setColor(new Color(42, 30, 44));
+        hud.fillRect(barX, barY, barW, 8);
+        int fillW = (int) Math.round(barW * ratio);
+        if (fillW > 0) {
+            hud.setColor(currentPhase.accentColor);
+            hud.fillRect(barX, barY, fillW, 8);
+            hud.setColor(new Color(255, 255, 255, 70));
+            hud.fillRect(barX, barY, fillW, 2);
+        }
 
         // Vạch chia ngưỡng Phase trên thanh máu
-        hud.setColor(new Color(18, 16, 30));
+        hud.setColor(ink);
         for (int p = 1; p < maxPhaseCount; p++) {
             int divX = barX + barW * p / maxPhaseCount;
             hud.fillRect(divX - 1, barY, 2, 8);
         }
 
-        // Tên Boss, HP & sao số Phase còn lại
-        hud.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
+        // Tên Boss, HP & ô số Phase còn lại
         String title = (finalWave ? "THỐNG SOÁI TỪ TRƯỜNG (EX)" : "CHỦ TỂ TỪ LỰC")
                 + "  •  " + currentPhase.spellCardName + "  (" + hp + "/" + maxHp + ")";
-        hud.setColor(Color.BLACK);
-        hud.drawString(title, barX + 1, barY + 25);
+        hud.setColor(ink);
+        ui.UIFont.draw(hud, title, barX + 1, barY + 27, Font.BOLD, 13);
         hud.setColor(currentPhase.accentColor);
-        hud.drawString(title, barX, barY + 24);
+        ui.UIFont.draw(hud, title, barX, barY + 26, Font.BOLD, 13);
 
-        // Chấm sao đại diện cho số Phase còn lại
+        // Ô vuông pixel đại diện cho số Phase còn lại
         int stars = getRemainingPhases();
         for (int i = 0; i < stars; i++) {
-            hud.setColor(new Color(255, 225, 110));
-            hud.fillOval(barX + barW - 14 - i * 16, barY + 14, 10, 10);
+            int px = barX + barW - 12 - i * 15;
+            int py = barY + 16;
+            hud.setColor(ink);
+            hud.fillRect(px - 1, py - 1, 11, 11);
+            hud.setColor(new Color(249, 201, 118));
+            hud.fillRect(px, py, 9, 9);
+            hud.setColor(new Color(255, 231, 166));
+            hud.fillRect(px + 1, py + 1, 7, 2);
         }
 
-        // Huy hiệu Self-Buff & Khoảng nghỉ phản công
-        int badgeY = barY + 32;
+        // Huy hiệu Self-Buff & Khoảng nghỉ phản công (khung pixel)
+        int badgeY = barY + 34;
         if (activeBuff != SpellBuff.NONE) {
-            hud.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
-            int bw = hud.getFontMetrics().stringWidth(activeBuff.label) + 20;
+            int bw = ui.UIFont.stringWidth(hud, activeBuff.label, Font.BOLD, 11) + 22;
             int bx = (gp.screenWidth - bw) / 2;
-            hud.setColor(new Color(18, 16, 30, 220));
-            hud.fillRoundRect(bx, badgeY, bw, 18, 8, 8);
+            ui.GameMenu.pixelBox(hud, bx, badgeY, bw, 20, activeBuff.color, frameBg);
             hud.setColor(activeBuff.color);
-            hud.drawRoundRect(bx, badgeY, bw, 18, 8, 8);
-            hud.drawString(activeBuff.label, bx + 10, badgeY + 13);
+            ui.UIFont.draw(hud, activeBuff.label, bx + 11, badgeY + 13, Font.BOLD, 11);
             double buffRatio = Math.clamp((double) buffTicks / Math.max(1, buffMaxTicks), 0.0, 1.0);
-            hud.fillRect(bx + 6, badgeY + 15, (int) Math.round((bw - 12) * buffRatio), 2);
-            badgeY += 22;
+            hud.fillRect(bx + 6, badgeY + 16, (int) Math.round((bw - 12) * buffRatio), 2);
+            badgeY += 24;
         }
         if (recoveryTicks > 0) {
             String recText = "KHOẢNG NGHỈ • PHẢN CÔNG (+15% DMG)";
-            hud.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
-            int rw = hud.getFontMetrics().stringWidth(recText) + 20;
+            int rw = ui.UIFont.stringWidth(hud, recText, Font.BOLD, 11) + 22;
             int rx = (gp.screenWidth - rw) / 2;
-            hud.setColor(new Color(18, 28, 42, 225));
-            hud.fillRoundRect(rx, badgeY, rw, 18, 8, 8);
-            hud.setColor(new Color(92, 245, 215));
-            hud.drawRoundRect(rx, badgeY, rw, 18, 8, 8);
-            hud.drawString(recText, rx + 10, badgeY + 13);
+            Color recColor = new Color(92, 245, 215);
+            ui.GameMenu.pixelBox(hud, rx, badgeY, rw, 20, recColor, frameBg);
+            hud.setColor(recColor);
+            ui.UIFont.draw(hud, recText, rx + 11, badgeY + 13, Font.BOLD, 11);
             double recRatio = Math.clamp((double) recoveryTicks / Math.max(1, recoveryMaxTicks), 0.0, 1.0);
-            hud.fillRect(rx + 6, badgeY + 15, (int) Math.round((rw - 12) * recRatio), 2);
+            hud.fillRect(rx + 6, badgeY + 16, (int) Math.round((rw - 12) * recRatio), 2);
         }
 
-        // Banner Spell Card xuất hiện đầu mỗi Phase
+        // Banner Spell Card xuất hiện đầu mỗi Phase (khung pixel)
         if (spellBannerTicks > 0) {
             float alpha = Math.min(1.0f, spellBannerTicks / 30.0f);
             hud.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
-            hud.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 18));
-            int bannerW = hud.getFontMetrics().stringWidth(currentPhase.spellCardName) + 36;
+            int bannerW = ui.UIFont.stringWidth(hud, currentPhase.spellCardName, Font.BOLD, 18) + 40;
             int bx = (gp.screenWidth - bannerW) / 2;
             int by = 104;
-            hud.setColor(new Color(22, 14, 34, 210));
-            hud.fillRoundRect(bx, by, bannerW, 34, 10, 10);
+            ui.GameMenu.pixelBox(hud, bx, by, bannerW, 34, currentPhase.accentColor, frameBg);
             hud.setColor(currentPhase.accentColor);
-            hud.drawRoundRect(bx, by, bannerW, 34, 10, 10);
-            hud.drawString(currentPhase.spellCardName, bx + 18, by + 23);
+            hud.fillRect(bx + 8, by + 9, 3, 16);
+            hud.fillRect(bx + bannerW - 11, by + 9, 3, 16);
+            ui.UIFont.draw(hud, currentPhase.spellCardName, bx + 20, by + 23, Font.BOLD, 18);
         }
         hud.dispose();
     }
