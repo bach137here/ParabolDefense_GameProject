@@ -78,8 +78,16 @@ public final class Equipment {
         if (slots[index] instanceof Weapon) activeWeapon = index;
     }
 
+    public boolean isOnHotbar(Weapon weapon) {
+        return findWeaponSlot(weapon) >= 0;
+    }
+
+    public boolean isDeployed(Weapon weapon) {
+        return weapon != null && level(weapon) > 0 && !isOnHotbar(weapon);
+    }
+
     public boolean assign(Weapon weapon, int index) {
-        if (selectionLocked || level(weapon) == 0 || index < 0 || index >= slots.length) return false;
+        if (selectionLocked || level(weapon) == 0 || isDeployed(weapon) || index < 0 || index >= slots.length) return false;
         int oldIndex = -1;
         for (int i = 0; i < slots.length; i++) if (slots[i] == weapon) oldIndex = i;
         if (slots[index] instanceof ItemType) {
@@ -176,12 +184,36 @@ public final class Equipment {
         return -1;
     }
 
-    public void consume(Weapon weapon) {
-        if (selectionLocked || weapon == null || level(weapon) == 0) return;
-        levels.remove(weapon);
+    /** Chuyển vũ khí đặt sàn khỏi thanh nhanh nhưng vẫn giữ cấp độ và tiến độ nâng cấp. */
+    public void deploy(Weapon weapon) {
+        if (weapon == null || level(weapon) == 0) return;
         for (int i = 0; i < slots.length; i++) {
             if (slots[i] == weapon) slots[i] = null;
         }
+        if (!selectionLocked) {
+            restoreActiveWeaponSlot();
+        }
+    }
+
+    /** Mất hoàn toàn vũ khí (khi súng máy đặt sàn bị phá hủy) để có thể mua lại từ cấp 1. */
+    public void loseWeapon(Weapon weapon) {
+        if (weapon == null) return;
+        levels.remove(weapon);
+        practice.remove(weapon);
+        for (int i = 0; i < slots.length; i++) {
+            if (slots[i] == weapon) slots[i] = null;
+        }
+        if (!selectionLocked) {
+            restoreActiveWeaponSlot();
+        }
+    }
+
+    public void consume(Weapon weapon) {
+        if (selectionLocked || weapon == null || level(weapon) == 0) return;
+        loseWeapon(weapon);
+    }
+
+    private void restoreActiveWeaponSlot() {
         activeWeapon = findWeaponSlot(Weapons.PISTOL);
         if (activeWeapon < 0) {
             activeWeapon = findFirstWeaponSlot();
@@ -214,7 +246,11 @@ public final class Equipment {
         int cost = upgradeCost(weapon);
         if (!game.waveManager.spendAtArmory(cost, weapon.melee())) return false;
         practice.remove(weapon);
-        levels.put(weapon, currentLevel + 1);
+        int nextLevel = currentLevel + 1;
+        levels.put(weapon, nextLevel);
+        if (weapon == Weapons.MACHINE) {
+            game.syncDeployedMachineGunLevel(nextLevel);
+        }
         return true;
     }
 

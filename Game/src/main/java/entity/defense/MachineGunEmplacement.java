@@ -3,6 +3,7 @@ package entity.defense;
 import entity.Projectile;
 import game.GamePanel;
 import game.SoundEffect;
+import item.Equipment;
 import item.ItemType;
 import item.weapon.Weapons;
 
@@ -17,9 +18,9 @@ public final class MachineGunEmplacement extends Defense {
     private static final int FIRE_COOLDOWN = 5;
     private static final double AIM_STEP = Math.toRadians(2.0);
     private int cooldown;
-    private final int shotDamage;
-    private final int weaponLevel;
-    private final int fireCooldown;
+    private int shotDamage;
+    private int weaponLevel;
+    private int fireCooldown;
     private double aimAngle;
     private int muzzleFrames;
 
@@ -76,6 +77,14 @@ public final class MachineGunEmplacement extends Defense {
 
     public double aimX() { return Math.cos(aimAngle); }
     public double aimY() { return Math.sin(aimAngle); }
+    public int getWeaponLevel() { return weaponLevel; }
+
+    /** Đồng bộ cấp độ từ bàn nâng cấp vũ khí cho súng máy đang đặt trên sân (không hồi máu). */
+    public void syncWeaponLevel(int newLevel) {
+        this.weaponLevel = Math.clamp(newLevel, 1, Equipment.MAX_WEAPON_LEVEL);
+        this.shotDamage = Math.max(1, Weapons.MACHINE.damageAtLevel(this.weaponLevel, gp.player.equipment));
+        this.fireCooldown = Math.max(4, FIRE_COOLDOWN - (this.weaponLevel - 1));
+    }
 
     @Override
     public boolean canUpgrade() { return false; }
@@ -84,7 +93,7 @@ public final class MachineGunEmplacement extends Defense {
     public String getDisplayName() { return "Súng máy đặt sàn"; }
 
     @Override
-    public String getStatusText() { return "Súng máy (" + hp + "/" + maxHp + " HP)"; }
+    public String getStatusText() { return "Súng máy Lv." + weaponLevel + " (" + hp + "/" + maxHp + " HP)"; }
 
     @Override
     public ItemType getItemType() { return ItemType.MACHINE_GUN; }

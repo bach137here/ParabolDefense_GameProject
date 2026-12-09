@@ -65,7 +65,7 @@ public final class ArmoryScreen {
         text(g, "Ulti [F]   " + ultimate, 22, 322, 14, true, MUTED);
         int x = key(g, 22, 366, "A/D", "Chọn");
         if (!maxed) x = key(g, x, 366, "E", level == 0 ? "Mua" : "Nâng cấp");
-        if (level > 0 && !gear.selectionLocked()) x = key(g, x, 366, "1–6", "Gán ô");
+        if (level > 0 && !gear.selectionLocked() && !gear.isDeployed(weapon)) x = key(g, x, 366, "1–6", "Gán ô");
         key(g, x, 366, "Phím khác", "Đóng");
         g.dispose();
     }

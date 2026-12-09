@@ -752,9 +752,20 @@ public class GamePanel extends JPanel implements Runnable {
             if (nearbyMecha != null && player.pilotedMecha() == null && player.mannedMachineGun() == null
                     && !ultimate.active(Weapons.SABRE)) {
                 nearbyMecha.mount(player);
-            } else if (nearbyGun != null && !ultimate.active(Weapons.SABRE)
+            } else if (nearbyGun != null
                     && player.mannedMachineGun() == null && player.pilotedMecha() == null) {
-                player.mountMachineGun(nearbyGun);
+                if (bossTestLocked) {
+                    if (!ultimate.active(Weapons.SABRE)) {
+                        player.mountMachineGun(nearbyGun);
+                    }
+                } else if (!defenseOptions(nearbyGun).isEmpty()) {
+                    managedDefense = nearbyGun;
+                    confirmRemoval = false;
+                    defenseIndex = 0;
+                    keyH.resetOneShotKeys();
+                    mouseH.resetOneShotClicks();
+                    return;
+                }
             } else if (!bossTestLocked && gameState == GameState.WORKSHOP && bench.nearPlayer()) {
                 crafting.open();
             } else if (!bossTestLocked && player.pilotedMecha() == null) {
@@ -1103,6 +1114,7 @@ public class GamePanel extends JPanel implements Runnable {
     private boolean hasDefenseToPlace(ItemType type) {
         if (type == null || !type.isDefense()) return false;
         if (type == ItemType.MACHINE_GUN) {
+            if (hasDeployedMachineGun()) return false;
             return (player.equipment.level(Weapons.MACHINE) > 0
                     && player.equipment.selectedWeapon() == Weapons.MACHINE)
                     || player.equipment.quickCount(type) > 0
@@ -1166,6 +1178,9 @@ public class GamePanel extends JPanel implements Runnable {
         }
         if (movingDefense != null) {
             if (!movingDefense.isAlive()) {
+                if (movingDefense instanceof MachineGunEmplacement) {
+                    player.equipment.loseWeapon(Weapons.MACHINE);
+                }
                 movingDefense = null;
                 return;
             }
@@ -1194,7 +1209,7 @@ public class GamePanel extends JPanel implements Runnable {
                 if (defense instanceof MachineGunEmplacement gun
                         && player.equipment.level(Weapons.MACHINE) > 0
                         && player.equipment.selectedWeapon() == Weapons.MACHINE) {
-                    player.equipment.consume(Weapons.MACHINE);
+                    player.equipment.deploy(Weapons.MACHINE);
                     player.mountMachineGun(gun);
                     cancelDefensePlacement();
                 } else {
@@ -1212,6 +1227,9 @@ public class GamePanel extends JPanel implements Runnable {
     /** Kiểm tra công trình có đặt hợp lệ trên sân mà không đè cấu trúc cổng, công trình khác hay quái sống. */
     public boolean canPlaceDefense(Defense defense) {
         if (defense == null) {
+            return false;
+        }
+        if (defense instanceof MachineGunEmplacement && defense != movingDefense && hasDeployedMachineGun()) {
             return false;
         }
         Rectangle hitbox = defense.getHitbox();
@@ -1244,11 +1262,47 @@ public class GamePanel extends JPanel implements Runnable {
         return true;
     }
 
+    public boolean hasDeployedMachineGun() {
+        if (movingDefense instanceof MachineGunEmplacement movingGun && movingGun.alive) {
+            return true;
+        }
+        for (Defense defense : defenses) {
+            if (defense instanceof MachineGunEmplacement gun && gun.alive) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void syncDeployedMachineGunLevel(int newLevel) {
+        if (movingDefense instanceof MachineGunEmplacement movingGun && movingGun.alive) {
+            movingGun.syncWeaponLevel(newLevel);
+        }
+        for (Defense defense : defenses) {
+            if (defense instanceof MachineGunEmplacement gun && gun.alive) {
+                gun.syncWeaponLevel(newLevel);
+            }
+        }
+    }
+
     private void updateDefenses() {
         for (int i = 0; i < defenses.size(); i++) {
             defenses.get(i).update();
         }
+        boolean lostMachineGun = false;
+        for (int i = 0; i < defenses.size(); i++) {
+            Defense d = defenses.get(i);
+            if (!d.alive && d instanceof MachineGunEmplacement) {
+                lostMachineGun = true;
+            }
+        }
         defenses.removeIf(d -> !d.alive);
+        if (lostMachineGun && !hasDeployedMachineGun()) {
+            if (player.mannedMachineGun() != null && !player.mannedMachineGun().alive) {
+                player.leaveMachineGun();
+            }
+            player.equipment.loseWeapon(Weapons.MACHINE);
+        }
     }
 
     /** Tìm công trình phòng thủ gần người chơi nhất trong bán kính tương tác. */
@@ -1275,12 +1329,17 @@ public class GamePanel extends JPanel implements Runnable {
         return defense.getLevel() >= 2 ? 3 : 2;
     }
 
-    private enum Action { REPAIR, UPGRADE, MOVE, SETTINGS, DISMANTLE }
+    private enum Action { MOUNT, REPAIR, UPGRADE, MOVE, SETTINGS, DISMANTLE }
     private Defense managedDefense;
     private int defenseIndex;
 
     private List<Action> defenseOptions(Defense d) {
         List<Action> options = new java.util.ArrayList<>();
+        if (d instanceof MachineGunEmplacement) {
+            if (!ultimate.active(Weapons.SABRE)) options.add(Action.MOUNT);
+            if (!bossTestLocked) options.add(Action.MOVE);
+            return options;
+        }
         options.add(Action.REPAIR);
         options.add(Action.UPGRADE);
         options.add(Action.MOVE);
@@ -1355,6 +1414,7 @@ public class GamePanel extends JPanel implements Runnable {
         List<String> labels = new ArrayList<>(options.size());
         for (Action action : options) {
             labels.add(switch (action) {
+                case MOUNT -> "Ngồi vào súng";
                 case REPAIR -> managedDefense.hp < managedDefense.maxHp
                         ? "Sửa chữa  ·  1 giấy nháp" : "Sửa chữa  ·  Đã đầy máu";
                 case UPGRADE -> managedDefense.canUpgrade()
@@ -1370,6 +1430,16 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     private void applyDefenseAction(Defense target, Action action) {
+        if (action == Action.MOUNT && target instanceof MachineGunEmplacement gun) {
+            if (player.pilotedMecha() == null && player.mannedMachineGun() == null && !ultimate.active(Weapons.SABRE)) {
+                player.mountMachineGun(gun);
+            }
+            return;
+        }
+        if (target instanceof MachineGunEmplacement && action != Action.MOVE) {
+            return;
+        }
+
         // Sửa chữa: tốn 1 Giấy nháp (PAPER) để hồi tối đa 12 HP (áp dụng cho mọi công trình phòng thủ)
         if (action == Action.REPAIR) {
             if (target.hp < target.maxHp && player.inventory.has(ItemType.PAPER, 1)
@@ -1568,7 +1638,12 @@ public class GamePanel extends JPanel implements Runnable {
         if (!isInCourtyard() || isPlacingDefense() || items.isInventoryOpen() || player.pilotedMecha() != null) {
             return;
         }
-        Defense target = findNearestInteractableDefense();
+        Defense target = player.mannedMachineGun() != null
+                ? player.mannedMachineGun()
+                : findNearestInteractableDefense();
+        if (target == null) {
+            target = findNearbyMachineGun();
+        }
         if (target == null) {
             return;
         }
@@ -1582,7 +1657,8 @@ public class GamePanel extends JPanel implements Runnable {
         }
         if (target instanceof MachineGunEmplacement) {
             actions.append(player.mannedMachineGun() == target
-                    ? "[W/S] Ngắm  [Space] Bắn  [E] Rời" : "[E] Ngồi vào súng");
+                    ? "[W/S] Ngắm  [Space] Bắn  [E] Rời"
+                    : (bossTestLocked ? "[E] Ngồi vào súng" : "[E] Ngồi vào / Di chuyển"));
         }
         if (!bossTestLocked && actions.isEmpty() && !defenseOptions(target).isEmpty()) actions.append("[E] Quản lý công trình");
 

@@ -827,7 +827,9 @@ public class CombatCheck {
         assert !gp.isPlacingDefense();
         var gun = gp.defenses.stream().filter(entity.defense.MachineGunEmplacement.class::isInstance)
                 .map(entity.defense.MachineGunEmplacement.class::cast).findFirst().orElseThrow();
-        assert gp.player.equipment.level(Weapons.MACHINE) == 0;
+        assert gp.player.equipment.level(Weapons.MACHINE) == 1
+                && gp.player.equipment.isDeployed(Weapons.MACHINE)
+                : "Planting keeps machine gun ownership & level for weapon bench upgrades while freeing hotbar";
         assert gp.player.mannedMachineGun() == gun && gp.controlledMachineGun() == gun
                 : "Planting the gun seats the player behind it";
         gp.keyH.upPressed = true;
@@ -841,12 +843,67 @@ public class CombatCheck {
         press(gp, java.awt.event.KeyEvent.VK_E);
         assert gp.player.mannedMachineGun() == null && gp.controlledMachineGun() == null;
         assert gp.defenses.contains(gun) : "Leaving the seat keeps the planted gun";
+
+        // E near planted gun opens the 2-option menu (Mount / Move only — no repair/upgrade/dismantle)
         press(gp, java.awt.event.KeyEvent.VK_E);
-        assert gp.player.mannedMachineGun() == gun : "E mounts an existing nearby gun again";
+        assert gp.player.mannedMachineGun() == null : "First E opens the machine gun menu";
         press(gp, java.awt.event.KeyEvent.VK_E);
+        assert gp.player.mannedMachineGun() == gun : "Confirming option 1 mounts the planted gun";
+        press(gp, java.awt.event.KeyEvent.VK_E);
+        assert gp.player.mannedMachineGun() == null : "E while seated leaves the gun";
+
+        // Option 2 relocates the gun (and cannot repair even when damaged)
+        gun.takeDamage(15);
+        int damagedHp = gun.hp;
+        gp.player.inventory.add(ItemType.PAPER, 3);
+        int originX = gun.x, originY = gun.y;
+        press(gp, java.awt.event.KeyEvent.VK_E);
+        press(gp, java.awt.event.KeyEvent.VK_S); // select Move
+        press(gp, java.awt.event.KeyEvent.VK_E);
+        assert gp.isPlacingDefense() : "Second option on machine gun menu must start relocation";
+        gp.player.y += gp.tileSize;
+        press(gp, java.awt.event.KeyEvent.VK_E);
+        assert !gp.isPlacingDefense() && gp.defenses.contains(gun)
+                && (gun.x != originX || gun.y != originY)
+                : "Confirming relocation moves the machine gun to a new tile";
+        assert gun.hp == damagedHp : "Relocating machine gun must not repair HP";
+
+        // Cannot buy a 2nd machine gun; upgrading at the weapon bench upgrades the deployed gun in place
+        int requiredHits = gp.player.equipment.masteryRequired(Weapons.MACHINE);
+        for (int i = 0; i < requiredHits; i++) gp.player.equipment.practice(Weapons.MACHINE);
+        gp.gameState = GameState.WORKSHOP;
+        atWeaponBench(gp);
+        press(gp, java.awt.event.KeyEvent.VK_E); // open Armory (selected is still MACHINE)
+        press(gp, java.awt.event.KeyEvent.VK_1); // assigning a deployed machine gun to hotbar must be blocked
+        assert !gp.player.equipment.isOnHotbar(Weapons.MACHINE)
+                : "Deployed machine gun must not be assignable back onto the hotbar";
+        press(gp, java.awt.event.KeyEvent.VK_E); // upgrade MACHINE Lv1 -> Lv2 at weapon bench
+        assert gp.player.equipment.level(Weapons.MACHINE) == 2 : "Deployed machine gun upgrades at weapon bench";
+        assert gun.getWeaponLevel() == 2 : "Upgrading at weapon bench must sync deployed gun level";
+        assert gun.hp == damagedHp : "Upgrading at weapon bench must not repair deployed gun HP";
+        int coinsAfterUpgrade = gp.waveManager.getCoins();
+        press(gp, java.awt.event.KeyEvent.VK_E); // pressing E again without mastery must NOT buy a 2nd gun
+        assert gp.waveManager.getCoins() == coinsAfterUpgrade
+                && gp.player.equipment.level(Weapons.MACHINE) == 2
+                && gp.defenses.stream().filter(entity.defense.MachineGunEmplacement.class::isInstance).count() == 1
+                : "Only 1 machine gun may exist at a time";
+        press(gp, java.awt.event.KeyEvent.VK_W); // close Armory
+
+        // Destroying the deployed gun resets ownership so it can be re-bought starting at Lv1
+        gp.gameState = GameState.PLAYING;
         gun.takeDamage(gun.maxHp);
         gp.update();
         assert !gp.defenses.contains(gun) && gp.player.inventory.count(ItemType.MACHINE_GUN) == 0;
+        assert gp.player.equipment.level(Weapons.MACHINE) == 0
+                && gp.player.equipment.mastery(Weapons.MACHINE) == 0
+                : "Destroyed machine gun must reset level and mastery";
+        gp.gameState = GameState.WORKSHOP;
+        atWeaponBench(gp);
+        press(gp, java.awt.event.KeyEvent.VK_E); // open Armory (still on MACHINE)
+        press(gp, java.awt.event.KeyEvent.VK_E); // re-buy MACHINE starting at Lv1
+        assert gp.player.equipment.level(Weapons.MACHINE) == 1
+                && gp.player.equipment.isOnHotbar(Weapons.MACHINE)
+                : "After destruction, player can re-buy machine gun starting at Lv1";
     }
 
     static void mineWaitsForContact() {

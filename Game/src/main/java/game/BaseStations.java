@@ -162,8 +162,13 @@ public final class BaseStations {
             feedback = "";
         }
         if (!gp.player.equipment.selectionLocked() && keys.slotPressed >= 0 && gp.player.equipment.level(offers.get(selected)) > 0) {
-            feedback = gp.player.equipment.assign(offers.get(selected), keys.slotPressed)
-                    ? "Đã gán ô " + (keys.slotPressed + 1) : "Ô này đang chứa vật phẩm";
+            Weapon chosen = offers.get(selected);
+            if (gp.player.equipment.isDeployed(chosen)) {
+                feedback = "Súng máy đang đặt trên sân";
+            } else {
+                feedback = gp.player.equipment.assign(chosen, keys.slotPressed)
+                        ? "Đã gán ô " + (keys.slotPressed + 1) : "Ô này đang chứa vật phẩm";
+            }
         }
         if (keys.interactPressed) {
             keys.interactPressed = false;
@@ -174,6 +179,10 @@ public final class BaseStations {
     private void transact(Weapon weapon) {
         var gear = gp.player.equipment;
         if (gear.level(weapon) == 0) {
+            if (weapon == Weapons.MACHINE && gp.hasDeployedMachineGun()) {
+                feedback = "Chỉ được sở hữu 1 súng máy";
+                return;
+            }
             if (!gear.canAcquire(weapon)) {
                 feedback = "Thanh vũ khí đã đầy";
                 return;
