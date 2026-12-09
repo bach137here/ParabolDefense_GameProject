@@ -467,7 +467,7 @@ public final class TitleScreen {
         // Nhãn phụ & kim cương phát sáng phía trên tiêu đề
         drawDiamond(g, x + 5, 63, 5, new Color(255, 215, 118));
         g.setColor(new Color(138, 228, 255, 225));
-        UIFont.draw(g, "HUST  ·  23:59 MULTIVERSE", x + 18, 67, Font.BOLD, 12);
+        UIFont.draw(g, "HUST  ·  NĂM 3636", x + 18, 67, Font.BOLD, 12);
 
         // Quầng sáng ấm phía sau tên game
         g.setPaint(new RadialGradientPaint(

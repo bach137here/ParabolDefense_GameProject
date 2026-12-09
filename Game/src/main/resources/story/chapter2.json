@@ -1,90 +1,90 @@
 {
   "id": "chapter2",
   "number": 2,
-  "title": "Bóng Mờ Sau Bình Minh",
-  "subtitle": "10 đợt · Vũ trụ Đạn Vòng · Phù Thủy Tầng Sâu",
-  "summary": "Sau khi đăng ký học lại, sinh viên hiệu chỉnh máy gia tốc trong phòng Lab để lần theo tín hiệu chập chờn của Sanbaka và bước vào Vũ trụ Đạn Vòng — nơi Phù Thủy Tầng Sâu giam giữ hàm sóng của cô.",
+  "title": "Sân Khấu Đạn Vòng · Khu Hội Trường",
+  "subtitle": "10 đợt · Khu Hội Trường · Phù Thủy Đạn Vòng",
+  "summary": "Sáng hôm sau, Sinh Viên cầm theo bộ đàm đi vào Khu Hội Trường Cũ để đón Sanbaka về ăn sáng. Tại đây, Phù Thủy Đạn Vòng đang biến cả dãy hành lang thành sân khấu pháo hoa dày đặc đạn vòng.",
   "introScenes": [
     {
       "badge": "CHƯƠNG II · 08:15",
-      "title": "Quay Lại Phòng Lab",
+      "title": "Sáng Sớm Trước Cửa Hội Trường",
       "speakerName": "SINH VIÊN",
-      "speakerRole": "Vừa nộp đơn học lại",
+      "speakerRole": "Xách ba lô đi tìm bạn",
       "portraitAsset": "player/player_right_1",
       "speakerSide": "LEFT_PLAYER",
       "sceneKey": "MORNING_YARD",
       "lines": [
-        "Đơn đăng ký học lại đã chốt xong. Cầm cốc cà phê quay về phòng Lab, chiếc máy đo vẫn chưa tắt hẳn — trên màn hình có một vệt nhiễu rất quen đang đập nhịp."
+        "Ăn vội miếng bánh mì ngoài cổng xong, mình mang theo bộ đàm quay lại khu hội trường cũ. Từ bên trong vẳng ra tiếng nhạc sân khấu với tiếng hét quen quen của chị Sanbaka."
       ]
     },
     {
-      "badge": "TUYẾN LIỀU MẠNG · TỌA ĐỘ",
-      "title": "Dấu Vết Từ Khe Nứt Mở",
+      "badge": "TUYẾN LIỀU MẠNG · CHUÔNG BÁO",
+      "title": "Tiếng Chuông Dẫn Đường",
       "speakerName": "SINH VIÊN",
-      "speakerRole": "Kiểm tra máy gia tốc",
+      "speakerRole": "Nghe tiếng chuông",
       "portraitAsset": "player/player_right_1",
       "speakerSide": "LEFT_PLAYER",
       "sceneKey": "LAB_ACCIDENT",
       "requiresFlag": "hold_rift",
       "lines": [
-        "Nhờ cú đảo pha liều lĩnh lúc 00:00 đêm qua, bộ nhớ máy gia tốc đã khóa trọn tọa độ Neo Lượng Tử của Sanbaka bên kia Vũ trụ Đạn Vòng. Cổng dịch chuyển mở ra ngay lập tức!"
+        "Nhờ cái chuông định vị kẹp vào ba lô đêm qua, mình lần ra ngay cánh cửa phòng hội trường nơi chị Sanbaka đang ngồi nghe hát!"
       ]
     },
     {
-      "badge": "TUYẾN LÝ TRÍ · DÒ TÍN HIỆU",
-      "title": "Mảnh Sóng Rời Rạc",
+      "badge": "TUYẾN AN TOÀN · DÒ ĐƯỜNG",
+      "title": "Lần Theo Tiếng Bộ Đàm",
       "speakerName": "SINH VIÊN",
-      "speakerRole": "Hiệu chỉnh ăng-ten",
+      "speakerRole": "Cầm bộ đàm đi dọc hành lang",
       "portraitAsset": "player/player_right_1",
       "speakerSide": "LEFT_PLAYER",
       "sceneKey": "LAB_ACCIDENT",
       "hideIfFlag": "hold_rift",
       "lines": [
-        "Vì tiêu điểm đã bị xả tụ khóa chặt đêm qua, tín hiệu của Sanbaka trôi dạt thành nhiều mảnh nhỏ. Phải tăng công suất cuộn cảm mới kéo được đường hầm tới Vũ trụ Đạn Vòng!"
+        "Vì cửa cuốn đóng sập đêm qua nên bộ đàm hơi rè, phải chỉnh mãi mới bắt được hướng đi tới đúng phòng hội trường."
       ]
     },
     {
-      "badge": "VŨ TRỤ ĐẠN VÒNG",
-      "title": "Ma Trận Xác Suất",
+      "badge": "SÂN KHẤU ĐẠN VÒNG",
+      "title": "Rạp Pháo Hoa Trong Nhà",
       "speakerName": "SINH VIÊN",
-      "speakerRole": "Bước qua cổng dịch chuyển",
+      "speakerRole": "Mở cửa hội trường",
       "portraitAsset": "player/player_right_1",
       "speakerSide": "LEFT_PLAYER",
       "sceneKey": "DANMAKU_REALM",
       "lines": [
-        "Không khí ở đây đặc quánh những vòng phù chú và tia sáng đan chéo. Mọi bài kiểm tra ở vũ trụ này biến thành mạng lưới đạn vòng — chỉ có một khe hở nhỏ để sống sót."
+        "Vừa đẩy cửa bước vào, cả hành lang tối om sáng rực ánh đèn sân khấu. Hàng trăm viên đạn ánh sáng tím vàng xoay vòng đẹp như pháo hoa đêm giao thừa, chỉ có điều trúng một phát là đau điếng."
       ]
     },
     {
       "badge": "TÍN HIỆU SANBAKA",
-      "title": "Tiếng Gọi Từ Tầng Sâu",
+      "title": "Tiếng Gọi Từ Cánh Gà",
       "speakerName": "SANBAKA",
-      "speakerRole": "Tín hiệu chập chờn",
+      "speakerRole": "Giọng qua bộ đàm",
       "portraitAsset": "story/sanbaka_thinking",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "DANMAKU_REALM",
       "lines": [
-        "Này, cậu thật sự mò sang đây à?! Nghe kỹ: Phù Thủy Tầng Sâu đang khóa chặt khu vực này bằng ma trận xác suất. Trước khi đối đầu đợt đầu, cậu muốn chỉnh máy theo hướng nào?"
+        "Úi, cậu vào tới đây thật rồi à?! Nghe nhanh này: Phù Thủy Đạn Vòng khóa chặt sảnh chính để bắt tôi làm khán giả bất đắc dĩ. Cậu muốn tôi ném gói tiếp tế nào qua khe cửa?"
       ],
       "choices": [
         {
-          "label": "Đồng bộ tần số cộng hưởng! Tăng điểm khởi đầu, linh kiện và điểm A giải tích!",
+          "label": "Ném gói đồ nghề CLB! Cho em thêm điểm, linh kiện và điểm A giải tích!",
           "flagKey": "ch2_resonance_tune",
           "reaction": {
-            "badge": "CỘNG HƯỞNG",
-            "title": "Chuẩn Xác Từng Hz",
+            "badge": "TIẾP TẾ NHANH",
+            "title": "Quà Từ Cánh Gà",
             "speakerName": "SANBAKA",
-            "speakerRole": "Tín hiệu rõ dần",
+            "speakerRole": "Ném đồ qua khe cửa",
             "portraitAsset": "story/sanbaka_confident",
             "speakerSide": "RIGHT_HEROINE",
             "sceneKey": "DANMAKU_REALM",
             "lines": [
-              "Hay lắm! Bắt đúng pha cộng hưởng rồi — tôi vừa đẩy qua khe hở được một ít linh kiện điện tử và điểm A giải tích cho cậu!"
+              "Bắt lấy nè! Tôi đẩy hết linh kiện dự phòng với điểm A giải tích qua khe cửa cho cậu rồi đấy!"
             ]
           }
         },
         {
-          "label": "Gia cố giáp cổng và mang theo Bún Bò nóng hổi cho chắc bụng!",
+          "label": "Gia cố chốt cổng tạm và giữ hộ em tô Bún Bò mang theo lúc sáng!",
           "flagKey": "ch2_heavy_gear",
           "reaction": {
             "badge": "HẬU CẦN",
@@ -95,7 +95,7 @@
             "speakerSide": "RIGHT_HEROINE",
             "sceneKey": "DANMAKU_REALM",
             "lines": [
-              "Lại Bún Bò giữa đa vũ trụ nữa... Thôi được, cổng trường cũng được gia cố thêm bê tông rồi đấy, ăn xong nhớ lo mà thủ!"
+              "Đi giải cứu đồng đội mà vẫn nhớ mua Bún Bò... Thôi được, tôi gia cố thêm bê tông cho cửa rồi đấy, ăn xong nhớ lo mà thủ!"
             ]
           }
         }
@@ -103,21 +103,21 @@
     },
     {
       "badge": "CHUẨN BỊ",
-      "title": "Mười Đợt Vượt Ma Trận",
+      "title": "Mười Đợt Phá Sân Khấu",
       "speakerName": "SANBAKA",
-      "speakerRole": "Hoa tiêu từ xa",
+      "speakerRole": "Nhắc bài từ xa",
       "portraitAsset": "story/sanbaka_battle",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "WORKSHOP_BLUEPRINT",
       "lines": [
-        "Giữ vững vòng bảo vệ tạm quanh Cổng Parabol qua 10 đợt quái và hạ Phù Thủy Tầng Sâu — lúc đó neo lượng tử của tôi mới đủ năng lượng thoát ra!"
+        "Giữ vững chốt chặn qua 10 đợt rồi đánh thắng tiết mục chính của Phù Thủy Đạn Vòng, lúc đó cô ta mới chịu mở khóa cửa cho tôi ra!"
       ]
     }
   ],
   "stages": [
     {
       "stageNumber": 1,
-      "title": "Vành Đai Xác Suất",
+      "title": "Hành Lang Đèn Màu",
       "monsterCount": 14,
       "spawnInterval": 82,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_2", "POINT_F"],
@@ -132,33 +132,33 @@
       "dialogue": [
         {
           "badge": "CHƯƠNG II · WAVE 1",
-          "title": "Lệch Pha Đầu Trận",
+          "title": "Lướt Qua Khe Đạn",
           "speakerName": "SANBAKA",
           "speakerRole": "Liên lạc từ xa",
           "portraitAsset": "story/sanbaka_battle",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Quái ở Vũ trụ Đạn Vòng di chuyển dày hơn hẳn bên HUST! Tận dụng SHIFT để lướt né qua các khe đạn hẹp nhé!"
+            "Quái trong hội trường đi đông hơn ngoài sân nhiều! Nhớ bấm SHIFT lướt né qua các khe trống nhé!"
           ]
         },
         {
           "badge": "CHƯƠNG II · GHI CHÚ",
-          "title": "Thang Điểm Kỳ Lạ",
+          "title": "Đèn Sân Khấu Chói Mắt",
           "speakerName": "SINH VIÊN",
-          "speakerRole": "Quan sát bầu trời",
+          "speakerRole": "Ngó quanh sảnh",
           "portraitAsset": "player/player_right_1",
           "speakerSide": "LEFT_PLAYER",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "(Bầu trời ở đây toàn các vòng tròn đồng tâm xoay ngược chiều kim đồng hồ... giống hệt một đề trắc nghiệm không có đáp án D.)"
+            "(Cả trần hội trường gắn đèn xoay lấp lánh như sắp trao giải văn nghệ, chỉ thiếu mỗi tiếng vỗ tay.)"
           ]
         }
       ]
     },
     {
       "stageNumber": 2,
-      "title": "Nhiễu Loạn Trắc Nghiệm",
+      "title": "Khán Giả Hàng Ghế Đầu",
       "monsterCount": 18,
       "spawnInterval": 76,
       "monsterPool": ["DEADLINE_GHOST", "DAI_SO", "GIAI_TICH_2", "POINT_F"],
@@ -173,21 +173,21 @@
       "dialogue": [
         {
           "badge": "WAVE 2",
-          "title": "Đừng Đứng Chôn Chân",
+          "title": "Đừng Đứng Một Chỗ",
           "speakerName": "SANBAKA",
           "speakerRole": "Nhắc bài",
           "portraitAsset": "story/sanbaka_smug",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Ở đây tụi lính bay thả mìn và phóng rốc-két liên tục. Đặt thêm Tháp Băng hoặc Súng máy để khóa chân chúng từ xa!"
+            "Đám lính bay ở đây thích thả mìn với phóng tên lửa lắm. Đặt thêm Tháp Băng hoặc Súng máy ra chặn chúng từ xa đi!"
           ]
         }
       ]
     },
     {
       "stageNumber": 3,
-      "title": "Băng Giá Giữa Vòng Đạn",
+      "title": "Gấu Ngủ Phòng Hậu Trường",
       "monsterCount": 22,
       "spawnInterval": 70,
       "monsterPool": ["GIAI_TICH_2", "GIAI_TICH_3", "POINT_F", "MIDTERM"],
@@ -202,26 +202,26 @@
       "cutscene": [
         {
           "badge": "WAVE 3 · ĐỘT KÍCH",
-          "title": "Dư Ảnh Gấu Băng Đạn Vòng",
+          "title": "Khách Quen Tủ Kem",
           "speakerName": "GẤU BĂNG",
-          "speakerRole": "Kẻ gác vành đai",
+          "speakerRole": "Cư dân tủ kem",
           "portraitAsset": "story/ice_bear",
           "speakerSide": "LEFT_ENEMY",
           "sceneKey": "DANMAKU_REALM",
           "lines": [
-            "Ở tầng sâu này, ngay cả sự đóng băng cũng tuân theo ma trận của Phù Thủy. Quay về đi, trước khi tên cậu bị gạch khỏi danh sách!"
+            "Khò... lại là bạn sinh viên đêm qua à? Tôi mới chuyển vào phòng máy lạnh hậu trường ngủ trưa vì ngoài kia nóng quá, sao bạn vẫn chạy tới đây bắn ồn thế..."
           ]
         },
         {
           "badge": "WAVE 3",
-          "title": "Vượt Qua Nỗi Sợ Bị So Sánh",
+          "title": "Đánh Thức Chú Gấu",
           "speakerName": "SANBAKA",
           "speakerRole": "Cảnh báo",
           "portraitAsset": "story/sanbaka_panic",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "DANMAKU_REALM",
           "lines": [
-            "Nó đang hút hàn khí từ vòng phép phía trên! Phá vỡ lớp giáp của nó đi, đừng để nó đóng băng nhịp tấn công của cậu!"
+            "Trời ơi, đi đâu cũng gặp chú gấu này ngủ nhờ! Cẩn thận cú dậm băng của nó làm chậm bước chạy nhé!"
           ]
         }
       ],
@@ -235,14 +235,14 @@
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Nhớ lách vòng xoay khi Gấu Băng lao tới!"
+            "Nhớ lách ngang khi Gấu Băng lăn tới!"
           ]
         }
       ]
     },
     {
       "stageNumber": 4,
-      "title": "Ma Trận So Sánh",
+      "title": "Bục Tập Đội Hình",
       "monsterCount": 26,
       "spawnInterval": 65,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_3", "MIDTERM", "BTL"],
@@ -257,21 +257,21 @@
       "dialogue": [
         {
           "badge": "WAVE 4",
-          "title": "Áp Lực Con Nhà Người Ta",
+          "title": "Đạo Diễn Khó Tính",
           "speakerName": "SANBAKA",
-          "speakerRole": "Trầm giọng",
+          "speakerRole": "Thở dài",
           "portraitAsset": "story/sanbaka_thinking",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Cậu có nghe thấy tiếng thì thầm quanh mấy tờ Bài Tập Lớn không? Toàn là 'nhìn người ta kìa', 'sao mình mãi chưa bằng'... Thứ năng lượng đó chính là nguồn sống của Phù Thủy Tầng Sâu đấy."
+            "Phù Thủy Đạn Vòng mê sự chỉn chu lắm. Từ lúc nhận lời Chúa Tể 23:59 tổ chức đại nhạc hội giữ cổng, cô nàng bắt mọi người đứng thẳng hàng như duyệt binh, sai một bước là bắn pháo hoa nhắc nhở ngay."
           ]
         }
       ]
     },
     {
       "stageNumber": 5,
-      "title": "Bóng Hình Trong Vòng Phép",
+      "title": "Màn Chào Sân Của Đạo Diễn",
       "monsterCount": 30,
       "spawnInterval": 60,
       "monsterPool": ["GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -286,69 +286,69 @@
       "cutscene": [
         {
           "badge": "GIỮA CHƯƠNG II",
-          "title": "Sứ Giả Tầng Sâu",
-          "speakerName": "PHÙ THỦY TẦNG SÂU",
-          "speakerRole": "Ảo ảnh từ tâm vòng phép",
+          "title": "Chỉnh Đốn Đội Hình",
+          "speakerName": "PHÙ THỦY ĐẠN VÒNG",
+          "speakerRole": "Đạo diễn sân khấu",
           "portraitAsset": "monster/touhou_boss_p1_1",
           "speakerSide": "LEFT_ENEMY",
           "sceneKey": "DEEP_WITCH_ARENA",
           "lines": [
-            "Lại thêm một sinh viên cố chứng minh mình không vô dụng sao? Ở vũ trụ này, chỉ có điểm tuyệt đối mới được phép tồn tại — mọi kẻ kém cỏi đều bị gạt ra ngoài vòng sáng!"
+            "Đứng lại ngay! Cậu chạy lách lung tung làm rối hết đội hình ngôi sao lấp lánh của tôi rồi! Biểu diễn là phải ngay ngắn, đẹp mắt từng centimet!"
           ]
         },
         {
-          "badge": "PHÁT HIỆN",
-          "title": "Giọng Nói Quá Quen",
+          "badge": "NGƯỜI QUEN",
+          "title": "Cô Nàng Văn Nghệ",
           "speakerName": "SANBAKA",
-          "speakerRole": "Sững người",
+          "speakerRole": "Cười khổ",
           "portraitAsset": "story/sanbaka_panic",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "DEEP_WITCH_ARENA",
           "lines": [
-            "Khoan đã... Nhịp thở và cách đặt câu hỏi đó... Cậu cũng nghe thấy chứ? Có điều gì đó ở cô ta rất giống tôi!"
+            "Hồi lễ hội trường năm ngoái, cô nàng cũng bắt cả đội múa tập tới hai giờ sáng chỉ vì một người giơ tay lệch nửa gang đấy..."
           ]
         },
         {
           "badge": "ĐỐI ĐÁP",
-          "title": "Cách Trả Lời Bóng Mờ",
+          "title": "Trả Lời Cô Đạo Diễn",
           "speakerName": "SINH VIÊN",
-          "speakerRole": "Đứng trước vòng đạn",
+          "speakerRole": "Đứng giữa sân khấu",
           "portraitAsset": "player/player_right_1",
           "speakerSide": "LEFT_PLAYER",
           "sceneKey": "DEEP_WITCH_ARENA",
           "lines": [
-            "(Cái bóng trong vòng phép đang run lên giữa những lời tự trách. Mình nên đáp lại thế nào?)"
+            "(Nhìn kỹ thì cô ấy toát mồ hôi vì vừa chỉnh đèn vừa bắn pháo hoa một mình. Mình nên nói câu gì cho hợp đây?)"
           ],
           "choices": [
             {
-              "label": "Tôi nghe thấy cô đang mệt lắm rồi. Nhưng không phải ai cũng cần hoàn hảo mới xứng đáng bước tiếp!",
+              "label": "Cô tập một mình mệt lắm rồi đấy! Chương trình vui là được, cần gì lúc nào cũng hoàn hảo!",
               "flagKey": "ch2_listen_shadow",
               "reaction": {
                 "badge": "ĐỒNG CẢM",
-                "title": "Vết Nứt Trong Vòng Phép",
+                "title": "Nói Trúng Tim Đen",
                 "speakerName": "SANBAKA",
                 "speakerRole": "Khẽ gật đầu",
                 "portraitAsset": "story/sanbaka_thinking",
                 "speakerSide": "RIGHT_HEROINE",
                 "sceneKey": "DEEP_WITCH_ARENA",
                 "lines": [
-                  "...Câu đó làm cả nhiễu sóng quanh cô ta chao đảo luôn kìa! Hồi phục máu đi, có vẻ chúng ta sắp chạm tới sự thật rồi!"
+                  "Ơ kìa, cô ta khựng tay lại luôn! Cậu nói trúng nỗi lòng rồi đấy. Hồi máu nhanh rồi tiến vào tiếp đi!"
                 ]
               }
             },
             {
-              "label": "Tôi không đánh giá bản thân qua lời so sánh của ai cả! Tiến lên đi!",
+              "label": "Tôi cứ chạy tự do kiểu của tôi đấy! Né được hết pháo hoa của cô là tôi qua cửa!",
               "flagKey": "ch2_reject_comparison",
               "reaction": {
                 "badge": "KIÊN ĐỊNH",
                 "title": "Phá Vỡ Khuôn Mẫu",
                 "speakerName": "SANBAKA",
-                "speakerRole": "Ánh mắt bừng sáng",
+                "speakerRole": "Bật cười",
                 "portraitAsset": "story/sanbaka_confident",
                 "speakerSide": "RIGHT_HEROINE",
                 "sceneKey": "DEEP_WITCH_ARENA",
                 "lines": [
-                  "Đúng rồi! Đừng để bất kỳ thang đo nào trói buộc mình! Nhận thêm linh kiện và điểm A để áp đảo Phù Thủy Tầng Sâu đi!"
+                  "Hay lắm! Đâu cần phải chạy theo đội hình của ai. Nhận thêm linh kiện và điểm A để dẹp sân khấu kia đi!"
                 ]
               }
             }
@@ -357,8 +357,8 @@
       ],
       "dialogue": [
         {
-          "badge": "WAVE 5 · LẮNG NGHE",
-          "title": "Vân Sáng Run Rẩy",
+          "badge": "WAVE 5 · MỀM LÒNG",
+          "title": "Vòng Đạn Lệch Nhịp",
           "speakerName": "SANBAKA",
           "speakerRole": "Quan sát",
           "portraitAsset": "story/sanbaka_thinking",
@@ -366,12 +366,12 @@
           "sceneKey": "IN_GAME_OVERLAY",
           "requiresFlag": "ch2_listen_shadow",
           "lines": [
-            "Nhịp đạn của hộ vệ tầng sâu đang lệch nhẹ vì câu nói ban nãy của cậu. Hãy tận dụng khe hở đó!"
+            "Nhịp bắn của đám hộ vệ đang bị khựng lại vì câu nói ban nãy của cậu. Tận dụng khe hở đó phản công đi!"
           ]
         },
         {
-          "badge": "WAVE 5 · KIÊN ĐỊNH",
-          "title": "Xé Rào Xác Suất",
+          "badge": "WAVE 5 · TỰ DO",
+          "title": "Né Kiểu Tự Do",
           "speakerName": "SANBAKA",
           "speakerRole": "Chỉ huy",
           "portraitAsset": "story/sanbaka_battle",
@@ -379,14 +379,14 @@
           "sceneKey": "IN_GAME_OVERLAY",
           "hideIfFlag": "ch2_listen_shadow",
           "lines": [
-            "Cậu đã tuyên chiến thẳng mặt với vòng phép rồi đấy — giờ thì dùng hỏa lực giải tán hộ vệ của cô ta thôi!"
+            "Cậu vừa chọc trúng tự ái cô đạo diễn rồi đấy, giờ thì dùng hỏa lực giải tán đội múa phụ họa của cô ta thôi!"
           ]
         }
       ]
     },
     {
       "stageNumber": 6,
-      "title": "Hành Lang Hình Chiếu",
+      "title": "Hành Lang Cánh Gà",
       "monsterCount": 35,
       "spawnInterval": 55,
       "monsterPool": ["DEADLINE_GHOST", "DAI_SO", "GIAI_TICH_3", "MIDTERM", "BTL"],
@@ -401,21 +401,21 @@
       "dialogue": [
         {
           "badge": "WAVE 6",
-          "title": "Chuẩn Bị Vào Lõi",
+          "title": "Chuẩn Bị Vào Sảnh Chính",
           "speakerName": "SANBAKA",
           "speakerRole": "Nhắc nhở",
           "portraitAsset": "story/sanbaka_battle",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Sóng nhiễu giảm một nửa rồi! Ghé xưởng nâng cấp vũ khí hoặc chế tạo Pháo bắn / Đồng đội ngay giữa các đợt nhé!"
+            "Qua nửa khu hội trường rồi! Tranh thủ giờ nghỉ ghé xưởng nâng cấp vũ khí hoặc đặt thêm Pháo bắn và Đồng đội nhé!"
           ]
         }
       ]
     },
     {
       "stageNumber": 7,
-      "title": "Bản Thể Bị Bỏ Lại",
+      "title": "Cửa Sảnh Chính",
       "monsterCount": 39,
       "spawnInterval": 50,
       "monsterPool": ["GIAI_TICH_2", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -429,49 +429,49 @@
       "breakSeconds": 30,
       "cutscene": [
         {
-          "badge": "WAVE 7 · SỰ THẬT",
-          "title": "Phiên Bản Sanbaka Khác",
+          "badge": "WAVE 7 · CHUYỆN THẬT",
+          "title": "Bệnh Cầu Toàn",
           "speakerName": "SANBAKA",
-          "speakerRole": "Thú nhận",
+          "speakerRole": "Tâm sự nhỏ",
           "portraitAsset": "story/sanbaka_thinking",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "DEEP_WITCH_ARENA",
           "lines": [
-            "Tôi nhận ra rồi... Phù Thủy Tầng Sâu chính là một 'tôi' từ vũ trụ khác — phiên bản đã chọn trốn mãi trong 23:59 sau khi trượt 5 môn và tin rằng mình sẽ không bao giờ bắt kịp bạn bè.",
-            "Nỗi sợ bị tụt lại phía sau đã biến cô ấy thành chiếc lồng đạn vòng này. Nếu không tự tay phá nó, chính tôi cũng sẽ mãi bị giam trong hình bóng đó."
+            "Thật ra tôi hơi thông cảm với Phù Thủy Đạn Vòng. Trước kia tôi cũng hay sợ mình làm chưa đủ đẹp bằng người khác nên cứ tự nhốt mình trong xưởng.",
+            "Cứ cố tỏ ra hoàn hảo quá lại thành tự làm mình mệt mỏi. Mình thắng nhanh để rủ cô ta nghỉ ngơi một bữa thôi."
           ]
         },
         {
           "badge": "WAVE 7",
-          "title": "Không Phải Một Mình",
+          "title": "Có Đồng Đội Rồi",
           "speakerName": "SINH VIÊN",
           "speakerRole": "Nắm chặt tay súng",
           "portraitAsset": "player/player_right_1",
           "speakerSide": "LEFT_PLAYER",
           "sceneKey": "DEEP_WITCH_ARENA",
           "lines": [
-            "Lần này tiền bối không ở một mình trong hộp nữa. Cứ giữ cổng, tôi sẽ dọn đường vào tâm vòng phép!"
+            "Chị cứ giữ cửa hậu cần đi, để em dọn sạch lối vào sân khấu chính!"
           ]
         }
       ],
       "dialogue": [
         {
           "badge": "WAVE 7",
-          "title": "Dọn Đường Vào Tâm",
+          "title": "Dọn Đường Vào Sảnh",
           "speakerName": "SANBAKA",
           "speakerRole": "Vững tâm",
           "portraitAsset": "story/sanbaka_confident",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Lại một con Gấu Băng nữa chắn đường — hạ gục nó để mở khóa tầng cuối!"
+            "Gấu Băng lại nằm chắn ngay trước cửa chính rồi, đánh thức nó dậy rồi vào sân khấu thôi!"
           ]
         }
       ]
     },
     {
       "stageNumber": 8,
-      "title": "Cộng Hưởng Bốn Phương",
+      "title": "Tổng Duyệt Sân Khấu",
       "monsterCount": 43,
       "spawnInterval": 46,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -485,16 +485,16 @@
       "breakSeconds": 30,
       "dialogue": [
         {
-          "badge": "WAVE 8 · THỰC NGHIỆM",
-          "title": "Đồ Thị Dao Động Rõ Rệt",
+          "badge": "WAVE 8 · GHI CHÉP",
+          "title": "Bắt Bài Tiết Mục",
           "speakerName": "SANBAKA",
-          "speakerRole": "Đọc số liệu",
+          "speakerRole": "Lật sổ ghi chép",
           "portraitAsset": "story/sanbaka_smug",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "requiresFlag": "log_data",
           "lines": [
-            "Nhờ tập số liệu cậu ghi từ Chương I mà máy đo dự đoán chính xác chu kỳ xả đạn của Phù Thủy vòng ngoài rồi!"
+            "Nhờ cuốn sổ cậu ghi từ Chương I mà tôi đoán trước được hết nhịp bắn của mấy người gác sân khấu rồi!"
           ]
         },
         {
@@ -507,14 +507,14 @@
           "sceneKey": "IN_GAME_OVERLAY",
           "hideIfFlag": "log_data",
           "lines": [
-            "Chỉ còn hai đợt nữa là tới tầng sâu nhất — đừng để lọt quái về cổng nhé!"
+            "Chỉ còn hai đợt nữa là tới tiết mục chính, đừng để lọt quái về cửa chốt nhé!"
           ]
         }
       ]
     },
     {
       "stageNumber": 9,
-      "title": "Tầng Áp Chót",
+      "title": "Đếm Ngược Hạ Màn",
       "monsterCount": 47,
       "spawnInterval": 42,
       "monsterPool": ["GIAI_TICH_2", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -529,21 +529,21 @@
       "dialogue": [
         {
           "badge": "WAVE 9",
-          "title": "Khoảng Lặng Trước Bão",
+          "title": "Chuẩn Bị Cho Tiết Mục Cuối",
           "speakerName": "SANBAKA",
           "speakerRole": "Nhắc lần cuối",
           "portraitAsset": "story/sanbaka_panic",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Đợt 10 chính Phù Thủy Tầng Sâu sẽ đích thân xuất hiện với 4 tầng đạn vòng! Kiểm tra lại máu cổng, đạn và hồi chiêu cuối đi!"
+            "Đợt 10 chính Phù Thủy Đạn Vòng sẽ tự lên sân khấu với đủ 4 màn pháo hoa! Kiểm tra lại máu cửa, đạn dược và hồi chiêu cuối đi nhé!"
           ]
         }
       ]
     },
     {
       "stageNumber": 10,
-      "title": "Tâm Vũ Trụ Đạn Vòng",
+      "title": "Sân Khấu Chính Đạn Vòng",
       "monsterCount": 52,
       "spawnInterval": 38,
       "monsterPool": ["GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -558,33 +558,33 @@
       "cutscene": [
         {
           "badge": "WAVE 10 · ĐỈNH ĐIỂM",
-          "title": "Phù Thủy Tầng Sâu Xuất Hiện",
-          "speakerName": "PHÙ THỦY TẦNG SÂU",
-          "speakerRole": "Bản thể Sanbaka 23:59",
+          "title": "Phù Thủy Đạn Vòng Lên Sân",
+          "speakerName": "PHÙ THỦY ĐẠN VÒNG",
+          "speakerRole": "Đạo diễn sân khấu",
           "portraitAsset": "monster/touhou_boss_p3_1",
           "speakerSide": "LEFT_ENEMY",
           "sceneKey": "DEEP_WITCH_ARENA",
           "lines": [
-            "Ta đã từ bỏ mọi kỳ thi để đứng trên đỉnh ma trận này. Tại sao ngươi vẫn cứ bước tới, kéo theo một bóng ma đã vỡ vụn như cô ta?!"
+            "Chúa Tể 23:59 nói nếu tôi giữ kín sân khấu này thì sẽ chẳng ai làm hỏng màn trình diễn hoàn hảo của tôi nữa! Muốn đón đội trưởng CLB Cơ Khí về thì qua nổi bốn màn pháo hoa của tôi đi!"
           ]
         },
         {
           "badge": "QUYẾT ĐỊNH",
-          "title": "Phá Phong Ấn Hay Giữ Điểm Neo",
+          "title": "Phá Khóa Hay Đắp Tường",
           "speakerName": "SANBAKA",
           "speakerRole": "Đồng hành sát cánh",
           "portraitAsset": "story/sanbaka_battle",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "DEEP_WITCH_ARENA",
           "lines": [
-            "Neo Lượng Tử đang nằm ngay sau vòng phép của cô ta! Cậu muốn dồn xung kích vỡ tung phong ấn ngay hay ưu tiên giữ vững điểm neo đường về?"
+            "Công tắc mở khóa phòng tôi nằm ngay sau bục chỉ huy của cô ta! Cậu muốn xông lên phá khóa ngay hay đắp thêm tường giữ cửa trước?"
           ],
           "choices": [
             {
-              "label": "Xung kích phá thẳng phong ấn! Chấp nhận cổng rung chấn và thêm Pilot hộ vệ!",
+              "label": "Xông lên phá khóa ngay! Chấp nhận cửa rung lắc và thêm Pilot hộ vệ!",
               "flagKey": "ch2_break_seal",
               "reaction": {
-                "badge": "PHÁ ẤN",
+                "badge": "PHÁ KHÓA",
                 "title": "Toàn Lực Phản Công",
                 "speakerName": "SANBAKA",
                 "speakerRole": "Rút súng hỗ trợ",
@@ -592,12 +592,12 @@
                 "speakerSide": "RIGHT_HEROINE",
                 "sceneKey": "DEEP_WITCH_ARENA",
                 "lines": [
-                  "Coi chừng lính Pilot bay kèm theo Phù Thủy! Tôi hồi đầy máu và đẩy thêm Trái tim giải tích cho cậu rồi — dứt điểm trận này thôi!"
+                  "Coi chừng lính Pilot bay kèm theo cô ta! Tôi hồi đầy máu và đẩy thêm Trái tim giải tích cho cậu rồi, dứt điểm trận này thôi!"
                 ]
               }
             },
             {
-              "label": "Ổn định điểm neo quanh cổng trước! Đánh chắc thắng chắc từng phase!",
+              "label": "Gia cố bê tông quanh cổng trước! Đánh chắc thắng chắc qua từng màn!",
               "flagKey": "ch2_stabilize_anchor",
               "reaction": {
                 "badge": "BỀN VỮNG",
@@ -608,7 +608,7 @@
                 "speakerSide": "RIGHT_HEROINE",
                 "sceneKey": "DEEP_WITCH_ARENA",
                 "lines": [
-                  "Tuyệt vời — bê tông và điểm neo đã gia cố tối đa quanh cổng! Giờ thì giữ nhịp né qua 4 phase đạn vòng nhé!"
+                  "Tuyệt vời, bê tông với linh kiện đã xếp kín quanh cổng! Giờ thì giữ nhịp né qua 4 màn đạn vòng nhé!"
                 ]
               }
             }
@@ -618,26 +618,26 @@
       "dialogue": [
         {
           "badge": "WAVE 10 · QUYẾT ĐẤU",
-          "title": "Bốn Tầng Đạn Vòng",
+          "title": "Bốn Màn Pháo Hoa",
           "speakerName": "SANBAKA",
           "speakerRole": "Sát cánh",
           "portraitAsset": "story/sanbaka_battle",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Nhớ nhé: Phù Thủy Tầng Sâu có 4 giai đoạn — khi cô ta đổi màu vòng phép, hãy lùi về gần cổng để đọc quỹ đạo đạn trước!"
+            "Nhớ nhé: mỗi lần Phù Thủy Đạn Vòng đổi màu vòng phép, lùi nhẹ về gần cổng để nhìn rõ đường đạn trước!"
           ]
         },
         {
           "badge": "WAVE 10",
-          "title": "Vì Người Bạn Không Bỏ Cuộc",
+          "title": "Đón Người Về Ăn Sáng",
           "speakerName": "SINH VIÊN",
           "speakerRole": "Quyết tâm",
           "portraitAsset": "player/player_right_1",
           "speakerSide": "LEFT_PLAYER",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Hết trận này, chúng ta cùng quay về trường!"
+            "Xong tiết mục này là tụi mình về cổng trường ăn Bún Bò!"
           ]
         }
       ]
@@ -645,89 +645,89 @@
   ],
   "epilogueScenes": [
     {
-      "badge": "HẬU KỲ · SỰ LẮNG NGHE",
-      "title": "Ánh Nhìn Thảnh Thơi",
-      "speakerName": "PHÙ THỦY TẦNG SÂU",
-      "speakerRole": "Hàm sóng dần tan",
+      "badge": "HẬU KỲ · THỞ PHÀO",
+      "title": "Tắt Đèn Đi Nghỉ",
+      "speakerName": "PHÙ THỦY ĐẠN VÒNG",
+      "speakerRole": "Thở dài nhẹ nhõm",
       "portraitAsset": "monster/touhou_boss_p3_1",
       "speakerSide": "LEFT_ENEMY",
       "sceneKey": "DEEP_WITCH_ARENA",
       "requiresFlag": "ch2_listen_shadow",
       "lines": [
-        "...Cảm ơn vì đã nghe ta nói hết. Thì ra... dù trượt một kỳ, ngày mai mặt trời vẫn mọc nhỉ. Đừng để bản thể kia của ta lặp lại sai lầm nữa."
+        "...Cậu né lộn xộn chẳng theo bài bản gì cả, nhưng tự dưng nhìn lại thấy thoải mái hẳn. Thôi được, tôi tắt đèn sân khấu đi ngủ bù đây, cửa hậu trường mở rồi đấy."
       ]
     },
     {
-      "badge": "HẬU KỲ · TAN BIẾN",
-      "title": "Ma Trận Vỡ Vụn",
-      "speakerName": "PHÙ THỦY TẦNG SÂU",
-      "speakerRole": "Hàm sóng dần tan",
+      "badge": "HẬU KỲ · CHỊU THUA",
+      "title": "Hạ Màn Sân Khấu",
+      "speakerName": "PHÙ THỦY ĐẠN VÒNG",
+      "speakerRole": "Cất gậy chỉ huy",
       "portraitAsset": "monster/touhou_boss_p3_1",
       "speakerSide": "LEFT_ENEMY",
       "sceneKey": "DEEP_WITCH_ARENA",
       "hideIfFlag": "ch2_listen_shadow",
       "lines": [
-        "Ngươi đã chứng minh xác suất nhỏ nhất vẫn có thể thắng... Ta trả lại mảnh hàm sóng này cho hai người."
+        "Lách qua cả bốn màn pháo hoa mà không chạm một tia nào... Tôi chịu thua rồi, cửa phòng cánh gà mở ra rồi kia kìa."
       ]
     },
     {
       "badge": "HỘI NGỘ",
-      "title": "Neo Lượng Tử Đã Thu Hồi",
+      "title": "Sanbaka Thoát Ra Ngoài",
       "speakerName": "SANBAKA",
-      "speakerRole": "Trở lại nguyên vẹn",
+      "speakerRole": "Chạy ra từ cánh gà",
       "portraitAsset": "story/sanbaka_confident",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "DANMAKU_REALM",
       "lines": [
-        "Tôi thoát ra được thật rồi! Không còn bị tách thành từng mảnh nhiễu nữa. Nhanh lên, cắm Neo Lượng Tử vào Cổng Parabol để mở đường về phòng Lab!"
+        "Cuối cùng cũng thoát khỏi cái ghế khán giả đó rồi! Cảm ơn cậu em nhiều nhé, thu dọn đồ đạc rồi ra ngoài sân trường thôi!"
       ]
     },
     {
       "badge": "CHUẨN BỊ RÚT VỀ",
-      "title": "Ánh Sáng Đường Hầm",
+      "title": "Giấc Mơ Bún Bò",
       "speakerName": "SANBAKA",
-      "speakerRole": "Cười nhẹ nhõm",
+      "speakerRole": "Cười tít mắt",
       "portraitAsset": "story/sanbaka_smug",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "SANBAKA_FAREWELL",
       "lines": [
-        "Đợi về tới HUST, tôi nhất định phải ăn một bát Bún Bò thật to rồi mới tính tiếp chuyện học lại... Khoan — Cẩn thận!!"
+        "Ra tới cổng là tôi phải làm ngay một tô Bún Bò đặc biệt thêm thật nhiều quẩy nóng... Ủa, khoan, coi chừng trên đầu!!"
       ]
     },
     {
-      "badge": "BIẾN CỐ · CẮT ĐỨT",
-      "title": "Trụ Thời Gian Giáng Xuống",
+      "badge": "BIẾN CỐ · CHẶN CỬA",
+      "title": "Trụ Đồng Hồ Giáng Xuống",
       "speakerName": "CẢNH BÁO HỆ THỐNG",
-      "speakerRole": "Đường về bị phong tỏa",
+      "speakerRole": "Lối ra bị chặn",
       "portraitAsset": "monster/chronos_pylon_1",
       "speakerSide": "LEFT_ENEMY",
       "sceneKey": "CHRONOS_AMBUSH",
       "lines": [
-        "(RẦM! Hai cột trụ và mỏ neo vàng rực từ hư không giáng thẳng xuống giữa cổng, nghiền nát đường hầm lượng tử dẫn về HUST!)"
+        "(RẦM! Hai trụ đồng hồ vàng rực từ trần hội trường rơi xuống chắn kín lối ra ngoài sân!)"
       ]
     },
     {
       "badge": "CHƯƠNG III · MỞ MÀN",
-      "title": "Lời Triệu Tập Của 23:59",
+      "title": "Lời Thách Đấu Lên Tháp",
       "speakerName": "CHÚA TỂ 23:59",
-      "speakerRole": "Kẻ cai trị thời gian",
+      "speakerRole": "Ông chủ giờ chót",
       "portraitAsset": "monster/chronos_boss_p1_1",
       "speakerSide": "LEFT_ENEMY",
       "sceneKey": "CHRONOS_TEASER",
       "lines": [
-        "Tưởng lấy lại được một mảnh hàm sóng là thoát khỏi ta sao? Ta đã cắt đứt đường về của hai ngươi. Muốn trở lại 00:01 — hãy bước vào Vũ trụ Thời Gian của ta!"
+        "Định bỏ về ăn sáng dễ thế sao? Ta đã khóa đường ra rồi. Muốn kỳ nghỉ lễ bắt đầu thì bước lên đỉnh Tháp Đồng Hồ 23:59 gặp ta!"
       ]
     },
     {
-      "badge": "ĐỒ ÁN TỐT NGHIỆP",
-      "title": "Át Chủ Bài Cuối Cùng",
+      "badge": "ĐỒ ÁN KỲ NGHỈ",
+      "title": "Át Chủ Bài Trong Xưởng",
       "speakerName": "SANBAKA",
       "speakerRole": "Mở bản vẽ Mecha",
       "portraitAsset": "story/sanbaka_battle",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "MECHA_AWAKENING",
       "lines": [
-        "Đường về bị khóa rồi, nhưng chúng ta không tay không đâu! Với toàn bộ linh kiện và lõi giải tích thu được qua 2 chương, đã tới lúc kích hoạt Đồ Án Tốt Nghiệp: Chiến Giáp Mecha!"
+        "Lối ra bị khóa rồi, nhưng may quá, xưởng CLB Cơ Khí có cửa thông thẳng lên tháp đồng hồ! Đống linh kiện và lõi giải tích gom từ đầu tới giờ vừa đủ để tôi lắp nốt bộ Chiến Giáp Mecha!"
       ]
     },
     {
@@ -739,7 +739,7 @@
       "speakerSide": "LEFT_PLAYER",
       "sceneKey": "MECHA_AWAKENING",
       "lines": [
-        "Chốt đơn! Chương III: Vũ trụ Thời Gian — chúng ta sẽ đập tan chiếc đồng hồ 23:59 đó và mở ra bình minh thật sự!"
+        "Chốt đơn luôn! Chương III: Đỉnh Tháp Đồng Hồ 23:59, lên gõ lại cái đồng hồ kẹt kia rồi về ăn Bún Bò!"
       ]
     }
   ]

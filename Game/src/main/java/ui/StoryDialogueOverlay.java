@@ -473,11 +473,11 @@ public final class StoryDialogueOverlay {
         String cardLabel;
         if (enemy) {
             if (portrait.startsWith("monster/touhou")) {
-                cardLabel = "PHÙ THỦY TẦNG SÂU";
+                cardLabel = "PHÙ THỦY ĐẠN VÒNG";
             } else if (portrait.startsWith("monster/chronos")) {
                 cardLabel = "CHÚA TỂ 23:59";
             } else {
-                cardLabel = "DƯ ẢNH 23:59";
+                cardLabel = "QUÁI VẬT GIẢI TÍCH";
             }
         } else if (beat.sceneKey() == StoryBeat.SceneKey.MORNING_YARD) {
             cardLabel = "SÁNG HÔM SAU";

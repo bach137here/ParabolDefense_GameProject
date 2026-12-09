@@ -1,97 +1,97 @@
 {
   "id": "chapter1",
   "number": 1,
-  "title": "Dị Điểm Parabol · 23:59",
-  "subtitle": "14 đợt giữ khe nứt đa vũ trụ · Câu chuyện cùng Sanbaka",
-  "summary": "23:59, đêm cuối hạn đăng ký học lại. Một thí nghiệm Bài Tập Lớn lỗi biến Cổng Parabol thành tiêu điểm hội tụ của hàng nghìn vũ trụ song song — và từ đó tràn ra những món nợ môn của mọi phiên bản 'cậu' từng bỏ cuộc. Cùng Sanbaka, cô gái lạc trôi giữa các vũ trụ, giữ cổng qua 14 đợt trước khi dị điểm nuốt trọn đêm nay.",
+  "title": "Bảo Vệ Cổng Parabol · Năm 3636",
+  "subtitle": "14 đợt giữ Cổng Parabol · cùng Sanbaka",
+  "summary": "Năm 3636, ngay trước kỳ nghỉ lễ lớn của Đại học Bách khoa, sách vở, đề thi và điểm F bất ngờ nổi loạn khắp sân trường. Sinh Viên đi mua Bún Bò vô tình thành người gác cổng cuối cùng, cùng đội trưởng CLB Cơ Khí Sanbaka giữ vững Cổng Parabol qua 14 đợt quái.",
   "introScenes": [
     {
-      "badge": "23:47",
-      "title": "Phòng Lab Lúc Gần Nửa Đêm",
+      "badge": "23:47 · NĂM 3636",
+      "title": "Chuyến Đi Ăn Đêm Định Mệnh",
       "speakerName": "SINH VIÊN",
       "speakerRole": "",
       "portraitAsset": "player/player_right_1",
       "speakerSide": "LEFT_PLAYER",
       "sceneKey": "LAB_ACCIDENT",
       "lines": [
-        "Giải Tích I với Đại Số đều dính F, Vật Lý Đại Cương thì đang chờ phúc khảo... Cổng đăng ký học lại đóng lúc 00:00, mà mình vẫn phải ngồi canh máy gia tốc mini cho Bài Tập Lớn.",
-        "Thầy bảo chỉ cần đo được dao động lượng tử tại tiêu điểm Cổng Parabol là qua môn. Nghe thì dễ... cho đến khi kim đồng hồ đo bắt đầu quay ngược.",
-        "Khoan đã — sao màn hình lại báo 'PHÁT HIỆN 2.359 VŨ TRỤ SONG SONG' thế này?!"
+        "Còn đúng mười lăm phút nữa là sang ngày nghỉ lễ. Mình mới vác ba lô đi ngang qua sân trường để ra quán Bún Bò đầu ngõ làm tô khuya cho ấm bụng.",
+        "Ai ngờ vừa tới gần khu nhà xưởng, mặt đất rung bần bật, cửa kho đồ cũ bật tung. Hàng đống sách giáo trình, giấy nháp với mấy tờ Điểm F tự dưng mọc chân chạy rầm rầm ra sân!",
+        "Khoan đã... tụi nó đang kéo thẳng ra Cổng Parabol để phá cổng, đòi hủy luôn kỳ nghỉ lễ của cả trường kìa!"
       ]
     },
     {
-      "badge": "DỊ ĐIỂM",
-      "title": "Cô Gái Rơi Ra Từ Khe Nứt",
+      "badge": "CLB CƠ KHÍ",
+      "title": "Đội Trưởng Chui Ra Từ Đống Máy",
       "speakerName": "SANBAKA",
-      "speakerRole": "Cô gái lạ mặt",
+      "speakerRole": "Đội trưởng CLB Cơ Khí",
       "portraitAsset": "story/sanbaka_panic",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "RIFT_OPEN",
       "lines": [
-        "Áááá— tránh ra, tránh ra!! ...Phù, hạ cánh an toàn. Này, cái máy kia là của cậu à? Cậu vừa đục thủng vách ngăn giữa các vũ trụ rồi đấy, biết không hả?!",
-        "Cổng Parabol vốn là một gương hội tụ khổng lồ: mọi tia song song chiếu tới đều dồn về tiêu điểm. Cậu bắn năng lượng vào đúng điểm đó, nên nó gom luôn cả... các vũ trụ song song về đây.",
-        "Tôi là Sanbaka — nghề nghiệp: đi lạc chuyên nghiệp giữa đa vũ trụ. Giới thiệu thế đủ rồi, nhìn ra sân kìa!"
+        "Tránh đường, tránh đường!! Ui da... suýt nữa thì bay luôn cái cờ lê yêu quý. Này cậu em, sao giờ này còn đứng ngẩn ra giữa sân thế?!",
+        "Tôi là Sanbaka, đội trưởng CLB Cơ Khí. Mấy cỗ máy tập bắn tự chế của câu lạc bộ vừa mới thử nghiệm xong thì cả đám sách vở nổi loạn ùa ra.",
+        "Chẳng còn ai đứng ngoài sân nữa đâu, nhìn ra phía trước kìa!"
       ]
     },
     {
-      "badge": "NỢ MÔN",
-      "title": "Những Món Nợ Từ Vũ Trụ Bên Cạnh",
+      "badge": "NỔI LOẠN",
+      "title": "Đống Sách Vở Đòi Công Bằng",
       "speakerName": "SANBAKA",
-      "speakerRole": "Tiền bối bí ẩn",
+      "speakerRole": "Đội trưởng CLB Cơ Khí",
       "portraitAsset": "story/sanbaka_thinking",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "MONSTER_INVASION",
       "lines": [
-        "Thấy lũ Điểm F, Hồn Ma Deadline với mấy quyển Giải Tích biết đi kia không? Chúng không xuất hiện ngẫu nhiên đâu.",
-        "Ở hàng nghìn vũ trụ khác, mỗi phiên bản của cậu từng tặc lưỡi 'để mai học', rồi mai lại 'để mai'. Mọi môn họ bỏ dở đều hóa thành khối nợ — và giờ khe nứt đang hút tất cả về đây.",
-        "Định luật bảo toàn deadline đấy: deadline không tự sinh ra, cũng không tự mất đi — nó chỉ chuyển từ vũ trụ này sang vũ trụ khác. Và đích đến lần này là... cậu."
+        "Thấy lũ Giải Tích, Đại Số với Hồn Ma Deadline đang hằm hằm kéo tới không? Tụi nó giận vì suốt năm học sinh viên toàn vứt sách góc giường, gấp máy bay bằng giấy nháp, rồi câu nào khó thì hẹn 'để mai làm'.",
+        "Bây giờ tụi nó kéo nhau ra đập Cổng Parabol để không ai được nghỉ lễ luôn.",
+        "Nói ngắn gọn là muốn sáng mai được ăn Bún Bò yên ổn thì đêm nay phải chặn đứng đám quái này lại!"
       ]
     },
     {
       "badge": "23:59",
-      "title": "Thời Gian Giãn Nở",
+      "title": "Chiếc Đồng Hồ Đứng Im",
       "speakerName": "SANBAKA",
-      "speakerRole": "Tiền bối bí ẩn",
+      "speakerRole": "Đội trưởng CLB Cơ Khí",
       "portraitAsset": "story/sanbaka_confident",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "GATE_DUSK",
       "lines": [
-        "Còn cái đồng hồ đứng im ở 23:59 kia? Thuyết tương đối đấy — càng gần dị điểm, thời gian càng giãn ra, một giây ngoài kia kéo dài cả một đêm ở đây.",
-        "Tin tốt là cậu có thêm thời gian: giữ vững Cổng Parabol đủ 14 đợt, khe nứt sẽ ổn định để đóng lại. Tin xấu là nếu cổng sụp, cậu sẽ kẹt ở 23:59 — trước hạn đăng ký học lại, vĩnh viễn.",
-        "Đợt đầu tiên sắp ập tới rồi... cậu định làm gì đây, tân binh?"
+        "Cái đồng hồ trên cổng bị ai khóa cứng ở 23:59 rồi. May mà chuông báo động của trường vẫn đếm được từng đợt: giữ vững Cổng Parabol qua 14 đợt là khóa cửa kho tự đóng lại ngay.",
+        "Cậu đứng ngoài sân bắn chặn, tôi ở trong xưởng chế đồ tiếp tế từ mấy món đồ tự chế của câu lạc bộ.",
+        "Đợt đầu tiên sắp tới rồi, cậu tính mở màn kiểu gì đây?"
       ],
       "choices": [
         {
-          "label": "Ghi số liệu đã! Dị điểm thật ngoài đời — Bài Tập Lớn này điểm A chắc rồi!",
+          "label": "Ghi chép lại mọi thứ! Quay cảnh sách tự biết đi thế này kiểu gì cũng thắng giải báo tường!",
           "flagKey": "log_data",
           "reaction": {
             "badge": "CÀ KHỊA",
-            "title": "Nhà Khoa Học Liều Mạng",
+            "title": "Cây Bút Chăm Chỉ",
             "speakerName": "SANBAKA",
-            "speakerRole": "Tiền bối bí ẩn",
+            "speakerRole": "Đội trưởng CLB Cơ Khí",
             "portraitAsset": "story/sanbaka_smug",
             "speakerSide": "RIGHT_HEROINE",
             "sceneKey": "GATE_DUSK",
             "lines": [
-              "Sân trường sắp bị nuốt mà cậu vẫn lo điểm Bài Tập Lớn?! ...Được, đúng chất dân thực nghiệm đấy. Nhớ ghi thêm một dòng: 'Trợ giảng: Sanbaka, không lương'.",
-              "Cầm lấy mấy món đồ thực nghiệm này rồi vào vị trí mau — đừng có ngất trước khi nộp báo cáo là được!"
+              "Sắp bị sách giáo trình rượt tới nơi mà cậu vẫn nghĩ tới giải báo tường được à? Được, nhớ ghi thêm tên tôi vào mục 'Cố vấn chế tạo siêu cấp: Sanbaka' nhé.",
+              "Cầm tạm ít giấy nháp với đồ nghề rồi ra sân đi, đừng để rơi mất dép đấy!"
             ]
           }
         },
         {
-          "label": "Khoan... tiền bối đến từ vũ trụ nào? Sao lại biết rõ mọi thứ thế?",
+          "label": "Khoan... sao đội trưởng mang nhiều đồ chơi kỳ lạ thế? CLB Cơ Khí bình thường làm gì vậy?",
           "flagKey": "ask_origin",
           "reaction": {
-            "badge": "LẢNG TRÁNH",
-            "title": "Câu Hỏi Không Đúng Lúc",
+            "badge": "KHOE KHOANG",
+            "title": "Kho Đồ Tự Chế",
             "speakerName": "SANBAKA",
-            "speakerRole": "Tiền bối bí ẩn",
+            "speakerRole": "Đội trưởng CLB Cơ Khí",
             "portraitAsset": "story/sanbaka_thinking",
             "speakerSide": "RIGHT_HEROINE",
             "sceneKey": "GATE_DUSK",
             "lines": [
-              "Từ... một vũ trụ mà đồng hồ cũng từng dừng ở 23:59. Thôi, nói sau đi — giải quyết chuyện trước mắt đã.",
-              "Cầm tạm chiếc dây chuyền lệch pha cùng mấy món đồ này đi. Giữ vững cổng qua đêm nay rồi tôi kể."
+              "Khụ... bình thường bọn tôi chế xe đua, robot gắp bóng, với thỉnh thoảng chế nhầm vài món phát sáng hơi mạnh tay.",
+              "Cầm tạm linh kiện với Trái tim giải tích này xài thử đi, thủ xong đêm nay tôi dẫn vào tham quan xưởng!"
             ]
           }
         }
@@ -101,7 +101,7 @@
   "stages": [
     {
       "stageNumber": 1,
-      "title": "Hồi I · Phản Ứng Dây Chuyền",
+      "title": "Hồi I · Khởi Động Sân Trường",
       "monsterCount": 8,
       "spawnInterval": 95,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_1"],
@@ -116,32 +116,32 @@
           "badge": "HỒI I · WAVE 1",
           "title": "Màn Khởi Động",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_confident",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Đợt 1 nhẹ thôi: vài Hồn Ma Deadline với Giải Tích I biết đi. Coi như khởi động trước thí nghiệm chính.",
-            "Thủ không nổi đợt này thì về đăng ký học lại... à quên, cổng đăng ký cũng đang kẹt ở 23:59. Haha."
+            "Đợt 1 nhẹ nhàng thôi: vài con Hồn Ma Deadline với quyển Giải Tích I mới biết đi. Coi như tập bắn cho quen tay.",
+            "Cẩn thận nhé, hồi nãy tôi vặn thiếu hai con ốc ở khẩu súng nhưng chắc nó vẫn bắn thẳng!"
           ]
         },
         {
-          "badge": "HỒI I · GHI CHÉP",
-          "title": "Ghi Chú Thí Nghiệm #1",
+          "badge": "HỒI I · GHI CHÚ",
+          "title": "Suy Nghĩ Nhanh",
           "speakerName": "SINH VIÊN",
           "speakerRole": "",
           "portraitAsset": "player/player_right_1",
           "speakerSide": "LEFT_PLAYER",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "(Quan sát: cô ấy cười nhiều... nhưng mỗi lần nhắc tới 23:59, ánh mắt lại tối đi một chút...)"
+            "(Chờ chút... vặn thiếu hai con ốc mà chị ấy nói tỉnh bơ luôn. Đáng ra mình nên rẽ sang ngõ kia mua Bún Bò từ sớm.)"
           ]
         }
       ]
     },
     {
       "stageNumber": 2,
-      "title": "Định Luật Bảo Toàn Deadline",
+      "title": "Đội Quân Giấy Nháp",
       "monsterCount": 10,
       "spawnInterval": 90,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_1", "DAI_SO", "GIAI_TICH_2"],
@@ -154,21 +154,21 @@
       "dialogue": [
         {
           "badge": "WAVE 2",
-          "title": "Hỏi Nhanh Đáp Gọn",
+          "title": "Chạy Như Bay",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_smug",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Câu hỏi ôn tập: vì sao Hồn Ma Deadline bay nhanh hơn khi gần kỳ thi? Đáp án: gia tốc tỉ lệ nghịch với số ngày còn lại. Ghi vào đề cương đi!"
+            "Thấy Hồn Ma Deadline bay nhanh hẳn lên không? Chắc tại càng gần 0 giờ nó càng sốt ruột đòi bài tập đấy!"
           ]
         }
       ]
     },
     {
       "stageNumber": 3,
-      "title": "Vũ Trụ Toàn Điểm F",
+      "title": "Cơn Mưa Điểm F",
       "monsterCount": 13,
       "spawnInterval": 85,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_2", "DAI_SO", "POINT_F"],
@@ -180,36 +180,36 @@
       "breakSeconds": 30,
       "dialogue": [
         {
-          "badge": "WAVE 3 · TUYẾN KÝ ỨC",
-          "title": "Vũ Trụ Một Chữ Cái",
+          "badge": "WAVE 3 · CHUYỆN CLB",
+          "title": "Bảng Điểm Đỏ Chót",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_thinking",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "requiresFlag": "ask_origin",
           "lines": [
-            "Nhìn cái dây chuyền tôi đưa làm tôi nhớ lại... Tôi từng lạc qua vũ trụ của lũ Điểm F này — nơi thang điểm chỉ có một chữ cái, nhưng người ta vẫn thức trắng đêm giải bài. Giống hệt nơi tôi bỏ lại."
+            "Nhìn lũ Điểm F này tôi lại nhớ năm nhất của mình. Hồi đó mê chế robot quá quên mất ngày thi, thế là rinh về nguyên bộ sưu tập Điểm F y hệt đám này luôn."
           ]
         },
         {
-          "badge": "WAVE 3 · TUYẾN THỰC NGHIỆM",
-          "title": "Phổ Bức Xạ Điểm F",
+          "badge": "WAVE 3 · GHI CHÉP",
+          "title": "Bí Mật Lũ Điểm F",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_thinking",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "hideIfFlag": "ask_origin",
           "lines": [
-            "Ghi vào sổ thí nghiệm đi: lũ Điểm F này phát ra bức xạ từ một vũ trụ mà thang điểm chỉ có đúng một chữ cái. Nghe buồn cười... cho đến khi máy đo báo ở đó vẫn có người cố gắng mỗi ngày."
+            "Ghi vào sổ báo tường đi: lũ Điểm F trông dữ dằn thế thôi, nhưng thật ra toàn do mấy tờ giấy kiểm tra bị vo tròn vứt góc lớp tụ lại đấy."
           ]
         }
       ]
     },
     {
       "stageNumber": 4,
-      "title": "Hồi II · Vũ Trụ Không Độ Tuyệt Đối",
+      "title": "Hồi II · Khách Trọ Tủ Kem",
       "monsterCount": 15,
       "spawnInterval": 80,
       "monsterPool": ["GIAI_TICH_2", "POINT_F", "MIDTERM", "DEADLINE_GHOST"],
@@ -221,71 +221,71 @@
       "breakSeconds": 30,
       "cutscene": [
         {
-          "badge": "VŨ TRỤ #-273",
-          "title": "Khe Nứt Đóng Băng",
+          "badge": "CĂNG TIN",
+          "title": "Chú Gấu Trong Tủ Kem",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_panic",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "CHAPTER1_ICE_BEAR",
           "lines": [
-            "Nhiệt độ trong khe nứt vừa tụt xuống −273,15°C — không độ tuyệt đối. Ở đó mọi chuyển động đều dừng: phân tử, dòng điện... và cả ý chí học hành.",
-            "Từ vũ trụ ấy có thứ đang bước ra. Một con gấu. Cầm rìu. Tôi biết nghe vô lý, nhưng vật lý đa vũ trụ không chịu trách nhiệm về thẩm mỹ."
+            "Ủa, sao tự dưng gió ngoài sân lạnh buốt thế này?!",
+            "Trời đất ơi, tiếng bắn vừa rồi làm bật cửa tủ đông kem ở căng tin rồi! Một con gấu trắng khổng lồ đang vác rìu băng đi ra kìa!"
           ]
         },
         {
-          "badge": "KỶ BĂNG HÀ",
-          "title": "Lời Ru Của Không Độ",
+          "badge": "NGÁP NGẮN NGÁP DÀI",
+          "title": "Xin Chút Yên Tĩnh",
           "speakerName": "GẤU BĂNG",
-          "speakerRole": "Con gấu khổng lồ",
+          "speakerRole": "Cư dân tủ kem",
           "portraitAsset": "story/ice_bear",
           "speakerSide": "LEFT_ENEMY",
           "sceneKey": "CHAPTER1_ICE_BEAR",
           "lines": [
-            "Ở vũ trụ của ta, không ai phải thi. Không ai cố gắng. Không ai thất vọng. Mọi thứ chỉ... đứng yên. Đặt súng xuống đi, cậu bé. Ngủ đi."
+            "Khò... xin chào bạn trẻ. Tôi đang ngủ ngon trong tủ kem đậu xanh thì nghe tiếng pằng pằng ngoài sân. Phiền hai bạn cất súng đi ngủ sớm giúp tôi được không..."
           ]
         },
         {
           "badge": "CHIẾN THUẬT",
-          "title": "Từ Trường Trước Hàn Khí",
+          "title": "Chọn Đồ Tiếp Tế",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_battle",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "CHAPTER1_ICE_BEAR",
           "lines": [
-            "Hàn khí đang làm đóng băng cả chân cổng rồi! Máy gia tốc của cậu còn điều chỉnh được từ trường — cậu muốn ép xung đốt nóng khe nứt hay dồn năng lượng gia cố vòm cổng?"
+            "Nó thổi băng lạnh đóng cứng cả chân cổng rồi! Trong xưởng tôi đang có hai thùng đồ, cậu muốn dùng thùng nào trước?"
           ],
           "choices": [
             {
-              "label": "Ép xung máy gia tốc! Chấp nhận cổng rung chấn để hút linh kiện rơi ra!",
+              "label": "Lôi máy sưởi công suất lớn ra bật luôn! Chấp nhận cổng rung lắc để rớt thêm linh kiện và nước tăng lực!",
               "flagKey": "overclock_core",
               "reaction": {
-                "badge": "QUÁ TẢI",
-                "title": "Đánh Đổi Liều Lĩnh",
+                "badge": "NÓNG MÁY",
+                "title": "Chơi Tới Bến",
                 "speakerName": "SANBAKA",
-                "speakerRole": "Tiền bối bí ẩn",
+                "speakerRole": "Đội trưởng CLB Cơ Khí",
                 "portraitAsset": "story/sanbaka_smug",
                 "speakerSide": "RIGHT_HEROINE",
                 "sceneKey": "CHAPTER1_ICE_BEAR",
                 "lines": [
-                  "Máu liều đúng chất dân thực nghiệm đấy! Vòm cổng nứt mất một mảng vì xung nhiệt nhưng linh kiện với nước tăng lực văng ra sân rồi kìa — tận dụng cho đáng vào!"
+                  "Thích mạnh bạo là đúng gu tôi! Máy sưởi kêu hơi to làm cổng nứt nhẹ một tí, nhưng linh kiện với nước tăng lực rơi đầy sân rồi kìa!"
                 ]
               }
             },
             {
-              "label": "Ổn định từ trường quanh Cổng Parabol! Chậm mà chắc, giữ cổng trước đã!",
+              "label": "Đắp thêm bê tông bọc kín Cổng Parabol! An toàn là trên hết!",
               "flagKey": "steady_shield",
               "reaction": {
-                "badge": "KIÊN CỐ",
-                "title": "Chuẩn Bài Kỹ Sư",
+                "badge": "CHẮC CHẮN",
+                "title": "Chuẩn Bài Thợ Xây",
                 "speakerName": "SANBAKA",
-                "speakerRole": "Tiền bối bí ẩn",
+                "speakerRole": "Đội trưởng CLB Cơ Khí",
                 "portraitAsset": "story/sanbaka_confident",
                 "speakerSide": "RIGHT_HEROINE",
                 "sceneKey": "CHAPTER1_ICE_BEAR",
                 "lines": [
-                  "Chuẩn bài kỹ sư phòng thủ! Lớp từ trường vừa gia cố thêm sức chịu đựng và bê tông cho vòm cổng rồi — giờ thì ra dập con gấu ngố kia thôi!"
+                  "Chuẩn bài rồi! Cổng Parabol vừa được đắp thêm một lớp bê tông dày cộp. Giờ thì ra mời chú gấu kia quay lại tủ kem thôi!"
                 ]
               }
             }
@@ -297,31 +297,31 @@
           "badge": "HỒI II · WAVE 4",
           "title": "Đừng Ngủ Gật",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_battle",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Đừng nghe nó! Đứng yên không phải bình yên — đó là chết lâm sàng về mặt học vụ! Né cú lăn tuyết rồi bắn vỡ lớp băng đi!"
+            "Đừng nghe nó ru ngủ đấy! Né cú lăn tuyết rồi bắn vỡ lớp băng trên người nó đi!"
           ]
         },
         {
-          "badge": "HỒI II · GHI CHÉP",
-          "title": "Ghi Chú Thí Nghiệm #4",
+          "badge": "HỒI II · GHI CHÚ",
+          "title": "Ý Nghĩ Thoáng Qua",
           "speakerName": "SINH VIÊN",
           "speakerRole": "",
           "portraitAsset": "player/player_right_1",
           "speakerSide": "LEFT_PLAYER",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "(Một vũ trụ không có thất bại... vì không ai thử gì cả. Nghe êm ái thật. Và đáng sợ thật.)"
+            "(Chú Gấu Băng nói chuyện lịch sự thật... Nhưng nếu để chú ấy ngủ giữa sân thì mai căng tin hết sạch kem đậu xanh mất.)"
           ]
         }
       ]
     },
     {
       "stageNumber": 5,
-      "title": "Giao Thoa Đạn Vòng",
+      "title": "Màn Pháo Hoa Giữa Sân",
       "monsterCount": 18,
       "spawnInterval": 76,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_3", "MIDTERM", "POINT_F"],
@@ -333,36 +333,36 @@
       "breakSeconds": 30,
       "dialogue": [
         {
-          "badge": "WAVE 5 · TUYẾN KÝ ỨC",
-          "title": "Phù Chú Quen Mắt",
+          "badge": "WAVE 5 · CHUYỆN CLB",
+          "title": "Đội Văn Nghệ Nổi Hứng",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_battle",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "requiresFlag": "ask_origin",
           "lines": [
-            "Vòng phù chú tím vàng của Phù thủy Đạn Vòng kia... tôi từng thấy nó ở một vũ trụ không có mặt trời. Đừng đứng vào vân sáng giao thoa — lách theo vân tối mà bắn!"
+            "Á, Phù Thủy Đạn Vòng bên CLB Văn Nghệ kìa! Cô nàng chuyên đạo diễn pháo hoa sân khấu, hễ thấy ai đi sai đội hình là bắn rát lắm!"
           ]
         },
         {
-          "badge": "WAVE 5 · TUYẾN THỰC NGHIỆM",
-          "title": "Giao Thoa Khe Young",
+          "badge": "WAVE 5 · MẸO NÉ",
+          "title": "Lách Qua Khe Hở",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_battle",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "hideIfFlag": "ask_origin",
           "lines": [
-            "Phù thủy Đạn Vòng tới rồi! Máy đo báo đạn của nó xếp theo vân giao thoa — vân sáng là đạn, vân tối là đường sống. Thí nghiệm khe Young đấy, áp dụng ngay!"
+            "Phù Thủy Đạn Vòng ra sân rồi! Đạn của cô ta bay thành hình bông hoa rất đẹp nhưng khoảng trống giữa các cánh hoa khá rộng, cứ lách vào đó mà bắn!"
           ]
         }
       ]
     },
     {
       "stageNumber": 6,
-      "title": "Nhiễu Xạ Giữa Kỳ",
+      "title": "Đợt Kiểm Tra Bất Ngờ",
       "monsterCount": 20,
       "spawnInterval": 72,
       "monsterPool": ["GIAI_TICH_2", "GIAI_TICH_3", "DAI_SO", "MIDTERM", "BTL"],
@@ -374,36 +374,36 @@
       "breakSeconds": 30,
       "dialogue": [
         {
-          "badge": "WAVE 6 · HỆ QUẢ ÉP XUNG",
-          "title": "Dư Chấn Nhiệt Độ",
+          "badge": "WAVE 6 · DƯ ÂM MÁY SƯỞI",
+          "title": "Sân Trường Hơi Nóng",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_panic",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "requiresFlag": "overclock_core",
           "lines": [
-            "Hậu quả cú ép xung ở đợt 4 tới rồi kìa: khe nứt nóng lên làm đàn Giữa Kỳ với Bài Tập Lớn tràn ra hung hăng hơn! Chia nhỏ chúng ra mà xử lý!"
+            "Cái máy sưởi ban nãy bật to quá làm đàn Giữa Kỳ với Bài Tập Lớn giật mình chạy ra đông hơn hẳn! Chia nhau dọn gọn từng tốp đi!"
           ]
         },
         {
-          "badge": "WAVE 6 · PHÒNG TUYẾN ỔN ĐỊNH",
-          "title": "Tàn Quân Giữa Kỳ",
+          "badge": "WAVE 6 · TƯỜNG CHẮC",
+          "title": "Phòng Tuyến Vững Vàng",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_smug",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "hideIfFlag": "overclock_core",
           "lines": [
-            "Nhờ cậu giữ từ trường ổn định nên vòm cổng vẫn vững trước đàn Bài Tập Lớn! Mẹo sinh tồn: chia nhỏ ra xử lý, đừng để dồn tới tuần cuối... ơ, sao câu này nghe tự vả thế nhỉ."
+            "May mà đắp bê tông sớm nên cổng vẫn đứng trơ trơ trước đàn Bài Tập Lớn! Mẹo nhỏ: bài nào ra trước giải quyết trước, đừng để chất đống!"
           ]
         }
       ]
     },
     {
       "stageNumber": 7,
-      "title": "Hồi III · Con Mèo Của Schrödinger",
+      "title": "Hồi III · Tâm Sự Ở Xưởng",
       "monsterCount": 23,
       "spawnInterval": 68,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -415,102 +415,102 @@
       "breakSeconds": 30,
       "cutscene": [
         {
-          "badge": "HỒI III · LỜI HỨA",
-          "title": "Vũ Trụ Của Năm Môn Nợ",
+          "badge": "HỒI III · TÂM SỰ",
+          "title": "Sự Thật Về Đêm Qua",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_thinking",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "RIFT_OPEN",
           "requiresFlag": "ask_origin",
           "lines": [
-            "Lúc mới gặp trước cổng cậu hỏi tôi từ đâu tới, tôi bảo giữ cổng đi rồi kể... Giờ nửa chặng rồi, tôi giữ lời đây.",
-            "Ở vũ trụ của tôi, tôi nợ 5 môn. Tôi cứ nghĩ 'kỳ sau đăng ký học lại cũng được' — cho tới đêm 23:59 vũ trụ ấy sụp vào dị điểm. Từ đó tôi ở trạng thái chồng chập như con mèo của Schrödinger: vừa là sinh viên, vừa đã bị buộc thôi học, chỉ khác là chẳng còn ai mở hộp ra xem."
+            "Hồi đầu cậu hỏi chuyện của CLB Cơ Khí, giờ rảnh tay chút tôi thú thật luôn.",
+            "Không phải tôi tình nguyện trực đêm đâu. Tuần trước tôi ham hàn con robot mới, bỏ bê liền 5 môn, tới lúc sợ quá mới trốn luôn trong phòng đồ nghề không dám về lớp."
           ]
         },
         {
-          "badge": "HỒI III · NHIỄU SỐ LIỆU",
-          "title": "Sinh Viên Chồng Chập",
+          "badge": "HỒI III · THÚ NHẬN",
+          "title": "Tại Sao Chị Ở Đây",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_thinking",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "RIFT_OPEN",
           "hideIfFlag": "ask_origin",
           "lines": [
-            "Thôi đừng gõ vào cái máy đo của cậu nữa — nó không hỏng đâu. Nó quét trúng tôi nên mới báo 'TRẠNG THÁI: CHỒNG CHẬP' đấy.",
-            "Ở vũ trụ cũ, tôi nợ 5 môn, cứ khất 'kỳ sau học lại' tới lúc cả vũ trụ sụp vào 23:59. Giờ tôi giống con mèo của Schrödinger vậy: vừa là sinh viên, vừa đã bị buộc thôi học — chỉ khác là chẳng còn ai mở hộp ra xem."
+            "Thấy tôi hay trốn trong xưởng sửa đồ vậy thôi, thật ra có lý do hơi ngại kể.",
+            "Tuần trước tôi mải nghịch máy hàn quá quên làm bài 5 môn liền, sợ thầy hỏi thăm nên tôi dọn chăn gối ra ngủ luôn ở xưởng CLB tới tận hôm nay."
           ]
         },
         {
-          "badge": "MẶT NẠ",
-          "title": "Đừng Nhìn Tôi Như Thế",
+          "badge": "CƯỜI TRỪ",
+          "title": "Ngủ Xưởng Cũng Vui",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_smug",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "RIFT_OPEN",
           "lines": [
-            "Này, đừng làm mặt thương hại! Ít ra tôi được du lịch đa vũ trụ miễn phí, có ai được thế đâu. Lo mà bắn đi!"
+            "Ấy, đừng nhìn tôi kiểu thương cảm thế chứ! Ngủ trong xưởng vừa mát vừa gần ổ cắm điện, tiện lắm. Lo quay ra bắn quái tiếp đi!"
           ]
         }
       ],
       "dialogue": [
         {
           "badge": "HỒI III · WAVE 7",
-          "title": "Lời Mời Từ Vũ Trụ Rỗng",
-          "speakerName": "TIẾNG VỌNG KHE NỨT",
-          "speakerRole": "Hàng nghìn giọng nói",
+          "title": "Tiếng Loa Đáng Ngờ",
+          "speakerName": "TIẾNG LOA SÂN TRƯỜNG",
+          "speakerRole": "Phát từ tháp đồng hồ",
           "portraitAsset": "monster/touhou_magic_circle",
           "speakerSide": "LEFT_ENEMY",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Ở lại giữa khe nứt đi. Ở đây không có bảng điểm, không có cổng đăng ký, không ai hỏi 'bao giờ ra trường'. Chỉ có 23:59 — mãi mãi."
+            "Nghe đây các sinh viên ơi. Đứng im ở 23:59 thích lắm, chẳng ai bắt nộp bài, chẳng ai gọi lên bảng đâu."
           ]
         },
         {
           "badge": "HỒI III · LỰA CHỌN",
-          "title": "Nếu Cậu Muốn Ở Lại",
+          "title": "Nghe Bùi Tai Phết",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_thinking",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "...Nói thật nhé, nghe cũng hấp dẫn mà, đúng không? Tôi ở đây lâu rồi. Chẳng ai đòi nợ môn tôi cả."
+            "...Nghe cái loa nói cũng xuôi tai phết nhỉ? Nếu đồng hồ không chạy nữa thì chẳng ai giục mình nộp bài."
           ],
           "choices": [
             {
-              "label": "Nợ thì trả. Hết đêm nay tôi đăng ký học lại — cả phần của tiền bối nữa!",
+              "label": "Thôi chị ơi! Xong đêm nay mình làm nốt bài tập rồi đi ăn Bún Bò, em giúp chị một tay!",
               "flagKey": "face_debt",
               "reaction": {
-                "badge": "ĐỎ MẶT",
-                "title": "Ai Cần Cậu Trả Hộ",
+                "badge": "NGẠI NGÙNG",
+                "title": "Ai Cần Cậu Giúp",
                 "speakerName": "SANBAKA",
-                "speakerRole": "Tiền bối bí ẩn",
+                "speakerRole": "Đội trưởng CLB Cơ Khí",
                 "portraitAsset": "story/sanbaka_smug",
                 "speakerSide": "RIGHT_HEROINE",
                 "sceneKey": "IN_GAME_OVERLAY",
                 "lines": [
-                  "C-cái gì mà phần của tôi?! Đồ ngốc, học lại một môn cho chính mình còn chưa xong!",
-                  "...Nhưng nghe câu đó xong, tự nhiên tôi thấy muốn thử lại một lần. Hồi phục sức đi, 7 đợt sau tôi không nhường đâu!"
+                  "Hả?! Cậu định ngồi kèm tôi học lại 5 môn luôn hả? Lo thân cậu trước đi đồ ngốc!",
+                  "...Nhưng có người nhắc tự dưng thấy đỡ sợ thật. Hồi máu rồi giữ nốt 7 đợt sau nào!"
                 ]
               }
             },
             {
-              "label": "Ừ... thật ra nghe cũng hấp dẫn.",
+              "label": "Ừm... thật ra không phải nộp bài cũng sướng mà.",
               "flagKey": "tempted_escape",
               "reaction": {
-                "badge": "NGHIÊM TÚC",
-                "title": "Không Được!",
+                "badge": "GÕ ĐẦU",
+                "title": "Tỉnh Lại Mau!",
                 "speakerName": "SANBAKA",
-                "speakerRole": "Tiền bối bí ẩn",
+                "speakerRole": "Đội trưởng CLB Cơ Khí",
                 "portraitAsset": "story/sanbaka_battle",
                 "speakerSide": "RIGHT_HEROINE",
                 "sceneKey": "IN_GAME_OVERLAY",
                 "lines": [
-                  "Không được! Tôi hỏi thử thôi, ai cho cậu trả lời thật hả?!",
-                  "Ở lại đây không phải nghỉ ngơi đâu, là bị xóa dần khỏi mọi vũ trụ đấy! Uống hai lon tăng lực này rồi tỉnh táo lại mau lên!"
+                  "Này! Tôi hỏi thử thôi mà cậu gật đầu thật à?!",
+                  "Kẹt ở 23:59 thì quán Bún Bò sáng mai không mở cửa đâu! Uống hai lon tăng lực này vào rồi chiến tiếp!"
                 ]
               }
             }
@@ -520,7 +520,7 @@
     },
     {
       "stageNumber": 8,
-      "title": "Băng Hà Tái Lập",
+      "title": "Gấu Băng Quay Lại Xin Ngủ",
       "monsterCount": 25,
       "spawnInterval": 64,
       "monsterPool": ["GIAI_TICH_2", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -532,36 +532,36 @@
       "breakSeconds": 30,
       "dialogue": [
         {
-          "badge": "WAVE 8 · HỆ QUẢ ÉP XUNG",
-          "title": "Băng Hà Kèm Hộ Vệ",
+          "badge": "WAVE 8 · DƯ ÂM MÁY SƯỞI",
+          "title": "Gấu Kéo Theo Hộ Vệ",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_panic",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "requiresFlag": "overclock_core",
           "lines": [
-            "Ối, dư chấn ép xung hút theo cả lính Tên Lửa hộ tống Gấu Băng kìa! Hạ tên hộ vệ trước rồi rỉa con gấu — đừng để đóng băng như cái tab 'Ôn thi' mở từ tháng trước!"
+            "Ái chà, cái máy sưởi làm tan chảy mất một hộp kem nên Gấu Băng kéo thêm lính Tên Lửa tới hỏi thăm kìa! Hạ tên hộ vệ trước đi!"
           ]
         },
         {
           "badge": "WAVE 8",
-          "title": "Băng Hà Tái Lập",
+          "title": "Chú Gấu Kiên Trì",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_panic",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "hideIfFlag": "overclock_core",
           "lines": [
-            "Con gấu quay lại rồi! Ở vũ trụ của nó, việc gì chưa xong thì cứ đóng băng để đó — y hệt cái tab 'Ôn thi' cậu mở từ tháng trước ấy."
+            "Gấu Băng lại lững thững bước ra rồi! Cứ thấy ồn là nó vác rìu đi nhắc trật tự, nhiệt tình ghê."
           ]
         }
       ]
     },
     {
       "stageNumber": 9,
-      "title": "Entropy Tăng Dần",
+      "title": "Cơn Lốc Bài Tập",
       "monsterCount": 28,
       "spawnInterval": 60,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -574,35 +574,35 @@
       "dialogue": [
         {
           "badge": "WAVE 9 · ĐỒNG ĐỘI",
-          "title": "Giảm Entropy",
+          "title": "Hẹn Sáng Mai",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_thinking",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "requiresFlag": "face_debt",
           "lines": [
-            "Định luật II nhiệt động lực học: entropy của phòng ký túc và lịch thi chỉ giảm khi bỏ công ra dọn. ...Này, hết đêm nay nếu tôi tìm được đường về học lại thật, cậu nhớ cho tôi mượn vở đấy."
+            "Thống nhất vậy nhé: xong đêm nay tôi ra khỏi xưởng, cậu nhớ cho tôi mượn vở chép mấy buổi nghỉ học vừa rồi đấy!"
           ]
         },
         {
-          "badge": "WAVE 9 · CẢNH TỈNH",
-          "title": "Entropy Của Sự Trì Hoãn",
+          "badge": "WAVE 9 · NHẮC NHỞ",
+          "title": "Đừng Để Chất Đống",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_thinking",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "hideIfFlag": "face_debt",
           "lines": [
-            "Định luật II nhiệt động lực học: entropy của hệ kín luôn tăng. Trốn ở 23:59 không làm đống bài vở biến mất đâu — muốn giảm hỗn loạn thì phải tự tay dọn thôi!"
+            "Bài vở giống hệt quần áo bẩn trong ký túc: càng nhét góc tủ lâu ngày thì tới lúc lôi ra càng mệt. Giải quyết gọn đợt này đi!"
           ]
         }
       ]
     },
     {
       "stageNumber": 10,
-      "title": "Cộng Hưởng Đạn Vòng",
+      "title": "Tiết Mục Đạn Vòng Lần Hai",
       "monsterCount": 30,
       "spawnInterval": 56,
       "monsterPool": ["GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -614,36 +614,36 @@
       "breakSeconds": 30,
       "dialogue": [
         {
-          "badge": "WAVE 10 · CỘNG HƯỞNG TÂM LÝ",
-          "title": "Đừng Chùn Bước",
+          "badge": "WAVE 10 · BẮT BÀI",
+          "title": "Đạo Diễn Nổi Giận",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_battle",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "requiresFlag": "tempted_escape",
           "lines": [
-            "Cẩn thận! Phù thủy Đạn Vòng bắt được nhịp dao động lúc đợt 7 cậu muốn bỏ cuộc nên đang cộng hưởng thẳng vào khe nứt! Di chuyển liên tục, chứng minh là cậu đổi ý rồi đi!"
+            "Phù Thủy Đạn Vòng nghe được câu cậu định bỏ cuộc ở đợt 7 nên đang bắn gắt hơn đấy! Lướt né cho dứt khoát vào!"
           ]
         },
         {
           "badge": "WAVE 10",
-          "title": "Cộng Hưởng",
+          "title": "Phá Đội Hình Đẹp",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_battle",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "hideIfFlag": "tempted_escape",
           "lines": [
-            "Phù thủy Đạn Vòng lần hai — tần số bắn đã cộng hưởng với khe nứt! Đừng đứng yên, dao động cưỡng bức là nó bắt trúng cậu đấy!"
+            "Phù Thủy Đạn Vòng quay lại biểu diễn tiếp rồi! Cô nàng ghét nhất ai chạy zích-zắc làm hỏng bố cục sân khấu, cứ lướt né thật ngầu vào!"
           ]
         }
       ]
     },
     {
       "stageNumber": 11,
-      "title": "Hồi IV · Chân Trời Sự Kiện",
+      "title": "Hồi IV · Trùm Cuối Lên Tiếng",
       "monsterCount": 33,
       "spawnInterval": 53,
       "monsterPool": ["DAI_SO", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -655,76 +655,76 @@
       "breakSeconds": 30,
       "cutscene": [
         {
-          "badge": "HỒI IV · ???",
-          "title": "Lời Thú Nhận Ở Đợt Thứ Bảy",
+          "badge": "HỒI IV · KẺ GIỮ ĐỒNG HỒ",
+          "title": "Giọng Nói Từ Tháp Đồng Hồ",
           "speakerName": "CHÚA TỂ 23:59",
-          "speakerRole": "Thứ ngự ở tiêu điểm",
+          "speakerRole": "Ông chủ giờ chót",
           "portraitAsset": "monster/chronos_boss_p1_1",
           "speakerSide": "LEFT_ENEMY",
           "sceneKey": "CHRONOS_TEASER",
           "requiresFlag": "tempted_escape",
           "lines": [
-            "Ta đã nghe thấy lời ngươi nói ở đợt thứ bảy, sinh viên nợ ba môn ạ. Chính miệng ngươi thừa nhận 23:59 này thật êm ái.",
-            "Ta sinh ra từ hàng tỷ lời khất lần 'để mai' như thế. Cổng của ta luôn mở sẵn — cớ sao còn cố gồng tới đợt mười một?"
+            "Chào cậu sinh viên đi mua Bún Bò. Đợt thứ 7 chính miệng cậu cũng công nhận ở lại 23:59 rất sướng mà.",
+            "Cả tòa tháp của ta dựng lên từ hàng nghìn câu 'để mai tính' như thế đấy. Sao giờ còn cố trụ tới đợt 11?"
           ]
         },
         {
-          "badge": "HỒI IV · ???",
-          "title": "Ánh Mắt Từ Chân Trời Sự Kiện",
+          "badge": "HỒI IV · KẺ GIỮ ĐỒNG HỒ",
+          "title": "Ánh Mắt Trên Đỉnh Tháp",
           "speakerName": "CHÚA TỂ 23:59",
-          "speakerRole": "Thứ ngự ở tiêu điểm",
+          "speakerRole": "Ông chủ giờ chót",
           "portraitAsset": "monster/chronos_boss_p1_1",
           "speakerSide": "LEFT_ENEMY",
           "sceneKey": "CHRONOS_TEASER",
           "hideIfFlag": "tempted_escape",
           "lines": [
-            "Thú vị. Một sinh viên nợ ba môn mà dám thề sẽ trả hết nợ học phần trước cổng của ta ở đợt thứ mười một.",
-            "Ngươi biết có bao nhiêu phiên bản ngươi từng thề y hệt thế lúc nửa đêm — rồi sáng hôm sau vẫn nói 'để mai', nuôi lớn ngai vàng của ta không?"
+            "Cứng đầu thật đấy. Một sinh viên đi ăn khuya mà dám gánh cả việc sửa đồng hồ với học bài hộ bạn.",
+            "Biết bao người cũng thề 'đêm nay làm xong hết' rồi sáng mai ngủ quên, biến thành lính gác tháp cho ta đấy!"
           ]
         },
         {
           "badge": "HỒI IV",
-          "title": "Đừng Nhìn Vào Nó",
+          "title": "Thủ Phạm Khóa Cổng",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_panic",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "CHRONOS_TEASER",
           "lines": [
-            "Đừng nhìn thẳng vào nó! Đó là thứ đã nuốt vũ trụ của tôi. Khe nứt còn quá hẹp nên nó chưa qua được... nhưng nếu cổng sụp thì—"
+            "Ra là hắn khóa cái đồng hồ sân trường! May mà từ đỉnh tháp hắn chưa xuống thẳng đây được, nhưng đám lính của hắn sắp ùa ra đông hơn đấy!"
           ]
         }
       ],
       "dialogue": [
         {
           "badge": "HỒI IV · WAVE 11",
-          "title": "Khe Nứt Hoảng Loạn",
+          "title": "Sắp Về Đích",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_panic",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Chỉ còn 4 đợt! Dị điểm biết sắp mất cậu nên đang dồn hết nợ môn của mọi vũ trụ tới đây!"
+            "Chỉ còn 4 đợt nữa thôi! Chúa Tể 23:59 đang dốc hết quái trong sân ra cản tụi mình bật lại đồng hồ!"
           ]
         },
         {
-          "badge": "HỒI IV · GHI CHÉP",
-          "title": "Ghi Chú Thí Nghiệm #11",
+          "badge": "HỒI IV · GHI CHÚ",
+          "title": "Lo Lắng Nhỏ",
           "speakerName": "SINH VIÊN",
-          "speakerRole": "Không dám hỏi",
+          "speakerRole": "Ngập ngừng",
           "portraitAsset": "player/player_right_1",
           "speakerSide": "LEFT_PLAYER",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "(Nếu khe nứt đóng... thì tiền bối sẽ đi đâu? Câu này mình không dám ghi vào báo cáo.)"
+            "(Khi chuông báo động đếm hết 14 đợt, cửa sắt khu hội trường sẽ tự đóng... Không biết chị Sanbaka có chạy kịp ra sân không?)"
           ]
         }
       ]
     },
     {
       "stageNumber": 12,
-      "title": "Nhiệt Độ Không Tuyệt Đối",
+      "title": "Cú Đánh Cuối Của Gấu Băng",
       "monsterCount": 35,
       "spawnInterval": 50,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -737,21 +737,21 @@
       "dialogue": [
         {
           "badge": "WAVE 12",
-          "title": "Không Độ Tuyệt Đối",
+          "title": "Giấc Ngủ Cuối",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_battle",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Gấu Băng lần cuối! Nhớ nhé: chỉ cần còn một chút chuyển động, nhiệt độ sẽ không bao giờ chạm đáy. Cứ di chuyển, cứ bắn — đừng bao giờ đứng yên!"
+            "Gấu Băng ra sân lần cuối! Nhanh tay đưa nó về tủ kem ngủ tiếp rồi tụi mình chuẩn bị đón đợt cuối!"
           ]
         }
       ]
     },
     {
       "stageNumber": 13,
-      "title": "Bức Tường Trước Tiêu Điểm",
+      "title": "Màn Chào Sân Áp Chót",
       "monsterCount": 38,
       "spawnInterval": 48,
       "monsterPool": ["GIAI_TICH_2", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -764,19 +764,19 @@
       "dialogue": [
         {
           "badge": "WAVE 13",
-          "title": "Bức Tường Trước Tiêu Điểm",
+          "title": "Bền Bỉ Thật Đấy",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_thinking",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Cậu có để ý không? Các phiên bản cậu ở vũ trụ khác dừng ở đợt 3, đợt 7, đợt 12... Còn cậu thì vẫn đứng đây."
+            "Đợt 13 rồi mà cậu vẫn chạy băng băng thế này! Công nhận sức bền của người đang đói bụng đi mua Bún Bò đáng nể thật."
           ]
         },
         {
-          "badge": "WAVE 13 · SỐ LIỆU CUỐI",
-          "title": "Xung Tụ Điện Cuối Cùng",
+          "badge": "WAVE 13 · CHUẨN BỊ",
+          "title": "Chốt Chặn Cửa Sắt",
           "speakerName": "SINH VIÊN",
           "speakerRole": "",
           "portraitAsset": "player/player_right_1",
@@ -784,27 +784,27 @@
           "sceneKey": "IN_GAME_OVERLAY",
           "requiresFlag": "log_data",
           "lines": [
-            "(Kiểm tra lại toàn bộ số liệu đo suốt 13 đợt: tụ điện máy gia tốc còn tích đúng một xung cuối — đủ để khóa chặt tiêu điểm, hoặc đảo pha ghìm khe nứt mở thêm vài giây...)"
+            "(Mình để ý công tắc cửa sắt hội trường chỉ còn một lần bấm: đóng sập ngay lập tức cho an toàn, hoặc chêm thanh sắt giữ cửa mở vài giây cho chị Sanbaka chạy ra.)"
           ]
         },
         {
           "badge": "WAVE 13 · KỶ VẬT",
-          "title": "Tần Số Riêng",
+          "title": "Chìa Khóa Nhà Xưởng",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_thinking",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "requiresFlag": "ask_origin",
           "lines": [
-            "...Cái dây chuyền lệch pha tôi đưa cậu đầu đêm ấy. Dù lát nữa khe nứt có đóng lại, nó vẫn giữ tần số riêng của tôi — đừng làm mất đấy nhé."
+            "...Cái chìa khóa xưởng dự phòng tôi đưa cậu lúc nãy ấy. Nhớ đút kỹ vào túi quần nhé, lỡ lát nữa cửa kẹt thì còn có đồ mở."
           ]
         }
       ]
     },
     {
       "stageNumber": 14,
-      "title": "Hồi V · Giới Hạn Khi t Tiến Tới 00:00",
+      "title": "Hồi V · Quyển Sách Trùm Cuối",
       "monsterCount": 40,
       "spawnInterval": 46,
       "monsterPool": ["GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -817,59 +817,59 @@
       "cutscene": [
         {
           "badge": "HỒI V",
-          "title": "Bảo Toàn Năng Lượng",
+          "title": "Tên Đầu Sỏ Cuối Cùng",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_thinking",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "RIFT_OPEN",
           "lines": [
-            "Nghe kỹ này. Quyển Giáo Trình Giải Tích I sắp bước ra là mỏ neo cuối cùng của dị điểm — xé nát nó là khe nứt lập tức sụp lại.",
-            "Nhưng tụ điện trong máy gia tốc của cậu vẫn còn tích đúng một xung cuối: xả ra để khóa chặt tiêu điểm ngay cho an toàn... hoặc đảo pha ghìm khe nứt mở thêm vài giây — vừa đủ cho một người bước qua."
+            "Nghe kỹ này. Cuốn Giáo Trình Giải Tích I khổng lồ sắp bước ra là kẻ cầm đầu vụ nổi loạn đêm nay. Hạ được nó là đám sách vở còn lại ngoan ngoãn quay về kệ hết!",
+            "Cửa cuốn khu hội trường cũng sắp tự sập xuống ngay sau trận này. Cậu muốn đóng sập cửa cho an toàn tuyệt đối, hay chêm cửa giữ mở thêm vài giây để kéo tôi ra luôn?"
           ]
         },
         {
           "badge": "QUYẾT ĐỊNH",
           "title": "Vài Giây Cuối Cùng",
           "speakerName": "SANBAKA",
-          "speakerRole": "Tiền bối bí ẩn",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_confident",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "RIFT_OPEN",
           "lines": [
-            "Đừng nhìn tôi. Quyết định là của cậu, nhà khoa học."
+            "Không cần nhìn tôi kiểu đó đâu, chọn nhanh đi cậu em!"
           ],
           "choices": [
             {
-              "label": "Xả tụ khóa chặt tiêu điểm ngay khi thắng. Không thể đánh cược cả sân trường.",
+              "label": "Đóng cửa cuốn ngay khi thắng! Giữ an toàn cho sân trường trước đã.",
               "flagKey": "close_rift",
               "reaction": {
-                "badge": "LÝ TRÍ",
-                "title": "Đúng Là Dân Kỹ Thuật",
+                "badge": "AN TOÀN",
+                "title": "Chuẩn Mực",
                 "speakerName": "SANBAKA",
                 "speakerRole": "Cười nhẹ",
                 "portraitAsset": "story/sanbaka_smug",
                 "speakerSide": "RIGHT_HEROINE",
                 "sceneKey": "RIFT_OPEN",
                 "lines": [
-                  "Chuẩn. Đó là câu trả lời đúng... Lớp từ trường khóa tiêu điểm đã bật lên gia cố Cổng Parabol rồi. Đánh nốt trận cuối thôi!"
+                  "Quyết đoán lắm. Bảo vệ sân trường là ưu tiên số một! Tôi vừa đổ thêm bê tông gia cố Cổng Parabol cho cậu rồi, ra giải quyết cuốn sách kia thôi!"
                 ]
               }
             },
             {
-              "label": "Đảo pha ghìm khe nứt mở! Hết đợt này tiền bối phải bước qua cùng tôi!",
+              "label": "Chêm thanh sắt giữ cửa mở! Thắng xong là chị phải chạy ra ăn sáng với em!",
               "flagKey": "hold_rift",
               "reaction": {
-                "badge": "ĐỒ NGỐC",
-                "title": "Canh Bạc Chân Trời Sự Kiện",
+                "badge": "LIỀU MẠNG",
+                "title": "Kéo Bạn Ra Cùng",
                 "speakerName": "SANBAKA",
-                "speakerRole": "Hoảng mà vui",
+                "speakerRole": "Vừa lo vừa cười",
                 "portraitAsset": "story/sanbaka_panic",
                 "speakerSide": "RIGHT_HEROINE",
                 "sceneKey": "RIFT_OPEN",
                 "lines": [
-                  "Cậu điên à?! Đảo pha làm cổng rung chấn và rò thêm cả Dư Ảnh Khe Nứt tràn ra cùng trùm cuối đấy!",
-                  "...Đồ ngốc, nhặt linh kiện dội ra đi, có biến là phải chạy trước nghe chưa!"
+                  "Cậu liều thật đấy! Giữ cửa mở thế này làm Phù Thủy Đạn Vòng lén thả thêm Dư Ảnh ra quấy rối đấy nhé!",
+                  "...Đồ cứng đầu, nhặt linh kiện trên sân đi, lát có chuyện là phải chạy ra trước nghe chưa!"
                 ]
               }
             }
@@ -879,40 +879,40 @@
       "dialogue": [
         {
           "badge": "HỒI V · WAVE 14",
-          "title": "Giới Hạn Không Tồn Tại",
+          "title": "Đừng Hòng Gối Đầu",
           "speakerName": "GIÁO TRÌNH GIẢI TÍCH I",
-          "speakerRole": "Nỗi sợ hội tụ",
+          "speakerRole": "Sách giáo trình cáu kỉnh",
           "portraitAsset": "monster/calculus_cover",
           "speakerSide": "LEFT_ENEMY",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Giới hạn của nỗ lực khi thời gian tiến tới 00:00... không tồn tại! Ngươi sẽ không bao giờ tới được ngày mai!"
+            "Đứng lại! Đứa nào dám dùng ta làm gối ngủ trong giờ học, vẽ bậy lên bìa sách, làm bài còn quên cộng C?! Đêm nay đừng hòng nghỉ lễ!"
           ]
         },
         {
           "badge": "HỒI V · QUYẾT CHIẾN",
-          "title": "Giới Hạn Một Phía",
+          "title": "Xin Lỗi Vì Vẽ Bậy",
           "speakerName": "SANBAKA",
-          "speakerRole": "Dốc hết lòng",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_battle",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "hideIfFlag": "hold_rift",
           "lines": [
-            "Sai rồi! Giới hạn một phía vẫn tồn tại — từ trường khóa cổng đã sẵn sàng, xé nát quyển sách đó rồi bước sang ngày mai đi!!"
+            "Xin lỗi nhé, hồi xưa tôi lỡ vẽ hình tô Bún Bò lên trang bìa thôi mà! Cậu bắn hạ nó nhanh đi để còn đi ngủ!"
           ]
         },
         {
           "badge": "HỒI V · QUYẾT CHIẾN",
-          "title": "Phá Vòng Vây Tiêu Điểm",
+          "title": "Mở Đường Ăn Sáng",
           "speakerName": "SANBAKA",
-          "speakerRole": "Dốc hết lòng",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_battle",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "requiresFlag": "hold_rift",
           "lines": [
-            "Sai rồi! Giới hạn một phía vẫn tồn tại — dù cả Dư Ảnh Khe Nứt tràn ra cản đường, tụi mình vẫn sẽ mở lối về phía trước! Khai hỏa!!"
+            "Mặc kệ cả hộ vệ luôn! Đánh gục cuốn Giải Tích I này rồi hai chị em mình đi ăn Bún Bò! Khai hỏa!!"
           ]
         }
       ]
@@ -923,46 +923,46 @@
       "badge": "00:00",
       "title": "Đồng Hồ Nhích Kim",
       "speakerName": "SANBAKA",
-      "speakerRole": "Cố cười thật tươi",
+      "speakerRole": "Cười thật tươi",
       "portraitAsset": "story/sanbaka_smug",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "GATE_DUSK",
       "lines": [
-        "Ồ yeah!! Giải Tích I tan thành giấy vụn rồi! Đồng hồ nhích sang 00:00 kìa — thời gian chạy lại rồi!",
-        "Thấy chưa, có trợ giảng không lương như tôi thì làm sao mà tạch được?"
+        "Ồ yeah!! Cuốn Giải Tích I chịu thua nằm im trên mặt đất rồi! Đồng hồ trên Cổng Parabol vừa nhảy sang 00:00, chuông báo nghỉ lễ reo rồi kìa!",
+        "Thấy chưa, có đội trưởng CLB Cơ Khí tiếp tế đồ nghề thì quái cỡ nào cũng xong!"
       ]
     },
     {
-      "badge": "TUYẾN LÝ TRÍ · ĐÓNG CỔNG",
-      "title": "Hàm Sóng Sụp Đổ",
+      "badge": "TUYẾN AN TOÀN · ĐÓNG CỬA",
+      "title": "Cửa Hội Trường Đóng Sập",
       "speakerName": "SANBAKA",
-      "speakerRole": "Mờ dần",
+      "speakerRole": "Vẫy tay qua ô kính",
       "portraitAsset": "story/sanbaka_confident",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "SANBAKA_FAREWELL",
       "hideIfFlag": "hold_rift",
       "lines": [
-        "Khe nứt đang khép lại... và như cậu thấy đấy, tôi cũng đang mờ dần. Khi không còn ai quan sát, hàm sóng của tôi sẽ sụp về vũ trụ cũ.",
-        "Đừng làm mặt đó. Tôi bảo rồi mà — đây là câu trả lời đúng."
+        "Cửa cuốn tự động hạ xuống rồi... tôi kẹt lại bên trong khu hội trường mất một chút, loa ngoài cũng sắp hết pin.",
+        "Đừng xị mặt ra thế. Cậu làm đúng rồi, cổng trường bình yên là vui nhất."
       ]
     },
     {
       "badge": "LỜI CHÀO",
-      "title": "Nhớ Đăng Ký Học Lại",
+      "title": "Nhớ Phần Bún Bò",
       "speakerName": "SANBAKA",
-      "speakerRole": "Ánh mắt dịu lại",
+      "speakerRole": "Giọng qua loa rè",
       "portraitAsset": "story/sanbaka_thinking",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "SANBAKA_FAREWELL",
       "hideIfFlag": "hold_rift",
       "lines": [
-        "Cổng đăng ký mở lại rồi đấy. Nhớ đăng ký học lại trước 8 giờ sáng, nghe chưa?",
-        "...Lần đầu tiên sau rất lâu, có người nhìn thấy tôi đủ lâu để tôi tồn tại trọn một đêm. Cảm ơn nhé, nhà khoa học."
+        "Cứ đi ăn sáng rồi nghỉ lễ vui vẻ đi nhé. Nhớ phần cho tôi một tô Bún Bò không hành đấy!",
+        "...Cảm ơn cậu em, đêm nay đứng canh cổng cùng cậu vui hơn ngồi hàn robot một mình nhiều."
       ]
     },
     {
-      "badge": "GIỮ CỔNG",
-      "title": "Bàn Tay Từ Tiêu Điểm",
+      "badge": "GIỮ CỬA",
+      "title": "Nắm Tay Ngay Trước Cửa",
       "speakerName": "SANBAKA",
       "speakerRole": "Chới với",
       "portraitAsset": "story/sanbaka_panic",
@@ -970,43 +970,43 @@
       "sceneKey": "RIFT_OPEN",
       "requiresFlag": "hold_rift",
       "lines": [
-        "Tôi... tôi chạm được vào cậu rồi! Thêm một bước nữa thôi—",
-        "Khoan, cái gì đang níu chân tôi... Là nó! Chúa Tể 23:59! Buông ra, đồ đồng hồ hỏng!!"
+        "Tôi... tôi chạm được vào tay cậu rồi! Thêm một bước nữa là ra ngoài sân...",
+        "Khoan, cái gì kéo ngược ba lô tôi lại thế... Là Chúa Tể 23:59! Bỏ ba lô tôi ra, ông chú đồng hồ hỏng!!"
       ]
     },
     {
       "badge": "TUYẾN LIỀU MẠNG · ĐẨY RA",
       "title": "Chạy Trước Đi, Đồ Ngốc",
       "speakerName": "SANBAKA",
-      "speakerRole": "Mỉm cười lần cuối",
+      "speakerRole": "Mỉm cười vẫy tay",
       "portraitAsset": "story/sanbaka_battle",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "SANBAKA_FAREWELL",
       "requiresFlag": "hold_rift",
       "hideIfFlag": "log_data",
       "lines": [
-        "Tôi bảo rồi mà, có chuyện gì thì cậu phải chạy trước!",
-        "Đừng lo... tôi giữ nó lại được. Cậu đã cho tôi một lý do để muốn trở về rồi. Lần sau — đến đón tôi đấy nhé."
+        "Tôi dặn rồi mà, thấy nguy hiểm là cậu phải lùi ra trước!",
+        "Đừng lo, tôi lo được. Mai cậu sang khu hội trường đón tôi về ăn sáng sau nhé!"
       ]
     },
     {
       "badge": "TUYẾN LIỀU MẠNG · ĐẨY RA",
-      "title": "Chưa Kịp Khóa Tần Số",
+      "title": "Chưa Kịp Ném Bộ Đàm",
       "speakerName": "SANBAKA",
-      "speakerRole": "Mỉm cười lần cuối",
+      "speakerRole": "Mỉm cười vẫy tay",
       "portraitAsset": "story/sanbaka_battle",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "SANBAKA_FAREWELL",
       "requiresFlag": "hold_rift,log_data",
       "hideIfFlag": "face_debt",
       "lines": [
-        "Cậu ném thiết bị dò theo làm gì?! Tín hiệu chưa kịp đồng bộ đâu — chạy ra ngoài mau lên!",
-        "Đừng lo... tôi giữ nó lại được. Lần sau nhớ chuẩn bị kỹ hơn rồi quay lại đón tôi đấy nhé, đồ ngốc!"
+        "Cậu ném quyển sổ theo làm gì?! Tôi còn chưa kịp cầm cái bộ đàm, đóng cửa lại mau lên!",
+        "Đừng lo, tôi giữ chân hắn được. Mai nhớ tìm đường vào khu hội trường đón tôi đấy!"
       ]
     },
     {
-      "badge": "TUYẾN ẨN · NEO LƯỢNG TỬ",
-      "title": "Tọa Độ Khóa Chặt",
+      "badge": "TUYẾN ẨN · CHUÔNG BÁO",
+      "title": "Gắn Chuông Báo Hiệu",
       "speakerName": "SANBAKA",
       "speakerRole": "Mắt rưng mà cười",
       "portraitAsset": "story/sanbaka_smug",
@@ -1014,13 +1014,13 @@
       "sceneKey": "SANBAKA_FAREWELL",
       "requiresFlag": "hold_rift,log_data,face_debt",
       "lines": [
-        "Cậu... vừa cài đầu dò Neo Lượng Tử theo tần số suốt đêm nay lên cổ tay tôi đấy à?!",
-        "Đồ nhà khoa học cứng đầu... Vậy thì dù có rơi sang vũ trụ nào, cậu cũng lần ra được tôi rồi. Hẹn gặp lại ở đầu dây bên kia — đừng có thất hứa đấy!"
+        "Cậu... vừa móc cái chuông định vị tự chế của tôi vào quai ba lô lúc nào thế?!",
+        "Đồ cứng đầu... Vậy thì dù tôi bị kéo tới phòng nào trong hội trường, cậu cũng nghe thấy tiếng chuông mà tìm ra ngay. Hẹn mai gặp lại nhé!"
       ]
     },
     {
       "badge": "07:58",
-      "title": "Đơn Đăng Ký Học Lại",
+      "title": "Bàn Học Gọn Gàng",
       "speakerName": "SINH VIÊN",
       "speakerRole": "Sáng hôm sau",
       "portraitAsset": "player/player_right_1",
@@ -1028,8 +1028,7 @@
       "sceneKey": "MORNING_YARD",
       "requiresFlag": "face_debt",
       "lines": [
-        "(Sáng hôm sau. Đã đăng ký học lại Giải Tích I. Danh sách lớp có 61 người — và dòng cuối là một cái tên không có mã số sinh viên: 'Sanbaka'.)",
-        "(Có lẽ ở đâu đó, cô ấy cũng vừa quyết định thử lại.)"
+        "(Sáng hôm sau. Cả đám sách vở ngoài sân đã quay về giá gọn gàng. Trên bàn câu lạc bộ có mẩu giấy ghi: 'Nhớ giữ lời hẹn học bài và ăn Bún Bò nha! - S.')"
       ]
     },
     {
@@ -1042,72 +1041,72 @@
       "sceneKey": "MORNING_YARD",
       "requiresFlag": "tempted_escape",
       "lines": [
-        "(Sáng hôm sau, trong vở có một tờ giấy nháp lạ, nét chữ nguệch ngoạc:)",
-        "'Lần sau còn nói muốn ở lại 23:59 thì tôi quay về cà khịa cậu tới tốt nghiệp. Đăng ký học lại ngay! — S.'"
+        "(Sáng hôm sau, mở vở ra thấy một mảnh giấy nháp gấp máy bay bay từ cửa sổ vào:)",
+        "'Còn đòi trốn ở 23:59 nữa là tôi lấy cờ lê gõ nhẹ cho tỉnh ngủ đấy. Dậy đi tìm tôi mau! - S.'"
       ]
     },
     {
       "badge": "08:00",
-      "title": "Phụ Lục Không Giải Thích Được",
+      "title": "Bài Báo Tường Đặc Biệt",
       "speakerName": "SINH VIÊN",
-      "speakerRole": "Nộp báo cáo",
+      "speakerRole": "Nộp bài báo tường",
       "portraitAsset": "player/player_right_1",
       "speakerSide": "LEFT_PLAYER",
       "sceneKey": "MORNING_YARD",
       "requiresFlag": "log_data",
       "lines": [
-        "(Báo cáo BTL nộp lúc 08:00. Phụ lục cuối có một dòng: 'Trợ giảng: Sanbaka, không lương'. Thầy khoanh đỏ, ghi bên cạnh: 'Ai đây?')"
+        "(Sáng hôm sau nộp bài tường thuật đêm giữ cổng. Ở góc cuối mình ghi: 'Cố vấn chế tạo siêu cấp: Sanbaka, trả công bằng Bún Bò'. Thầy phụ trách cười khà khà chấm ngay giải Nhất.)"
       ]
     },
     {
       "badge": "08:05",
-      "title": "Dây Chuyền Lệch Pha & Hồ Sơ Cũ",
+      "title": "Cuốn Sổ Cũ Ở Nhà Xưởng",
       "speakerName": "SINH VIÊN",
-      "speakerRole": "Kiểm tra phòng Lab",
+      "speakerRole": "Mở cửa xưởng CLB",
       "portraitAsset": "player/player_right_1",
       "speakerSide": "LEFT_PLAYER",
       "sceneKey": "MORNING_YARD",
       "requiresFlag": "ask_origin",
       "lines": [
-        "(Sáng hôm sau, chiếc dây chuyền lệch pha trong túi vẫn còn hơi ấm. Mở tủ lưu trữ cũ của phòng Lab, mình tìm thấy một biên bản BTL bỏ dở nhiều năm trước — tên người làm nhòe đi, chỉ còn chữ 'S.' và con số '23:59'.)"
+        "(Sáng hôm sau, lấy chìa khóa dự phòng mở tủ xưởng CLB Cơ Khí, thấy bản vẽ dang dở một bộ giáp robot khổng lồ mang tên 'Đồ Án Kỳ Nghỉ'. Cuối trang có chữ ký 'S.' và dòng chú thích: 'Còn thiếu hai con ốc'.)"
       ]
     },
     {
-      "badge": "CHÂN TRỜI SỰ KIỆN",
+      "badge": "THÁP ĐỒNG HỒ",
       "title": "Chúa Tể 23:59",
       "speakerName": "CHÚA TỂ 23:59",
-      "speakerRole": "Kẻ chờ đợi",
+      "speakerRole": "Ông chủ giờ chót",
       "portraitAsset": "monster/chronos_boss_p1_1",
       "speakerSide": "LEFT_ENEMY",
       "sceneKey": "CHRONOS_TEASER",
       "lines": [
-        "Ngươi tưởng đóng một khe nứt là xong sao? Còn hàng nghìn vũ trụ khác, nơi các ngươi vẫn đang nói 'để mai'.",
-        "Mỗi lời hứa trì hoãn là một viên gạch cho ngai vàng của ta. Hẹn gặp lại lúc 23:59, sinh viên."
+        "Hừ, giữ được Cổng Parabol thì giỏi đấy! Nhưng đội trưởng CLB Cơ Khí của ngươi đang nằm gọn trong khu hội trường của ta rồi.",
+        "Muốn đón cô ta ra để ăn sáng thì tự bước vào mà tìm!"
       ]
     },
     {
       "badge": "TÍN HIỆU · CHƯƠNG II",
-      "title": "Tín Hiệu Từ Vũ Trụ Đạn Vòng",
+      "title": "Cuộc Gọi Từ Khu Hội Trường",
       "speakerName": "SANBAKA",
-      "speakerRole": "Tín hiệu chập chờn",
+      "speakerRole": "Tiếng bộ đàm rè rè",
       "portraitAsset": "story/sanbaka_thinking",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "FINAL_BOSS_TEASER",
       "lines": [
-        "...Tín hiệu yếu lắm, nhưng nếu cậu nghe được: tôi đang ở một vũ trụ toàn đạn vòng và phù chú tím vàng. Lần này... đến lượt cậu tìm tôi đấy."
+        "...Alo, cậu nghe rõ không? Tôi đang bị Phù Thủy Đạn Vòng bắt ngồi xem biểu diễn pháo hoa trong khu hội trường cũ rồi. Đói bụng quá, mau sang đón tôi đi!"
       ]
     },
     {
-      "badge": "HẾT CHƯƠNG I · BETA",
-      "title": "Hồ Sơ Tuyến Truyện & Credit",
+      "badge": "HẾT CHƯƠNG I",
+      "title": "Tổng Kết Chương I · Parabol Defense",
       "speakerName": "SANBAKA",
-      "speakerRole": "Bản thử nghiệm Beta",
+      "speakerRole": "Lời chào cuối chương",
       "portraitAsset": "story/sanbaka_confident",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "GATE_DUSK",
       "lines": [
-        "Cảm ơn cậu đã hoàn thành Chương I! Hãy thử chơi lại với các lựa chọn khác để mở hết nhánh sự kiện và Tuyến Ẩn Neo Lượng Tử trước khi bước sang Chương II: Bóng Mờ Sau Bình Minh.",
-        "Credit nhân vật: Sanbaka — Cốt truyện hoàn toàn hư cấu, lấy cảm hứng từ đời sống sinh viên Bách Khoa; các khái niệm khoa học được đơn giản hóa cho vui và không liên hệ tổ chức, cá nhân hay sự kiện có thật."
+        "Chúc mừng bạn đã hoàn thành Chương I của Parabol Defense! Bạn có thể chơi lại với các lựa chọn khác để xem hết mấy mẩu chuyện nhỏ trước khi bước vào Chương II: Sân Khấu Đạn Vòng.",
+        "Lưu ý vui: toàn bộ câu chuyện đều là hư cấu hài hước về sinh viên Bách Khoa năm 3636, không liên quan tới tổ chức hay cá nhân có thật."
       ]
     }
   ]

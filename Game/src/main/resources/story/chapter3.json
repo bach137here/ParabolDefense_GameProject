@@ -1,90 +1,90 @@
 {
   "id": "chapter3",
   "number": 3,
-  "title": "Chúa Tể 23:59",
-  "subtitle": "10 đợt · Vũ trụ Thời Gian · Chiến Giáp Mecha",
-  "summary": "Bị cắt đường về sau khi rời Vũ trụ Đạn Vòng, Sinh Viên và Sanbaka kích hoạt Chiến Giáp Mecha — đồ án tốt nghiệp hợp nhất qua 3 chương — để đối đầu Chúa Tể 23:59 và đưa chiếc đồng hồ chạm tới bình minh 00:01.",
+  "title": "Đỉnh Tháp Đồng Hồ 23:59",
+  "subtitle": "10 đợt · Tháp Đồng Hồ · Chiến Giáp Mecha",
+  "summary": "Bị chặn đường về trên đỉnh Tháp Đồng Hồ 23:59, Sinh Viên và Sanbaka lắp ráp hoàn chỉnh Chiến Giáp Mecha của CLB Cơ Khí để hạ gục Chúa Tể 23:59 và mở màn kỳ nghỉ lễ.",
   "introScenes": [
     {
       "badge": "CHƯƠNG III · MẮC KẸT",
-      "title": "Đường Về Đã Khóa",
+      "title": "Lối Xuống Bị Khóa",
       "speakerName": "SANBAKA",
-      "speakerRole": "Nhìn quanh hư không",
+      "speakerRole": "Ngó quanh sân thượng",
       "portraitAsset": "story/sanbaka_panic",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "CHRONOS_AMBUSH",
       "lines": [
-        "Các trụ thời gian đã kéo toàn bộ Cổng Parabol và mảnh phòng Lab vào tận lõi của Vũ trụ Thời Gian. Nếu không hạ gục kẻ cầm đầu, chúng ta sẽ kẹt mãi trước mốc 00:00!"
+        "Mấy trụ đồng hồ kéo luôn cả trạm Cổng Parabol dã chiến của tụi mình lên tận sân thượng Tháp Đồng Hồ rồi! Không đánh bại ông chủ tháp thì khỏi xuống đất luôn đấy!"
       ]
     },
     {
-      "badge": "VŨ TRỤ THỜI GIAN",
-      "title": "Thành Trì Của Sự Trì Hoãn",
+      "badge": "THÁP ĐỒNG HỒ",
+      "title": "Lâu Đài Giờ Chót",
       "speakerName": "CHÚA TỂ 23:59",
-      "speakerRole": "Chủ nhân đồng hồ dừng",
+      "speakerRole": "Ông chủ giờ chót",
       "portraitAsset": "monster/chronos_boss_p1_1",
       "speakerSide": "LEFT_ENEMY",
       "sceneKey": "TIME_CITADEL",
       "lines": [
-        "Chào mừng tới Thành Trì 23:59 — nơi mọi lời tự nhủ 'để mai làm', 'kỳ sau học bù' đều kết tinh thành bất tử. Hãy xem các ngươi chống đỡ được bao lâu khi thời gian đứng về phía ta!"
+        "Chào mừng tới đỉnh Tháp Đồng Hồ 23:59! Ta đã khóa mọi kim đồng hồ ở đây bằng hàng nghìn câu 'để mai làm' của sinh viên. Có giỏi thì đánh vỡ lá chắn của ta xem nào!"
       ]
     },
     {
-      "badge": "CHIẾN LƯỢC · LẮNG NGHE",
-      "title": "Điểm Yếu Trong Khiên Thời Gian",
+      "badge": "MẸO HAY · VĂN NGHỆ",
+      "title": "Mảnh Giấy Của Cô Đạo Diễn",
       "speakerName": "SANBAKA",
-      "speakerRole": "Phân tích tần số",
+      "speakerRole": "Mở mảnh giấy nhỏ",
       "portraitAsset": "story/sanbaka_thinking",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "TIME_CITADEL",
       "requiresFlag": "ch2_listen_shadow",
       "lines": [
-        "Nhờ cuộc đối thoại với Phù Thủy Tầng Sâu ở Chương II, tôi đọc được cấu trúc khiên của hắn: chỉ cần dám đối diện trực tiếp thay vì chần chừ, vùng bẻ cong thời gian sẽ tự rạn nứt!"
+        "Lúc nãy trước khi đi ngủ, cô bạn Phù Thủy Đạn Vòng có dúi vào tay tôi mảnh giấy ghi cách phá chiêu của Chúa Tể 23:59: hễ thấy hắn dựng khiên là cứ đập thẳng vào mấy trụ đồng hồ vệ tinh!"
       ]
     },
     {
-      "badge": "CHIẾN LƯỢC · XUNG KÍCH",
-      "title": "Phá Vòng Vây Thời Gian",
+      "badge": "MẸO HAY · QUAN SÁT",
+      "title": "Coi Chừng Trụ Làm Chậm",
       "speakerName": "SANBAKA",
-      "speakerRole": "Đọc thông số trụ",
+      "speakerRole": "Ngó ống nhòm",
       "portraitAsset": "story/sanbaka_thinking",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "TIME_CITADEL",
       "hideIfFlag": "ch2_listen_shadow",
       "lines": [
-        "Tôi đã quét xong cấu trúc các trụ Chronos: chúng dùng mỏ neo để kéo chậm bước di chuyển của người chơi. Phải đập gãy nhịp của chúng trước!"
+        "Tôi vừa soi kỹ mấy cái trụ đồng hồ kia rồi: chúng thả mỏ neo kéo chậm bước chạy của cậu. Cứ nhắm trụ mà phá trước khi nó kịp khóa sân!"
       ]
     },
     {
       "badge": "KHỞI ĐẦU TRẬN CUỐI",
-      "title": "Chọn Chiến Thuật Tiến Công",
+      "title": "Chọn Cách Mở Màn",
       "speakerName": "SANBAKA",
-      "speakerRole": "Chỉ huy tác chiến",
+      "speakerRole": "Đội trưởng CLB Cơ Khí",
       "portraitAsset": "story/sanbaka_battle",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "TIME_CITADEL",
       "lines": [
-        "Trước khi đợt quái thời gian đầu tiên tràn tới, cậu muốn ưu tiên mũi nhọn tấn công hay gia cố Cổng Parabol làm hậu cứ?"
+        "Trước khi lính gác tháp tràn ra, cậu muốn đánh phủ đầu kiếm đồ nghề hay đắp thêm bê tông giữ Cổng Parabol cho chắc?"
       ],
       "choices": [
         {
-          "label": "Đánh phủ đầu các trụ thời gian! Nhận thêm điểm, linh kiện và nước tăng lực!",
+          "label": "Đánh phủ đầu luôn! Nhận thêm điểm, linh kiện và nước tăng lực!",
           "flagKey": "ch3_rush_pylons",
           "reaction": {
             "badge": "XUNG PHONG",
-            "title": "Không Cho Thời Gian Thở",
+            "title": "Chạy Hết Tốc Lực",
             "speakerName": "SANBAKA",
             "speakerRole": "Cười tự tin",
             "portraitAsset": "story/sanbaka_smug",
             "speakerSide": "RIGHT_HEROINE",
             "sceneKey": "TIME_CITADEL",
             "lines": [
-              "Rất hợp ý tôi! Uống tăng lực và giữ tốc độ tối đa — không cho chúng kịp dựng mỏ neo làm chậm!"
+              "Hợp ý tôi quá! Uống tăng lực vào rồi chạy hết ga, đừng để tụi nó kịp dựng trụ!"
             ]
           }
         },
         {
-          "label": "Dựng thành lũy quanh Cổng Parabol! Tăng giáp cổng, thêm bê tông và giấy nháp!",
+          "label": "Đắp tường quanh Cổng Parabol! Tăng giáp cổng, thêm bê tông và giấy nháp!",
           "flagKey": "ch3_fortify_gate",
           "reaction": {
             "badge": "PHÁO ĐÀI",
@@ -95,7 +95,7 @@
             "speakerSide": "RIGHT_HEROINE",
             "sceneKey": "TIME_CITADEL",
             "lines": [
-              "Chuẩn bài phòng thủ! Với lớp bê tông gia cường này, Cổng Parabol đủ sức trụ vững qua bão thiên thạch!"
+              "Chuẩn bài phòng thủ! Đắp thêm lớp bê tông này thì Cổng Parabol đứng vững qua cả mưa thiên thạch!"
             ]
           }
         }
@@ -103,14 +103,14 @@
     },
     {
       "badge": "BẢN VẼ CUỐI",
-      "title": "Kích Hoạt Đồ Án Tốt Nghiệp",
+      "title": "Hàn Nốt Chiến Giáp Mecha",
       "speakerName": "SANBAKA",
-      "speakerRole": "Kỹ sư trưởng",
+      "speakerRole": "Thợ hàn chính",
       "portraitAsset": "story/sanbaka_confident",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "WORKSHOP_BLUEPRINT",
       "lines": [
-        "Tôi sẽ hoàn tất khâu lắp lõi Chiến Giáp Mecha ở xưởng trong 4 đợt đầu. Hãy cầm chân quân đoàn thời gian tới Đợt 5 — lúc đó Át Chủ Bài sẽ ra sân!"
+        "Cho tôi 4 đợt đầu ngồi góc xưởng hàn nốt khớp nối Chiến Giáp Mecha. Cậu cầm chân tụi nó tới Đợt 5 nhé, lúc đó Át Chủ Bài sẽ lên sân!"
       ]
     }
   ],
@@ -132,14 +132,14 @@
       "dialogue": [
         {
           "badge": "CHƯƠNG III · WAVE 1",
-          "title": "Bước Vào Thành Trì",
+          "title": "Chào Sân Tháp Đồng Hồ",
           "speakerName": "SANBAKA",
           "speakerRole": "Hỗ trợ kỹ thuật",
           "portraitAsset": "story/sanbaka_battle",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Ở Vũ trụ Thời Gian, tốc độ tràn quân nhanh hơn cả hai chương trước. Dựng ngay hàng rào bảo cát hoặc tháp pháo ở tuyến đầu!"
+            "Trên sân thượng này quái chạy nhanh hơn hai chỗ trước nhiều! Dựng ngay hàng rào bao cát hoặc tháp pháo ở tuyến đầu đi!"
           ]
         },
         {
@@ -151,14 +151,14 @@
           "speakerSide": "LEFT_PLAYER",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "(Kim giây trên bầu trời cứ nhích tới gần số 12 rồi lại giật ngược về... Chính mình phải đẩy nó bước qua.)"
+            "(Kim giây khổng lồ trên mặt tháp cứ nhích tới số 12 lại giật ngược về... Đêm nay mình phải đẩy bằng được nó sang ngày mới.)"
           ]
         }
       ]
     },
     {
       "stageNumber": 2,
-      "title": "Dòng Chảy Nghịch",
+      "title": "Bánh Răng Chạy Ngược",
       "monsterCount": 22,
       "spawnInterval": 69,
       "monsterPool": ["DEADLINE_GHOST", "DAI_SO", "GIAI_TICH_3", "MIDTERM"],
@@ -173,21 +173,21 @@
       "dialogue": [
         {
           "badge": "WAVE 2",
-          "title": "Tích Lũy Vật Liệu",
+          "title": "Vừa Bắn Vừa Nhặt Đồ",
           "speakerName": "SANBAKA",
-          "speakerRole": "Trong xưởng",
+          "speakerRole": "Trong góc xưởng",
           "portraitAsset": "story/sanbaka_smug",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Tôi đang hàn nốt khung giáp của Mecha! Cậu nhớ nhặt vật phẩm rơi và nâng cấp vũ khí chính nhé!"
+            "Tôi đang bắt vít nốt hai cánh tay của Mecha! Cậu nhớ nhặt vật phẩm rơi và nâng cấp vũ khí chính nhé!"
           ]
         }
       ]
     },
     {
       "stageNumber": 3,
-      "title": "Băng Hà Vĩnh Cửu",
+      "title": "Giấc Ngủ Đông Trên Sân Thượng",
       "monsterCount": 26,
       "spawnInterval": 64,
       "monsterPool": ["GIAI_TICH_2", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -202,21 +202,21 @@
       "dialogue": [
         {
           "badge": "WAVE 3",
-          "title": "Kẻ Ngủ Đông Trong Quá Khứ",
+          "title": "Gặp Lại Chú Gấu Ngái Ngủ",
           "speakerName": "SANBAKA",
           "speakerRole": "Cảnh báo",
           "portraitAsset": "story/sanbaka_panic",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Gấu Băng xuất hiện giữa dòng thời gian! Đừng để cú dậm băng làm chậm đường lùi về xưởng!"
+            "Gấu Băng leo lên tận sân thượng hóng gió mát luôn rồi! Né cú dậm băng của nó kẻo chậm đường chạy về xưởng!"
           ]
         }
       ]
     },
     {
       "stageNumber": 4,
-      "title": "Hồ Sơ Chưa Nộp",
+      "title": "Đống Giấy Nháp Quá Hạn",
       "monsterCount": 30,
       "spawnInterval": 60,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -231,21 +231,21 @@
       "dialogue": [
         {
           "badge": "WAVE 4",
-          "title": "Sắp Hoàn Thành Lắp Ráp",
+          "title": "Sắp Lắp Xong Rồi",
           "speakerName": "SANBAKA",
           "speakerRole": "Hào hứng",
           "portraitAsset": "story/sanbaka_confident",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "95% hoàn thiện rồi! Sống sót qua đợt này là Chiến Giáp Mecha sẵn sàng xuất kích ở Đợt 5!"
+            "Xong 95% rồi! Trụ vững qua đợt này là Chiến Giáp Mecha ra sân ở Đợt 5 ngay!"
           ]
         }
       ]
     },
     {
       "stageNumber": 5,
-      "title": "Đồ Án Tốt Nghiệp Xuất Kích",
+      "title": "Chiến Giáp Mecha Xuất Kích",
       "monsterCount": 34,
       "spawnInterval": 56,
       "monsterPool": ["GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -259,16 +259,16 @@
       "breakSeconds": 30,
       "cutscene": [
         {
-          "badge": "ĐỒ ÁN TỐT NGHIỆP",
-          "title": "Chiến Giáp Mecha Thức Tỉnh",
+          "badge": "ĐỒ ÁN KỲ NGHỈ",
+          "title": "Chiến Giáp Mecha Lên Sân",
           "speakerName": "SANBAKA",
-          "speakerRole": "Chủ nhiệm đề tài",
+          "speakerRole": "Đội trưởng CLB Cơ Khí",
           "portraitAsset": "story/sanbaka_confident",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "MECHA_AWAKENING",
           "lines": [
-            "Hoàn tất! Toàn bộ giấy nháp, bê tông, linh kiện điện tử và Trái tim giải tích qua 2 chương trước đã hợp nhất thành Chiến Giáp Mecha!",
-            "Đây là Đồ Án Tốt Nghiệp của riêng hai chúng ta — đủ hỏa lực, tên lửa dẫn đường và lá chắn để phá nát xiềng xích thời gian!"
+            "Hoàn thành rồi!! Toàn bộ giấy nháp, bê tông, linh kiện điện tử và Trái tim giải tích gom từ Chương I tới giờ đã thành Chiến Giáp Mecha oách xà lách!",
+            "Đây là sản phẩm tâm huyết nhất của CLB Cơ Khí... À, vẫn dư đúng hai con ốc dưới sàn, nhưng tôi gọi đó là 'ốc dự phòng'! Leo lên lái thử đi!"
           ]
         },
         {
@@ -280,42 +280,42 @@
           "speakerSide": "LEFT_PLAYER",
           "sceneKey": "MECHA_AWAKENING",
           "lines": [
-            "(Khoang lái mở ra với ánh sáng xanh lơ rực rỡ. Đặt Mecha xuống sân bằng phím số và nhấn [E] để lái, [R] phóng tên lửa, [C] lướt né, [V] bật khiên, [F] khai hỏa đại pháo!)"
+            "(Cửa buồng lái bật mở sáng choang. Đặt Mecha xuống sân từ thanh nhanh, nhấn [E] để lái, [R] phóng tên lửa, [C] lướt né, [V] bật khiên, [F] bắn đại pháo!)"
           ]
         },
         {
-          "badge": "HIỆU CHỈNH LÕI",
-          "title": "Cấu Hình Chiến Giáp Mecha",
+          "badge": "CÀI ĐẶT MECHA",
+          "title": "Chọn Chế Độ Chạy",
           "speakerName": "SANBAKA",
-          "speakerRole": "Bàn điều khiển",
+          "speakerRole": "Bảng điều khiển",
           "portraitAsset": "story/sanbaka_battle",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "MECHA_AWAKENING",
           "lines": [
-            "Chọn chế độ vận hành cho Chiến Giáp Mecha ngay bây giờ — tôi sẽ chuyển thẳng Mecha vào thanh nhanh của cậu!"
+            "Chọn nút cài đặt cho Chiến Giáp Mecha đi, tôi chuyển thẳng vào thanh nhanh cho cậu ngay bây giờ!"
           ],
           "choices": [
             {
-              "label": "Ép xung lò phản ứng Mecha! Tăng mạnh điểm & 2 Trái tim giải tích (chấp nhận cổng rung chấn)!",
+              "label": "Bật hết công suất! Tăng mạnh điểm và thêm 2 Trái tim giải tích (cổng hơi rung lắc)!",
               "flagKey": "ch3_overload_mecha",
               "reaction": {
-                "badge": "QUÁ TẢI",
-                "title": "Công Suất Cực Hạn",
+                "badge": "HẾT GA",
+                "title": "Công Suất Tối Đa",
                 "speakerName": "SANBAKA",
                 "speakerRole": "Bấm nút kích hoạt",
                 "portraitAsset": "story/sanbaka_smug",
                 "speakerSide": "RIGHT_HEROINE",
                 "sceneKey": "MECHA_AWAKENING",
                 "lines": [
-                  "Đã nhận Chiến Giáp Mecha với công suất cực đại! Nhớ rằng ở Đợt 10, Chúa Tể 23:59 có thể tung thêm cận vệ phản ứng lại luồng năng lượng này!"
+                  "Đã giao Chiến Giáp Mecha chạy hết ga! Coi chừng ở Đợt 10 Chúa Tể 23:59 thấy máy nổ to quá lại gọi thêm hộ vệ ra đấy nhé!"
                 ]
               }
             },
             {
-              "label": "Đồng bộ ổn định với Cổng Parabol! Hồi đầy máu, gia cố cổng & tặng 2 Điểm A giải tích!",
+              "label": "Nối dây bảo vệ với Cổng Parabol! Hồi đầy máu, gia cố cổng và tặng 2 Điểm A giải tích!",
               "flagKey": "ch3_sync_mecha",
               "reaction": {
-                "badge": "ĐỒNG BỘ",
+                "badge": "VỮNG VÀNG",
                 "title": "Hợp Nhất Hoàn Hảo",
                 "speakerName": "SANBAKA",
                 "speakerRole": "Mỉm cười",
@@ -323,7 +323,7 @@
                 "speakerSide": "RIGHT_HEROINE",
                 "sceneKey": "MECHA_AWAKENING",
                 "lines": [
-                  "Đã chuyển Chiến Giáp Mecha vào thanh nhanh và đồng bộ lá chắn với Cổng Parabol! Hãy đặt nó ra sân và càn quét đi!"
+                  "Đã chuyển Chiến Giáp Mecha vào thanh nhanh và nối chung lá chắn với Cổng Parabol! Đặt nó ra sân rồi càn quét đi!"
                 ]
               }
             }
@@ -340,14 +340,14 @@
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Chọn ô Chiến Giáp Mecha trên thanh nhanh rồi đặt xuống sân, sau đó nhấn E để lên lái càn quét đội hình địch!"
+            "Chọn ô Chiến Giáp Mecha trên thanh nhanh rồi đặt xuống sân, sau đó nhấn E để vào buồng lái!"
           ]
         }
       ]
     },
     {
       "stageNumber": 6,
-      "title": "Mảnh Vỡ Ngày Hôm Qua",
+      "title": "Đống Bài Dồn Cuối Tuần",
       "monsterCount": 38,
       "spawnInterval": 52,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -362,21 +362,21 @@
       "dialogue": [
         {
           "badge": "WAVE 6",
-          "title": "Nợ Cũ Không Tự Mất",
+          "title": "Không Để Dồn Việc",
           "speakerName": "SANBAKA",
-          "speakerRole": "Nhìn màn hình radar",
+          "speakerRole": "Đứng trên bục xưởng",
           "portraitAsset": "story/sanbaka_thinking",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Trì hoãn không xóa được bài tập — nó chỉ nén lại thành từng đợt đông hơn thôi. Giải quyết dứt điểm từng đợt đi!"
+            "Bài tập để lâu thì thành cả núi thế này đây. Dùng Mecha dọn sạch từng đợt đi!"
           ]
         }
       ]
     },
     {
       "stageNumber": 7,
-      "title": "Đại Phán Quyết Giải Tích",
+      "title": "Cuốn Sách Khó Tính Trở Lại",
       "monsterCount": 42,
       "spawnInterval": 48,
       "monsterPool": ["GIAI_TICH_2", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -391,26 +391,26 @@
       "cutscene": [
         {
           "badge": "WAVE 7 · ĐỐI DIỆN",
-          "title": "Giáo Trình Vĩnh Cửu",
+          "title": "Giáo Trình Tái Xuất",
           "speakerName": "CHÚA TỂ 23:59",
-          "speakerRole": "Giọng vọng từ ngai vàng",
+          "speakerRole": "Ông chủ giờ chót",
           "portraitAsset": "monster/chronos_boss_p1_1",
           "speakerSide": "LEFT_ENEMY",
           "sceneKey": "TIME_CITADEL",
           "lines": [
-            "Ngươi vượt qua được Vũ trụ Đạn Vòng, nhưng trước cuốn Giáo Trình Giải Tích I và hàng nghìn giờ trì hoãn của chính mình — ngươi vẫn chỉ là kẻ đến muộn!"
+            "Mang cả robot tự chế lên tháp cơ à? Hay đấy, để xem cỗ máy hai con ốc dư đó chịu nổi cơn giận của Giáo Trình Giải Tích I không!"
           ]
         },
         {
           "badge": "WAVE 7",
-          "title": "Muộn Còn Hơn Không Bao Giờ",
+          "title": "Xong Việc Ngay Đêm Nay",
           "speakerName": "SINH VIÊN",
           "speakerRole": "Siết cần điều khiển",
           "portraitAsset": "player/player_right_1",
           "speakerSide": "LEFT_PLAYER",
           "sceneKey": "TIME_CITADEL",
           "lines": [
-            "Có thể trước đây tôi từng khất lần 'để mai'. Nhưng đêm nay, tôi làm xong ngay bây giờ!"
+            "Trước đây tôi hay khất 'để mai làm'. Riêng đêm nay thì tôi giải quyết gọn lẹ tại chỗ luôn!"
           ]
         }
       ],
@@ -424,14 +424,14 @@
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Giáo Trình Giải Tích I lại hiện nguyên hình rồi — dùng Mecha hoặc vũ khí mạnh nhất để đánh sập nó!"
+            "Giáo Trình Giải Tích I lại lù lù bước ra rồi! Nã thẳng đại pháo Mecha vào gáy sách đi!"
           ]
         }
       ]
     },
     {
       "stageNumber": 8,
-      "title": "Hộ Vệ Cửa Điện",
+      "title": "Hộ Vệ Sân Thượng",
       "monsterCount": 47,
       "spawnInterval": 44,
       "monsterPool": ["DEADLINE_GHOST", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -453,14 +453,14 @@
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Ảo ảnh cuối của Phù Thủy Đạn Vòng đang canh cửa điện của Chronos! Vượt qua đợt này là tới trận quyết chiến!"
+            "Ảo ảnh Phù Thủy Đạn Vòng đang canh ngay trước tháp chuông! Qua được đợt này là gặp thẳng Chúa Tể 23:59!"
           ]
         }
       ]
     },
     {
       "stageNumber": 9,
-      "title": "Chân Trời Sụp Đổ",
+      "title": "Bánh Răng Rạn Nứt",
       "monsterCount": 52,
       "spawnInterval": 39,
       "monsterPool": ["GIAI_TICH_2", "GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -475,21 +475,21 @@
       "dialogue": [
         {
           "badge": "WAVE 9",
-          "title": "Chuẩn Bị Cho 23:59 Cuối Cùng",
+          "title": "Chuẩn Bị Cho Trận Cuối",
           "speakerName": "SANBAKA",
           "speakerRole": "Nghiêm trang",
           "portraitAsset": "story/sanbaka_panic",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Đợt sau Chúa Tể 23:59 sẽ đích thân bước xuống sân! Khi hắn dựng trụ thời gian và khiên bất tử, hãy tập trung phá hủy các ChronoMinionNode ngay lập tức!"
+            "Đợt sau Chúa Tể 23:59 sẽ đích thân bước ra sân! Hễ thấy hắn dựng trụ đồng hồ và bật khiên bảo vệ, cậu phải bắn sập ngay các trụ vệ tinh xung quanh trước!"
           ]
         }
       ]
     },
     {
       "stageNumber": 10,
-      "title": "23:59 · Phá Tan Khiên Thời Gian",
+      "title": "23:59 · Gõ Vỡ Chiếc Đồng Hồ Kẹt",
       "monsterCount": 58,
       "spawnInterval": 34,
       "monsterPool": ["GIAI_TICH_3", "POINT_F", "MIDTERM", "BTL"],
@@ -504,19 +504,19 @@
       "cutscene": [
         {
           "badge": "TRẬN CUỐI · CHƯƠNG III",
-          "title": "Chúa Tể 23:59 Giáng Lâm",
+          "title": "Chúa Tể 23:59 Ra Mặt",
           "speakerName": "CHÚA TỂ 23:59",
-          "speakerRole": "Kẻ giam giữ mọi ngày mai",
+          "speakerRole": "Ông chủ giờ chót",
           "portraitAsset": "monster/chronos_boss_p2_1",
           "speakerSide": "LEFT_ENEMY",
           "sceneKey": "CHRONOS_FINAL_BATTLE",
           "lines": [
-            "Ta là ranh giới giữa nỗ lực và bỏ cuộc! Mọi chiếc đồng hồ trong ngai điện này đều khóa chết ở 23:59 — thử dùng cỗ máy đồ án của các ngươi chạm vào ta xem!"
+            "Ta là đại diện cho mọi câu hẹn 'để mai bắt đầu'! Mọi chiếc đồng hồ trên tháp này đều khóa chết ở 23:59, thử xem bộ giáp tự chế của hai đứa gõ nhúc nhích được mấy giây!"
           ]
         },
         {
           "badge": "QUÁ TẢI MECHA",
-          "title": "Phản Ứng Từ Lò Phản Ứng",
+          "title": "Tiếng Máy Quá To",
           "speakerName": "SANBAKA",
           "speakerRole": "Cảnh báo gấp",
           "portraitAsset": "story/sanbaka_panic",
@@ -524,7 +524,7 @@
           "sceneKey": "CHRONOS_FINAL_BATTLE",
           "requiresFlag": "ch3_overload_mecha",
           "lines": [
-            "Chúa Tể 23:59 phát hiện năng lượng quá tải của Mecha nên gọi thêm một Dư Ảnh Đạn Vòng làm hộ vệ! Dùng hỏa lực hạng nặng của Mecha nghiền nát cả hai!"
+            "Chúa Tể 23:59 thấy Mecha chạy ồn quá nên gọi thêm một Dư Ảnh Đạn Vòng làm hộ vệ! Dùng hỏa lực hạng nặng của Mecha dọn cả hai đi!"
           ]
         },
         {
@@ -537,7 +537,7 @@
           "sceneKey": "CHRONOS_FINAL_BATTLE",
           "hideIfFlag": "ch3_overload_mecha",
           "lines": [
-            "Cổng Parabol và Chiến Giáp Mecha đã liên kết hoàn hảo! Không có bất kỳ kẻ phá đám nào thoát nổi vòng bảo vệ này — tiến lên đi!"
+            "Cổng Parabol và Chiến Giáp Mecha đã nối chung lá chắn chắc nịch rồi! Lên khép lại ca trực này đi!"
           ]
         },
         {
@@ -549,21 +549,21 @@
           "speakerSide": "LEFT_PLAYER",
           "sceneKey": "CHRONOS_FINAL_BATTLE",
           "lines": [
-            "Đêm nay kết thúc tại đây! Phá trụ thời gian, né mưa thiên thạch và đưa đồng hồ chạm tới ngày mai!"
+            "Hết giờ rồi ông chủ tháp ơi! Phá trụ đồng hồ, né mưa thiên thạch và đẩy kim sang ngày nghỉ lễ!"
           ]
         }
       ],
       "dialogue": [
         {
           "badge": "WAVE 10 · CAO TRÀO",
-          "title": "Phá Trụ Thời Gian!",
+          "title": "Phá Trụ Đồng Hồ!",
           "speakerName": "SANBAKA",
           "speakerRole": "Tổng lực",
           "portraitAsset": "story/sanbaka_battle",
           "speakerSide": "RIGHT_HEROINE",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Khi Chúa Tể 23:59 bật khiên thời gian, hãy bắn gãy các trụ vệ tinh xung quanh rồi dồn sát thương thẳng vào hắn!"
+            "Khi Chúa Tể 23:59 bật khiên bảo vệ, bắn gãy hết các trụ đồng hồ vệ tinh quanh hắn rồi dồn đạn thẳng vào trung tâm!"
           ]
         },
         {
@@ -575,7 +575,7 @@
           "speakerSide": "LEFT_PLAYER",
           "sceneKey": "IN_GAME_OVERLAY",
           "lines": [
-            "Lên nào — đẩy kim đồng hồ sang ngày mới!"
+            "Lên nào, đẩy kim đồng hồ qua mốc nửa đêm!"
           ]
         }
       ]
@@ -584,69 +584,69 @@
   "epilogueScenes": [
     {
       "badge": "00:00 · KHIÊN VỠ",
-      "title": "Đồng Hồ Chuyển Động Trở Lại",
+      "title": "Đồng Hồ Chạy Trở Lại",
       "speakerName": "CHÚA TỂ 23:59",
       "speakerRole": "Bị đánh bại",
       "portraitAsset": "monster/chronos_boss_p2_1",
       "speakerSide": "LEFT_ENEMY",
       "sceneKey": "CHRONOS_FINAL_BATTLE",
       "lines": [
-        "Không thể nào... Những kẻ từng chỉ biết nói 'để mai'... lại dám bước qua ranh giới của chính mình sao?! Kim đồng hồ... đang quay..."
+        "Khoan đã... Hai đứa làm hết bài trước giờ chót thật luôn sao?! Kim đồng hồ... lăn sang số 12 mất rồi..."
       ]
     },
     {
       "badge": "00:01 · GIẢI PHÓNG",
-      "title": "Cánh Cổng Trở Về",
+      "title": "Ánh Nắng Trên Sân Trường",
       "speakerName": "SINH VIÊN",
       "speakerRole": "Nhìn ánh bình minh",
       "portraitAsset": "defense/mecha_idle_1",
       "speakerSide": "LEFT_PLAYER",
       "sceneKey": "TIME_CITADEL",
       "lines": [
-        "Thành Trì 23:59 tan biến vào ánh nắng đầu ngày. Trước Cổng Parabol, khe nứt cuối cùng đang chờ để ổn định hàm sóng cho Sanbaka — nhưng chỉ còn đủ năng lượng cho một hướng."
+        "Tiếng chuông ngân vang khắp trường báo hiệu kỳ nghỉ lễ chính thức bắt đầu. Cả bầu trời sáng bừng trên đỉnh Cổng Parabol."
       ]
     },
     {
       "badge": "LỰA CHỌN CUỐI CÙNG",
-      "title": "Con Đường Của Sanbaka",
+      "title": "Kế Hoạch Của Sanbaka",
       "speakerName": "SANBAKA",
-      "speakerRole": "Mỉm cười thanh thản",
+      "speakerRole": "Mỉm cười thoải mái",
       "portraitAsset": "story/sanbaka_thinking",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "SANBAKA_FAREWELL",
       "lines": [
-        "Chúng ta làm được rồi, đồ ngốc. Giờ chỉ cần một lệnh cuối từ cậu để khóa hàm sóng của tôi — cậu muốn viết cái kết nào cho câu chuyện này?"
+        "Thắng giòn giã rồi nhé, cậu em! Hết kỳ nghỉ lễ này, cậu thấy tôi nên làm gì trước đây?"
       ],
       "choices": [
         {
-          "label": "Quay về HUST cùng tôi! Học kỳ mới bắt đầu rồi — cùng học lại và ra trường nhé!",
+          "label": "Đi ăn Bún Bò ngay lập tức rồi sang kỳ mới cùng học hành tử tế!",
           "flagKey": "ch3_ending_return",
           "reaction": {
             "badge": "TRỞ VỀ",
-            "title": "Đồng Hành Ở Học Kỳ Mới",
+            "title": "Chốt Kèo Bún Bò",
             "speakerName": "SANBAKA",
             "speakerRole": "Rạng rỡ giữa nắng sớm",
             "portraitAsset": "story/sanbaka_smug",
             "speakerSide": "RIGHT_HEROINE",
             "sceneKey": "SANBAKA_FAREWELL",
             "lines": [
-              "C-cậu nói đấy nhé! Không được quỵt vở ghi chép với Bún Bò sáng thứ Hai của tôi đâu!"
+              "Câu này nghe mát ruột nhất đêm qua tới giờ! Nhớ bao tôi tô Bún Bò đặc biệt và cho chép ké vở Giải Tích đấy!"
             ]
           }
         },
         {
-          "label": "Hãy trở thành Người Dẫn Đường giữa các khe nứt — giúp những sinh viên khác không lạc lối nữa!",
+          "label": "Lập 'Biệt Đội Gác Cổng Parabol' giúp các khóa sau không bị bài tập dí nữa!",
           "flagKey": "ch3_ending_guide",
           "reaction": {
-            "badge": "NGƯỜI DẪN ĐƯỜNG",
-            "title": "Ngọn Hải Đăng Đa Vũ Trụ",
+            "badge": "BIỆT ĐỘI GÁC CỔNG",
+            "title": "Đội Trưởng Trực Cổng",
             "speakerName": "SANBAKA",
-            "speakerRole": "Khẽ cúi đầu cảm ơn",
+            "speakerRole": "Khẽ gật đầu bật cười",
             "portraitAsset": "story/sanbaka_confident",
             "speakerSide": "RIGHT_HEROINE",
             "sceneKey": "SANBAKA_FAREWELL",
             "lines": [
-              "Cảm ơn cậu vì đã tin vào tôi. Cứ yên tâm bước tiếp con đường ở thực tại — tôi sẽ luôn dõi theo từ bên kia Cổng Parabol!"
+              "Nghe oách phết đấy! Cứ yên tâm nghỉ lễ đi, có ai sắp quên làm bài qua Cổng Parabol là tôi ra nhắc liền!"
             ]
           }
         }
@@ -654,53 +654,53 @@
     },
     {
       "badge": "KẾT THÚC A · 00:01",
-      "title": "Bình Minh Học Kỳ Mới",
+      "title": "Bình Minh Kỳ Nghỉ Mới",
       "speakerName": "SANBAKA",
-      "speakerRole": "Sinh viên đồng hành",
+      "speakerRole": "Bạn đồng hành",
       "portraitAsset": "story/sanbaka_confident",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "TRUE_DAWN",
       "requiresFlag": "ch3_ending_return",
       "lines": [
-        "(07:30 sáng trước Cổng Parabol, nắng đầu thu trải vàng sân trường. Sanbaka đeo cặp bước tới bên cạnh, trên tay cầm sẵn quyển đề cương Giải Tích I còn thơm mùi giấy mới: 'Nhanh lên, sắp vào tiết một rồi!')"
+        "(07:30 sáng trước Cổng Parabol, nắng đầu thu trải đầy sân trường. Sanbaka đeo ba lô đứng chờ sẵn bên cổng, tay cầm tờ phiếu quán ăn: 'Nhanh lên, quán Bún Bò sắp hết quẩy nóng rồi!')"
       ]
     },
     {
       "badge": "KẾT THÚC B · 00:01",
-      "title": "Ngọn Hải Đăng Cổng Parabol",
+      "title": "Biệt Đội Cổng Parabol",
       "speakerName": "SINH VIÊN",
-      "speakerRole": "Trên giảng đường buổi sáng",
+      "speakerRole": "Đi ngang sân trường",
       "portraitAsset": "player/player_right_1",
       "speakerSide": "LEFT_PLAYER",
       "sceneKey": "TRUE_DAWN",
       "requiresFlag": "ch3_ending_guide",
       "lines": [
-        "(Sân trường buổi sáng rộn ràng tiếng bước chân. Khi ngang qua Cổng Parabol, một vệt sáng vàng ấm khẽ lóe lên cùng tiếng nhắc quen thuộc: 'Nộp bài đúng hạn nhé, cậu nhóc!' — Sanbaka đang bảo vệ hàng nghìn sinh viên khác qua đêm 23:59.)"
+        "(Sân trường buổi sáng tấp nập tiếng cười nói. Ngang qua Cổng Parabol, nghe tiếng loa xưởng quen thuộc vang lên: 'Các bạn nhớ làm bài sớm để còn đi chơi lễ nhé!' - Sanbaka vừa mở trạm nhắc bài vui vẻ ngay cạnh cổng.)"
       ]
     },
     {
-      "badge": "TUYẾN ẨN · NEO LƯỢNG TỬ",
-      "title": "Báo Cáo Thực Nghiệm Hoàn Hảo",
+      "badge": "TUYẾN ẨN · GIẢI NHẤT CLB",
+      "title": "Chiếc Cúp Đồ Án Kỳ Nghỉ",
       "speakerName": "SINH VIÊN",
-      "speakerRole": "Nhận bảng điểm cuối kỳ",
+      "speakerRole": "Nhận giải thưởng trường",
       "portraitAsset": "player/player_right_1",
       "speakerSide": "LEFT_PLAYER",
       "sceneKey": "TRUE_DAWN",
       "requiresFlag": "hold_rift,log_data,face_debt",
       "lines": [
-        "(Nhờ lưu đủ số liệu từ Chương I, dám gánh nợ môn và giữ khe nứt mở tới cùng, báo cáo Đồ Án Tốt Nghiệp của cả nhóm đạt điểm A+ tuyệt đối. Ở góc trang bìa có thêm chữ ký 'S.' sáng nhẹ dưới ánh nắng.)"
+        "(Nhờ ghi chép đủ ở Chương I, giữ lời hẹn học bài và kéo Sanbaka ra kịp lúc, mô hình Chiến Giáp Mecha của CLB Cơ Khí ẵm luôn giải Nhất hội thi sáng tạo. Dưới đế cúp còn khắc chữ 'S.' kèm hình vẽ tô Bún Bò nhỏ xíu.)"
       ]
     },
     {
       "badge": "HOÀN THÀNH CHIẾN DỊCH",
-      "title": "Echoes · Hết Chương III",
+      "title": "Parabol Defense · Hết Chương III",
       "speakerName": "SANBAKA",
       "speakerRole": "Lời chào cuối chiến dịch",
       "portraitAsset": "story/sanbaka_smug",
       "speakerSide": "RIGHT_HEROINE",
       "sceneKey": "TRUE_DAWN",
       "lines": [
-        "Cảm ơn bạn đã hoàn thành trọn vẹn cả 3 chương của Echoes! Dù ở thực tại hay đa vũ trụ, đừng bao giờ để đồng hồ kẹt lại ở 23:59 nhé!"
+        "Cảm ơn bạn đã chơi hết cả 3 chương của Parabol Defense! Chúc bạn có kỳ nghỉ vui vẻ và nhớ đừng để sách vở buồn tới mức tự chạy ra cổng nhé!"
       ]
     }
   ]
