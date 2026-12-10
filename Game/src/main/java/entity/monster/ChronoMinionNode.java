@@ -87,7 +87,7 @@ public class ChronoMinionNode extends Monster {
 
     @Override
     public boolean canDamageGate() {
-        return false;
+        return gp.gameState == game.GameState.WORKSHOP;
     }
 
     @Override
@@ -133,7 +133,8 @@ public class ChronoMinionNode extends Monster {
                     gp, cx, cy, aim, 3.6, Projectile.Team.ENEMY_SIDE, "projectile/danmaku_orb_blue", false, 2
             )
                     .setMotion(0.0, 0.0, 1.5, 6.2)
-                    .setPassesOverDefenses(true, false)
+                    .setPassesOverDefenses(false, false)
+                    .setWorkshopGateDamage(2)
                     .setCoreHitboxSize(8)
                     .setRenderSize(26);
             gp.projectiles.add(proj);
@@ -167,7 +168,8 @@ public class ChronoMinionNode extends Monster {
                         gp, cx, cy, ang, 2.9, Projectile.Team.ENEMY_SIDE, "projectile/danmaku_star_gold", false, 2
                 )
                         .setMotion(0.012, 0.01, 1.5, 6.0)
-                        .setPassesOverDefenses(true, false)
+                        .setPassesOverDefenses(false, false)
+                        .setWorkshopGateDamage(2)
                         .setCoreHitboxSize(8)
                         .setRenderSize(26);
                 gp.projectiles.add(star);

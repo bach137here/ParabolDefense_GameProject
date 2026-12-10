@@ -167,7 +167,9 @@ public final class BossTestArena {
         for (BossPreset preset : BossPreset.values()) {
             JButton btn = createToolButton(preset.label, new Color(46, 54, 82), Color.WHITE);
             btn.addActionListener(e -> {
-                spawnPreset(gp, preset);
+                synchronized (gp) {
+                    spawnPreset(gp, preset);
+                }
                 gp.requestFocusInWindow();
             });
             bar.add(btn);
@@ -175,14 +177,18 @@ public final class BossTestArena {
 
         JButton refillBtn = createToolButton("Hồi Full Mecha", new Color(40, 118, 86), Color.WHITE);
         refillBtn.addActionListener(e -> {
-            resetMechaAndPlayer(gp);
+            synchronized (gp) {
+                resetMechaAndPlayer(gp);
+            }
             gp.requestFocusInWindow();
         });
         bar.add(refillBtn);
 
         JButton clearBtn = createToolButton("Xóa Quái / Đạn", new Color(138, 46, 58), Color.WHITE);
         clearBtn.addActionListener(e -> {
-            clearArena(gp);
+            synchronized (gp) {
+                clearArena(gp);
+            }
             gp.requestFocusInWindow();
         });
         bar.add(clearBtn);

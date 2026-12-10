@@ -173,7 +173,7 @@ public final class StoryIntroScreen {
         if (index < 0 || index >= beat.choices().size()) {
             return new Rectangle();
         }
-        return StoryDialogueOverlay.getChoiceRect(beat.choices(), index, currentDialogueBounds().y);
+        return StoryDialogueOverlay.getChoiceRect(beat, index, currentDialogueBounds().y);
     }
 
     private void jumpToScene(int targetIndex) {
@@ -182,6 +182,19 @@ public final class StoryIntroScreen {
         transitionTicks = 0;
         revealedChars = 0;
         SoundEffect.play("ui_click");
+    }
+
+    private int clampTargetBeforeUnansweredChoice(int targetIndex) {
+        if (targetIndex <= sceneIndex) {
+            return targetIndex;
+        }
+        for (int i = sceneIndex; i < Math.min(targetIndex, scenes.size()); i++) {
+            StoryBeat b = scenes.get(i);
+            if (b.hasChoices() && !StoryDialogueOverlay.hasChosenFlag(b, session)) {
+                return i;
+            }
+        }
+        return targetIndex;
     }
 
     private Rectangle getDotBounds(int index) {
@@ -269,6 +282,7 @@ public final class StoryIntroScreen {
         boolean clicked = gp.mouseH.leftClicked;
 
         if (gp.keyH.escapePressed || (clicked && SKIP_BUTTON.contains(mx, my))) {
+            StoryDialogueOverlay.ensureDefaultChoices(sourceBeats, 0, session);
             SoundEffect.play("ui_click");
             switch (mode) {
                 case OPENING -> gp.startStoryChapter(chapter);
@@ -281,7 +295,8 @@ public final class StoryIntroScreen {
         if (clicked) {
             for (int i = 0; i < scenes.size(); i++) {
                 if (getDotBounds(i).contains(mx, my)) {
-                    jumpToScene(i);
+                    int target = clampTargetBeforeUnansweredChoice(i);
+                    jumpToScene(target);
                     return;
                 }
             }
@@ -311,7 +326,7 @@ public final class StoryIntroScreen {
 
             Rectangle box = currentDialogueBounds();
             for (int i = 0; i < count; i++) {
-                if (StoryDialogueOverlay.getChoiceRect(beat.choices(), i, box.y).contains(mx, my)) {
+                if (StoryDialogueOverlay.getChoiceRect(beat, i, box.y).contains(mx, my)) {
                     if (clicked) {
                         selectedChoice = i;
                         confirmChoice(i);
@@ -358,7 +373,7 @@ public final class StoryIntroScreen {
         StoryDialogueOverlay.drawSpeakerVisuals(
                 g, gp, beat, 668, 54, 324, 360, box.y - 178, tick, transitionTicks, TRANSITION_FRAMES);
         if (hasActiveChoices()) {
-            StoryDialogueOverlay.drawChoices(g, beat.choices(), selectedChoice, box.y);
+            StoryDialogueOverlay.drawChoices(g, beat, selectedChoice, box.y);
         }
         drawTopHeader(g);
         drawDialogueSection(g, beat, box);
@@ -476,7 +491,7 @@ public final class StoryIntroScreen {
         drawShowcaseRow(g, "CÔNG TRÌNH PHÒNG TUYẾN", 296, 86, new String[][]{
                 {"defense/turret_right_1", "Tháp Pháo"},
                 {"defense/tesla_tower_1", "Tháp Tesla"},
-                {"defense/slow_tower_1", "Tháp Băng"}
+                {"defense/slow_tower_1", "Tháp Làm Chậm"}
         });
         drawShowcaseRow(g, "VẬT LIỆU TỪ KHE NỨT", 296, 224, new String[][]{
                 {"items/paper", "Giấy nháp"},

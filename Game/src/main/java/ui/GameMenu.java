@@ -39,6 +39,7 @@ public final class GameMenu {
             {"SHIFT", "Lướt né"},
             {"E", "Tương tác / Quản lý công trình"},
             {"B", "Mở túi đồ"},
+            {"Q", "Thả vũ khí / vật phẩm đang chọn"},
             {"F", "Kích hoạt chiêu cuối (Ulti)"},
             {"X", "Hủy đặt công trình"},
             {"ESC", "Tạm dừng trò chơi"},
@@ -273,10 +274,10 @@ public final class GameMenu {
 
         int badgeX = panel.x + 36;
         int badgeW = 122;
-        int badgeH = 24;
+        int badgeH = 22;
         int descX = badgeX + badgeW + 18;
-        int rowPitch = 31;
-        int startY = panel.y + 74;
+        int rowPitch = 29;
+        int startY = panel.y + 72;
 
         for (int i = 0; i < GUIDE_CONTROLS.length; i++) {
             int ry = startY + i * rowPitch;

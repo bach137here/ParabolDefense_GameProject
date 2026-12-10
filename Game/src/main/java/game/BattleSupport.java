@@ -17,6 +17,8 @@ public final class BattleSupport {
     private final List<Arc> arcs = new ArrayList<>();
     private int tick, shake;
     private Ally guardian;
+    private boolean guardianSpawned;
+    private boolean spiritsSpawned;
 
     private static final Color SPELL_FILL = new Color(81, 201, 145, 38);
     private static final Color SPELL_ARC = new Color(115, 235, 159, 152);
@@ -28,6 +30,8 @@ public final class BattleSupport {
     public void reset() {
         allies.clear(); strikes.clear(); arcs.clear();
         guardian = null;
+        guardianSpawned = false;
+        spiritsSpawned = false;
         tick = shake = 0;
     }
 
@@ -69,14 +73,18 @@ public final class BattleSupport {
         if (shake > 0) shake--;
         arcs.removeIf(a -> tick >= a.until);
         if (gp.isInCourtyard()) {
-            if (owns(EquipmentType.COMPANION) && guardian == null) {
+            if (owns(EquipmentType.COMPANION) && !guardianSpawned) {
+                guardianSpawned = true;
                 guardian = new Ally(gp,3,true);
                 allies.add(guardian);
             }
-            if (owns(EquipmentType.HUST_HEART) && allies.size() < 3) {
+            if (owns(EquipmentType.HUST_HEART) && !spiritsSpawned) {
+                spiritsSpawned = true;
                 for (int i=0;i<3;i++) allies.add(new Ally(gp,i,false));
             }
             for (Ally ally : allies) ally.update();
+            allies.removeIf(ally -> !ally.alive);
+            if (guardian != null && !guardian.alive) guardian = null;
             int px=(int)gp.player.getCenterX(), py=(int)gp.player.getCenterY();
             if (owns(EquipmentType.SPELLBOOK)) {
                 for (Monster m : gp.waveManager.getMonsters()) {

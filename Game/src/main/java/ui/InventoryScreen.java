@@ -5,6 +5,7 @@ import game.SoundEffect;
 import game.GameState;
 import item.EquipmentType;
 import item.ItemType;
+import item.weapon.Weapons;
 
 import static ui.MenuPanel.*;
 import java.awt.Graphics2D;
@@ -63,11 +64,26 @@ public class InventoryScreen {
             if (gp.placeMine()) close();
         } else if (confirm && type == ItemType.MEDICAL_KIT) {
             if (gp.useMedicalKit()) close();
+        } else if (confirm && type == ItemType.BUN_BO) {
+            useBunBoFromInventory();
         } else if (confirm && place) placeSelectedDefense();
-        else if (confirm && type.equipmentType() != null) useEquipment(type);
+        else if (confirm && !type.isDefense() && type.equipmentType() != null) useEquipment(type);
+    }
+
+    private void useBunBoFromInventory() {
+        if (gp.player.equipment.canAddQuickItem(ItemType.BUN_BO) && gp.player.inventory.remove(ItemType.BUN_BO, 1)) {
+            gp.player.equipment.addQuickItem(ItemType.BUN_BO, 1);
+            SoundEffect.play("equip");
+            close();
+        } else if (gp.player.hp < gp.player.maxHp && gp.player.inventory.remove(ItemType.BUN_BO, 1)) {
+            gp.player.hp = Math.min(gp.player.maxHp, gp.player.hp + gp.stations.bunBoHealAmount());
+            SoundEffect.play("heal");
+            close();
+        }
     }
 
     private void useEquipment(ItemType item) {
+        if (item.isDefense()) return;
         EquipmentType type = item.equipmentType();
         if (type == null || gp.player.equipment.isMaxed(type) || !gp.player.inventory.remove(item, 1)) return;
         gp.player.equipment.add(type);
@@ -79,6 +95,9 @@ public class InventoryScreen {
             gp.gate.hp = Math.min(gp.gate.maxHp, gp.gate.hp + 50);
         } else if (type == EquipmentType.HUST_ARMOR) {
             gp.player.applyArmorUpgrade();
+        } else if (type == EquipmentType.AUTO_CARD) {
+            int machineLevel = gp.player.equipment.level(Weapons.MACHINE);
+            if (machineLevel > 0) gp.syncDeployedMachineGunLevel(machineLevel);
         }
         close();
     }
@@ -134,10 +153,12 @@ public class InventoryScreen {
                     : selected == ItemType.BOMB ? "Nổ khi quái giẫm lên"
                     : selected.isDefense() ? "Công trình phòng thủ" : "Nguyên liệu chế tạo";
             text(g, description, 24, 345, 14, false, MUTED);
-            if (selected.isDefense() && gp.isInCourtyard()) key(g, 354, 316, "E", "Đặt công trình");
-            else if (selected == ItemType.BOMB && gp.isInCourtyard()) key(g, 354, 316, "E", "Đặt mìn");
-            else if (selected == ItemType.MEDICAL_KIT || selected.equipmentType() != null) key(g, 354, 316, "E", "Dùng");
-            key(g, 354, 345, "Q", "Vứt tất cả");
+            int kx = 326;
+            if (selected.isDefense() && gp.isInCourtyard()) kx = key(g, kx, 316, "E", "Đặt công trình");
+            else if (selected == ItemType.BOMB && gp.isInCourtyard()) kx = key(g, kx, 316, "E", "Đặt mìn");
+            else if (selected == ItemType.BUN_BO) kx = key(g, kx, 316, "E", gp.player.equipment.canAddQuickItem(ItemType.BUN_BO) ? "Đưa lên thanh" : "Ăn");
+            else if (selected == ItemType.MEDICAL_KIT || (!selected.isDefense() && selected.equipmentType() != null)) kx = key(g, kx, 316, "E", "Dùng");
+            key(g, kx, 316, "Q", "Vứt tất cả");
         }
         g.dispose();
     }

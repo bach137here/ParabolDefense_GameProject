@@ -237,6 +237,13 @@ public class WaveManager {
         if (sandboxMode || normalSpawnsDisabled) {
             return;
         }
+        if (normalSpawnsDisabled) {
+            if (monsters.isEmpty()) {
+                normalSpawnsDisabled = false;
+            } else {
+                return;
+            }
+        }
         if (gp.tutorial != null && gp.tutorial.isBlockingWaveSpawn()) {
             return;
         }
@@ -311,6 +318,12 @@ public class WaveManager {
                     boss = new TouhouBoss(gp, spawnX, 210, waveNum == MAX_WAVES);
                 }
                 addMonster(boss);
+                if (stage != null && "chapter1".equals(chapterId) && stage.hasCalculusBoss()
+                        && gp.getStorySession() != null && gp.getStorySession().hasFlag("hold_rift")) {
+                    BulletHellBoss riftEcho = new BulletHellBoss(gp, spawnX + 36, 175);
+                    riftEcho.maxHp = riftEcho.hp = 140;
+                    addMonster(riftEcho);
+                }
                 if (stage != null && "chapter2".equals(chapterId) && stage.hasTouhouBoss()
                         && gp.getStorySession() != null && gp.getStorySession().hasFlag("ch2_break_seal")) {
                     addMonster(new Specialist(gp, Specialist.Role.PILOT, spawnX + 36, 175));
@@ -437,7 +450,7 @@ public class WaveManager {
             List<Specialist.Role> roles = stage.specialistRoles();
             if (!roles.isEmpty() && spawnedCount % specCadence == 1) {
                 var role = roles.get((spawnedCount / specCadence) % roles.size());
-                if (role == Specialist.Role.SHIELD && !gp.player.equipment.ownsMelee()
+                if (role == Specialist.Role.SHIELD && !hasMeleeAccess()
                         && coins < item.weapon.Weapons.SABRE.price) {
                     role = Specialist.Role.SAPPER;
                 }
@@ -456,7 +469,7 @@ public class WaveManager {
             int unlocked = Math.min(roles.length, wave - 1);
             var role = roles[(spawnedCount / specCadence + wave - 2) % unlocked];
             // A shield must always have an obtainable melee counter.
-            if (role == Specialist.Role.SHIELD && !gp.player.equipment.ownsMelee()
+            if (role == Specialist.Role.SHIELD && !hasMeleeAccess()
                     && coins < item.weapon.Weapons.SABRE.price) {
                 role = Specialist.Role.SAPPER;
             }
@@ -710,8 +723,12 @@ public class WaveManager {
         return Math.max(1, (remainingFrames + gp.FPS - 1) / gp.FPS);
     }
 
+    private boolean hasMeleeAccess() {
+        return gp.player.equipment.ownsMelee() || gp.items.hasDroppedMeleeWeapon();
+    }
+
     public boolean spendAtArmory(int price, boolean buyingMelee) {
-        if (!buyingMelee && !gp.player.equipment.ownsMelee() && coins - price < item.weapon.Weapons.SABRE.price) {
+        if (!buyingMelee && !hasMeleeAccess() && coins - price < item.weapon.Weapons.SABRE.price) {
             for (Monster monster : monsters) {
                 if (monster.alive && monster instanceof Specialist specialist && specialist.shieldsShots()) return false;
             }

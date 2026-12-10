@@ -4,6 +4,7 @@ import entity.Entity;
 import entity.Projectile;
 import entity.defense.Defense;
 import game.GamePanel;
+import game.GameState;
 import game.SoundEffect;
 
 import java.awt.BasicStroke;
@@ -50,9 +51,22 @@ public class BulletHellBoss extends Monster {
         return shieldTicks > 0;
     }
 
+    protected static final int WORKSHOP_GATE_DAMAGE = 2;
+
     @Override
     public boolean canDamageGate() {
-        return false;
+        return gp.gameState == GameState.WORKSHOP;
+    }
+
+    @Override
+    public void attack() {
+        if (!canDamageGate() || attackCooldown > 0 || gp.gate == null || !gp.gate.isAlive()) {
+            return;
+        }
+        gp.gate.takeDamage(WORKSHOP_GATE_DAMAGE);
+        attackCooldown = attackInterval;
+        attackAnimation = 12;
+        SoundEffect.play("claw");
     }
 
     @Override
@@ -151,7 +165,7 @@ public class BulletHellBoss extends Monster {
                     true,
                     BULLET_SPEED,
                     1
-            ).setHitsGate(false));
+            ).setWorkshopGateDamage(WORKSHOP_GATE_DAMAGE));
         }
 
         spiralAngle += phase2 ? 0.35 : 0.22;

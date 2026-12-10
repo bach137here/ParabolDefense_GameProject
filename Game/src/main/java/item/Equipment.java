@@ -51,25 +51,35 @@ public final class Equipment {
         return 300 * lvl;
     }
 
+    public record DroppedWeapon(Weapon weapon, int level, int mastery) { }
+
     public Equipment() {
         clear();
     }
 
     public int level(Weapon weapon) {
-        return levels.getOrDefault(weapon, 0);
+        return weapon == null ? 0 : levels.getOrDefault(weapon, 0);
     }
 
-    public Weapon slot(int index) { return slots[index] instanceof Weapon weapon ? weapon : null; }
+    public Weapon slot(int index) {
+        return index >= 0 && index < slots.length && slots[index] instanceof Weapon weapon ? weapon : null;
+    }
     public Weapon selectedWeapon() { return slot(active); }
-    public Object entry(int index) { return slots[index]; }
-    public ItemType quickItem(int index) { return slots[index] instanceof ItemType item ? item : null; }
+    public Object entry(int index) {
+        return index >= 0 && index < slots.length ? slots[index] : null;
+    }
+    public ItemType quickItem(int index) {
+        return index >= 0 && index < slots.length && slots[index] instanceof ItemType item ? item : null;
+    }
     public int quickItemCount(int index) { return quickItem(index) == null ? 0 : itemCounts[index]; }
     public int activeSlot() { return active; }
     public Weapon weapon() {
         Weapon selected = slot(active);
         if (selected != null) return selected;
         Weapon previous = slot(activeWeapon);
-        return previous != null ? previous : Weapons.PISTOL;
+        if (previous != null) return previous;
+        int first = findFirstWeaponSlot();
+        return first >= 0 ? slot(first) : null;
     }
 
     public void select(int index) {
@@ -78,8 +88,23 @@ public final class Equipment {
         if (slots[index] instanceof Weapon) activeWeapon = index;
     }
 
+    public void selectWeapon(Weapon weapon) {
+        int slotIdx = findWeaponSlot(weapon);
+        if (slotIdx >= 0) {
+            active = activeWeapon = slotIdx;
+        }
+    }
+
+    public boolean isOnHotbar(Weapon weapon) {
+        return findWeaponSlot(weapon) >= 0;
+    }
+
+    public boolean isDeployed(Weapon weapon) {
+        return weapon != null && level(weapon) > 0 && !isOnHotbar(weapon);
+    }
+
     public boolean assign(Weapon weapon, int index) {
-        if (selectionLocked || level(weapon) == 0 || index < 0 || index >= slots.length) return false;
+        if (selectionLocked || level(weapon) == 0 || isDeployed(weapon) || index < 0 || index >= slots.length) return false;
         int oldIndex = -1;
         for (int i = 0; i < slots.length; i++) if (slots[i] == weapon) oldIndex = i;
         if (slots[index] instanceof ItemType) {
@@ -143,16 +168,20 @@ public final class Equipment {
             if (index < 0) return false;
             slots[index] = item;
             itemCounts[index] = amount;
+            if (!selectionLocked && slots[active] == null) active = index;
             return true;
         }
         int freeSlots = 0;
         for (Object slot : slots) if (slot == null) freeSlots++;
         if (freeSlots < amount) return false;
+        int firstPlaced = -1;
         for (int n = 0; n < amount; n++) {
             int index = firstEmptySlot();
+            if (firstPlaced < 0) firstPlaced = index;
             slots[index] = item;
             itemCounts[index] = 1;
         }
+        if (!selectionLocked && firstPlaced >= 0 && slots[active] == null) active = firstPlaced;
         return true;
     }
 
@@ -168,7 +197,63 @@ public final class Equipment {
         itemCounts[index] -= amount;
         if (itemCounts[index] == 0) {
             slots[index] = null;
-            if (active == index) active = activeWeapon;
+            if (active == index) {
+                if (slot(activeWeapon) != null) {
+                    active = activeWeapon;
+                } else {
+                    int fallback = findFirstOccupiedSlot();
+                    active = fallback >= 0 ? fallback : 0;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Thả vũ khí ở ô chỉ định khỏi thanh nhanh 6 ô, trả về trạng thái cấp độ & đòn trúng để nhặt lại. */
+    public DroppedWeapon dropWeaponAt(int index) {
+        if (selectionLocked || index < 0 || index >= slots.length || !(slots[index] instanceof Weapon weapon)) {
+            return null;
+        }
+        int savedLevel = Math.max(1, level(weapon));
+        int savedMastery = mastery(weapon);
+        levels.remove(weapon);
+        practice.remove(weapon);
+        slots[index] = null;
+        itemCounts[index] = 0;
+        if (activeWeapon == index || slot(activeWeapon) == null) {
+            activeWeapon = findFirstWeaponSlot();
+        }
+        if (active == index) {
+            if (activeWeapon >= 0) {
+                active = activeWeapon;
+            } else {
+                int fallback = findFirstOccupiedSlot();
+                active = fallback >= 0 ? fallback : 0;
+            }
+        }
+        return new DroppedWeapon(weapon, savedLevel, savedMastery);
+    }
+
+    /** Nhặt lại vũ khí từ mặt đất vào thanh nhanh 6 ô, khôi phục nguyên cấp độ và tiến độ nâng cấp. */
+    public boolean pickUpWeapon(Weapon weapon, int savedLevel, int savedMastery) {
+        if (weapon == null || level(weapon) > 0) return false;
+        int index = firstEmptySlot();
+        if (index < 0) return false;
+        int restoredLevel = Math.clamp(savedLevel, 1, MAX_WEAPON_LEVEL);
+        levels.put(weapon, restoredLevel);
+        int cap = masteryRequired(weapon);
+        if (cap > 0 && savedMastery > 0) {
+            practice.put(weapon, Math.min(cap, savedMastery));
+        } else {
+            practice.remove(weapon);
+        }
+        slots[index] = weapon;
+        itemCounts[index] = 0;
+        if (activeWeapon < 0 || slot(activeWeapon) == null) {
+            activeWeapon = index;
+        }
+        if (!selectionLocked && (slots[active] == null || slots[active] == weapon)) {
+            active = activeWeapon = index;
         }
         return true;
     }
@@ -188,21 +273,53 @@ public final class Equipment {
         return -1;
     }
 
-    public void consume(Weapon weapon) {
-        if (selectionLocked || weapon == null || level(weapon) == 0) return;
-        levels.remove(weapon);
+    /** Chuyển vũ khí đặt sàn khỏi thanh nhanh nhưng vẫn giữ cấp độ và tiến độ nâng cấp. */
+    public void deploy(Weapon weapon) {
+        if (weapon == null || level(weapon) == 0) return;
         for (int i = 0; i < slots.length; i++) {
             if (slots[i] == weapon) slots[i] = null;
         }
+        if (!selectionLocked) {
+            restoreActiveWeaponSlot();
+        }
+    }
+
+    /** Mất hoàn toàn vũ khí (khi súng máy đặt sàn bị phá hủy) để có thể mua lại từ cấp 1. */
+    public void loseWeapon(Weapon weapon) {
+        if (weapon == null) return;
+        levels.remove(weapon);
+        practice.remove(weapon);
+        for (int i = 0; i < slots.length; i++) {
+            if (slots[i] == weapon) slots[i] = null;
+        }
+        if (!selectionLocked) {
+            restoreActiveWeaponSlot();
+        }
+    }
+
+    public void consume(Weapon weapon) {
+        if (selectionLocked || weapon == null || level(weapon) == 0) return;
+        loseWeapon(weapon);
+    }
+
+    private void restoreActiveWeaponSlot() {
         activeWeapon = findWeaponSlot(Weapons.PISTOL);
         if (activeWeapon < 0) {
             activeWeapon = findFirstWeaponSlot();
-            if (activeWeapon < 0) {
-                acquire(Weapons.PISTOL);
-                activeWeapon = findWeaponSlot(Weapons.PISTOL);
+        }
+        if (active >= slots.length || slots[active] == null) {
+            if (activeWeapon >= 0) {
+                active = activeWeapon;
+            } else {
+                int fallback = findFirstOccupiedSlot();
+                active = fallback >= 0 ? fallback : 0;
             }
         }
-        if (active >= slots.length || slots[active] == null) active = activeWeapon;
+    }
+
+    private int findFirstOccupiedSlot() {
+        for (int i = 0; i < slots.length; i++) if (slots[i] != null) return i;
+        return -1;
     }
 
     private int findWeaponSlot(Weapon weapon) {
@@ -226,7 +343,11 @@ public final class Equipment {
         int cost = upgradeCost(weapon);
         if (!game.waveManager.spendAtArmory(cost, weapon.melee())) return false;
         practice.remove(weapon);
-        levels.put(weapon, currentLevel + 1);
+        int nextLevel = currentLevel + 1;
+        levels.put(weapon, nextLevel);
+        if (weapon == Weapons.MACHINE) {
+            game.syncDeployedMachineGunLevel(nextLevel);
+        }
         return true;
     }
 
@@ -267,6 +388,7 @@ public final class Equipment {
 
     public int damage() {
         Weapon equipped = weapon();
+        if (equipped == null) return 0;
         return equipped.damageAtLevel(level(equipped), this);
     }
 

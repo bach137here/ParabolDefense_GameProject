@@ -42,6 +42,9 @@ public final class Ultimate {
             elapsed=0;
             remaining = active == Weapons.PISTOL ? 21 : active == Weapons.HAMMER ? 61 : 20*game.FPS;
             originX=(int)game.player.getCenterX(); originY=(int)game.player.getCenterY();
+            if (active == Weapons.SABRE) {
+                game.player.equipment.selectWeapon(Weapons.SABRE);
+            }
             game.player.equipment.setSelectionLocked(active == Weapons.SABRE);
             SoundEffect.play("ultimate");
         }

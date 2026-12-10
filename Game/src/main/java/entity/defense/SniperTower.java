@@ -287,7 +287,8 @@ public class SniperTower extends Defense {
     public List<Monster> getTargetsInRange() {
         List<Monster> targets = new ArrayList<>();
         for (Monster monster : gp.waveManager.getMonsters()) {
-            if (monster.alive && isInRange(monster)) {
+            if (monster.alive && !(monster instanceof entity.monster.Specialist s && s.airborne())
+                    && isInRange(monster)) {
                 targets.add(monster);
             }
         }

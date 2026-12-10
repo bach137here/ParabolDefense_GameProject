@@ -622,10 +622,21 @@ public final class MechaBossSuiteCheck {
                         && !(m instanceof PointFMonster))
                 : "No regular wave monsters may spawn after F9 summons ChronosOverlordBoss";
 
-        // Story mode wave boss checks (Wave 10 & 13 TouhouBoss)
+        // Story mode wave boss checks (Wave 10 & 13 TouhouBoss) + weapon-damage boss shield check
         GamePanel storyGame = new GamePanel();
         storyGame.startStoryChapter(StoryCampaign.chapter1());
         assert storyGame.waveManager.isStoryMode();
+        ChronosOverlordBoss shieldTestBoss = new ChronosOverlordBoss(gp, 700, 200);
+        int maxShieldHp = shieldTestBoss.hp;
+        shieldTestBoss.takeDamage(maxShieldHp / 4, item.weapon.Weapons.PISTOL);
+        // Trigger shield phase via update after dropping below 80%
+        for (int t = 0; t < 180 && !shieldTestBoss.hasActiveShield(); t++) shieldTestBoss.update();
+        if (shieldTestBoss.hasActiveShield()) {
+            int hpBeforeShieldShot = shieldTestBoss.hp;
+            shieldTestBoss.takeDamage(50, item.weapon.Weapons.PISTOL);
+            assert shieldTestBoss.hp == hpBeforeShieldShot
+                    : "2-arg weapon takeDamage must be blocked by ChronosOverlordBoss active shield";
+        }
     }
 
     static void bossTestArenaQuickCase() {

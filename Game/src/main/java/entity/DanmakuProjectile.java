@@ -112,6 +112,14 @@ public class DanmakuProjectile extends Projectile {
     public DanmakuProjectile setPassesOverDefenses(boolean passesOverDefenses, boolean hitsGate) {
         this.passesOverDefenses = passesOverDefenses;
         this.hitsGate = hitsGate;
+        this.hitsGateOnlyInWorkshop = false;
+        this.gateDamage = -1;
+        return this;
+    }
+
+    @Override
+    public DanmakuProjectile setWorkshopGateDamage(int gateDamage) {
+        super.setWorkshopGateDamage(gateDamage);
         return this;
     }
 
@@ -221,7 +229,7 @@ public class DanmakuProjectile extends Projectile {
                 if (!monster.alive || hitMonsters.contains(monster)) continue;
                 if (monster instanceof Specialist specialist && specialist.airborne()) continue;
                 if (!gp.cChecker.isColliding(this, monster)) continue;
-                if(monster instanceof Specialist specialist && specialist.shieldsShots()) {
+                if (monster.shieldsShots()) {
                     alive = false;
                     return;
                 }
@@ -276,9 +284,11 @@ public class DanmakuProjectile extends Projectile {
             return;
         }
 
-        // Kiểm tra va chạm với cổng nếu hitsGate = true
-        if (hitsGate && gp.gate.alive && gp.cChecker.isColliding(this, gp.gate)) {
-            gp.gate.takeDamage(attackPower);
+        // Kiểm tra va chạm với cổng nếu được phép (hoặc khi người chơi ở Workshop)
+        boolean canHitGate = hitsGate
+                || (hitsGateOnlyInWorkshop && gp.gameState == game.GameState.WORKSHOP);
+        if (canHitGate && gp.gate.alive && gp.cChecker.isColliding(this, gp.gate)) {
+            gp.gate.takeDamage(gateDamage > 0 ? gateDamage : attackPower);
             alive = false;
         }
     }

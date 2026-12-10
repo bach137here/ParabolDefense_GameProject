@@ -108,7 +108,8 @@ public class SlowTower extends Defense {
         boolean targetSlowed = true; // Ưu tiên nhắm vào quái chưa bị làm chậm
 
         for (Monster monster : gp.waveManager.getMonsters()) {
-            if (!monster.isAlive()) {
+            if (!monster.isAlive()
+                    || (monster instanceof entity.monster.Specialist s && s.airborne())) {
                 continue;
             }
             double distance = Math.hypot(monster.getCenterX() - getCenterX(), monster.getCenterY() - getCenterY());

@@ -123,13 +123,14 @@ public final class BaseStations {
             if (gp.tutorial != null) gp.tutorial.onFoodCounterInteracted();
             return;
         }
-        if (gp.waveManager.spendCoins(BUN_BO_PRICE)) {
+        if (gp.waveManager.spendAtArmory(BUN_BO_PRICE, false)) {
             gp.player.equipment.addQuickItem(ItemType.BUN_BO, 1);
             mealMessage = "Đã mua bún bò!";
             mealAlert = false;
             SoundEffect.play("buy");
         } else {
-            mealMessage = "Cần " + BUN_BO_PRICE + " xu";
+            mealMessage = gp.waveManager.getCoins() < BUN_BO_PRICE
+                    ? "Cần " + BUN_BO_PRICE + " xu" : "Giữ xu mua kiếm để phá khiên";
             mealAlert = true;
             SoundEffect.play("ui_error");
         }
@@ -162,8 +163,13 @@ public final class BaseStations {
             feedback = "";
         }
         if (!gp.player.equipment.selectionLocked() && keys.slotPressed >= 0 && gp.player.equipment.level(offers.get(selected)) > 0) {
-            feedback = gp.player.equipment.assign(offers.get(selected), keys.slotPressed)
-                    ? "Đã gán ô " + (keys.slotPressed + 1) : "Ô này đang chứa vật phẩm";
+            Weapon chosen = offers.get(selected);
+            if (gp.player.equipment.isDeployed(chosen)) {
+                feedback = "Súng máy đang đặt trên sân";
+            } else {
+                feedback = gp.player.equipment.assign(chosen, keys.slotPressed)
+                        ? "Đã gán ô " + (keys.slotPressed + 1) : "Ô này đang chứa vật phẩm";
+            }
         }
         if (keys.interactPressed) {
             keys.interactPressed = false;
@@ -174,6 +180,14 @@ public final class BaseStations {
     private void transact(Weapon weapon) {
         var gear = gp.player.equipment;
         if (gear.level(weapon) == 0) {
+            if (gp.items.hasDroppedWeapon(weapon)) {
+                feedback = "Vũ khí đang nằm trên sàn";
+                return;
+            }
+            if (weapon == Weapons.MACHINE && gp.hasDeployedMachineGun()) {
+                feedback = "Chỉ được sở hữu 1 súng máy";
+                return;
+            }
             if (!gear.canAcquire(weapon)) {
                 feedback = "Thanh vũ khí đã đầy";
                 return;

@@ -131,7 +131,9 @@ public class CombatCheck {
         gp.gameState = GameState.WORKSHOP;
         gp.crafting.open();
         press(gp, java.awt.event.KeyEvent.VK_ESCAPE);
-        assert gp.gameState == GameState.PAUSED && !gp.crafting.isOpen();
+        assert gp.gameState == GameState.WORKSHOP && !gp.crafting.isOpen();
+        press(gp, java.awt.event.KeyEvent.VK_ESCAPE);
+        assert gp.gameState == GameState.PAUSED;
         press(gp, java.awt.event.KeyEvent.VK_ESCAPE);
         assert gp.gameState == GameState.WORKSHOP;
     }
@@ -275,22 +277,52 @@ public class CombatCheck {
     }
 
     static void droppingItems() {
-        for (var map : new GameState[]{GameState.PLAYING,GameState.WORKSHOP}) {
-            var gp=game(); gp.gameState=map;
+        for (var map : new GameState[]{GameState.PLAYING, GameState.WORKSHOP}) {
+            // Raw materials dropped by player stay in their room, can be re-picked before timeout, and DO expire
+            var gp = game();
+            gp.gameState = map;
+            gp.player.inventory.clear();
             gp.player.inventory.add(ItemType.PAPER, 3);
-            var type=gp.player.inventory.orderedTypes().getFirst();
-            int count=gp.player.inventory.count(type);
-            press(gp, KeyEvent.VK_B); press(gp,81);
-            assert gp.player.inventory.count(type)==count-1;
-            assert gp.items.getDroppedItems().size()==1;
-            for(int i=0;i<1000;i++) gp.items.update();
-            assert gp.items.getDroppedItems().size()==1;
+            var type = gp.player.inventory.orderedTypes().getFirst();
+            assert type.isMaterial();
+            int count = gp.player.inventory.count(type);
             press(gp, KeyEvent.VK_B);
-            gp.gameState=map==GameState.WORKSHOP?GameState.PLAYING:GameState.WORKSHOP;
+            press(gp, KeyEvent.VK_Q);
+            assert gp.player.inventory.count(type) == count - 1;
+            assert gp.items.getDroppedItems().size() == 1;
+            assert gp.items.getDroppedItems().getFirst().expiresOverTime()
+                    : "Raw materials must have a despawn timer";
+            // Still alive well before timeout, stays isolated to its room, and can be re-picked
+            for (int i = 0; i < 400; i++) gp.items.update();
+            assert gp.items.getDroppedItems().size() == 1;
+            press(gp, KeyEvent.VK_B);
+            gp.gameState = map == GameState.WORKSHOP ? GameState.PLAYING : GameState.WORKSHOP;
             gp.items.update();
-            assert gp.items.getDroppedItems().size()==1;
-            gp.gameState=map; gp.items.update();
-            assert gp.items.getDroppedItems().isEmpty() && gp.player.inventory.count(type)==count;
+            assert gp.items.getDroppedItems().size() == 1;
+            gp.gameState = map;
+            gp.items.update();
+            assert gp.items.getDroppedItems().isEmpty() && gp.player.inventory.count(type) == count;
+
+            // Dropping a raw material and waiting past LIFETIME_FRAMES must make it disappear
+            press(gp, KeyEvent.VK_B);
+            press(gp, KeyEvent.VK_Q);
+            press(gp, KeyEvent.VK_B);
+            assert gp.items.getDroppedItems().size() == 1;
+            for (int i = 0; i < item.DroppedItem.LIFETIME_FRAMES + 5; i++) gp.items.update();
+            assert gp.items.getDroppedItems().isEmpty()
+                    : "Dropped raw material must disappear after LIFETIME_FRAMES";
+
+            // Crafted items dropped from hotbar or bag must NEVER disappear even after 2000+ frames
+            gp.player.inventory.clear();
+            gp.player.inventory.add(ItemType.AUTOTURRET, 1);
+            press(gp, KeyEvent.VK_B);
+            press(gp, KeyEvent.VK_Q);
+            press(gp, KeyEvent.VK_B);
+            assert gp.items.getDroppedItems().size() == 1
+                    && !gp.items.getDroppedItems().getFirst().expiresOverTime();
+            for (int i = 0; i < 2000; i++) gp.items.update();
+            assert gp.items.getDroppedItems().size() == 1
+                    : "Crafted items must never disappear over time";
         }
     }
 
@@ -829,7 +861,9 @@ public class CombatCheck {
         assert !gp.isPlacingDefense();
         var gun = gp.defenses.stream().filter(entity.defense.MachineGunEmplacement.class::isInstance)
                 .map(entity.defense.MachineGunEmplacement.class::cast).findFirst().orElseThrow();
-        assert gp.player.equipment.level(Weapons.MACHINE) == 0;
+        assert gp.player.equipment.level(Weapons.MACHINE) == 1
+                && gp.player.equipment.isDeployed(Weapons.MACHINE)
+                : "Planting keeps machine gun ownership & level for weapon bench upgrades while freeing hotbar";
         assert gp.player.mannedMachineGun() == gun && gp.controlledMachineGun() == gun
                 : "Planting the gun seats the player behind it";
         gp.keyH.upPressed = true;
@@ -843,12 +877,67 @@ public class CombatCheck {
         press(gp, java.awt.event.KeyEvent.VK_E);
         assert gp.player.mannedMachineGun() == null && gp.controlledMachineGun() == null;
         assert gp.defenses.contains(gun) : "Leaving the seat keeps the planted gun";
+
+        // E near planted gun opens the 2-option menu (Mount / Move only — no repair/upgrade/dismantle)
         press(gp, java.awt.event.KeyEvent.VK_E);
-        assert gp.player.mannedMachineGun() == gun : "E mounts an existing nearby gun again";
+        assert gp.player.mannedMachineGun() == null : "First E opens the machine gun menu";
         press(gp, java.awt.event.KeyEvent.VK_E);
+        assert gp.player.mannedMachineGun() == gun : "Confirming option 1 mounts the planted gun";
+        press(gp, java.awt.event.KeyEvent.VK_E);
+        assert gp.player.mannedMachineGun() == null : "E while seated leaves the gun";
+
+        // Option 2 relocates the gun (and cannot repair even when damaged)
+        gun.takeDamage(15);
+        int damagedHp = gun.hp;
+        gp.player.inventory.add(ItemType.PAPER, 3);
+        int originX = gun.x, originY = gun.y;
+        press(gp, java.awt.event.KeyEvent.VK_E);
+        press(gp, java.awt.event.KeyEvent.VK_S); // select Move
+        press(gp, java.awt.event.KeyEvent.VK_E);
+        assert gp.isPlacingDefense() : "Second option on machine gun menu must start relocation";
+        gp.player.y += gp.tileSize;
+        press(gp, java.awt.event.KeyEvent.VK_E);
+        assert !gp.isPlacingDefense() && gp.defenses.contains(gun)
+                && (gun.x != originX || gun.y != originY)
+                : "Confirming relocation moves the machine gun to a new tile";
+        assert gun.hp == damagedHp : "Relocating machine gun must not repair HP";
+
+        // Cannot buy a 2nd machine gun; upgrading at the weapon bench upgrades the deployed gun in place
+        int requiredHits = gp.player.equipment.masteryRequired(Weapons.MACHINE);
+        for (int i = 0; i < requiredHits; i++) gp.player.equipment.practice(Weapons.MACHINE);
+        gp.gameState = GameState.WORKSHOP;
+        atWeaponBench(gp);
+        press(gp, java.awt.event.KeyEvent.VK_E); // open Armory (selected is still MACHINE)
+        press(gp, java.awt.event.KeyEvent.VK_1); // assigning a deployed machine gun to hotbar must be blocked
+        assert !gp.player.equipment.isOnHotbar(Weapons.MACHINE)
+                : "Deployed machine gun must not be assignable back onto the hotbar";
+        press(gp, java.awt.event.KeyEvent.VK_E); // upgrade MACHINE Lv1 -> Lv2 at weapon bench
+        assert gp.player.equipment.level(Weapons.MACHINE) == 2 : "Deployed machine gun upgrades at weapon bench";
+        assert gun.getWeaponLevel() == 2 : "Upgrading at weapon bench must sync deployed gun level";
+        assert gun.hp == damagedHp : "Upgrading at weapon bench must not repair deployed gun HP";
+        int coinsAfterUpgrade = gp.waveManager.getCoins();
+        press(gp, java.awt.event.KeyEvent.VK_E); // pressing E again without mastery must NOT buy a 2nd gun
+        assert gp.waveManager.getCoins() == coinsAfterUpgrade
+                && gp.player.equipment.level(Weapons.MACHINE) == 2
+                && gp.defenses.stream().filter(entity.defense.MachineGunEmplacement.class::isInstance).count() == 1
+                : "Only 1 machine gun may exist at a time";
+        press(gp, java.awt.event.KeyEvent.VK_W); // close Armory
+
+        // Destroying the deployed gun resets ownership so it can be re-bought starting at Lv1
+        gp.gameState = GameState.PLAYING;
         gun.takeDamage(gun.maxHp);
         gp.update();
         assert !gp.defenses.contains(gun) && gp.player.inventory.count(ItemType.MACHINE_GUN) == 0;
+        assert gp.player.equipment.level(Weapons.MACHINE) == 0
+                && gp.player.equipment.mastery(Weapons.MACHINE) == 0
+                : "Destroyed machine gun must reset level and mastery";
+        gp.gameState = GameState.WORKSHOP;
+        atWeaponBench(gp);
+        press(gp, java.awt.event.KeyEvent.VK_E); // open Armory (still on MACHINE)
+        press(gp, java.awt.event.KeyEvent.VK_E); // re-buy MACHINE starting at Lv1
+        assert gp.player.equipment.level(Weapons.MACHINE) == 1
+                && gp.player.equipment.isOnHotbar(Weapons.MACHINE)
+                : "After destruction, player can re-buy machine gun starting at Lv1";
     }
 
     static void mineWaitsForContact() {
@@ -1270,40 +1359,85 @@ public class CombatCheck {
         assert gp.waveManager.isCompleted() && seen.size()==Specialist.Role.values().length : seen;
     }
     static void bossesIgnoreGateWaveWarningAndUnifiedDefenseMenu() throws Exception {
-        // 1. Non-IceBear bosses cannot damage ParabolGate (direct attack, bullets, or skills)
+        // 1. Non-IceBear bosses ignore ParabolGate while player is on the courtyard map,
+        //    attack towers/defenses, and deal 2 damage/hit to ParabolGate while player is in Workshop.
         var gp = game();
         int gateHp = gp.gate.hp;
         var bhBoss = new BulletHellBoss(gp, gp.gate.x + gp.gate.solidArea.x + gp.gate.solidArea.width - 8, 250);
         gp.waveManager.spawnMinion(bhBoss);
         assert !bhBoss.canDamageGate();
         bhBoss.attack();
-        assert gp.gate.hp == gateHp : "BulletHellBoss must not damage gate via melee";
+        assert gp.gate.hp == gateHp : "BulletHellBoss must not damage gate while player is on map";
         for (int i = 0; i < 120; i++) {
             bhBoss.update();
             for (var p : gp.projectiles) p.update();
             gp.projectiles.removeIf(p -> !p.alive);
         }
-        assert gp.gate.hp == gateHp : "BulletHellBoss ring bullets must not damage gate";
+        assert gp.gate.hp == gateHp : "BulletHellBoss ring bullets must not damage gate while player is on map";
 
         var calcBoss = new CalculusBookBoss(gp, gp.gate.x + gp.gate.solidArea.x + gp.gate.solidArea.width - 8, 250);
         assert !calcBoss.canDamageGate();
         calcBoss.attack();
-        assert gp.gate.hp == gateHp : "CalculusBookBoss must not damage gate";
+        assert gp.gate.hp == gateHp : "CalculusBookBoss must not damage gate while player is on map";
 
         var touhou = new entity.monster.TouhouBoss(gp, 700, 210, false);
         assert !touhou.canDamageGate();
         touhou.attack();
-        assert gp.gate.hp == gateHp : "TouhouBoss must not damage gate";
+        assert gp.gate.hp == gateHp : "TouhouBoss must not damage gate while player is on map";
 
         var chronos = new entity.monster.ChronosOverlordBoss(gp, 700, 210);
         assert !chronos.canDamageGate();
         chronos.attack();
-        assert gp.gate.hp == gateHp : "ChronosOverlordBoss must not damage gate";
+        assert gp.gate.hp == gateHp : "ChronosOverlordBoss must not damage gate while player is on map";
 
-        // IceBearBoss only hits the gate when the player hides behind it, and deals low damage.
+        // While player is on map, boss Danmaku attacks towers/defenses
+        var towerGp = game();
+        var tower = new entity.defense.Autoturret(towerGp, 560, 240);
+        towerGp.defenses.add(tower);
+        int towerHpBefore = tower.hp;
+        var touhouShot = new entity.DanmakuProjectile(towerGp, tower.getCenterX() + 30, tower.getCenterY(),
+                Math.PI, 4.0, Projectile.Team.ENEMY_SIDE, "projectile/danmaku_orb_red", false, 2)
+                .setPassesOverDefenses(false, false)
+                .setWorkshopGateDamage(2);
+        towerGp.projectiles.add(touhouShot);
+        for (int i = 0; i < 20 && touhouShot.alive; i++) touhouShot.update();
+        assert tower.hp < towerHpBefore : "Non-IceBear boss danmaku must damage towers on the courtyard";
+
+        // While player is in Workshop, non-IceBear bosses attack ParabolGate for exactly 2 damage per hit
+        var wsGp = game();
+        wsGp.gameState = GameState.WORKSHOP;
+        for (Monster boss : new Monster[]{
+                new BulletHellBoss(wsGp, 360, 250),
+                new CalculusBookBoss(wsGp, 360, 250),
+                new entity.monster.TouhouBoss(wsGp, 700, 210, false),
+                new entity.monster.ChronosOverlordBoss(wsGp, 700, 210)
+        }) {
+            assert boss.canDamageGate() : boss.getClass().getSimpleName() + " must attack gate in Workshop";
+            int before = wsGp.gate.hp;
+            boss.attack();
+            assert wsGp.gate.hp == before - 2
+                    : boss.getClass().getSimpleName() + " must deal exactly 2 damage per hit to gate in Workshop";
+        }
+        int gateBeforeShot = wsGp.gate.hp;
+        var gateBox = wsGp.gate.getHitbox();
+        var wsBullet = new Projectile(wsGp, gateBox.x + gateBox.width + 10, gateBox.y + gateBox.height / 2,
+                -1, 0, Projectile.Team.ENEMY_SIDE, "projectile/boss_bullet_", true, 4, 1)
+                .setWorkshopGateDamage(2);
+        for (int i = 0; i < 20 && wsBullet.alive; i++) wsBullet.update();
+        assert wsGp.gate.hp == gateBeforeShot - 2 : "Boss projectile in Workshop must deal 2 damage to gate";
+
+        int gateBeforeDanmaku = wsGp.gate.hp;
+        var wsDanmaku = new entity.DanmakuProjectile(wsGp, gateBox.x + gateBox.width + 16, gateBox.y + gateBox.height / 2.0,
+                Math.PI, 4.0, Projectile.Team.ENEMY_SIDE, "projectile/danmaku_knife_purple", false, 3)
+                .setPassesOverDefenses(false, false)
+                .setWorkshopGateDamage(2);
+        for (int i = 0; i < 20 && wsDanmaku.alive; i++) wsDanmaku.update();
+        assert wsGp.gate.hp == gateBeforeDanmaku - 2 : "Boss Danmaku in Workshop must deal 2 damage to gate";
+
+        // IceBearBoss pursues nearby player and otherwise attacks ParabolGate like a normal monster.
         var bearGp = game();
         var bear = new IceBearBoss(bearGp, 200, 250);
-        assert !bear.canDamageGate() : "IceBearBoss must not damage the gate while the player is exposed";
+        assert bear.canDamageGate() : "IceBearBoss must be able to damage gate like a normal monster";
         int bearGateBefore = bearGp.gate.hp;
         bear.attack();
         assert bearGp.gate.hp == bearGateBefore : "IceBearBoss should ignore the gate while pursuing the player";
@@ -1509,7 +1643,270 @@ public class CombatCheck {
         bossesIgnoreGateWaveWarningAndUnifiedDefenseMenu();
         offscreenSpawnedMonstersDoNotClipCornerWalls();
         prefixSumMapMatchesAreaGeometry();
-        workshopLayoutKeepsStationsAndParabolExitUsable();waves();
+        workshopLayoutKeepsStationsAndParabolExitUsable();
+        workshopDisablesAndHidesAllWeapons();
+        droppingAndPickingUpWeaponsAndDespawnRules(dir);
+        waves();
         System.out.println("PASS: six-slot hotbar, per-weapon upgrades, combat roles and ten waves");
+    }
+
+    private static BufferedImage renderPlayerOnly(GamePanel gp) {
+        var img = new BufferedImage(gp.screenWidth, gp.screenHeight, BufferedImage.TYPE_INT_ARGB);
+        var g = img.createGraphics();
+        gp.player.draw(g);
+        g.dispose();
+        return img;
+    }
+
+    private static boolean imagesEqual(BufferedImage a, BufferedImage b) {
+        if (a.getWidth() != b.getWidth() || a.getHeight() != b.getHeight()) return false;
+        for (int y = 0; y < a.getHeight(); y++) {
+            for (int x = 0; x < a.getWidth(); x++) {
+                if (a.getRGB(x, y) != b.getRGB(x, y)) return false;
+            }
+        }
+        return true;
+    }
+
+    private static int readIntField(Object target, String name) throws Exception {
+        var f = target.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        return f.getInt(target);
+    }
+
+    static void workshopDisablesAndHidesAllWeapons() throws Exception {
+        var gp = game();
+        var gear = gp.player.equipment;
+        gear.clear();
+        for (var weapon : Weapons.CATALOG) {
+            if (gear.level(weapon) == 0) gear.acquire(weapon);
+        }
+        gear.addQuickItem(ItemType.SANDBAG, 1);
+
+        // Sanity check: outside in courtyard, holding Hammer visually differs from holding a Sandbag
+        gp.player.x = 320;
+        gp.player.y = 260;
+        gp.player.facingX = 1;
+        gp.player.facingY = 0;
+        selectQuickbarItem(gp, ItemType.SANDBAG);
+        var courtyardEmpty = renderPlayerOnly(gp);
+        gear.selectWeapon(Weapons.HAMMER);
+        assert gear.selectedWeapon() == Weapons.HAMMER;
+        var courtyardHammer = renderPlayerOnly(gp);
+        assert !imagesEqual(courtyardEmpty, courtyardHammer)
+                : "Held weapon must be visible in courtyard";
+
+        // Start a Hammer leap in courtyard, then switch into Workshop -> leap/impact must cancel cleanly
+        gp.keyH.shootPressed = true;
+        int windup = Weapons.HAMMER.windupFrames(gp.FPS);
+        for (int i = 0; i <= windup + 2; i++) gp.update();
+        gp.keyH.shootPressed = false;
+        assert readIntField(gp.player, "hammerAirFrames") > 0 : "Hammer should leap in courtyard";
+        gp.gameState = GameState.WORKSHOP;
+        gp.update();
+        assert readIntField(gp.player, "hammerAirFrames") == 0
+                && readIntField(gp.player, "impactFrames") == 0
+                && readIntField(gp.player, "hammerWindupFrames") == 0
+                : "Entering Workshop must cancel in-progress hammer leap and impact";
+
+        // Baseline render in Workshop with non-weapon item selected
+        selectQuickbarItem(gp, ItemType.SANDBAG);
+        var workshopBaseline = renderPlayerOnly(gp);
+
+        // Every single weapon must be completely hidden and unusable in Workshop
+        for (var weapon : Weapons.CATALOG) {
+            gear.selectWeapon(weapon);
+            assert gear.selectedWeapon() == weapon : "Should select " + weapon.label;
+            var workshopWithWeapon = renderPlayerOnly(gp);
+            assert imagesEqual(workshopBaseline, workshopWithWeapon)
+                    : weapon.label + " and its weapon bars must not be drawn in Workshop";
+
+            int energyBefore = readIntField(gp.player, "swordEnergyFrames");
+            gp.projectiles.clear();
+            press(gp, KeyEvent.VK_SPACE);
+            gp.keyH.shootPressed = true;
+            for (int i = 0; i < windup + 10; i++) gp.update();
+            gp.keyH.shootPressed = false;
+            gp.update();
+
+            assert gp.projectiles.isEmpty()
+                    : weapon.label + " must not fire projectiles in Workshop";
+            assert !gp.isPlacingDefense()
+                    : weapon.label + " must not start defense placement in Workshop";
+            assert !gp.player.isDashing()
+                    : weapon.label + " must not dash in Workshop";
+            assert readIntField(gp.player, "hammerWindupFrames") == 0
+                    && readIntField(gp.player, "hammerAirFrames") == 0
+                    && readIntField(gp.player, "impactFrames") == 0
+                    && readIntField(gp.player, "recoil") == 0
+                    && readIntField(gp.player, "muzzleFlashFrames") == 0
+                    : weapon.label + " must not trigger attack animations in Workshop";
+            if (weapon == Weapons.SABRE) {
+                assert readIntField(gp.player, "swordEnergyFrames") >= energyBefore
+                        : "Sabre must not burn dash energy in Workshop";
+            }
+        }
+
+        // Bún bò must still be usable (eatable) inside Workshop
+        gear.removeQuickItem(ItemType.SANDBAG, 1);
+        assert gear.addQuickItem(ItemType.BUN_BO, 1);
+        selectQuickbarItem(gp, ItemType.BUN_BO);
+        gp.player.hp = 6;
+        gp.keyH.shootPressed = true;
+        for (int i = 0; i < gp.FPS + 2; i++) gp.update();
+        gp.keyH.shootPressed = false;
+        assert gp.player.hp > 6 && gear.quickCount(ItemType.BUN_BO) == 0
+                : "Eating bun bo must still work inside Workshop";
+    }
+
+    static void droppingAndPickingUpWeaponsAndDespawnRules(File dir) throws Exception {
+        // 1. Verify material vs non-material classification across all ItemTypes
+        for (ItemType type : ItemType.values()) {
+            boolean expectedMaterial = !type.isQuickbarItem();
+            assert type.isMaterial() == expectedMaterial : "Mismatch for " + type;
+        }
+
+        // 2. Test Q-dropping weapons in BOTH Courtyard (PLAYING) and Workshop (WORKSHOP)
+        for (var map : new GameState[]{GameState.PLAYING, GameState.WORKSHOP}) {
+            var gp = game();
+            gp.gameState = map;
+            gp.player.x = 420;
+            gp.player.y = 260;
+            gp.player.facingX = 1;
+            gp.player.facingY = 0;
+
+            var gear = gp.player.equipment;
+            gear.acquire(Weapons.HAMMER);
+            // Upgrade Hammer to Lv.2 + give partial mastery hits so we verify exact state preservation
+            for (int i = 0; i < gear.masteryRequired(Weapons.HAMMER); i++) gear.practice(Weapons.HAMMER);
+            gp.waveManager.addCoins(2000);
+            assert gear.upgrade(Weapons.HAMMER, gp) && gear.level(Weapons.HAMMER) == 2;
+            gear.practice(Weapons.HAMMER);
+            gear.practice(Weapons.HAMMER);
+            gear.practice(Weapons.HAMMER);
+            assert gear.mastery(Weapons.HAMMER) == 3;
+
+            gear.selectWeapon(Weapons.HAMMER);
+            press(gp, KeyEvent.VK_Q);
+            assert gear.level(Weapons.HAMMER) == 0 && !gear.isOnHotbar(Weapons.HAMMER)
+                    : "Pressing Q must drop active weapon in " + map;
+            var droppedHammer = gp.items.getDroppedItems().stream()
+                    .filter(d -> d.getWeapon() == Weapons.HAMMER).findFirst().orElseThrow();
+            assert droppedHammer.getWeaponLevel() == 2 && droppedHammer.getWeaponMastery() == 3
+                    && !droppedHammer.expiresOverTime()
+                    && droppedHammer.isInCourtyard() == (map == GameState.PLAYING);
+
+            if (map == GameState.WORKSHOP) {
+                capture(gp, new File(dir, "workshop_dropped_weapon.png"));
+            }
+
+            // Weapon must NOT disappear even after 2000 frames (well past 900-frame material timeout)
+            for (int i = 0; i < 2000; i++) gp.items.update();
+            assert gp.items.hasDroppedWeapon(Weapons.HAMMER)
+                    : "Dropped weapon must never disappear in " + map;
+
+            // Armory must block re-buying a weapon that is already lying on the floor
+            if (map == GameState.WORKSHOP) {
+                atWeaponBench(gp);
+                press(gp, KeyEvent.VK_E); // open Armory
+                press(gp, KeyEvent.VK_D); // Sabre
+                press(gp, KeyEvent.VK_D); // Hammer
+                int coinsBefore = gp.waveManager.getCoins();
+                press(gp, KeyEvent.VK_E); // try to buy Hammer while it is on floor
+                assert gear.level(Weapons.HAMMER) == 0 && gp.waveManager.getCoins() == coinsBefore
+                        : "Armory must not sell a duplicate weapon while it is dropped on the floor";
+                press(gp, KeyEvent.VK_W); // close Armory
+            }
+
+            // Switching to the OTHER room must NOT pick up the weapon
+            gp.gameState = map == GameState.WORKSHOP ? GameState.PLAYING : GameState.WORKSHOP;
+            gp.player.x = droppedHammer.x;
+            gp.player.y = droppedHammer.y;
+            gp.items.update();
+            assert gp.items.hasDroppedWeapon(Weapons.HAMMER) && gear.level(Weapons.HAMMER) == 0
+                    : "Dropped weapon must only be pickable in the room where it was dropped";
+
+            // Return to original room, walk away then walk onto it -> picks back up with Lv.2 & 3 hits!
+            gp.gameState = map;
+            gp.player.x = 200;
+            gp.player.y = 260;
+            gp.items.update();
+            gp.player.x = droppedHammer.x;
+            gp.player.y = droppedHammer.y;
+            gp.items.update();
+            assert !gp.items.hasDroppedWeapon(Weapons.HAMMER)
+                    && gear.isOnHotbar(Weapons.HAMMER)
+                    && gear.level(Weapons.HAMMER) == 2
+                    && gear.mastery(Weapons.HAMMER) == 3
+                    : "Picked up weapon must restore exact level and mastery in " + map;
+        }
+
+        // 3. Dropping the LAST remaining weapon (Pistol) leaves player cleanly empty-handed without dupes
+        var gp = game();
+        gp.gameState = GameState.WORKSHOP;
+        var gear = gp.player.equipment;
+        gear.clear(); // only Pistol in slot 0
+        gp.player.x = 420;
+        gp.player.y = 260;
+        press(gp, KeyEvent.VK_Q);
+        assert gear.selectedWeapon() == null && gear.weapon() == null && gear.level(Weapons.PISTOL) == 0
+                : "Dropping the only weapon must leave empty hands and not auto-spawn a free Pistol";
+        assert gp.items.hasDroppedWeapon(Weapons.PISTOL);
+        // Painting HUD and pressing SPACE / F empty-handed must not throw
+        gp.gameState = GameState.PLAYING;
+        press(gp, KeyEvent.VK_SPACE);
+        press(gp, KeyEvent.VK_F);
+        capture(gp, new File(dir, "empty_hand.png"));
+
+        // Re-verify Armory does not give a free 0-xu duplicate Pistol while Pistol is on the Workshop floor
+        gp.gameState = GameState.WORKSHOP;
+        atWeaponBench(gp);
+        press(gp, KeyEvent.VK_E); // open Armory (Pistol selected)
+        press(gp, KeyEvent.VK_E); // try to buy free Pistol
+        assert gear.level(Weapons.PISTOL) == 0 && !gear.isOnHotbar(Weapons.PISTOL)
+                : "Armory must not allow duplicating free 0-xu Pistol while dropped on floor";
+        press(gp, KeyEvent.VK_W);
+
+        // Fill all 6 hotbar slots -> walking onto dropped Pistol must leave it safely on the floor
+        gear.addQuickItem(ItemType.BUN_BO, 6);
+        var droppedPistol = gp.items.getDroppedItems().stream()
+                .filter(d -> d.getWeapon() == Weapons.PISTOL).findFirst().orElseThrow();
+        gp.player.x = 200;
+        gp.player.y = 260;
+        gp.items.update();
+        gp.player.x = droppedPistol.x;
+        gp.player.y = droppedPistol.y;
+        gp.items.update();
+        assert gp.items.hasDroppedWeapon(Weapons.PISTOL) && gear.level(Weapons.PISTOL) == 0
+                : "Full hotbar must not delete dropped weapon when walking over it";
+
+        // Drop 1 Bún bò to free a slot -> walking away & onto Pistol picks it back up!
+        press(gp, KeyEvent.VK_Q);
+        gp.player.x = 200;
+        gp.player.y = 260;
+        gp.items.update();
+        gp.player.x = droppedPistol.x;
+        gp.player.y = droppedPistol.y;
+        gp.items.update();
+        assert !gp.items.hasDroppedWeapon(Weapons.PISTOL) && gear.isOnHotbar(Weapons.PISTOL)
+                : "Freeing a hotbar slot must allow picking the dropped weapon back up";
+
+        // 4. Verify despawn timer: raw materials vanish after LIFETIME_FRAMES, crafted items & weapons stay forever
+        var timerGp = game();
+        timerGp.gameState = GameState.PLAYING;
+        timerGp.player.x = 120;
+        timerGp.player.y = 260;
+        timerGp.items.spawn(ItemType.CONCRETE, 600, 260);
+        timerGp.items.spawn(ItemType.BOSS_CORE, 640, 260);
+        timerGp.items.spawn(ItemType.SANDBAG, 680, 260);
+        timerGp.items.spawn(ItemType.BATTLE_MECHA, 720, 260);
+        timerGp.items.spawn(ItemType.MEDICAL_KIT, 760, 260);
+        for (int i = 0; i < item.DroppedItem.LIFETIME_FRAMES + 10; i++) timerGp.items.update();
+        assert timerGp.items.getDroppedItems().stream().noneMatch(d -> d.getType() != null && d.getType().isMaterial())
+                : "All raw materials must disappear after LIFETIME_FRAMES";
+        assert timerGp.items.getDroppedItems().stream().filter(d -> d.getType() == ItemType.SANDBAG).count() == 1
+                && timerGp.items.getDroppedItems().stream().filter(d -> d.getType() == ItemType.BATTLE_MECHA).count() == 1
+                && timerGp.items.getDroppedItems().stream().filter(d -> d.getType() == ItemType.MEDICAL_KIT).count() == 1
+                : "Crafted items must never disappear";
     }
 }

@@ -52,7 +52,12 @@ public final class WorkshopScreen {
         icon(g, gp, recipe.iconName(), 332, 76, 58);
         text(g, recipe.getDisplayName(), 403, 106, 22, true, TEXT);
         text(g, "Đã có " + recipe.ownedCount(gp.player.equipment), 404, 131, 14, false, MUTED);
-        text(g, recipe.getDescription(), 337, 164, 16, false, TEXT);
+        String desc = recipe.getDescription();
+        int descSize = 16;
+        while (descSize > 12 && UIFont.stringWidth(g, desc, java.awt.Font.PLAIN, descSize) > 456) {
+            descSize--;
+        }
+        text(g, desc, 337, 164, descSize, false, TEXT);
         text(g, "Nguyên liệu", 337, 202, 14, true, MUTED);
         int row = 0;
         for (var entry : recipe.getIngredients().entrySet()) {
@@ -69,7 +74,7 @@ public final class WorkshopScreen {
                 : canCraftNow(recipe) ? (gp.demoShowMode ? "Miễn phí (Show Demo)" : "Sẵn sàng chế tạo")
                 : !affordable ? "Thiếu nguyên liệu" : "Thanh vũ khí đầy";
         text(g, statusFrames > 0 ? statusMessage : state, 337, 310, 15, true,
-                statusFrames > 0 ? statusColor : affordable ? GOLD : SHORT);
+                statusFrames > 0 ? statusColor : canCraftNow(recipe) ? GOLD : SHORT);
         int x = key(g, 22, 362, "W/S", "Chọn công thức");
         x = key(g, x, 362, "E", "Chế tạo");
         key(g, x, 362, "Phím khác", "Đóng");

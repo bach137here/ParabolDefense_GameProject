@@ -16,15 +16,18 @@ public final class StorySession {
         this(chapter, Set.of());
     }
 
-    /** Khởi tạo phiên chơi cốt truyện kèm các cờ kế thừa từ những chương trước (không kích hoạt lại phần thưởng cũ). */
+    /** Khởi tạo phiên chơi cốt truyện kèm các cờ kế thừa từ những chương trước (bỏ qua cờ cũ của chính chương đang chơi). */
     public StorySession(StoryChapter chapter, Set<String> carriedFlags) {
         this.chapter = Objects.requireNonNull(chapter, "chapter must not be null");
+        Set<String> ownFlags = chapter.ownChoiceFlags();
         if (carriedFlags != null) {
             for (String raw : carriedFlags) {
                 if (raw != null && !raw.isBlank()) {
                     String key = raw.strip();
-                    flags.add(key);
-                    appliedEffects.add(key);
+                    if (!ownFlags.contains(key)) {
+                        flags.add(key);
+                        appliedEffects.add(key);
+                    }
                 }
             }
         }

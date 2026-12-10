@@ -196,12 +196,12 @@ public final class TutorialManager {
         var gear = gp.player.equipment;
         if (!starterPistolMasteryGranted) {
             starterPistolMasteryGranted = true;
-            if (gear.level(Weapons.PISTOL) == 1 && gear.mastery(Weapons.PISTOL) < 1) {
-                gear.practice(Weapons.PISTOL);
+            if (gear.level(Weapons.PISTOL) == 1) {
+                if (gear.mastery(Weapons.PISTOL) < 1) {
+                    gear.practice(Weapons.PISTOL);
+                }
+                gp.waveManager.ensureMinimumCoins(gear.upgradeCost(Weapons.PISTOL));
             }
-        }
-        if (gear.level(Weapons.PISTOL) == 1) {
-            gp.waveManager.ensureMinimumCoins(gear.upgradeCost(Weapons.PISTOL));
         }
     }
 

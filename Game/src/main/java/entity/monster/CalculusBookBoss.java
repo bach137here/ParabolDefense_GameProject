@@ -1,6 +1,8 @@
 package entity.monster;
 
 import entity.Entity;
+import entity.defense.BattleMecha;
+import entity.defense.Defense;
 import game.GamePanel;
 import game.SoundEffect;
 import java.awt.Color;
@@ -27,16 +29,15 @@ public final class CalculusBookBoss extends BulletHellBoss {
     }
 
     @Override
-    public void takeDamage(int amount) {
+    protected int resolveIncomingDamage(int amount) {
         if (amount <= 0) {
-            return;
+            return 0;
         }
         // Giữ nguyên sát thương one-shot (>= maxHp) cho kiểm thử tự động; giảm nhẹ 15% sát thương ở Phase 2
         if (amount >= maxHp || !isPhaseTwo()) {
-            super.takeDamage(amount);
-            return;
+            return amount;
         }
-        super.takeDamage(Math.max(1, (int) Math.round(amount * 0.85)));
+        return Math.max(1, (int) Math.round(amount * 0.85));
     }
 
     @Override
@@ -70,6 +71,7 @@ public final class CalculusBookBoss extends BulletHellBoss {
         }
         if (leap == Leap.AIRBORNE) {
             if (collisionOn || --leapTicks == 0) {
+                applyLeapLandingImpact();
                 leap = Leap.RECOVER;
                 leapTicks = 24;
                 SoundEffect.play("boss_impact");
@@ -88,6 +90,25 @@ public final class CalculusBookBoss extends BulletHellBoss {
         if (--leapTicks == 0) {
             leap = Leap.IDLE;
             leapCooldown = 300;
+        }
+    }
+
+    private void applyLeapLandingImpact() {
+        double cx = getCenterX();
+        double cy = getCenterY();
+        for (Defense defense : gp.defenses) {
+            if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())) continue;
+            if (Math.hypot(defense.getCenterX() - cx, defense.getCenterY() - cy) <= 96.0) {
+                defense.takeDamage(3);
+            }
+        }
+        if (canDamageGate() && gp.gate != null && gp.gate.isAlive()) {
+            Rectangle gateBox = gp.gate.getHitbox();
+            double nx = Math.clamp(cx, gateBox.x, gateBox.x + gateBox.width);
+            double ny = Math.clamp(cy, gateBox.y, gateBox.y + gateBox.height);
+            if (Math.hypot(cx - nx, cy - ny) <= 96.0) {
+                gp.gate.takeDamage(WORKSHOP_GATE_DAMAGE);
+            }
         }
     }
 

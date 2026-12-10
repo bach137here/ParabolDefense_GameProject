@@ -4,7 +4,9 @@ import entity.DanmakuProjectile;
 import entity.Entity;
 import entity.Projectile;
 import entity.defense.BattleMecha;
+import entity.defense.Defense;
 import game.GamePanel;
+import game.GameState;
 import game.SoundEffect;
 
 import java.awt.AlphaComposite;
@@ -18,8 +20,10 @@ import java.awt.geom.Arc2D;
 import java.awt.geom.Line2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 /**
  * <b>Siêu Boss Chúa Tể 23:59 ({@code ChronosOverlordBoss})</b> — Raid Boss kích thước 168x168
@@ -128,6 +132,9 @@ public class ChronosOverlordBoss extends Monster {
     protected int sweepWarningTicks = 0;
     protected int sweepActiveTicks = 0;
     protected double[] sweepAngles = new double[0];
+    private boolean sweepHitGate = false;
+    private final Set<Defense> sweepHitDefenses = new HashSet<>();
+    private static final int WORKSHOP_GATE_DAMAGE = 2;
 
     protected int meleeWindupTicks = 0;
     protected int meleeActiveTicks = 0;
@@ -299,7 +306,24 @@ public class ChronosOverlordBoss extends Monster {
 
     @Override
     public boolean canDamageGate() {
-        return false;
+        return gp.gameState == GameState.WORKSHOP;
+    }
+
+    @Override
+    public void attack() {
+        if (!canDamageGate() || attackCooldown > 0 || gp.gate == null || !gp.gate.isAlive()) {
+            return;
+        }
+        gp.gate.takeDamage(WORKSHOP_GATE_DAMAGE);
+        attackCooldown = attackInterval;
+        attackAnimation = 12;
+        SoundEffect.play("claw");
+    }
+
+    private static double distanceToRect(double px, double py, Rectangle rect) {
+        double nx = Math.clamp(px, rect.x, rect.x + rect.width);
+        double ny = Math.clamp(py, rect.y, rect.y + rect.height);
+        return Math.hypot(px - nx, py - ny);
     }
 
     @Override
@@ -319,32 +343,31 @@ public class ChronosOverlordBoss extends Monster {
     }
 
     @Override
-    public void takeDamage(int amount) {
+    protected int resolveIncomingDamage(int amount) {
         if (amount <= 0) {
-            return;
+            return 0;
         }
         // Miễn nhiễm sát thương khi đang bật Khiên Tam Lõi hoặc đang tàng hình dịch chuyển
         if (hasActiveShield()) {
             shieldFlashTicks = 12;
-            return;
+            return 0;
         }
         if (teleportFadeAlpha < 0.5f) {
-            return;
+            return 0;
         }
         // Giữ nguyên sát thương one-shot (>= maxHp) cho kiểm thử tự động
         if (amount >= maxHp) {
-            super.takeDamage(amount);
-            return;
+            return amount;
         }
         // Né đòn tức thời (Evade Sidestep) miễn nhiễm đòn đánh
         if (evadeTicks > 0 || skillState == SkillState.EVADE_SIDESTEP) {
             evadeFeedbackTicks = Math.max(evadeFeedbackTicks, 24);
-            return;
+            return 0;
         }
         // Đang thủ thế Parry: chặn sát thương và phản đòn chùm dao + tăng tốc
         if (skillState == SkillState.PARRY_STANCE && parryWindowTicks > 0) {
             triggerParryCounter();
-            return;
+            return 0;
         }
         double mult;
         if (staggerVulnerableTicks > 0) {
@@ -358,8 +381,7 @@ public class ChronosOverlordBoss extends Monster {
                 default -> 0.80;
             };
         }
-        int mitigated = Math.max(1, (int) Math.round(amount * mult));
-        super.takeDamage(mitigated);
+        return Math.max(1, (int) Math.round(amount * mult));
     }
 
     @Override
@@ -542,7 +564,8 @@ public class ChronosOverlordBoss extends Monster {
         )
                 .setRotateWithVelocity(rotate)
                 .setMotion(angVel, accel, 1.4, 7.6)
-                .setPassesOverDefenses(true, false)
+                .setPassesOverDefenses(false, false)
+                .setWorkshopGateDamage(WORKSHOP_GATE_DAMAGE)
                 .setCoreHitboxSize(8)
                 .setRenderSize(28);
         gp.projectiles.add(proj);
@@ -820,6 +843,8 @@ public class ChronosOverlordBoss extends Monster {
 
         if (sweepWarningTicks > 0) {
             if (--sweepWarningTicks == 0) {
+                sweepHitGate = false;
+                sweepHitDefenses.clear();
                 sweepActiveTicks = 55;
                 SoundEffect.play("shoot_electric");
             }
@@ -854,6 +879,21 @@ public class ChronosOverlordBoss extends Monster {
                             gp.player.takeDamage(5);
                         }
                     }
+                }
+                for (Defense defense : gp.defenses) {
+                    if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())
+                            || sweepHitDefenses.contains(defense)) {
+                        continue;
+                    }
+                    if (Line2D.ptSegDist(cx, cy, ex, ey, defense.getCenterX(), defense.getCenterY()) <= 22.0) {
+                        defense.takeDamage(4);
+                        sweepHitDefenses.add(defense);
+                    }
+                }
+                if (canDamageGate() && !sweepHitGate && gp.gate != null && gp.gate.isAlive()
+                        && gp.gate.getHitbox().intersectsLine(cx, cy, ex, ey)) {
+                    gp.gate.takeDamage(WORKSHOP_GATE_DAMAGE);
+                    sweepHitGate = true;
                 }
             }
             if (sweepActiveTicks == 0) {
@@ -920,11 +960,25 @@ public class ChronosOverlordBoss extends Monster {
                         if (targetEnt.isDodgeActive()) {
                             targetEnt.onPerfectSkillDodge();
                         } else if (!targetEnt.isDodgeInvulnerable()) {
-                            targetEnt.takeDamage(8);
                             targetEnt.applyKnockup(32, Math.cos(meleeAimAngle) * 48.0,
                                     Math.sin(meleeAimAngle) * 48.0);
+                            targetEnt.takeDamage(8);
                         }
                     }
+                }
+                for (Defense defense : gp.defenses) {
+                    if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())) continue;
+                    double dDist = Math.hypot(defense.getCenterX() - cx, defense.getCenterY() - cy);
+                    double dAng = Math.atan2(defense.getCenterY() - cy, defense.getCenterX() - cx);
+                    double dDelta = Math.abs(Math.atan2(Math.sin(dAng - meleeAimAngle),
+                            Math.cos(dAng - meleeAimAngle)));
+                    if (dDist <= CLEAVE_RANGE && dDelta <= Math.PI / 3.0) {
+                        defense.takeDamage(5);
+                    }
+                }
+                if (canDamageGate() && gp.gate != null && gp.gate.isAlive()
+                        && distanceToRect(cx, cy, gp.gate.getHitbox()) <= CLEAVE_RANGE) {
+                    gp.gate.takeDamage(WORKSHOP_GATE_DAMAGE);
                 }
             }
             meleeActiveTicks--;
@@ -994,10 +1048,20 @@ public class ChronosOverlordBoss extends Monster {
                         if (targetEnt.isDodgeActive()) {
                             targetEnt.onPerfectSkillDodge();
                         } else if (!targetEnt.isDodgeInvulnerable()) {
-                            targetEnt.takeDamage(6);
                             targetEnt.applyStun(55);
+                            targetEnt.takeDamage(6);
                         }
                     }
+                }
+                for (Defense defense : gp.defenses) {
+                    if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())) continue;
+                    if (Math.hypot(defense.getCenterX() - cx, defense.getCenterY() - cy) <= SLAM_RADIUS) {
+                        defense.takeDamage(4);
+                    }
+                }
+                if (canDamageGate() && gp.gate != null && gp.gate.isAlive()
+                        && distanceToRect(cx, cy, gp.gate.getHitbox()) <= SLAM_RADIUS) {
+                    gp.gate.takeDamage(WORKSHOP_GATE_DAMAGE);
                 }
                 for (int i = 0; i < 8; i++) {
                     double ang = (Math.PI * 2.0 * i) / 8.0;

@@ -28,7 +28,9 @@ public final class SoundEffect {
 
     private record SoundData(AudioFormat format, byte[] pcm) {}
 
-    private static final int MAX_CLIPS_PER_SOUND = 4;
+    private static final int MAX_CLIPS_PER_SOUND = 2;
+    private static final int MAX_TOTAL_CLIPS = 28;
+    private static int totalOpenClips = 0;
     private static volatile float volume = 0.90f;
     private static final Map<String, Long> lastPlayback = new HashMap<>();
     private static final Map<String, SoundData> pcmCache = new HashMap<>();
@@ -93,9 +95,20 @@ public final class SoundEffect {
                 if (pool.size() < MAX_CLIPS_PER_SOUND) {
                     SoundData data = loadPcm(resourceName);
                     if (data == null) return;
-                    clip = AudioSystem.getClip();
-                    clip.open(data.format(), data.pcm(), 0, data.pcm().length);
+                    if (totalOpenClips >= MAX_TOTAL_CLIPS) {
+                        evictIdleClip(resourceName);
+                    }
+                    Clip opened = AudioSystem.getClip();
+                    boolean ready = false;
+                    try {
+                        opened.open(data.format(), data.pcm(), 0, data.pcm().length);
+                        ready = true;
+                    } finally {
+                        if (!ready) opened.close();
+                    }
+                    clip = opened;
                     pool.add(clip);
+                    totalOpenClips++;
                 } else {
                     clip = pool.remove(0);
                     pool.add(clip);
@@ -108,6 +121,22 @@ public final class SoundEffect {
         } catch (IOException | UnsupportedAudioFileException | LineUnavailableException
                  | IllegalArgumentException | IllegalStateException | SecurityException ignored) {
             // Bỏ qua lỗi thiết bị âm thanh để không gián đoạn gameplay hoặc test.
+        }
+    }
+
+    private static void evictIdleClip(String excludeResource) {
+        for (var entry : clipPools.entrySet()) {
+            if (entry.getKey().equals(excludeResource)) continue;
+            List<Clip> list = entry.getValue();
+            for (int i = 0; i < list.size(); i++) {
+                Clip c = list.get(i);
+                if (!c.isRunning()) {
+                    list.remove(i);
+                    c.close();
+                    totalOpenClips = Math.max(0, totalOpenClips - 1);
+                    return;
+                }
+            }
         }
     }
 

@@ -29,8 +29,12 @@ public final class FieldAttack {
     public boolean update(GamePanel gp) {
         if (detonated) return --flash > 0;
         age++;
+        entity.defense.BattleMecha controlledMecha = gp.controlledMecha();
+        boolean playerDodging = controlledMecha != null
+                ? controlledMecha.isDodgeActive() : gp.player.isDodgeActive();
+        Rectangle triggerBox = controlledMecha != null ? controlledMecha.getHitbox() : gp.player.getHitbox();
         boolean hit = kind==Kind.MINE
-                ? age>=45 && gp.isInCourtyard() && !gp.player.isDodgeActive() && near(gp.player.getHitbox(),32)
+                ? age>=45 && gp.isInCourtyard() && !playerDodging && near(triggerBox,32)
                 : age>=duration();
         if (hit) {
             int damage = kind==Kind.CORN ? 5 : 3;
@@ -38,7 +42,7 @@ public final class FieldAttack {
                 for (Ally ally : gp.support.allies()) {
                     if (ally.alive && near(ally.getHitbox(), radius())) ally.takeDamage(damage);
                 }
-                if (near(gp.player.getHitbox(), radius())) {
+                if (controlledMecha == null && near(gp.player.getHitbox(), radius())) {
                     if (gp.player.isDodgeActive()) gp.player.onPerfectSkillDodge();
                     else gp.player.takeDamage(damage);
                 }

@@ -14,21 +14,21 @@
 
 ## 🕹️ Giới thiệu
 
-Trong một chiều không gian khác, năm 3636, Đại học Bách khoa rơi vào hỗn loạn: Giải tích 1, Giải tích 2 và những thế lực đáng sợ hơn đã hóa thành quái vật. Sinh viên bị khuất phục, còn chúng đang tiến gần đến mục tiêu cuối cùng — **Cổng Parabol**.
+Lúc 23:59 đêm cuối hạn đăng ký học lại tại Đại học Bách khoa, một thí nghiệm Bài Tập Lớn bị lỗi biến **Cổng Parabol** thành tiêu điểm hội tụ của hàng nghìn vũ trụ song song. Từ khe nứt đa vũ trụ tràn ra hàng loạt quái vật nợ môn — từ Hồn Ma Deadline, Điểm F, Giải tích cho đến những Boss đáng gờm.
 
-Bạn vào vai người bảo vệ cuối cùng. Hãy chiến đấu, thu thập tài nguyên, chế tạo công trình và nâng cấp vũ khí để cầm cự qua từng đợt quái.
+Đồng hành cùng **Sanbaka**, bạn phải chiến đấu, thu thập tài nguyên, chế tạo công trình phòng thủ và nâng cấp vũ khí để cầm cự qua từng đợt quái.
 
-> **Mục tiêu:** sống sót, bảo vệ cổng và đánh bại các Boss.
+> **Mục tiêu:** sống sót, bảo vệ Cổng Parabol và đánh bại các Boss.
 
 ## ✨ Tính năng
 
-- **Chiến đấu top-down theo đợt:** di chuyển, né tránh, sử dụng nhiều loại vũ khí và chiêu cuối.
-- **Hai chế độ chơi:** trải nghiệm phần cốt truyện hoặc thử sức với chế độ Vô tận.
+- **Chiến đấu top-down theo đợt:** di chuyển, né tránh, đặt công trình phòng thủ trên sân, sử dụng nhiều loại vũ khí và chiêu cuối.
+- **Hai chế độ chơi:** trải nghiệm chiến dịch cốt truyện 3 chương hoặc thử sức với chế độ Vô tận.
 - **Nhiều loại kẻ địch và Boss:** mỗi loại có cách tấn công và thử thách riêng.
-- **Xưởng nâng cấp:** chế tạo vật phẩm, đặt công trình phòng thủ và nâng cấp vũ khí bằng xu hoặc thành tích chiến đấu.
+- **Xưởng:** chế tạo trang bị và công trình phòng thủ, mua Bún bò hồi máu, đồng thời mua và nâng cấp vũ khí (cần đủ số đòn trúng và xu).
 - **Quản lý tài nguyên:** thu thập nguyên liệu từ quái và lựa chọn công thức phù hợp.
 - **Hướng dẫn trong game:** làm quen với thao tác và các khu chức năng.
-- **Tùy chỉnh âm lượng:** chỉnh âm lượng nhạc và hiệu ứng trong menu Tùy chọn, kể cả khi tạm dừng.
+- **Tùy chỉnh âm lượng:** chỉnh âm lượng chung cho nhạc nền và hiệu ứng trong mục **Cài đặt** ở màn hình chính hoặc **Tùy chọn âm lượng** khi tạm dừng.
 
 ## 🧰 Công nghệ
 
@@ -37,7 +37,7 @@ Bạn vào vai người bảo vệ cuối cùng. Hãy chiến đấu, thu thập
 | Ngôn ngữ | Java 21 |
 | Giao diện và vòng lặp game | Java Swing / AWT |
 | Quản lý build | Apache Maven |
-| Dữ liệu cấu hình | JSON và tài nguyên trong `src/main/resources` |
+| Dữ liệu cấu hình | JSON (Jackson Core) và tài nguyên trong `Game/src/main/resources` |
 
 ## 👥 Nhóm thực hiện
 
@@ -45,7 +45,7 @@ Bạn vào vai người bảo vệ cuối cùng. Hãy chiến đấu, thu thập
 
 | Mã số sinh viên | Tên thành viên | Nhiệm vụ |
 | --- | --- | --- |
-| 202516200 | Nguyễn Khánh Nam | Thiết kế đồ hoạ; cân bằng game; kiểm thử game. |
+| 202516200 | Nguyễn Khánh Nam | Thiết kế đồ họa; cân bằng game; kiểm thử game. |
 | 202516165 | Phạm Lê Đức Mạnh | Thiết kế quái, boss, công trình chiến đấu, cốt truyện, nâng cấp UI, màn hình chờ. |
 | 202516010 | Phan Viết Bách | Xây dựng ý tưởng game, làm prototype các tính năng cốt lõi, thiết kế Gameplay, sửa đổi và tối ưu Gameplay. |
 | 202516205 | Nguyễn Trí Nghĩa | Phụ trách sound effect, thiết kế cơ chế quái, kiểm thử game. |
@@ -72,57 +72,61 @@ mvn clean compile exec:java
 
 ### Chạy kiểm tra
 
+Các bài kiểm tra trong `Game/src/test/java/` là các chương trình độc lập dùng `assert` của Java (không dùng JUnit, nên `mvn test` chỉ biên dịch mã kiểm tra). Để biên dịch và chạy một bộ kiểm tra kèm đầy đủ thư viện phụ thuộc qua Maven:
+
 ```bash
 cd Game
-mvn clean test
+mvn test-compile exec:exec "-Dexec.classpathScope=test" "-Dexec.executable=java" "-Dexec.args=-ea -Djava.awt.headless=true -cp %classpath game.AudioCheck"
 ```
+
+Thay `game.AudioCheck` bằng các lớp kiểm tra khác trong dự án: `game.CombatCheck`, `game.MechaBossSuiteCheck`, `entity.monster.IceBearBossCheck`, `ui.ResultMenuCheck`, `ui.TitleAndIntroCheck`.
 
 ## 🎮 Điều khiển
 
 | Phím | Tác vụ |
 | --- | --- |
-| `W A S D` hoặc `↑ ↓ ← →` | Di chuyển; điều hướng trong menu |
-| `SPACE` | Tấn công bằng vũ khí đang chọn hoặc sử dụng vật phẩm đang chọn |
-| `1`–`6` | Chọn ô vũ khí / vật phẩm trên thanh nhanh |
+| `WASD` / `↑↓←→` | Di chuyển và điều hướng |
+| `SPACE` | Bắn / Chém / Đặt súng máy |
+| `1 - 6` | Đổi nhanh ô vũ khí / vật phẩm |
 | `SHIFT` | Lướt né |
+| `E` | Tương tác / Quản lý công trình |
 | `B` | Mở túi đồ |
-| `E` | Tương tác với xưởng, trạm hoặc công trình |
-| `F` | Kích hoạt chiêu cuối |
-| `X` | Hủy thao tác đặt công trình |
-| `ESC` | Tạm dừng / quay lại |
-| `F11` | Bật hoặc tắt toàn màn hình |
+| `Q` | Thả vũ khí / vật phẩm đang chọn |
+| `F` | Kích hoạt chiêu cuối (Ulti) |
+| `X` | Hủy đặt công trình |
+| `ESC` | Tạm dừng trò chơi |
+| `F11` | Bật / tắt toàn màn hình |
 
-Khi tạm dừng, chọn **Hướng dẫn chơi** để xem lại hướng dẫn điều khiển. Chọn **Tùy chọn âm lượng** để chỉnh âm lượng nhạc và hiệu ứng.
+Khi tạm dừng, chọn **Hướng dẫn chơi** để xem lại hướng dẫn điều khiển. Chọn **Tùy chọn âm lượng** để chỉnh âm lượng chung cho nhạc nền và hiệu ứng.
 
 ## 🧭 Cấu trúc dự án
 
 ```text
 Game/src/main/java/
-├── entity/       # Thực thể trong thế giới game
-│   ├── defense/  # Công trình phòng thủ và Mecha
-│   ├── monster/  # Quái thường và Boss
-│   └── ...
-├── game/         # GamePanel, vòng lặp, trạng thái, input, âm thanh và bản đồ
-├── item/         # Túi đồ, trang bị, công thức chế tạo và vật phẩm
-├── story/        # Dữ liệu và tiến trình cốt truyện
-├── ui/           # Màn hình tiêu đề, HUD, menu và hội thoại
-└── wave/         # Tạo và điều phối các đợt quái
+├── entity/              # Thực thể trong thế giới game
+│   ├── defense/         # Công trình phòng thủ và Mecha
+│   ├── monster/         # Quái thường và Boss
+│   └── workshop_items/  # Vật thể tương tác trong Xưởng (Bàn chế tạo)
+├── game/                # GamePanel, vòng lặp, trạng thái, input, âm thanh và bản đồ
+├── item/                # Túi đồ, trang bị, công thức chế tạo và vật phẩm
+│   └── weapon/          # Lớp cơ sở Weapon và các loại vũ khí
+├── story/               # Dữ liệu và tiến trình cốt truyện
+├── ui/                  # Màn hình tiêu đề, HUD, menu và hội thoại
+└── wave/                # Tạo và điều phối các đợt quái
 
 Game/src/main/resources/  # Hình ảnh, âm thanh và dữ liệu JSON
-Game/src/test/java/       # Các chương trình kiểm tra và kiểm thử của dự án
+Game/src/test/java/       # Các chương trình kiểm tra tự động của dự án
 ```
 
 ## 🧩 Thiết kế hướng đối tượng
 
-Một số ví dụ có thể dùng khi trình bày:
+Dự án áp dụng các nguyên lý lập trình hướng đối tượng xuyên suốt kiến trúc game:
 
-- **Trừu tượng hóa:** `Entity` là lớp cơ sở trừu tượng cho các thực thể trong game; `Defense` và `Weapon` cung cấp những hành vi chung cho các nhóm đối tượng chuyên biệt.
-- **Kế thừa:** `Player`, `Projectile` và các loại quái kế thừa từ `Entity`; các loại công trình cụ thể kế thừa từ `Defense`.
-- **Đa hình:** các loại vũ khí có thể cung cấp cách tính sát thương, đạn và hành vi riêng thông qua các phương thức được override; những thực thể có thể nhận sát thương tuân theo hợp đồng `Damageable`.
-- **Đóng gói:** `Inventory` và `Equipment` quản lý việc thêm, tiêu thụ và nâng cấp vật phẩm thông qua các phương thức của chính chúng, thay vì để nơi sử dụng tự quản lý các quy tắc đó.
+- **Trừu tượng hóa:** `Entity` là lớp cơ sở trừu tượng cho các thực thể trong game; `Monster`, `Defense` và `Weapon` cung cấp khung hành vi chung cho từng nhóm đối tượng chuyên biệt.
+- **Kế thừa:** `Player`, `Projectile`, `Monster` và `Defense` kế thừa từ `Entity`; các loại quái và công trình cụ thể mở rộng từ `Monster` và `Defense`.
+- **Đa hình:** các loại vũ khí kế thừa `Weapon` cung cấp cách tính sát thương, đạn và hành vi riêng thông qua các phương thức được override; những thực thể có thể nhận sát thương tuân theo hợp đồng `Damageable`.
+- **Đóng gói:** `Inventory` và `Equipment` quản lý việc thêm, tiêu thụ và nâng cấp vật phẩm thông qua các phương thức của chính chúng, thay vì để nơi sử dụng tự quản lý dữ liệu nội bộ.
 - **Composition:** `GamePanel` phối hợp các thành phần như `WaveManager`, `ItemManager`, `TutorialManager`, `HUD` và các màn hình giao diện để vận hành một phiên chơi.
-
-Các ví dụ trên là điểm bắt đầu để đọc code; khi thuyết trình, hãy mở lớp tương ứng và giải thích trách nhiệm cũng như cách các đối tượng phối hợp với nhau.
 
 ## 📂 Một số lớp đáng chú ý
 
@@ -139,7 +143,7 @@ Các ví dụ trên là điểm bắt đầu để đọc code; khi thuyết tr�
 
 ## 🎵 Ghi nhận tài nguyên
 
-Nhạc nền của Kevin MacLeod được sử dụng theo giấy phép CC BY 4.0. Xem thông tin tác phẩm và giấy phép tại [`Game/src/main/resources/sounds/CREDITS.txt`](Game/src/main/resources/sounds/CREDITS.txt).
+Nhạc nền của Kevin MacLeod được sử dụng theo giấy phép CC BY 4.0, và một số hiệu ứng âm thanh lấy từ Freedoom 0.13.0 theo giấy phép BSD 3-Clause (cùng các bản nhạc riêng của dự án). Xem đầy đủ thông tin tác phẩm và giấy phép tại [`Game/src/main/resources/sounds/CREDITS.txt`](Game/src/main/resources/sounds/CREDITS.txt).
 
 ## 🤝 Đồ án học tập
 
