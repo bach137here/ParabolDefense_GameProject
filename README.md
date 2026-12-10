@@ -52,6 +52,7 @@ Lúc 23:59 đêm cuối hạn đăng ký học lại tại Đại học Bách kh
 | 202516122 | Phạm Trần An Huy | Thiết kế hệ thống bàn chế tạo; thiết kế hệ thống vật phẩm rơi từ quái; kiểm thử game; làm báo cáo. |
 
 ## 🚀 Cài đặt và chạy
+Test nhanh game không cần tải source code các bạn tải file jar ở phần Release nhé: https://github.com/bach137here/ParabolDefense_GameProject/releases/tag/v1.1
 
 ### Yêu cầu
 
