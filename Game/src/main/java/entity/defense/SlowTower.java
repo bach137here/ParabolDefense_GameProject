@@ -84,7 +84,7 @@ public class SlowTower extends Defense {
 
         int spawnX = (int) Math.round(getCenterX() - Viewport.TILE / 2.0);
         int spawnY = (int) Math.round(getCenterY() - Viewport.TILE / 2.0);
-        gp.projectiles.add(new Projectile(
+        gp.world.projectiles().add(new Projectile(
                 gp, spawnX, spawnY, vx / dist, vy / dist,
                 Projectile.Team.PLAYER_SIDE, "projectile/ice_shot_", true,
                 7, attackPower, slowFactor, slowDuration

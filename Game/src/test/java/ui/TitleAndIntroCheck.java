@@ -263,7 +263,7 @@ public final class TitleAndIntroCheck {
                 : "ask_origin opening choice should grant Calculus Heart at Wave 1";
         assert gp.getStoryOverlay().isActive() : "Wave 1 multi-beat overlay should open";
         assert gp.getStoryOverlay().getBeatCount() == 2;
-        assert gp.projectiles.isEmpty();
+        assert gp.world.projectiles().isEmpty();
 
         // World stays paused during Wave 1 multi-beat dialogue
         for (int t = 0; t < 20; t++) {

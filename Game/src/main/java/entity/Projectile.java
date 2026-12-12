@@ -22,7 +22,7 @@ import java.util.Set;
  *
  * <p>Cải tiến:
  * <ul>
- *     <li>Đạn phe {@code ENEMY_SIDE} kiểm tra va chạm với {@code gp.defenses} trước, giúp bao cát và công trình thực sự che chắn cho cổng.</li>
+ *     <li>Đạn phe {@code ENEMY_SIDE} kiểm tra va chạm với {@code gp.world.defenses()} trước, giúp bao cát và công trình thực sự che chắn cho cổng.</li>
  *     <li>Hỗ trợ gắn thêm hiệu ứng làm chậm ({@code slowFactor}, {@code slowDuration}) cho các tháp mở rộng như {@code SlowTower}.</li>
  * </ul>
  */
@@ -170,7 +170,7 @@ public class Projectile extends Entity {
         }
 
         // Đạn địch ưu tiên bị chặn bởi công trình phòng thủ trước khi chạm người chơi/cổng
-        for (Defense defense : gp.defenses) {
+        for (Defense defense : gp.world.defenses()) {
             if (defense instanceof entity.defense.BattleMecha mecha && mecha.isPiloted() && mecha.isDodgeActive()) {
                 if (gp.cChecker.isColliding(this, mecha)) {
                     mecha.onPerfectSkillDodge();

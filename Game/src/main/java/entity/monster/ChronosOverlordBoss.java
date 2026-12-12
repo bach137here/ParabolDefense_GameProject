@@ -570,7 +570,7 @@ public class ChronosOverlordBoss extends Monster {
                 .setWorkshopGateDamage(WORKSHOP_GATE_DAMAGE)
                 .setCoreHitboxSize(8)
                 .setRenderSize(28);
-        gp.projectiles.add(proj);
+        gp.world.projectiles().add(proj);
         return proj;
     }
 
@@ -882,7 +882,7 @@ public class ChronosOverlordBoss extends Monster {
                         }
                     }
                 }
-                for (Defense defense : gp.defenses) {
+                for (Defense defense : gp.world.defenses()) {
                     if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())
                             || sweepHitDefenses.contains(defense)) {
                         continue;
@@ -968,7 +968,7 @@ public class ChronosOverlordBoss extends Monster {
                         }
                     }
                 }
-                for (Defense defense : gp.defenses) {
+                for (Defense defense : gp.world.defenses()) {
                     if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())) continue;
                     double dDist = Math.hypot(defense.getCenterX() - cx, defense.getCenterY() - cy);
                     double dAng = Math.atan2(defense.getCenterY() - cy, defense.getCenterX() - cx);
@@ -1055,7 +1055,7 @@ public class ChronosOverlordBoss extends Monster {
                         }
                     }
                 }
-                for (Defense defense : gp.defenses) {
+                for (Defense defense : gp.world.defenses()) {
                     if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())) continue;
                     if (Math.hypot(defense.getCenterX() - cx, defense.getCenterY() - cy) <= SLAM_RADIUS) {
                         defense.takeDamage(4);
@@ -1089,7 +1089,7 @@ public class ChronosOverlordBoss extends Monster {
         }
         double cx = getCenterX();
         double cy = getCenterY();
-        for (Projectile p : gp.projectiles) {
+        for (Projectile p : gp.world.projectiles()) {
             if (!p.alive || p.getTeam() != Projectile.Team.PLAYER_SIDE) continue;
             boolean dangerous = p.attackPower >= 4 || p.speed >= 7
                     || (p instanceof DanmakuProjectile dp && dp.isPiercing());
@@ -1205,7 +1205,7 @@ public class ChronosOverlordBoss extends Monster {
 
     /** Tiện ích tìm tọa độ tâm mục tiêu hiện tại: ưu tiên BattleMecha đang lái -> Player -> Cổng Parabol. */
     protected double[] getTargetCenter() {
-        for (var defense : gp.defenses) {
+        for (var defense : gp.world.defenses()) {
             if (defense instanceof BattleMecha mecha && mecha.isPiloted()) {
                 return new double[]{mecha.getCenterX(), mecha.getCenterY()};
             }

@@ -118,7 +118,7 @@ public final class Specialist extends Monster {
             stopAndFace(target.getCenterX(),target.getCenterY());
             performAttack(target,3);return true;
         }
-        for (var d:gp.defenses) if (d.alive && (target==null || distance(d)<distance(target))) target=d;
+        for (var d:gp.world.defenses()) if (d.alive && (target==null || distance(d)<distance(target))) target=d;
         if (target==null) return false;
         moveTowards(target.getCenterX(),target.getCenterY());return true;
     }

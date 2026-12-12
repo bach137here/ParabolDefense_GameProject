@@ -74,7 +74,7 @@ public final class Ultimate {
                     Projectile.Team.PLAYER_SIDE,Weapons.PISTOL.projectileSprite(),true,11,
                     Weapons.PISTOL.damageAtLevel(level,game.player.equipment));
             shot.setSourceWeapon(Weapons.PISTOL,level);
-            game.projectiles.add(shot);
+            game.world.projectiles().add(shot);
         }
     }
 }

@@ -139,7 +139,7 @@ public class ChronoMinionNode extends Monster {
                     .setWorkshopGateDamage(2)
                     .setCoreHitboxSize(8)
                     .setRenderSize(26);
-            gp.projectiles.add(proj);
+            gp.world.projectiles().add(proj);
         }
     }
 
@@ -174,7 +174,7 @@ public class ChronoMinionNode extends Monster {
                         .setWorkshopGateDamage(2)
                         .setCoreHitboxSize(8)
                         .setRenderSize(26);
-                gp.projectiles.add(star);
+                gp.world.projectiles().add(star);
             }
         }
     }

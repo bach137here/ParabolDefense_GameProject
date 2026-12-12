@@ -475,7 +475,7 @@ public class BattleMecha extends Defense {
                 gp, getCenterX(), getCenterY(), angle, 11.5,
                 Projectile.Team.PLAYER_SIDE, "projectile/mecha_plasma_", true, 4
         ).setRotateWithVelocity(true).setHoming(0.06, false).setCoreHitboxSize(14).setRenderSize(30);
-        gp.projectiles.add(bolt);
+        gp.world.projectiles().add(bolt);
     }
 
     /** Phóng loạt Tên Lửa Tự Dẫn (R) tỏa ra hai vai rồi khóa mục tiêu gần nhất. */
@@ -496,7 +496,7 @@ public class BattleMecha extends Defense {
                     gp, sx, sy, aimAngle + spread, 7.5,
                     Projectile.Team.PLAYER_SIDE, "projectile/mecha_cannon_", true, dmg
             ).setRotateWithVelocity(true).setHoming(0.11, true).setCoreHitboxSize(16).setRenderSize(34);
-            gp.projectiles.add(missile);
+            gp.world.projectiles().add(missile);
         }
         missileCooldown = MISSILE_COOLDOWN;
         muzzleFlashFrames = 6;
@@ -575,7 +575,7 @@ public class BattleMecha extends Defense {
         double cx = getCenterX();
         double cy = getCenterY();
         int[] cleared = {0};
-        gp.projectiles.removeIf(p -> {
+        gp.world.projectiles().removeIf(p -> {
             boolean isEnemyShot = (p instanceof DanmakuProjectile dp && dp.isEnemyDanmaku())
                     || p.isEnemyProjectile();
             if (isEnemyShot
@@ -629,7 +629,7 @@ public class BattleMecha extends Defense {
                     gp, spawnX, spawnY, shotAngle, spd,
                     Projectile.Team.PLAYER_SIDE, "projectile/mecha_plasma_", true, dmg
             ).setRotateWithVelocity(true).setCoreHitboxSize(16).setRenderSize(36);
-            gp.projectiles.add(shot);
+            gp.world.projectiles().add(shot);
         }
         primaryCooldown = PRIMARY_COOLDOWN;
         muzzleFlashFrames = 3;
@@ -646,7 +646,7 @@ public class BattleMecha extends Defense {
                 gp, spawnX, spawnY, aimAngle, 10.0,
                 Projectile.Team.PLAYER_SIDE, "projectile/mecha_cannon_", true, cannonDamage
         ).setRotateWithVelocity(true).setPiercing(true).setCoreHitboxSize(24).setRenderSize(56);
-        gp.projectiles.add(cannon);
+        gp.world.projectiles().add(cannon);
         cannonCooldown = CANNON_COOLDOWN;
         muzzleFlashFrames = 5;
         SoundEffect.play("shoot_electric");

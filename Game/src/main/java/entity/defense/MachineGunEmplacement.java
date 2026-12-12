@@ -70,7 +70,7 @@ public final class MachineGunEmplacement extends Defense {
                     Projectile.Team.PLAYER_SIDE, "projectile/player_bullet_", true, 11,
                     Weapons.MACHINE.volleyDamage(shotDamage, i, count));
             shot.setSourceWeapon(Weapons.MACHINE, weaponLevel);
-            gp.projectiles.add(shot);
+            gp.world.projectiles().add(shot);
         }
         cooldown = fireCooldown;
         SoundEffect.play("turret_shoot");

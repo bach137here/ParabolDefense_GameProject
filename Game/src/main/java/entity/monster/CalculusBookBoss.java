@@ -96,7 +96,7 @@ public final class CalculusBookBoss extends BulletHellBoss {
     private void applyLeapLandingImpact() {
         double cx = getCenterX();
         double cy = getCenterY();
-        for (Defense defense : gp.defenses) {
+        for (Defense defense : gp.world.defenses()) {
             if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())) continue;
             if (Math.hypot(defense.getCenterX() - cx, defense.getCenterY() - cy) <= 96.0) {
                 defense.takeDamage(3);

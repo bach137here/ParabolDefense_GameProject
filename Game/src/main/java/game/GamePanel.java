@@ -2,6 +2,8 @@ package game;
 
 
 
+
+import world.World;
 import world.Wallet;
 import view.Viewport;
 import entity.Bomb;
@@ -200,14 +202,9 @@ public class GamePanel extends JPanel implements Runnable {
     public ItemManager items = new ItemManager(this);
     public CraftingManager crafting = new CraftingManager(this);
 
-    public final List<Defense> defenses = new ArrayList<>();
-    public final List<Bomb> bombs = new ArrayList<>();
-
-    public List<Projectile> projectiles = new ArrayList<>();
+    /** Nội dung sống của thế giới: công trình, bom, đạn và thứ tự vẽ. */
+    public final World world = new World();
     private final List<Entity> renderables = new ArrayList<>(64);
-    private final Comparator<Entity> renderOrder = Comparator.comparingInt(entity ->
-            entity == player && player.mannedMachineGun() != null
-                    ? player.mannedMachineGun().getRenderBaselineY() - 1 : entity.getRenderBaselineY());
 
     public final BaseStations stations = new BaseStations(this);
     public final TutorialManager tutorial = new TutorialManager(this);
@@ -333,12 +330,11 @@ public class GamePanel extends JPanel implements Runnable {
         player.cancelAttackCharge();
         gate.hp = gate.maxHp;
         gate.alive = true;
-        projectiles.clear();
-        bombs.clear();
+        world.clearTransient();
         support.reset();
         ultimate.reset();
         movingDefense = null;
-        defenses.clear();
+        world.clearDefenses();
         cancelDefensePlacement();
         waveManager = new WaveManager(this);
         wallet.reset();
@@ -1083,17 +1079,11 @@ public class GamePanel extends JPanel implements Runnable {
 
     // Quản lý đạn và va chạm với quái/công trình/cổng
     private void updateProjectiles() {
-        for (int i = 0; i < projectiles.size(); i++) {
-            projectiles.get(i).update();
-        }
-        projectiles.removeIf(p -> !p.alive);
+        world.tickProjectiles();
     }
 
     private void updateBombs() {
-        for (int i = 0; i < bombs.size(); i++) {
-            bombs.get(i).update();
-        }
-        bombs.removeIf(bomb -> !bomb.alive);
+        world.tickBombs();
     }
 
     private boolean menuConsumesKey() {
@@ -1109,7 +1099,7 @@ public class GamePanel extends JPanel implements Runnable {
     private MachineGunEmplacement findNearbyMachineGun() {
         MachineGunEmplacement nearest = null;
         double nearestDistance = 82;
-        for (Defense defense : defenses) {
+        for (Defense defense : world.defenses()) {
             if (!(defense instanceof MachineGunEmplacement gun) || !gun.alive) continue;
             double distance = Math.hypot(gun.getCenterX() - player.getCenterX(),
                     gun.getCenterY() - player.getCenterY());
@@ -1125,7 +1115,7 @@ public class GamePanel extends JPanel implements Runnable {
         if (!isInCourtyard() || player == null || !player.alive) return null;
         MachineGunEmplacement gun = player.mannedMachineGun();
         if (gun == null) return null;
-        if (!gun.alive || !defenses.contains(gun)) {
+        if (!gun.alive || !world.defenses().contains(gun)) {
             player.leaveMachineGun();
             return null;
         }
@@ -1135,7 +1125,7 @@ public class GamePanel extends JPanel implements Runnable {
     private BattleMecha findNearbyMecha() {
         BattleMecha nearest = null;
         double nearestDistance = 92;
-        for (Defense defense : defenses) {
+        for (Defense defense : world.defenses()) {
             if (!(defense instanceof BattleMecha mecha) || !mecha.alive || mecha.isPiloted()) continue;
             double distance = Math.hypot(mecha.getCenterX() - player.getCenterX(),
                     mecha.getCenterY() - player.getCenterY());
@@ -1151,7 +1141,7 @@ public class GamePanel extends JPanel implements Runnable {
         if (!isInCourtyard() || player == null || !player.alive) return null;
         BattleMecha mecha = player.pilotedMecha();
         if (mecha == null) return null;
-        if (!mecha.alive || !mecha.isPiloted() || !defenses.contains(mecha)) {
+        if (!mecha.alive || !mecha.isPiloted() || !world.defenses().contains(mecha)) {
             player.leaveMecha();
             return null;
         }
@@ -1195,7 +1185,7 @@ public class GamePanel extends JPanel implements Runnable {
                 return;
             }
         }
-        defenses.add(new BattleMecha(this, 320, 240));
+        world.defenses().add(new BattleMecha(this, 320, 240));
         SoundEffect.play("place");
     }
 
@@ -1206,7 +1196,7 @@ public class GamePanel extends JPanel implements Runnable {
         boolean consumed = player.equipment.removeQuickItem(ItemType.BOMB, 1)
                 || player.inventory.remove(ItemType.BOMB, 1);
         if (!consumed) return false;
-        bombs.add(mine);
+        world.bombs().add(mine);
         SoundEffect.play("place");
         return true;
     }
@@ -1278,7 +1268,7 @@ public class GamePanel extends JPanel implements Runnable {
         this.movingDefense = target;
         this.movingOriginX = target.x;
         this.movingOriginY = target.y;
-        defenses.remove(target);
+        world.defenses().remove(target);
         SoundEffect.play("equip");
     }
 
@@ -1288,10 +1278,10 @@ public class GamePanel extends JPanel implements Runnable {
         if (this.movingDefense != null) {
             Defense restored = this.movingDefense;
             this.movingDefense = null;
-            if (restored.isAlive() && !defenses.contains(restored)) {
+            if (restored.isAlive() && !world.defenses().contains(restored)) {
                 restored.x = movingOriginX;
                 restored.y = movingOriginY;
-                defenses.add(restored);
+                world.defenses().add(restored);
             }
         }
     }
@@ -1377,7 +1367,7 @@ public class GamePanel extends JPanel implements Runnable {
         if (gate.collidesWithStructure(hitbox)) {
             return false;
         }
-        for (Defense existing : defenses) {
+        for (Defense existing : world.defenses()) {
             if (cChecker.isColliding(defense, existing)) {
                 return false;
             }
@@ -1394,7 +1384,7 @@ public class GamePanel extends JPanel implements Runnable {
         if (!canPlaceDefense(defense)) {
             return false;
         }
-        defenses.add(defense);
+        world.defenses().add(defense);
         SoundEffect.play("place");
         return true;
     }
@@ -1403,7 +1393,7 @@ public class GamePanel extends JPanel implements Runnable {
         if (movingDefense instanceof MachineGunEmplacement movingGun && movingGun.alive) {
             return true;
         }
-        for (Defense defense : defenses) {
+        for (Defense defense : world.defenses()) {
             if (defense instanceof MachineGunEmplacement gun && gun.alive) {
                 return true;
             }
@@ -1415,7 +1405,7 @@ public class GamePanel extends JPanel implements Runnable {
         if (movingDefense instanceof MachineGunEmplacement movingGun && movingGun.alive) {
             movingGun.syncWeaponLevel(newLevel);
         }
-        for (Defense defense : defenses) {
+        for (Defense defense : world.defenses()) {
             if (defense instanceof MachineGunEmplacement gun && gun.alive) {
                 gun.syncWeaponLevel(newLevel);
             }
@@ -1423,18 +1413,7 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     private void updateDefenses() {
-        for (int i = 0; i < defenses.size(); i++) {
-            defenses.get(i).update();
-        }
-        boolean lostMachineGun = false;
-        for (int i = 0; i < defenses.size(); i++) {
-            Defense d = defenses.get(i);
-            if (!d.alive && d instanceof MachineGunEmplacement) {
-                lostMachineGun = true;
-            }
-        }
-        defenses.removeIf(d -> !d.alive);
-        if (lostMachineGun && !hasDeployedMachineGun()) {
+        if (world.tickDefenses() && !hasDeployedMachineGun()) {
             if (player.mannedMachineGun() != null && !player.mannedMachineGun().alive) {
                 player.leaveMachineGun();
             }
@@ -1449,7 +1428,7 @@ public class GamePanel extends JPanel implements Runnable {
         double px = player.getCenterX();
         double py = player.getCenterY();
 
-        for (Defense defense : defenses) {
+        for (Defense defense : world.defenses()) {
             if (!defense.isAlive()) {
                 continue;
             }
@@ -1487,7 +1466,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     private void updateDefenseMenu() {
         Defense target = managedDefense;
-        if (keyH.escapePressed || !target.isAlive() || !defenses.contains(target)) {
+        if (keyH.escapePressed || !target.isAlive() || !world.defenses().contains(target)) {
             managedDefense = null;
             return;
         }
@@ -1624,7 +1603,7 @@ public class GamePanel extends JPanel implements Runnable {
                 if (!stored) items.spawn(refundItem, target.x, target.y);
             }
             target.alive = false;
-            defenses.remove(target);
+            world.defenses().remove(target);
             SoundEffect.play("equip");
         }
     }
@@ -1693,7 +1672,7 @@ public class GamePanel extends JPanel implements Runnable {
                 }
             }
 
-            for (Defense defense : defenses) {
+            for (Defense defense : world.defenses()) {
                 if (defense.alive) {
                     defense.drawDebugHitbox(g2);
                 }
@@ -1877,12 +1856,12 @@ public class GamePanel extends JPanel implements Runnable {
             if (gate != null && gate.alive) {
                 renderables.add(gate);
             }
-            for (Defense defense : defenses) {
+            for (Defense defense : world.defenses()) {
                 if (defense.alive) {
                     renderables.add(defense);
                 }
             }
-            renderables.addAll(bombs);
+            renderables.addAll(world.bombs());
             renderables.addAll(support.allies());
             if (player != null && player.alive) {
                 renderables.add(player);
@@ -1892,13 +1871,13 @@ public class GamePanel extends JPanel implements Runnable {
                     renderables.add(monster);
                 }
             }
-            renderables.sort(renderOrder);
+            World.sortForDrawing(renderables, player);
             for (int i = 0; i < renderables.size(); i++) {
                 renderables.get(i).draw(g2);
             }
 
             // Vẽ đạn bay phía trên các thực thể
-            for (Projectile p : projectiles) {
+            for (Projectile p : world.projectiles()) {
                 if (p.alive && !p.inWorkshop) {
                     p.draw(g2);
                 }
@@ -1916,7 +1895,7 @@ public class GamePanel extends JPanel implements Runnable {
             bench.draw(g2);
             tutorial.drawWorldHints(g2);
             player.draw(g2);
-            for (Projectile p : projectiles) {
+            for (Projectile p : world.projectiles()) {
                 if (p.alive && p.inWorkshop) {
                     p.draw(g2);
                 }

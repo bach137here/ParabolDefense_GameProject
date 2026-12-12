@@ -286,7 +286,7 @@ public final class TutorialManager {
                 }
             }
             case SHOOT -> {
-                if (!gp.projectiles.isEmpty() || gp.player.shootCooldown > 0) {
+                if (!gp.world.projectiles().isEmpty() || gp.player.shootCooldown > 0) {
                     shotOnce = true;
                 }
                 if (shotOnce) {
@@ -294,7 +294,7 @@ public final class TutorialManager {
                 }
             }
             case PLACE_DEFENSE -> {
-                if (!gp.defenses.isEmpty()) {
+                if (!gp.world.defenses().isEmpty()) {
                     advanceTo(Step.CLEAR_WAVE_1);
                     showToast("Tốt lắm! Đợt 1 bắt đầu tràn vào sân!", 130);
                 }

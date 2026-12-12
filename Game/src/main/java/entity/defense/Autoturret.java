@@ -148,7 +148,7 @@ public class Autoturret extends Defense {
                     9,
                     attackPower + gp.player.equipment.count(item.EquipmentType.AUTO_CARD)
             );
-            gp.projectiles.add(bullet);
+            gp.world.projectiles().add(bullet);
             SoundEffect.play("turret_shoot");
             shootCooldown = fireInterval;
             fireFlashTimer = 8;

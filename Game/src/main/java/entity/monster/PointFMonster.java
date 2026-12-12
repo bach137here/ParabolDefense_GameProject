@@ -96,7 +96,7 @@ public class PointFMonster extends Monster {
         Damageable best = null;
         double bestDist = RANGED_ATTACK_RANGE;
 
-        for (Defense defense : gp.defenses) {
+        for (Defense defense : gp.world.defenses()) {
             if (!defense.isAlive()) {
                 continue;
             }
@@ -148,7 +148,7 @@ public class PointFMonster extends Monster {
         int spawnX = (int) Math.round(myX - Viewport.TILE / 2.0);
         int spawnY = (int) Math.round(myY - Viewport.TILE / 2.0);
 
-        gp.projectiles.add(new Projectile(
+        gp.world.projectiles().add(new Projectile(
                 gp,
                 spawnX,
                 spawnY,

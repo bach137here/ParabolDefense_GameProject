@@ -175,17 +175,17 @@ public class CombatCheck {
         selectQuickbarItem(gp, ItemType.SANDBAG);
         press(gp,69);
         assert gp.player.x==x && gp.player.y==y;
-        assert gp.isPlacingDefense() && !gp.items.isInventoryOpen() && gp.defenses.isEmpty();
+        assert gp.isPlacingDefense() && !gp.items.isInventoryOpen() && gp.world.defenses().isEmpty();
         gp.cancelDefensePlacement();
         for (var type:new ItemType[]{ItemType.SANDBAG,ItemType.AUTOTURRET}) {
             var defense=type.createDefense(gp,x+35,y);
-            gp.defenses.add(defense);
+            gp.world.defenses().add(defense);
             defense.hp=defense.maxHp-4;
             int hp=defense.hp, paper=gp.player.inventory.count(ItemType.PAPER);
             press(gp,82); press(gp,88);
-            assert defense.hp==hp && gp.defenses.contains(defense);
+            assert defense.hp==hp && gp.world.defenses().contains(defense);
             assert gp.player.inventory.count(ItemType.PAPER)==paper;
-            gp.defenses.clear();
+            gp.world.defenses().clear();
         }
         gp.gameState=GameState.WORKSHOP;
         gp.player.x=385; gp.player.y=220;
@@ -274,9 +274,9 @@ public class CombatCheck {
         assert gp.player.equipment.selectedWeapon() == null;
         press(gp, KeyEvent.VK_SPACE);
         assert gp.isPlacingDefense() : "Space should activate the selected defense item";
-        assert gp.projectiles.isEmpty() : "A selected defense item must not fire the fallback Pistol";
+        assert gp.world.projectiles().isEmpty() : "A selected defense item must not fire the fallback Pistol";
         press(gp, KeyEvent.VK_SPACE);
-        assert gp.defenses.size() == 1 : "Space should place the previewed defense";
+        assert gp.world.defenses().size() == 1 : "Space should place the previewed defense";
         assert gp.player.equipment.quickCount(ItemType.SANDBAG) == 0;
     }
 
@@ -353,7 +353,7 @@ public class CombatCheck {
 
         var world = game();
         var tower = ItemType.SLOW_TOWER.createDefense(world, world.player.x + 32, world.player.y);
-        world.defenses.add(tower);
+        world.world.defenses().add(tower);
         tower.hp -= 3;
         world.player.inventory.add(ItemType.PAPER, 1);
         press(world, KeyEvent.VK_E);
@@ -366,9 +366,9 @@ public class CombatCheck {
         press(world, KeyEvent.VK_E);
         press(world, KeyEvent.VK_W);
         press(world, KeyEvent.VK_E);
-        assert world.defenses.contains(tower);
+        assert world.world.defenses().contains(tower);
         press(world, KeyEvent.VK_E);
-        assert !world.defenses.contains(tower);
+        assert !world.world.defenses().contains(tower);
 
         var gp = game();
         gp.player.inventory.clear();
@@ -422,7 +422,7 @@ public class CombatCheck {
 
         game.keyH.attackTapped = true;
         game.player.update();
-        var shot = game.projectiles.getFirst();
+        var shot = game.world.projectiles().getFirst();
         for (int frame = 0; frame < 10 && shot.alive; frame++) shot.update();
 
         assert first.hp <= first.maxHp - Weapons.ELECTRIC.damage;
@@ -443,7 +443,7 @@ public class CombatCheck {
 
         gp.keyH.attackTapped = true;
         gp.player.update();
-        var laser = gp.projectiles.getFirst();
+        var laser = gp.world.projectiles().getFirst();
         assert laser.getHitbox().width == 28;
         assert Weapons.ELECTRIC.projectileRenderSize() == 64;
         assert Weapons.ELECTRIC.projectilePiercing();
@@ -502,8 +502,8 @@ public class CombatCheck {
         gp.keyH.shootPressed=true;
         gp.player.update();
         gp.keyH.attackTapped=false;
-        assert gp.projectiles.size()==1;
-        var shot = gp.projectiles.getFirst();
+        assert gp.world.projectiles().size()==1;
+        var shot = gp.world.projectiles().getFirst();
         int handX = gp.player.x + (Viewport.TILE - 64) / 2 + 32
                 + (int) Math.round(gp.player.facingX * 18);
         int handY = gp.player.y + Viewport.TILE - 64 + 32
@@ -515,7 +515,7 @@ public class CombatCheck {
         assert shot.attackPower==Weapons.PISTOL.damage;
         assert shot.getHitbox().width==16;
         for (int i=0;i<2*gp.FPS;i++) gp.player.update();
-        assert gp.projectiles.size()==1 : "Holding fire must not charge or enlarge a pistol bullet";
+        assert gp.world.projectiles().size()==1 : "Holding fire must not charge or enlarge a pistol bullet";
     }
 
     static void shieldAndMelee() {
@@ -526,7 +526,7 @@ public class CombatCheck {
         int hp = gp.player.hp;
         for (int i = 0; i < 40 && bullet.alive; i++) bullet.update();
         assert gp.player.hp < hp && shield.hp == shield.maxHp;
-        assert gp.projectiles.isEmpty();
+        assert gp.world.projectiles().isEmpty();
         hp = gp.player.hp;
         for (int i = 0; i < 180; i++) shield.update();
         assert gp.player.hp == hp;
@@ -791,7 +791,7 @@ public class CombatCheck {
         assert gp.player.hp == 18 : "One purchased bun bo heals 50% max HP (10 HP at 20 maxHp)";
         assert gp.stations.mealsAvailable() == 1 && gp.player.equipment.quickItem(3) == null
                 && gp.player.equipment.quickItem(4) == ItemType.BUN_BO;
-        assert gp.projectiles.isEmpty() : "Eating consumes Space instead of firing";
+        assert gp.world.projectiles().isEmpty() : "Eating consumes Space instead of firing";
 
         // Trang bi 1 Ao giap Bach Khoa (+6 maxHp -> 26) -> bun bo hoi 50% cua 26 = 13 HP
         gp.player.applyArmorUpgrade();
@@ -856,11 +856,11 @@ public class CombatCheck {
         gp.player.facingY = 0;
         gp.keyH.shootPressed = true;
         gp.player.update();
-        assert gp.projectiles.isEmpty() : "Carried machine gun cannot fire";
+        assert gp.world.projectiles().isEmpty() : "Carried machine gun cannot fire";
         gp.keyH.shootPressed = false;
         int machineSlot = gp.player.equipment.activeSlot();
         press(gp, KeyEvent.VK_SPACE);
-        assert gp.isPlacingDefense() && gp.defenses.isEmpty() && gp.projectiles.isEmpty()
+        assert gp.isPlacingDefense() && gp.world.defenses().isEmpty() && gp.world.projectiles().isEmpty()
                 : "First Space press should enter machine gun placement preview";
         press(gp, KeyEvent.VK_X);
         assert !gp.isPlacingDefense() && gp.player.equipment.level(Weapons.MACHINE) == 1
@@ -874,7 +874,7 @@ public class CombatCheck {
         assert gp.isPlacingDefense();
         press(gp, KeyEvent.VK_SPACE);
         assert !gp.isPlacingDefense();
-        var gun = gp.defenses.stream().filter(entity.defense.MachineGunEmplacement.class::isInstance)
+        var gun = gp.world.defenses().stream().filter(entity.defense.MachineGunEmplacement.class::isInstance)
                 .map(entity.defense.MachineGunEmplacement.class::cast).findFirst().orElseThrow();
         assert gp.player.equipment.level(Weapons.MACHINE) == 1
                 && gp.player.equipment.isDeployed(Weapons.MACHINE)
@@ -884,14 +884,14 @@ public class CombatCheck {
         gp.keyH.upPressed = true;
         gp.keyH.shootPressed = true;
         gp.update();
-        assert gp.projectiles.size() == 1;
-        assert gp.projectiles.getFirst().dx > 0.99 && gp.projectiles.getFirst().dy < 0
+        assert gp.world.projectiles().size() == 1;
+        assert gp.world.projectiles().getFirst().dx > 0.99 && gp.world.projectiles().getFirst().dy < 0
                 : "W rotates the gun continuously instead of snapping to cardinal directions";
         gp.keyH.upPressed = false;
         gp.keyH.shootPressed = false;
         press(gp, java.awt.event.KeyEvent.VK_E);
         assert gp.player.mannedMachineGun() == null && gp.controlledMachineGun() == null;
-        assert gp.defenses.contains(gun) : "Leaving the seat keeps the planted gun";
+        assert gp.world.defenses().contains(gun) : "Leaving the seat keeps the planted gun";
 
         // E near planted gun opens the 2-option menu (Mount / Move only — no repair/upgrade/dismantle)
         press(gp, java.awt.event.KeyEvent.VK_E);
@@ -912,7 +912,7 @@ public class CombatCheck {
         assert gp.isPlacingDefense() : "Second option on machine gun menu must start relocation";
         gp.player.y += Viewport.TILE;
         press(gp, java.awt.event.KeyEvent.VK_E);
-        assert !gp.isPlacingDefense() && gp.defenses.contains(gun)
+        assert !gp.isPlacingDefense() && gp.world.defenses().contains(gun)
                 && (gun.x != originX || gun.y != originY)
                 : "Confirming relocation moves the machine gun to a new tile";
         assert gun.hp == damagedHp : "Relocating machine gun must not repair HP";
@@ -934,7 +934,7 @@ public class CombatCheck {
         press(gp, java.awt.event.KeyEvent.VK_E); // pressing E again without mastery must NOT buy a 2nd gun
         assert gp.wallet.coins() == coinsAfterUpgrade
                 && gp.player.equipment.level(Weapons.MACHINE) == 2
-                && gp.defenses.stream().filter(entity.defense.MachineGunEmplacement.class::isInstance).count() == 1
+                && gp.world.defenses().stream().filter(entity.defense.MachineGunEmplacement.class::isInstance).count() == 1
                 : "Only 1 machine gun may exist at a time";
         press(gp, java.awt.event.KeyEvent.VK_W); // close Armory
 
@@ -942,7 +942,7 @@ public class CombatCheck {
         gp.gameState = GameState.PLAYING;
         gun.takeDamage(gun.maxHp);
         gp.update();
-        assert !gp.defenses.contains(gun) && gp.player.inventory.count(ItemType.MACHINE_GUN) == 0;
+        assert !gp.world.defenses().contains(gun) && gp.player.inventory.count(ItemType.MACHINE_GUN) == 0;
         assert gp.player.equipment.level(Weapons.MACHINE) == 0
                 && gp.player.equipment.mastery(Weapons.MACHINE) == 0
                 : "Destroyed machine gun must reset level and mastery";
@@ -970,8 +970,8 @@ public class CombatCheck {
         assert gp.items.isInventoryOpen();
         press(gp, KeyEvent.VK_ENTER);
         assert !gp.items.isInventoryOpen() && gp.player.inventory.count(ItemType.BOMB) == 0;
-        assert gp.bombs.size() == 1;
-        var bomb = gp.bombs.getFirst();
+        assert gp.world.bombs().size() == 1;
+        var bomb = gp.world.bombs().getFirst();
         for (int frame = 0; frame < 180; frame++) bomb.update();
         assert bomb.alive && nearby.hp == nearby.maxHp;
         nearby.x = bomb.x; nearby.y = bomb.y;
@@ -1033,7 +1033,7 @@ public class CombatCheck {
         for(int i=0;i<71;i++) pilot.update();
         assert pilot.airborne() && gp.player.hp==hp;
         pilot.update();assert !pilot.airborne() && gp.player.hp<hp;
-        var bag=new Sandbag(gp,650,260);gp.defenses.add(bag);
+        var bag=new Sandbag(gp,650,260);gp.world.defenses().add(bag);
         var sapper=new Specialist(gp,Specialist.Role.SAPPER,610,260);
         for(int i=0;i<120;i++) sapper.update();
         assert bag.hp<bag.maxHp;
@@ -1095,7 +1095,7 @@ public class CombatCheck {
         int startY = boss.y;
         for (int frame = 0; frame < 140; frame++) boss.update();
         assert boss.x != startX || boss.y != startY : "Bullet Hell Boss should strafe around its firing position";
-        assert !gp.projectiles.isEmpty() : "Bullet Hell Boss should keep firing while moving";
+        assert !gp.world.projectiles().isEmpty() : "Bullet Hell Boss should keep firing while moving";
     }
 
     static void bossDefensesAndFinalLeap() {
@@ -1179,12 +1179,12 @@ public class CombatCheck {
     static void ultimates(File dir) throws Exception {
         var pistol=game();
         press(pistol,java.awt.event.KeyEvent.VK_F);
-        assert pistol.projectiles.isEmpty();
+        assert pistol.world.projectiles().isEmpty();
         charge(pistol);
         press(pistol,java.awt.event.KeyEvent.VK_F);
-        assert pistol.projectiles.size()==16 && pistol.ultimate.charge()==0;
+        assert pistol.world.projectiles().size()==16 && pistol.ultimate.charge()==0;
         for(int i=0;i<20;i++) pistol.update();
-        assert pistol.projectiles.size()==48 : "Three staggered radial volleys";
+        assert pistol.world.projectiles().size()==48 : "Three staggered radial volleys";
 
         var sword=game();
         sword.player.equipment.acquire(Weapons.SABRE);
@@ -1207,7 +1207,7 @@ public class CombatCheck {
         charge(machine);
         machine.keyH.shootPressed=true;
         press(machine,java.awt.event.KeyEvent.VK_F);
-        assert machine.projectiles.size()==5;
+        assert machine.world.projectiles().size()==5;
         for(int i=1;i<20*machine.FPS;i++) machine.ultimate.finishFrame();
         assert !machine.ultimate.active(Weapons.MACHINE);
 
@@ -1216,7 +1216,7 @@ public class CombatCheck {
         charge(electric);
         press(electric,java.awt.event.KeyEvent.VK_F);
         press(electric,java.awt.event.KeyEvent.VK_SPACE);
-        var shot=electric.projectiles.getFirst();
+        var shot=electric.world.projectiles().getFirst();
         assert shot.getHitbox().width==3*Weapons.ELECTRIC.projectileHitboxSize();
         var a=new DeadlineGhost(electric,shot.x,shot.y);
         var b=new DeadlineGhost(electric,shot.x+110,shot.y);
@@ -1264,7 +1264,7 @@ public class CombatCheck {
                 press(gp, KeyEvent.VK_E);
                 assert !gp.isPlacingDefense();
                 assert gp.player.equipment.quickCount(type.inventoryType()) == 0;
-                assert gp.defenses.stream().anyMatch(ArtilleryTower.class::isInstance);
+                assert gp.world.defenses().stream().anyMatch(ArtilleryTower.class::isInstance);
                 continue;
             }
             assert gp.player.equipment.quickCount(type.inventoryType()) == 0;
@@ -1291,7 +1291,7 @@ public class CombatCheck {
         press(gp, KeyEvent.VK_E);
         if (!gp.isPlacingDefense()) throw new AssertionError("Artillery should enter placement mode");
         press(gp, KeyEvent.VK_E);
-        ArtilleryTower tower = gp.defenses.stream().filter(ArtilleryTower.class::isInstance)
+        ArtilleryTower tower = gp.world.defenses().stream().filter(ArtilleryTower.class::isInstance)
                 .map(ArtilleryTower.class::cast).findFirst().orElseThrow();
         if (tower.hp != ArtilleryTower.MAX_HP || tower.maxHp > 6) {
             throw new AssertionError("Artillery should start with low HP");
@@ -1385,8 +1385,8 @@ public class CombatCheck {
         assert gp.gate.hp == gateHp : "BulletHellBoss must not damage gate while player is on map";
         for (int i = 0; i < 120; i++) {
             bhBoss.update();
-            for (var p : gp.projectiles) p.update();
-            gp.projectiles.removeIf(p -> !p.alive);
+            for (var p : gp.world.projectiles()) p.update();
+            gp.world.projectiles().removeIf(p -> !p.alive);
         }
         assert gp.gate.hp == gateHp : "BulletHellBoss ring bullets must not damage gate while player is on map";
 
@@ -1408,13 +1408,13 @@ public class CombatCheck {
         // While player is on map, boss Danmaku attacks towers/defenses
         var towerGp = game();
         var tower = new entity.defense.Autoturret(towerGp, 560, 240);
-        towerGp.defenses.add(tower);
+        towerGp.world.defenses().add(tower);
         int towerHpBefore = tower.hp;
         var touhouShot = new entity.DanmakuProjectile(towerGp, tower.getCenterX() + 30, tower.getCenterY(),
                 Math.PI, 4.0, Projectile.Team.ENEMY_SIDE, "projectile/danmaku_orb_red", false, 2)
                 .setPassesOverDefenses(false, false)
                 .setWorkshopGateDamage(2);
-        towerGp.projectiles.add(touhouShot);
+        towerGp.world.projectiles().add(touhouShot);
         for (int i = 0; i < 20 && touhouShot.alive; i++) touhouShot.update();
         assert tower.hp < towerHpBefore : "Non-IceBear boss danmaku must damage towers on the courtyard";
 
@@ -1482,7 +1482,7 @@ public class CombatCheck {
             world.player.facingX = 1;
             world.player.facingY = 0;
             var def = type.createDefense(world, world.player.x + 32, world.player.y);
-            world.defenses.add(def);
+            world.world.defenses().add(def);
             def.hp = Math.max(1, def.maxHp - 3);
             world.player.inventory.clear();
             world.player.inventory.add(ItemType.PAPER, 2);
@@ -1505,10 +1505,10 @@ public class CombatCheck {
             press(world, KeyEvent.VK_S);
             press(world, KeyEvent.VK_S);
             press(world, KeyEvent.VK_E);
-            assert world.isPlacingDefense() && !world.defenses.contains(def) : type + " must enter move preview";
+            assert world.isPlacingDefense() && !world.world.defenses().contains(def) : type + " must enter move preview";
             // Cancel with X first to verify safe restoration
             press(world, KeyEvent.VK_X);
-            assert !world.isPlacingDefense() && world.defenses.contains(def) && def.x == oldX && def.y == oldY
+            assert !world.isPlacingDefense() && world.world.defenses().contains(def) && def.x == oldX && def.y == oldY
                     : type + " cancel move must restore original tile";
             // Move again and confirm at new tile
             press(world, KeyEvent.VK_E);
@@ -1518,7 +1518,7 @@ public class CombatCheck {
             world.player.x = 480;
             world.player.y = 240;
             press(world, KeyEvent.VK_SPACE);
-            assert !world.isPlacingDefense() && world.defenses.contains(def)
+            assert !world.isPlacingDefense() && world.world.defenses().contains(def)
                     && def.getLevel() == 2 && (def.x != oldX || def.y != oldY)
                     : type + " must relocate preserving Lv.2";
 
@@ -1528,9 +1528,9 @@ public class CombatCheck {
             press(world, KeyEvent.VK_E);
             press(world, KeyEvent.VK_W);
             press(world, KeyEvent.VK_E);
-            assert world.defenses.contains(def);
+            assert world.world.defenses().contains(def);
             press(world, KeyEvent.VK_E);
-            assert !world.defenses.contains(def) : type + " must be dismantlable";
+            assert !world.world.defenses().contains(def) : type + " must be dismantlable";
         }
     }
 
@@ -1538,7 +1538,7 @@ public class CombatCheck {
         var gp = game();
         gp.player.x = 240;
         gp.player.y = 260;
-        gp.defenses.add(new Sandbag(gp, 260, 320));
+        gp.world.defenses().add(new Sandbag(gp, 260, 320));
 
         // 1) Bottom offscreen spawns must walk through bottom opening [512..749], never diagonally across bottom-left wall
         java.util.List<Monster> bottomMonsters = java.util.List.of(
@@ -1789,14 +1789,14 @@ public class CombatCheck {
                     : weapon.label + " and its weapon bars must not be drawn in Workshop";
 
             int energyBefore = readIntField(gp.player, "swordEnergyFrames");
-            gp.projectiles.clear();
+            gp.world.projectiles().clear();
             press(gp, KeyEvent.VK_SPACE);
             gp.keyH.shootPressed = true;
             for (int i = 0; i < windup + 10; i++) gp.update();
             gp.keyH.shootPressed = false;
             gp.update();
 
-            assert gp.projectiles.isEmpty()
+            assert gp.world.projectiles().isEmpty()
                     : weapon.label + " must not fire projectiles in Workshop";
             assert !gp.isPlacingDefense()
                     : weapon.label + " must not start defense placement in Workshop";

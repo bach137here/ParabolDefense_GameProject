@@ -172,7 +172,7 @@ public class DanmakuProjectile extends Projectile {
     private BattleMecha findPilotedMecha() {
         if(!gp.isInCourtyard()) return null;
 
-        for (Defense defense : gp.defenses) {
+        for (Defense defense : gp.world.defenses()) {
             if (defense instanceof BattleMecha m && m.isPiloted()) return m;
         }
         return null;
@@ -243,7 +243,7 @@ public class DanmakuProjectile extends Projectile {
 
         // --- NHÁNH 2: ĐẠN CỦA BOSS TOUHOU ---
         if (!passesOverDefenses) {
-            for (Defense defense : gp.defenses) {
+            for (Defense defense : gp.world.defenses()) {
                 if (defense.alive && !(defense instanceof BattleMecha m && m.isPiloted())
                         && gp.cChecker.isColliding(this, defense)) {
                     defense.takeDamage(attackPower);

@@ -156,7 +156,7 @@ public class BulletHellBoss extends Monster {
             double angle = spiralAngle + (2.0 * Math.PI * i / bulletCount);
             double dirX = Math.cos(angle);
             double dirY = Math.sin(angle);
-            gp.projectiles.add(new Projectile(
+            gp.world.projectiles().add(new Projectile(
                     gp,
                     spawnX,
                     spawnY,

@@ -554,7 +554,7 @@ public class Player extends Entity {
                     Projectile.Team.PLAYER_SIDE, weapon.projectileSprite(), true,
                     weapon.projectileSpeed(level), weapon.volleyDamage(damage, i, count));
             shot.setSourceWeapon(weapon, level);
-            gp.projectiles.addLast(shot);
+            gp.world.projectiles().addLast(shot);
         }
         recoil = 6;
         muzzleFlashFrames = 4;

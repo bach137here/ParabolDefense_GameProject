@@ -434,7 +434,7 @@ public class TouhouBoss extends Monster {
         return new double[]{gp.gate.getCenterX(), gp.gate.getCenterY()};
     }
 
-    /** Helper tạo đạn Danmaku phe Boss và đưa vào danh sách chung gp.projectiles. */
+    /** Helper tạo đạn Danmaku phe Boss và đưa vào danh sách chung gp.world.projectiles(). */
     protected DanmakuProjectile spawnDanmaku(
             double cx,
             double cy,
@@ -456,7 +456,7 @@ public class TouhouBoss extends Monster {
                 .setWorkshopGateDamage(WORKSHOP_GATE_DAMAGE)
                 .setCoreHitboxSize(6)
                 .setRenderSize(30);
-        gp.projectiles.add(proj);
+        gp.world.projectiles().add(proj);
         return proj;
     }
 
@@ -824,7 +824,7 @@ public class TouhouBoss extends Monster {
             }
         }
         // Đánh các công trình phòng thủ trong bán kính vụ nổ thiên thạch sắt
-        for (Defense defense : gp.defenses) {
+        for (Defense defense : gp.world.defenses()) {
             if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())) continue;
             if (Math.hypot(defense.getCenterX() - meteor.x, defense.getCenterY() - meteor.y) <= meteor.radius) {
                 defense.takeDamage(3);
@@ -902,7 +902,7 @@ public class TouhouBoss extends Monster {
                     }
                 }
             }
-            for (Defense defense : gp.defenses) {
+            for (Defense defense : gp.world.defenses()) {
                 if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())
                         || laserHitDefenses.contains(defense)) {
                     continue;
@@ -1118,7 +1118,7 @@ public class TouhouBoss extends Monster {
 
     /** Bullet Clear: chỉ xóa đạn của Boss khi chuyển Phase, giữ nguyên đạn Mecha/Player. */
     protected void clearEnemyDanmaku() {
-        gp.projectiles.removeIf(p -> p instanceof DanmakuProjectile dp && dp.isEnemyDanmaku());
+        gp.world.projectiles().removeIf(p -> p instanceof DanmakuProjectile dp && dp.isEnemyDanmaku());
     }
 
     /** Tính tọa độ tâm (x, y) của Familiar thứ {@code index} (0..3) quay quanh Boss. */

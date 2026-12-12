@@ -405,7 +405,7 @@ public abstract class Monster extends Entity {
         double myX = getCenterX();
         double myY = getCenterY();
 
-        for (Defense defense : gp.defenses) {
+        for (Defense defense : gp.world.defenses()) {
             if (!defense.isAlive() || !defense.blocksMonsters()) {
                 continue;
             }

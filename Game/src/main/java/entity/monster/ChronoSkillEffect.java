@@ -123,7 +123,7 @@ public class ChronoSkillEffect {
         }
 
         int defenseDmg = Math.max(1, damage / 2);
-        for (Defense defense : gp.defenses) {
+        for (Defense defense : gp.world.defenses()) {
             if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())) continue;
             if (Math.hypot(defense.getCenterX() - x, defense.getCenterY() - y) <= radius) {
                 defense.takeDamage(defenseDmg);
@@ -149,7 +149,7 @@ public class ChronoSkillEffect {
                     .setWorkshopGateDamage(2)
                     .setCoreHitboxSize(8)
                     .setRenderSize(26);
-            gp.projectiles.add(shard);
+            gp.world.projectiles().add(shard);
         }
     }
 
@@ -170,7 +170,7 @@ public class ChronoSkillEffect {
                         .setWorkshopGateDamage(2)
                         .setCoreHitboxSize(8)
                         .setRenderSize(26);
-                gp.projectiles.add(orb);
+                gp.world.projectiles().add(orb);
             }
         }
 

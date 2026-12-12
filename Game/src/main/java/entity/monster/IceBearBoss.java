@@ -343,7 +343,7 @@ public final class IceBearBoss extends Monster {
         }
 
         if (!hitDefense) {
-            for (Defense defense : gp.defenses) {
+            for (Defense defense : gp.world.defenses()) {
                 if (defense.alive && axeInRange(defense)) {
                     if (defense instanceof entity.defense.BattleMecha mecha && mecha.isPiloted() && mecha.isDodgeActive()) {
                         mecha.onPerfectSkillDodge();

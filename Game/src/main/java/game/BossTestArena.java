@@ -92,7 +92,7 @@ public final class BossTestArena {
     /** Xóa sạch Boss/quái phụ, FieldAttack và đạn hiện có trên sân. */
     static void clearArena(GamePanel gp) {
         gp.waveManager.clearAll();
-        gp.projectiles.clear();
+        gp.world.projectiles().clear();
     }
 
     /** Hồi đầy máu Gate/Player/Mecha và tự động đưa Player lên lái Mecha. */
@@ -109,7 +109,7 @@ public final class BossTestArena {
         gp.wallet.ensureMinimum(2000);
 
         BattleMecha mecha = null;
-        for (Defense defense : gp.defenses) {
+        for (Defense defense : gp.world.defenses()) {
             if (defense instanceof BattleMecha existing && existing.alive) {
                 mecha = existing;
                 break;
@@ -117,7 +117,7 @@ public final class BossTestArena {
         }
         if (mecha == null) {
             mecha = new BattleMecha(gp, 320, 240);
-            gp.defenses.add(mecha);
+            gp.world.defenses().add(mecha);
         }
         mecha.refillFull();
         if (!mecha.isPiloted()) {
