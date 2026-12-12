@@ -14,7 +14,6 @@ import item.weapon.Sabre;
 import entity.defense.BattleMecha;
 import entity.defense.MachineGunEmplacement;
 import entity.monster.Monster;
-import entity.monster.Specialist;
 import item.Inventory;
 import item.ItemType;
 import java.awt.AlphaComposite;
@@ -369,6 +368,12 @@ public class Player extends Entity {
     }
 
     public MachineGunEmplacement mannedMachineGun() { return mannedGun; }
+
+    /** Đang ngồi súng máy thì vẽ ngay trên khẩu súng, không theo đường chân của người chơi. */
+    @Override
+    public int getRenderBaselineY() {
+        return mannedGun != null ? mannedGun.getRenderBaselineY() - 1 : super.getRenderBaselineY();
+    }
 
     public BattleMecha pilotedMecha() { return pilotedMecha; }
 

@@ -1,6 +1,8 @@
 package game;
 
 
+
+import harness.TestRun;
 import view.Viewport;
 import entity.Ally;
 import entity.defense.ArtilleryTower;
@@ -18,6 +20,9 @@ import java.util.Random;
 
 /** Run with assertions enabled. Exercises keyboard actions through the game loop. */
 public class CombatCheck {
+
+    private static final TestRun runner = new TestRun();
+
     static GamePanel game() {
         var gp = new GamePanel();
         gp.player.setDefaultValue();
@@ -1649,77 +1654,51 @@ public class CombatCheck {
         }
         File dir=new File(args.length==0?"target":args[0]);dir.mkdirs();
         // Chạy hết mọi bài, không dừng ở lỗi đầu tiên, để một lần chạy cho biết toàn bộ hỏng hóc.
-        check("quickbar", CombatCheck::quickbarItemsUseTheAttackKey);
-        check("allies", CombatCheck::alliesActIndependentlyAndHelpLightly);
-        check("ultimate", CombatCheck::ultimateChargeIsPerWeapon);
-        check("ultimates", () -> ultimates(dir));
-        check("craftedEquipmentWaitsInHotbar", CombatCheck::craftedEquipmentWaitsInHotbar);
-        check("craftedArtillery", CombatCheck::craftedArtilleryIsPlaceableAndFragile);
-        check("craftedRelics", CombatCheck::craftedRelics);
-        check("craftedWorkshopGear", CombatCheck::craftedWorkshopGear);
-        check("laserPulls", CombatCheck::laserPullsAndDamagesNearbyTargets);
-        check("laserPierces", CombatCheck::laserProjectileIsLargeAndPierces);
-        check("firearmUpgrades", CombatCheck::firearmUpgradesUnlockNewAttackPatterns);
-        check("cornMonster", CombatCheck::cornMonsterHoldsItsPositionAndDrawsCart);
-        check("droppingItems", CombatCheck::droppingItems);
-        check("inventoryNavigation", CombatCheck::inventoryCloseAndNavigation);
-        check("armory", () -> armory(dir));
-        check("armoryVerticalKeys", CombatCheck::armoryVerticalKeysClose);
-        check("menuControls", CombatCheck::menuControls);
-        check("escapePauses", CombatCheck::escapePausesAndResumesCurrentMode);
-        check("pauseMenuReturnsToTitle", CombatCheck::pauseMenuReturnsToTitle);
-        check("rangedWeapons", CombatCheck::rangedWeaponsShootFaster);
-        check("laserReload", CombatCheck::laserShowsReloadProgressBelowPlayerHealth);
-        check("opposingMovementKeys", CombatCheck::opposingMovementKeysPreferMostRecent);
-        check("shotsFire", CombatCheck::shotsFireWithoutCharge);
-        check("shieldAndMelee", CombatCheck::shieldAndMelee);
-        check("lootCosts", CombatCheck::lootAndCraftingCostsAreReduced);
-        check("bunBo", CombatCheck::buyAndEatBunBo);
-        check("machineGunPlanted", CombatCheck::machineGunMustBePlanted);
-        check("mine", CombatCheck::mineWaitsForContact);
-        check("hammer", CombatCheck::hammerJumpsBeforeAreaDamage);
-        check("specialAttacks", CombatCheck::specialAttacks);
-        check("sabreDash", CombatCheck::sabreDashesAndDamagesAlongItsPath);
-        check("yellowCalculus", CombatCheck::yellowCalculusChasesQuicklyNearby);
-        check("calculusWeapons", CombatCheck::calculusMonstersDrawWeapons);
-        check("bulletHellBoss", CombatCheck::bulletHellBossMovesWhileFiring);
-        check("bossDefenses", CombatCheck::bossDefensesAndFinalLeap);
-        check("bossGateWarning", CombatCheck::bossesIgnoreGateWaveWarningAndUnifiedDefenseMenu);
-        check("offscreenSpawns", CombatCheck::offscreenSpawnedMonstersDoNotClipCornerWalls);
-        check("prefixSumMap", CombatCheck::prefixSumMapMatchesAreaGeometry);
-        check("workshopLayout", CombatCheck::workshopLayoutKeepsStationsAndParabolExitUsable);
-        check("workshopHidesWeapons", CombatCheck::workshopDisablesAndHidesAllWeapons);
-        check("dropPickupRules", () -> droppingAndPickingUpWeaponsAndDespawnRules(dir));
-        check("waves", CombatCheck::waves);
+        runner.check("quickbar", CombatCheck::quickbarItemsUseTheAttackKey);
+        runner.check("allies", CombatCheck::alliesActIndependentlyAndHelpLightly);
+        runner.check("ultimate", CombatCheck::ultimateChargeIsPerWeapon);
+        runner.check("ultimates", () -> ultimates(dir));
+        runner.check("craftedEquipmentWaitsInHotbar", CombatCheck::craftedEquipmentWaitsInHotbar);
+        runner.check("craftedArtillery", CombatCheck::craftedArtilleryIsPlaceableAndFragile);
+        runner.check("craftedRelics", CombatCheck::craftedRelics);
+        runner.check("craftedWorkshopGear", CombatCheck::craftedWorkshopGear);
+        runner.check("laserPulls", CombatCheck::laserPullsAndDamagesNearbyTargets);
+        runner.check("laserPierces", CombatCheck::laserProjectileIsLargeAndPierces);
+        runner.check("firearmUpgrades", CombatCheck::firearmUpgradesUnlockNewAttackPatterns);
+        runner.check("cornMonster", CombatCheck::cornMonsterHoldsItsPositionAndDrawsCart);
+        runner.check("droppingItems", CombatCheck::droppingItems);
+        runner.check("inventoryNavigation", CombatCheck::inventoryCloseAndNavigation);
+        runner.check("armory", () -> armory(dir));
+        runner.check("armoryVerticalKeys", CombatCheck::armoryVerticalKeysClose);
+        runner.check("menuControls", CombatCheck::menuControls);
+        runner.check("escapePauses", CombatCheck::escapePausesAndResumesCurrentMode);
+        runner.check("pauseMenuReturnsToTitle", CombatCheck::pauseMenuReturnsToTitle);
+        runner.check("rangedWeapons", CombatCheck::rangedWeaponsShootFaster);
+        runner.check("laserReload", CombatCheck::laserShowsReloadProgressBelowPlayerHealth);
+        runner.check("opposingMovementKeys", CombatCheck::opposingMovementKeysPreferMostRecent);
+        runner.check("shotsFire", CombatCheck::shotsFireWithoutCharge);
+        runner.check("shieldAndMelee", CombatCheck::shieldAndMelee);
+        runner.check("lootCosts", CombatCheck::lootAndCraftingCostsAreReduced);
+        runner.check("bunBo", CombatCheck::buyAndEatBunBo);
+        runner.check("machineGunPlanted", CombatCheck::machineGunMustBePlanted);
+        runner.check("mine", CombatCheck::mineWaitsForContact);
+        runner.check("hammer", CombatCheck::hammerJumpsBeforeAreaDamage);
+        runner.check("specialAttacks", CombatCheck::specialAttacks);
+        runner.check("sabreDash", CombatCheck::sabreDashesAndDamagesAlongItsPath);
+        runner.check("yellowCalculus", CombatCheck::yellowCalculusChasesQuicklyNearby);
+        runner.check("calculusWeapons", CombatCheck::calculusMonstersDrawWeapons);
+        runner.check("bulletHellBoss", CombatCheck::bulletHellBossMovesWhileFiring);
+        runner.check("bossDefenses", CombatCheck::bossDefensesAndFinalLeap);
+        runner.check("bossGateWarning", CombatCheck::bossesIgnoreGateWaveWarningAndUnifiedDefenseMenu);
+        runner.check("offscreenSpawns", CombatCheck::offscreenSpawnedMonstersDoNotClipCornerWalls);
+        runner.check("prefixSumMap", CombatCheck::prefixSumMapMatchesAreaGeometry);
+        runner.check("workshopLayout", CombatCheck::workshopLayoutKeepsStationsAndParabolExitUsable);
+        runner.check("workshopHidesWeapons", CombatCheck::workshopDisablesAndHidesAllWeapons);
+        runner.check("dropPickupRules", () -> droppingAndPickingUpWeaponsAndDespawnRules(dir));
+        runner.check("waves", CombatCheck::waves);
 
-        if (!failures.isEmpty()) {
-            System.out.println();
-            for (String failure : failures) System.out.println("FAIL " + failure);
-            throw new AssertionError(failures.size() + " bài kiểm tra thất bại");
-        }
+        runner.requireAllPassed();
         System.out.println("PASS: six-slot hotbar, per-weapon upgrades, combat roles and ten waves");
-    }
-
-    /** Một bài kiểm tra; ném ra bất cứ thứ gì khi hỏng. */
-    private interface Check { void run() throws Exception; }
-
-    private static final java.util.List<String> failures = new java.util.ArrayList<>();
-
-    /** Chạy một bài, ghi lại lỗi và đi tiếp — nhờ vậy một lần chạy cho biết hết chỗ hỏng. */
-    private static void check(String name, Check body) {
-        try {
-            body.run();
-        } catch (Throwable t) {
-            failures.add(name + where(t) + " — " + t);
-        }
-    }
-
-    /** Vị trí dòng trong file này của khung gọi sâu nhất, để biết ngay assert nào hỏng. */
-    private static String where(Throwable t) {
-        for (StackTraceElement frame : t.getStackTrace()) {
-            if ("game.CombatCheck".equals(frame.getClassName())) return ":" + frame.getLineNumber();
-        }
-        return "";
     }
 
     private static BufferedImage renderPlayerOnly(GamePanel gp) {

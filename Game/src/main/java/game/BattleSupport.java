@@ -2,7 +2,6 @@ package game;
 
 import entity.Ally;
 import entity.monster.Monster;
-import entity.monster.Specialist;
 import item.EquipmentType;
 import java.awt.*;
 import java.util.ArrayList;

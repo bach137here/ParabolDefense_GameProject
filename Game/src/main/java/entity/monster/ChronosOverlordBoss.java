@@ -8,7 +8,6 @@ import entity.Projectile;
 import entity.defense.BattleMecha;
 import entity.defense.Defense;
 import game.GamePanel;
-import game.GameState;
 import game.SoundEffect;
 
 import java.awt.AlphaComposite;

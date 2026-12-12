@@ -3,7 +3,6 @@ package entity;
 
 import view.Viewport;
 import entity.defense.Defense;
-import entity.monster.Specialist;
 import item.weapon.Weapon;
 import entity.monster.Monster;
 import game.GamePanel;

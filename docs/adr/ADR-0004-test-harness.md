@@ -2,7 +2,7 @@
 
 - **Trạng thái:** đã chấp nhận
 
-> **Tình trạng thực hiện (2026-12-12):** `scripts/verify.sh` đã có; `CombatCheck.main()` chạy hết và báo mọi lỗi kèm số dòng; 6 kỳ vọng cũ đã được đồng bộ với gameplay hiện hành. Lớp `test/harness/GameHarness` dùng chung chưa tách — xem §4 tài liệu kiến trúc.
+> **Tình trạng thực hiện (2026-12-12):** `scripts/verify.sh` đã có; `CombatCheck.main()` chạy hết và báo mọi lỗi kèm số dòng; 6 kỳ vọng cũ đã được đồng bộ với gameplay hiện hành. `harness/TestRun` đã tách (chạy hết, gom lỗi, báo cáo một lần); phần dựng thế giới/giả lập input (`GameHarness`) vẫn chưa gom — xem §4 tài liệu kiến trúc.
 
 - **Ngày:** 2026-12-12
 - **Liên quan:** ứng viên 4, 5, 6 của báo cáo rà soát kiến trúc; README mục "Chạy kiểm tra"

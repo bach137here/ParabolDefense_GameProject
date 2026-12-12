@@ -3,12 +3,9 @@ package world;
 /**
  * Ví và điểm số của một lượt chơi: xu hiện có, tổng xu đã kiếm, số quái đã hạ.
  *
- * <p>Trước đây những con số này nằm trong {@code WaveManager} (cùng 8 method kinh tế), khiến gói
- * {@code item} phải gọi ngược sang lịch sinh quái chỉ để trừ tiền. Nay module này là nơi duy nhất
- * giữ số dư, không biết gì về quái, về bản đồ hay về Swing — nên test được bằng vài dòng.
- *
- * <p>Luật "phải chừa đủ tiền mua Kiếm" không nằm ở đây: nó phụ thuộc việc trên sân còn quái có khiên
- * hay không, nên người gọi truyền vào qua {@link #spendForShop(int, boolean, int)}.
+ * <p>Không biết gì về quái, bản đồ hay Swing — nên test được bằng vài dòng. Luật "phải chừa đủ tiền
+ * mua Kiếm" không nằm ở đây vì nó phụ thuộc quái có khiên trên sân; nơi gọi truyền vào qua
+ * {@link #spendForShop(int, boolean, int)}.
  */
 public final class Wallet {
 
@@ -52,11 +49,6 @@ public final class Wallet {
         if (cost < 0 || coins < cost) return false;
         coins -= cost;
         return true;
-    }
-
-    /** Cho biết có đủ tiền cho một món giá {@code price} hay không. */
-    public boolean canAfford(int price) {
-        return price >= 0 && coins >= price;
     }
 
     /**

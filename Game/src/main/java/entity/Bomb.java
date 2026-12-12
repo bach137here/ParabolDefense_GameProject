@@ -1,7 +1,6 @@
 package entity;
 
 import entity.monster.Monster;
-import entity.monster.Specialist;
 import game.GamePanel;
 import game.SoundEffect;
 

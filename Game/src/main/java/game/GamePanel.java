@@ -50,7 +50,6 @@ import java.awt.GraphicsEnvironment;
 import java.awt.Rectangle;
 import java.awt.Window;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 import java.util.List;
@@ -979,7 +978,7 @@ public class GamePanel extends JPanel implements Runnable {
 
             // Cập nhật các công trình phòng thủ và xử lý đặt/sửa/nâng cấp
             updateDefenses();
-            updateBombs();
+            world.tickBombs();
             support.update();
             if (!bossTestLocked && isInCourtyard() && !items.isInventoryOpen() && !inventoryWasOpen && !crafting.isOpen()) {
                 handlePlacementInput();
@@ -987,7 +986,7 @@ public class GamePanel extends JPanel implements Runnable {
             }
 
             // Cập nhật đạn và kiểm tra va chạm
-            updateProjectiles();
+            world.tickProjectiles();
             tutorial.update();
             ultimate.finishFrame();
 
@@ -1078,14 +1077,6 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     // Quản lý đạn và va chạm với quái/công trình/cổng
-    private void updateProjectiles() {
-        world.tickProjectiles();
-    }
-
-    private void updateBombs() {
-        world.tickBombs();
-    }
-
     private boolean menuConsumesKey() {
         if (stations.isOpen()) {
             return keyH.interactPressed || keyH.slotPressed >= 0 || keyH.navLeftPressed
@@ -1871,7 +1862,7 @@ public class GamePanel extends JPanel implements Runnable {
                     renderables.add(monster);
                 }
             }
-            World.sortForDrawing(renderables, player);
+            World.sortForDrawing(renderables);
             for (int i = 0; i < renderables.size(); i++) {
                 renderables.get(i).draw(g2);
             }

@@ -102,15 +102,10 @@ public final class LootTable {
 
     /** Tung bảng khi chơi thật: dùng shuffle-bag theo tỷ lệ chuẩn để tránh lệch cực đoan giữa các nguyên liệu. */
     public List<ItemType> roll() {
-        synchronized (shuffleBag) {
-            return rollBag(SHARED_RANDOM);
-        }
+        return rollBag(SHARED_RANDOM);
     }
 
-    /**
-     * Tung bằng shuffle-bag với nguồn ngẫu nhiên cho trước — để kiểm thử tái lập được.
-     * Không tự khoá; nơi gọi phải bảo đảm không tranh chấp với {@link #roll()}.
-     */
+    /** Tung bằng shuffle-bag với nguồn ngẫu nhiên cho trước — để kiểm thử tái lập được. */
     public List<ItemType> rollBag(Random rng) {
         if (rng == null) {
             throw new IllegalArgumentException("Random không được null");
@@ -118,16 +113,18 @@ public final class LootTable {
         if (drops.isEmpty() || totalChance <= 0.0) {
             return List.of();
         }
-        if (drops.size() == 1) {
-            return rng.nextDouble() < totalChance ? List.of(drops.get(0).type()) : List.of();
+        synchronized (shuffleBag) {
+            if (drops.size() == 1) {
+                return rng.nextDouble() < totalChance ? List.of(drops.get(0).type()) : List.of();
+            }
+            if (rng.nextDouble() >= totalChance) {
+                return List.of();
+            }
+            if (shuffleBag.isEmpty()) {
+                refillShuffleBag(rng);
+            }
+            return List.of(shuffleBag.remove(shuffleBag.size() - 1));
         }
-        if (rng.nextDouble() >= totalChance) {
-            return List.of();
-        }
-        if (shuffleBag.isEmpty()) {
-            refillShuffleBag(rng);
-        }
-        return List.of(shuffleBag.remove(shuffleBag.size() - 1));
     }
 
     private void refillShuffleBag(Random rng) {

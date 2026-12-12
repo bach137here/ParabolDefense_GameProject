@@ -1,7 +1,6 @@
 package item.weapon;
 
 import entity.monster.Monster;
-import entity.monster.Specialist;
 import game.GamePanel;
 
 public final class ElectricGun extends Weapon {

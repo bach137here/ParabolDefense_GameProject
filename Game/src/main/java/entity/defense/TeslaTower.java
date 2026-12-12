@@ -8,7 +8,6 @@ import game.GamePanel;
 import game.SoundEffect;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 import item.ItemType;

@@ -1,15 +1,11 @@
 package view;
 
 /**
- * Hình học màn hình logic — module duy nhất biết kích thước sân chơi và cách quy đổi
- * giữa toạ độ pixel của {@code JPanel} và toạ độ logic của game.
+ * Hình học màn hình logic — nơi duy nhất biết kích thước sân chơi và cách quy đổi giữa toạ độ pixel
+ * của {@code JPanel} với toạ độ logic của game.
  *
- * <p>Trước đây những con số này là field {@code public} của {@code GamePanel}, nên 25 file
- * phải đọc {@code Viewport.WIDTH} / {@code Viewport.TILE} và {@code MouseHandler} phải chép
- * lại đúng công thức scale/offset của {@code paintComponent}. Nay cả hai phía cùng hỏi
- * module này, nên chỉ còn một chỗ để sửa.
- *
- * <p>Đây là module thuần tính toán: không Swing, không trạng thái, test được không cần cửa sổ.
+ * <p>Phép scale/offset của {@code paintComponent} và của {@code MouseHandler} phải khớp nhau; cả hai
+ * cùng gọi module này nên chỉ còn một chỗ để sửa. Thuần tính toán: không Swing, không trạng thái.
  */
 public final class Viewport {
 
@@ -54,10 +50,5 @@ public final class Viewport {
     public static double toLogicalY(int panelY, int panelWidth, int panelHeight) {
         return Math.clamp((panelY - offsetY(panelWidth, panelHeight)) / scaleFor(panelWidth, panelHeight),
                 0.0, HEIGHT);
-    }
-
-    /** Mép trái của ô lưới chứa toạ độ cho trước. */
-    public static int snapToTile(int coordinate) {
-        return Math.floorDiv(coordinate, TILE) * TILE;
     }
 }

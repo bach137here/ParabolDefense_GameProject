@@ -10,7 +10,6 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
-import java.awt.RenderingHints;
 
 /** Physical stations on the workshop floor. The wave clock keeps running while shopping. */
 public final class BaseStations {

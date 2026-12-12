@@ -11,12 +11,10 @@ import java.util.function.ToDoubleFunction;
  * Truy vấn mục tiêu trên danh sách quái: ai nằm trong bán kính, ai gần nhất, ai "tốt nhất" theo một
  * điểm số do nơi gọi quyết định.
  *
- * <p>Trước đây bốn công trình ({@code Autoturret}, {@code SlowTower}, {@code TeslaTower},
- * {@code SniperTower}) mỗi nơi tự viết lại vòng quét + luật bỏ qua quái đang bay. Nay luật đó là
- * {@link Monster#canBeTargeted()} (đa hình) và vòng quét nằm ở đây, nên công trình chỉ còn khai
- * <em>chính sách</em> của mình: khoảng cách, máu, hay quái chưa bị làm chậm.
+ * <p>Luật "mục tiêu hợp lệ" là {@link Monster#canBeTargeted()}; phép quét nằm ở đây. Nhờ vậy công
+ * trình chỉ khai <em>chính sách</em> ưu tiên của mình, không tự viết lại vòng lặp.
  *
- * <p>Module thuần: không Swing, không trạng thái, test được bằng một danh sách dựng tay.
+ * <p>Thuần tính toán: không Swing, không trạng thái, test được bằng một danh sách dựng tay.
  */
 public final class TargetScan {
 

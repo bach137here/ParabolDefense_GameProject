@@ -6,14 +6,12 @@ import entity.Entity;
 import entity.Projectile;
 import entity.defense.Defense;
 import game.GamePanel;
-import game.GameState;
 import game.SoundEffect;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
-import java.awt.Rectangle;
 
 /**
  * Trùm Thi Cuối Kỳ ({@link MonsterType#BOSS}) - kích thước 96x96, sở hữu cơ chế 2 Phase:

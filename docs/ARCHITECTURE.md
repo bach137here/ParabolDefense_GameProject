@@ -59,8 +59,9 @@ việc đã xong.
    hình thành adapter, `GamePanel` chỉ giữ "màn hình hiện tại"; phần vẽ chung gom vào `ui.Widgets`.
 2. **Gom cơ chế boss trùng** (buff tự thân, quét tia laser, HUD ~90 dòng, chùm đạn tròn) vào `Boss`.
    ADR-0003 ghi rõ cơ chế; phần này cần đọc kỹ gameplay từng boss nên chưa gộp.
-3. **Lớp `test/harness/GameHarness`** dùng chung cho 7 file kiểm tra (hiện mỗi file tự khai lại
-   `new GamePanel()`, helper bấm phím, helper render PNG). `scripts/verify.sh` đã là bước đầu.
+3. **`test/harness/GameHarness`** dựng thế giới dùng chung cho 7 file kiểm tra (hiện mỗi file tự khai
+   lại `new GamePanel()`, helper bấm phím, helper render PNG). Phần runner đã tách xong
+   (`harness.TestRun`), `scripts/verify.sh` đã là bước đầu.
 4. **Giảm nốt 1.122 lượt đọc `gp.*`**: `Player` còn ~9 trách nhiệm (di chuyển, né, chém, bắn, lái
    Mecha, túi đồ, vẽ, âm thanh) — tách `PlayerCombat`/`PlayerRenderer` là bước tiếp theo.
 

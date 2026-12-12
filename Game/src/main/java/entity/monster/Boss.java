@@ -8,13 +8,8 @@ import java.awt.Graphics2D;
 /**
  * Boss — quái có trận đánh riêng: nhiều pha, HUD riêng, và luật sát thương Cổng dùng chung.
  *
- * <p>Trước đây các boss kế thừa thẳng {@code Monster} và mỗi lớp tự chép lại ba thứ giống hệt nhau:
- * {@code canDamageGate()}, {@code attack()} (cắn Cổng khi ở Xưởng), và {@code dropLoot()}. Việc phân
- * loại boss cũng nằm rải ở {@code WaveManager}, {@code GamePanel} dưới dạng chuỗi {@code instanceof}
- * bốn class cụ thể — thêm một boss là phải sửa những file không liên quan.
- *
- * <p>Nay: luật chung nằm ở đây, {@link #isBoss()} trả lời câu "đây có phải boss" mà không cần biết
- * class, và {@link #drawBossHud(Graphics2D)} là seam để vẽ HUD riêng của từng boss.
+ * <p>Lớp này giữ phần giống nhau của mọi boss (cắn Cổng, rơi lõi) và khai seam
+ * {@link #drawBossHud(Graphics2D)}; subtype chỉ thêm kỹ năng của mình.
  */
 public abstract class Boss extends Monster {
 

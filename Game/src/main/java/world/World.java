@@ -1,7 +1,6 @@
 package world;
 
 import entity.Entity;
-import entity.Player;
 import entity.Projectile;
 import entity.Bomb;
 import entity.defense.Defense;
@@ -11,14 +10,11 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Thế giới của một lượt chơi: công trình đã đặt, bom trên sân, đạn đang bay — và thứ tự vẽ chúng.
+ * Nội dung sống của một lượt chơi: công trình đã đặt, bom trên sân, đạn đang bay.
  *
- * <p>Trước đây ba danh sách này là field {@code public} của {@code GamePanel}, nên bất kỳ ai cũng
- * thêm/xoá trực tiếp và vòng cập nhật của chúng nằm rải trong {@code update()}. Nay module này giữ
- * chúng và tự lo phần việc lặp lại: tick, dọn xác, xếp thứ tự vẽ theo đường chân.
- *
- * <p>Cái nó che: luật dọn (phần tử chết bị bỏ), luật vẽ (ai chồng lên ai), và việc đếm thiệt hại
- * công trình. Cái nó phơi ra: ba danh sách để nơi khác duyệt — vì hàng trăm chỗ chỉ cần đọc.
+ * <p>Module giữ luật dọn (phần tử chết bị bỏ sau mỗi tick) và luật vẽ (thứ tự theo đường chân).
+ * Ba danh sách vẫn lộ ra để nơi khác duyệt và thêm/xoá; đó là giới hạn hiện tại, không phải điều
+ * được bảo đảm.
  */
 public final class World {
 
@@ -88,21 +84,8 @@ public final class World {
         defenses.clear();
     }
 
-    /** Xoá toàn bộ nội dung thế giới. */
-    public void clear() {
-        defenses.clear();
-        bombs.clear();
-        projectiles.clear();
-    }
-
-    /**
-     * Xếp thứ tự vẽ theo đường chân (y-sort) để thực thể đứng dưới che thực thể đứng trên.
-     * Người chơi đang ngồi súng máy được vẽ ngay trên khẩu súng của mình.
-     */
-    public static void sortForDrawing(List<Entity> entities, Player player) {
-        entities.sort(Comparator.comparingInt(entity ->
-                entity == player && player.mannedMachineGun() != null
-                        ? player.mannedMachineGun().getRenderBaselineY() - 1
-                        : entity.getRenderBaselineY()));
+    /** Xếp thứ tự vẽ theo đường chân: thực thể đứng thấp hơn trên màn hình được vẽ sau. */
+    public static void sortForDrawing(List<Entity> entities) {
+        entities.sort(Comparator.comparingInt(Entity::getRenderBaselineY));
     }
 }

@@ -134,13 +134,10 @@ public class Monster extends Entity {
      */
     public boolean canBeTargeted() { return alive; }
 
-    /** Mặc định không phải boss; {@code Boss} override thành true. */
-    public boolean isBoss() { return false; }
+    /** Quái thường mang loại {@code BOSS} cũng tính là boss; lớp {@link Boss} override thành true. */
+    public boolean isBoss() { return type == MonsterType.BOSS; }
 
-    /**
-     * Rơi nguyên liệu theo bảng của {@link MonsterType}. Loại quái mới chỉ cần thêm một hằng enum,
-     * không cần lớp con rỗng chỉ để khai bảng rơi.
-     */
+    /** Rơi nguyên liệu theo bảng của {@link MonsterType}. */
     protected void dropLoot() {
         if (type != null) {
             gp.items.spawnAll(type.lootTable().roll(), x, y);

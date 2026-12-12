@@ -50,9 +50,11 @@ find "$(nat "$GAME/src/test/java")" -name '*.java' > "$WORK/test.txt"
 javac --release 21 -encoding UTF-8 -nowarn -cp "$MAIN_CP" -d "$N_OUT/test-classes" "@$(nat "$WORK/test.txt")" || exit 1
 
 # Mỗi lớp có main() là một bài kiểm tra. WeaponArtPreview cần cửa sổ thật nên bỏ qua.
+SKIP="WeaponArtPreview"
 CLASSES=""
 while IFS= read -r f; do
-  case "$f" in *WeaponArtPreview.java) continue ;; esac
+  case "$f" in *"$SKIP".java) continue ;; esac
+  grep -q "static void main" "$f" || continue
   cls="$(echo "${f#"$GAME/src/test/java/"}" | sed 's|/|.|g; s|\.java$||')"
   if [ -n "$FILTER" ]; then
     case "$cls" in *"$FILTER"*) ;; *) continue ;; esac

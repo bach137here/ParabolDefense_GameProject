@@ -623,7 +623,7 @@ public class WaveManager {
     private void addMonster(Monster monster) {
         monster.setDialogue(dialogue.nextLine());
         monsters.add(monster);
-        if (isBoss(monster)) {
+        if (monster.isBoss()) {
             SoundEffect.play("boss_spawn");
             SoundEffect.play("boss_growl");
         } else {
@@ -648,13 +648,9 @@ public class WaveManager {
 
     public boolean hasActiveBoss() {
         for (Monster monster : monsters) {
-            if (monster.isAlive() && isBoss(monster)) return true;
+            if (monster.isAlive() && monster.isBoss()) return true;
         }
         return false;
-    }
-
-    private static boolean isBoss(Monster monster) {
-        return monster.isBoss() || monster.getType() == MonsterType.BOSS;
     }
 
     private void nextWave() {

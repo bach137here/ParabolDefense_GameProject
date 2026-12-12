@@ -6,7 +6,6 @@ import entity.defense.BattleMecha;
 import entity.defense.Defense;
 import game.GamePanel;
 import entity.monster.Monster;
-import entity.monster.Specialist;
 
 import java.util.HashSet;
 import java.util.Set;
