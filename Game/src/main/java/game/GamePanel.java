@@ -1912,12 +1912,8 @@ public class GamePanel extends JPanel implements Runnable {
         if (isInCourtyard()) {
             for (Monster monster : waveManager.getMonsters()) {
                 if (!monster.alive) continue;
-                if (monster instanceof ChronosOverlordBoss chronos) {
-                    chronos.drawSuperBossHud(g2);
-                    break;
-                }
-                if (monster instanceof TouhouBoss touhou) {
-                    touhou.drawBossHud(g2);
+                if (monster instanceof entity.monster.Boss boss) {
+                    boss.drawBossHud(g2);
                     break;
                 }
             }

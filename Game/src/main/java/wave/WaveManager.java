@@ -5,7 +5,6 @@ import view.Viewport;
 import entity.monster.BulletHellBoss;
 import entity.monster.CalculusBookBoss;
 import entity.monster.ChronosOverlordBoss;
-import entity.monster.DeadlineGhost;
 import entity.monster.IceBearBoss;
 import entity.monster.Monster;
 import entity.monster.MonsterType;
@@ -13,7 +12,6 @@ import entity.monster.Specialist;
 import entity.monster.FieldAttack;
 import entity.monster.TouhouBoss;
 import entity.monster.PointFMonster;
-import entity.monster.StandardMonster;
 import game.GamePanel;
 import game.SoundEffect;
 import story.ChapterStage;
@@ -491,10 +489,9 @@ public class WaveManager {
     /** Factory tạo thể hiện Monster cụ thể dựa trên MonsterType. */
     private Monster createMonster(MonsterType type, int x, int y) {
         return switch (type) {
-            case DEADLINE_GHOST -> new DeadlineGhost(gp, x, y);
             case POINT_F -> new PointFMonster(gp, x, y);
             case BOSS -> new BulletHellBoss(gp, x, y);
-            default -> new StandardMonster(gp, type, x, y);
+            default -> new Monster(gp, type, x, y);
         };
     }
 
@@ -657,9 +654,7 @@ public class WaveManager {
     }
 
     private static boolean isBoss(Monster monster) {
-        return monster instanceof IceBearBoss || monster instanceof CalculusBookBoss
-                || monster instanceof TouhouBoss || monster instanceof ChronosOverlordBoss
-                || monster.getType() == MonsterType.BOSS;
+        return monster.isBoss() || monster.getType() == MonsterType.BOSS;
     }
 
     private void nextWave() {

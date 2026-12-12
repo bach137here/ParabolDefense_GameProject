@@ -80,7 +80,7 @@ public class CombatCheck {
         assert gear.slot(0)==Weapons.PISTOL && gear.quickItem(1)==ItemType.SANDBAG
                 && gear.quickItem(2)==ItemType.AUTOTURRET && gear.quickItem(3)==null;
         for (int i=0;i<100;i++) {
-            var ghost=new DeadlineGhost(gp,800,300);
+            var ghost=new Monster(gp, MonsterType.DEADLINE_GHOST, 800, 300);
             gp.waveManager.spawnMinion(ghost);ghost.takeDamage(ghost.maxHp);
         }
         gp.update(); gp.gameState=GameState.WORKSHOP;
@@ -257,7 +257,7 @@ public class CombatCheck {
 
     private static void checkEnemyAttacksAlly(GamePanel gp, Ally ally) {
         int hp = ally.hp;
-        var attacker = new StandardMonster(gp, MonsterType.GIAI_TICH_1, ally.x, ally.y);
+        var attacker = new Monster(gp, MonsterType.GIAI_TICH_1, ally.x, ally.y);
         attacker.update();
         if (ally.hp >= hp) throw new AssertionError("Enemies should be able to attack allies");
 
@@ -549,7 +549,7 @@ public class CombatCheck {
 
     static void sabreDashesAndDamagesAlongItsPath() {
         var gp = game();
-        var target = new StandardMonster(gp, MonsterType.BTL, 545, 250);
+        var target = new Monster(gp, MonsterType.BTL, 545, 250);
         gp.waveManager.spawnMinion(target);
         gp.player.equipment.acquire(Weapons.SABRE);
         gp.player.facingX = 1;
@@ -675,19 +675,24 @@ public class CombatCheck {
             int count = commonCounts.get(m);
             assert count > 240 && count < 850 : "Common material " + m + " drop count out of range: " + count;
         }
-        // Verify live shuffle-bag roll() delivers all 7 common materials within 30 drops (zero dry streaks)
+        // Live shuffle-bag: mỗi lần nạp lại túi đều có đủ 7 nguyên liệu, nên trong 2 vòng túi
+        // (2 x SHUFFLE_BAG 30 ô) phải thấy đủ 7 — dùng Random có seed để kết quả tái lập được.
         var bagSeen = EnumSet.noneOf(ItemType.class);
         int collected = 0;
-        for (int tries = 0; tries < 300 && collected < 30; tries++) {
-            var res = LootTable.GHOST.roll();
+        int draws = 0;
+        var bag = new Random(20251212L);
+        for (int tries = 0; tries < 3000 && collected < 60; tries++) {
+            var res = LootTable.GHOST.rollBag(bag);
+            draws++;
             if (!res.isEmpty()) {
                 assert res.getFirst() != ItemType.BOSS_CORE;
                 bagSeen.add(res.getFirst());
                 collected++;
             }
         }
-        assert collected == 30 && bagSeen.size() == 7
-                : "Shuffle-bag roll() must yield all 7 normal materials within 30 drops, saw " + bagSeen;
+        assert bagSeen.size() == 7
+                : "Shuffle-bag must yield all 7 normal materials within two bag cycles, saw " + bagSeen
+                        + " after " + collected + " drops/" + draws + " draws";
 
         var recipes = RecipeBook.defaults();
         assert recipes.size() == 17;
@@ -739,7 +744,7 @@ public class CombatCheck {
     static void buyAndEatBunBo() {
         var gp = game();
         while (gp.wallet.coins() < BaseStations.BUN_BO_PRICE * 3) {
-            var ghost = new DeadlineGhost(gp, 900, 300);
+            var ghost = new Monster(gp, MonsterType.DEADLINE_GHOST, 900, 300);
             gp.waveManager.spawnMinion(ghost);
             ghost.takeDamage(ghost.maxHp);
             gp.waveManager.update();
@@ -837,7 +842,7 @@ public class CombatCheck {
     static void machineGunMustBePlanted() {
         var gp = game();
         for (int i = 0; i < 100; i++) {
-            var ghost = new DeadlineGhost(gp, 800, 300);
+            var ghost = new Monster(gp, MonsterType.DEADLINE_GHOST, 800, 300);
             gp.waveManager.spawnMinion(ghost);
             ghost.takeDamage(ghost.maxHp);
         }
@@ -1046,18 +1051,18 @@ public class CombatCheck {
 
     static void yellowCalculusChasesQuicklyNearby() {
         var nearGame = game();
-        var near = new StandardMonster(nearGame, MonsterType.GIAI_TICH_2, 380, 250);
+        var near = new Monster(nearGame, MonsterType.GIAI_TICH_2, 380, 250);
         near.update();
         int nearStep = near.x - 380;
 
         var farGame = game();
-        var far = new StandardMonster(farGame, MonsterType.GIAI_TICH_2, 200, 250);
+        var far = new Monster(farGame, MonsterType.GIAI_TICH_2, 200, 250);
         far.update();
         int farStep = far.x - 200;
         assert nearStep > farStep : "Yellow calculus should accelerate near the player";
 
         var slowedGame = game();
-        var slowed = new StandardMonster(slowedGame, MonsterType.GIAI_TICH_2, 380, 250);
+        var slowed = new Monster(slowedGame, MonsterType.GIAI_TICH_2, 380, 250);
         slowed.applySlow(0.5, 30);
         slowed.update();
         assert slowed.x - 380 < nearStep : "Nearby acceleration must still respect slow effects";
@@ -1066,7 +1071,7 @@ public class CombatCheck {
     static void calculusMonstersDrawWeapons() {
         for (var type : new MonsterType[]{MonsterType.GIAI_TICH_2, MonsterType.GIAI_TICH_3}) {
             var gp = game();
-            var monster = new StandardMonster(gp, type, 64, 64);
+            var monster = new Monster(gp, type, 64, 64);
             monster.direction = "right";
             var actual = new BufferedImage(160, 160, BufferedImage.TYPE_INT_ARGB);
             var graphics = actual.createGraphics();
@@ -1157,7 +1162,7 @@ public class CombatCheck {
 
     private static void charge(GamePanel gp) {
         for (int i=0;i<Ultimate.REQUIRED;i++) {
-            Monster m=new DeadlineGhost(gp,620,265);
+            Monster m=new Monster(gp, MonsterType.DEADLINE_GHOST, 620, 265);
             m.takeDamage(m.maxHp);
             m.takeDamage(m.maxHp);
             assert gp.ultimate.charge()==i+1 : "Each kill charges once";
@@ -1218,9 +1223,9 @@ public class CombatCheck {
         press(electric,java.awt.event.KeyEvent.VK_SPACE);
         var shot=electric.world.projectiles().getFirst();
         assert shot.getHitbox().width==3*Weapons.ELECTRIC.projectileHitboxSize();
-        var a=new DeadlineGhost(electric,shot.x,shot.y);
-        var b=new DeadlineGhost(electric,shot.x+110,shot.y);
-        var c=new DeadlineGhost(electric,shot.x+230,shot.y);
+        var a=new Monster(electric, MonsterType.DEADLINE_GHOST, shot.x, shot.y);
+        var b=new Monster(electric, MonsterType.DEADLINE_GHOST, shot.x+110, shot.y);
+        var c=new Monster(electric, MonsterType.DEADLINE_GHOST, shot.x+230, shot.y);
         electric.waveManager.spawnMinion(a); electric.waveManager.spawnMinion(b); electric.waveManager.spawnMinion(c);
         shot.update();
         assert c.hp<c.maxHp : "Arc chains beyond the original impact";
@@ -1542,7 +1547,7 @@ public class CombatCheck {
 
         // 1) Bottom offscreen spawns must walk through bottom opening [512..749], never diagonally across bottom-left wall
         java.util.List<Monster> bottomMonsters = java.util.List.of(
-                new StandardMonster(gp, MonsterType.GIAI_TICH_2, 580, Viewport.HEIGHT + 24),
+                new Monster(gp, MonsterType.GIAI_TICH_2, 580, Viewport.HEIGHT + 24),
                 new Specialist(gp, Specialist.Role.SHIELD, 580, Viewport.HEIGHT + 24),
                 new Specialist(gp, Specialist.Role.SAPPER, 580, Viewport.HEIGHT + 24),
                 new PointFMonster(gp, 580, Viewport.HEIGHT + 24),
@@ -1563,7 +1568,7 @@ public class CombatCheck {
         }
 
         // 2) Top offscreen spawns must walk through top opening [465..701], never diagonally across top-left wall
-        Monster topGhost = new StandardMonster(gp, MonsterType.GIAI_TICH_2, 560, -60);
+        Monster topGhost = new Monster(gp, MonsterType.GIAI_TICH_2, 560, -60);
         gp.waveManager.spawnMinion(topGhost);
         for (int tick = 0; tick < 240; tick++) {
             topGhost.update();

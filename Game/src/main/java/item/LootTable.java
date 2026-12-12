@@ -102,31 +102,42 @@ public final class LootTable {
 
     /** Tung bảng khi chơi thật: dùng shuffle-bag theo tỷ lệ chuẩn để tránh lệch cực đoan giữa các nguyên liệu. */
     public List<ItemType> roll() {
+        synchronized (shuffleBag) {
+            return rollBag(SHARED_RANDOM);
+        }
+    }
+
+    /**
+     * Tung bằng shuffle-bag với nguồn ngẫu nhiên cho trước — để kiểm thử tái lập được.
+     * Không tự khoá; nơi gọi phải bảo đảm không tranh chấp với {@link #roll()}.
+     */
+    public List<ItemType> rollBag(Random rng) {
+        if (rng == null) {
+            throw new IllegalArgumentException("Random không được null");
+        }
         if (drops.isEmpty() || totalChance <= 0.0) {
             return List.of();
         }
         if (drops.size() == 1) {
-            return SHARED_RANDOM.nextDouble() < totalChance ? List.of(drops.get(0).type()) : List.of();
+            return rng.nextDouble() < totalChance ? List.of(drops.get(0).type()) : List.of();
         }
-        synchronized (shuffleBag) {
-            if (SHARED_RANDOM.nextDouble() >= totalChance) {
-                return List.of();
-            }
-            if (shuffleBag.isEmpty()) {
-                refillShuffleBag();
-            }
-            return List.of(shuffleBag.remove(shuffleBag.size() - 1));
+        if (rng.nextDouble() >= totalChance) {
+            return List.of();
         }
+        if (shuffleBag.isEmpty()) {
+            refillShuffleBag(rng);
+        }
+        return List.of(shuffleBag.remove(shuffleBag.size() - 1));
     }
 
-    private void refillShuffleBag() {
+    private void refillShuffleBag(Random rng) {
         for (Drop drop : drops) {
             int copies = Math.max(1, (int) Math.round(SHUFFLE_BAG_TARGET_SIZE * (drop.chance() / totalChance)));
             for (int i = 0; i < copies; i++) {
                 shuffleBag.add(drop.type());
             }
         }
-        Collections.shuffle(shuffleBag, SHARED_RANDOM);
+        Collections.shuffle(shuffleBag, rng);
     }
 
     /** Tung bảng một lần duy nhất theo xác suất độc lập (dùng cho kiểm thử định sẵn seed). */

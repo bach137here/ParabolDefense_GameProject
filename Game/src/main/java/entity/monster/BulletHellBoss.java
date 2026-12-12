@@ -24,7 +24,7 @@ import java.awt.Rectangle;
  *         triệu hồi một đợt {@link DeadlineGhost} hộ vệ.</li>
  * </ul>
  */
-public class BulletHellBoss extends Monster {
+public class BulletHellBoss extends Boss {
 
     private static final int STANDOFF_X = 360;
     private static final int PHASE1_RING_INTERVAL = 55;
@@ -51,29 +51,6 @@ public class BulletHellBoss extends Monster {
     @Override
     public boolean shieldsShots() {
         return shieldTicks > 0;
-    }
-
-    protected static final int WORKSHOP_GATE_DAMAGE = 2;
-
-    @Override
-    public boolean canDamageGate() {
-        return gp.gameState == GameState.WORKSHOP;
-    }
-
-    @Override
-    public void attack() {
-        if (!canDamageGate() || attackCooldown > 0 || gp.gate == null || !gp.gate.isAlive()) {
-            return;
-        }
-        gp.gate.takeDamage(WORKSHOP_GATE_DAMAGE);
-        attackCooldown = attackInterval;
-        attackAnimation = 12;
-        SoundEffect.play("claw");
-    }
-
-    @Override
-    protected void dropLoot() {
-        dropBossLoot();
     }
 
     @Override
@@ -186,8 +163,8 @@ public class BulletHellBoss extends Monster {
     /** Triệu hồi 2 hồn ma Deadline hộ vệ khi bước vào Phase 2. */
     private void summonEscortGhosts() {
         int spawnX = Math.max(180, x - 36);
-        gp.waveManager.spawnMinion(new DeadlineGhost(gp, spawnX, Math.max(120, y - 24)));
-        gp.waveManager.spawnMinion(new DeadlineGhost(gp, spawnX, Math.min(440, y + drawSize - 24)));
+        gp.waveManager.spawnMinion(new Monster(gp, MonsterType.DEADLINE_GHOST, spawnX, Math.max(120, y - 24)));
+        gp.waveManager.spawnMinion(new Monster(gp, MonsterType.DEADLINE_GHOST, spawnX, Math.min(440, y + drawSize - 24)));
     }
 
     @Override

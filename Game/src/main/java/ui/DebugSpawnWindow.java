@@ -5,13 +5,11 @@ import view.Viewport;
 import entity.monster.BulletHellBoss;
 import entity.monster.CalculusBookBoss;
 import entity.monster.ChronosOverlordBoss;
-import entity.monster.DeadlineGhost;
 import entity.monster.IceBearBoss;
 import entity.monster.Monster;
 import entity.monster.MonsterType;
 import entity.monster.PointFMonster;
 import entity.monster.Specialist;
-import entity.monster.StandardMonster;
 import entity.monster.TouhouBoss;
 import game.GamePanel;
 import item.Equipment;
@@ -113,13 +111,14 @@ public class DebugSpawnWindow extends JFrame {
     }
 
     private static final List<MonsterPreset> MONSTER_PRESETS = List.of(
-            presetFromType("Quái - Deadline Ghost", MonsterType.DEADLINE_GHOST, DeadlineGhost::new),
-            presetFromType("Quái - Giải tích 1", MonsterType.GIAI_TICH_1, (gp, x, y) -> new StandardMonster(gp, MonsterType.GIAI_TICH_1, x, y)),
-            presetFromType("Quái - Giải tích 2", MonsterType.GIAI_TICH_2, (gp, x, y) -> new StandardMonster(gp, MonsterType.GIAI_TICH_2, x, y)),
-            presetFromType("Quái - Giải tích 3", MonsterType.GIAI_TICH_3, (gp, x, y) -> new StandardMonster(gp, MonsterType.GIAI_TICH_3, x, y)),
-            presetFromType("Quái - Đại số", MonsterType.DAI_SO, (gp, x, y) -> new StandardMonster(gp, MonsterType.DAI_SO, x, y)),
-            presetFromType("Quái - Thi giữa kỳ (Midterm)", MonsterType.MIDTERM, (gp, x, y) -> new StandardMonster(gp, MonsterType.MIDTERM, x, y)),
-            presetFromType("Quái - Bài tập lớn (BTL)", MonsterType.BTL, (gp, x, y) -> new StandardMonster(gp, MonsterType.BTL, x, y)),
+            presetFromType("Quái - Deadline Ghost", MonsterType.DEADLINE_GHOST,
+                    (gp, x, y) -> new Monster(gp, MonsterType.DEADLINE_GHOST, x, y)),
+            presetFromType("Quái - Giải tích 1", MonsterType.GIAI_TICH_1, (gp, x, y) -> new Monster(gp, MonsterType.GIAI_TICH_1, x, y)),
+            presetFromType("Quái - Giải tích 2", MonsterType.GIAI_TICH_2, (gp, x, y) -> new Monster(gp, MonsterType.GIAI_TICH_2, x, y)),
+            presetFromType("Quái - Giải tích 3", MonsterType.GIAI_TICH_3, (gp, x, y) -> new Monster(gp, MonsterType.GIAI_TICH_3, x, y)),
+            presetFromType("Quái - Đại số", MonsterType.DAI_SO, (gp, x, y) -> new Monster(gp, MonsterType.DAI_SO, x, y)),
+            presetFromType("Quái - Thi giữa kỳ (Midterm)", MonsterType.MIDTERM, (gp, x, y) -> new Monster(gp, MonsterType.MIDTERM, x, y)),
+            presetFromType("Quái - Bài tập lớn (BTL)", MonsterType.BTL, (gp, x, y) -> new Monster(gp, MonsterType.BTL, x, y)),
             presetFromType("Quái - Điểm F (Point F)", MonsterType.POINT_F, PointFMonster::new),
 
             new MonsterPreset("Đặc biệt - Rocket", 11, 2, 1, (gp, x, y) -> new Specialist(gp, Specialist.Role.ROCKET, x, y)),

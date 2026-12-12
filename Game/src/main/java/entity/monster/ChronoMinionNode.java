@@ -156,7 +156,7 @@ public class ChronoMinionNode extends Monster {
             if (gp.waveManager.getMonsters().size() < 16) {
                 int spawnX = Math.clamp(x - 24, 220, Viewport.WIDTH - 96);
                 int spawnY = Math.clamp(y, 120, 420);
-                gp.waveManager.spawnMinion(new DeadlineGhost(gp, spawnX, spawnY));
+                gp.waveManager.spawnMinion(new Monster(gp, MonsterType.DEADLINE_GHOST, spawnX, spawnY));
             }
         }
         if (++attackTimer >= 95) {

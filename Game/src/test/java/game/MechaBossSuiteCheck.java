@@ -10,7 +10,6 @@ import entity.monster.CalculusBookBoss;
 import entity.monster.ChronoMinionNode;
 import entity.monster.ChronoSkillEffect;
 import entity.monster.ChronosOverlordBoss;
-import entity.monster.DeadlineGhost;
 import entity.monster.IceBearBoss;
 import entity.monster.Monster;
 import entity.monster.MonsterType;
@@ -190,8 +189,7 @@ public final class MechaBossSuiteCheck {
         // Both twin plasma bolts must converge onto a distant 400px target (both 2-dmg bolts hit -> 4 HP kill)
         gp.world.projectiles().clear();
         for (int i = 0; i < 10; i++) gp.update();
-        DeadlineGhost convergeTarget = new DeadlineGhost(gp,
-                (int) mecha.getCenterX() + 376, (int) mecha.getCenterY() - 24);
+        Monster convergeTarget = new Monster(gp, MonsterType.DEADLINE_GHOST, (int) mecha.getCenterX() + 376, (int) mecha.getCenterY() - 24);
         convergeTarget.maxHp = convergeTarget.hp = 4;
         gp.waveManager.spawnMinion(convergeTarget);
         gp.mouseH.mouseMoved(new MouseEvent(gp, MouseEvent.MOUSE_MOVED, 0, 0,
@@ -202,8 +200,8 @@ public final class MechaBossSuiteCheck {
         for (int i = 0; i < 45; i++) gp.update();
         assert !convergeTarget.alive : "Both converged twin plasma bolts must strike the 400px target";
 
-        DeadlineGhost g1 = new DeadlineGhost(gp, (int) mecha.getCenterX() + 60, (int) mecha.getCenterY() - 24);
-        DeadlineGhost g2 = new DeadlineGhost(gp, (int) mecha.getCenterX() + 110, (int) mecha.getCenterY() - 24);
+        Monster g1 = new Monster(gp, MonsterType.DEADLINE_GHOST, (int) mecha.getCenterX() + 60, (int) mecha.getCenterY() - 24);
+        Monster g2 = new Monster(gp, MonsterType.DEADLINE_GHOST, (int) mecha.getCenterX() + 110, (int) mecha.getCenterY() - 24);
         gp.waveManager.spawnMinion(g1);
         gp.waveManager.spawnMinion(g2);
         gp.world.projectiles().clear();
@@ -252,7 +250,7 @@ public final class MechaBossSuiteCheck {
 
         // Homing Missile Salvo (R): spawns 3 missiles that curve toward target and destroy it
         gp.world.projectiles().clear();
-        DeadlineGhost missileTarget = new DeadlineGhost(gp, (int) mecha.getCenterX() + 180, (int) mecha.getCenterY() - 95);
+        Monster missileTarget = new Monster(gp, MonsterType.DEADLINE_GHOST, (int) mecha.getCenterX() + 180, (int) mecha.getCenterY() - 95);
         gp.waveManager.spawnMinion(missileTarget);
         pressKey(gp, KeyEvent.VK_R);
         long missileCount = gp.world.projectiles().stream()
@@ -562,7 +560,7 @@ public final class MechaBossSuiteCheck {
         BufferedImage img = new BufferedImage(Viewport.WIDTH, Viewport.HEIGHT, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = img.createGraphics();
         chronos.draw(g);
-        chronos.drawSuperBossHud(g);
+        chronos.drawBossHud(g);
         g.dispose();
     }
 
@@ -620,7 +618,7 @@ public final class MechaBossSuiteCheck {
         assert gpChronos.waveManager.getMonsters().stream()
                 .noneMatch(m -> m.getType() != MonsterType.BOSS
                         && !(m instanceof ChronoMinionNode)
-                        && !(m instanceof DeadlineGhost)
+                        && m.getType() != MonsterType.DEADLINE_GHOST
                         && !(m instanceof PointFMonster))
                 : "No regular wave monsters may spawn after F9 summons ChronosOverlordBoss";
 

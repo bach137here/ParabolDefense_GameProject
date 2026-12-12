@@ -36,7 +36,7 @@ import java.util.Set;
  * <p>Mọi asset (3 bộ sprite phase x 2 frame, vòng ma pháp xoay, 4 familiar, 4 loại đạn danmaku)
  * và thanh máu Touhou trên đỉnh màn hình ({@link #drawBossHud(Graphics2D)}) đã được vẽ sẵn.
  */
-public class TouhouBoss extends Monster {
+public class TouhouBoss extends Boss {
 
     public enum Phase {
         PHASE_1(1, "Từ Phù: Mưa Mảnh Thép", new Color(85, 210, 255)),
@@ -245,27 +245,6 @@ public class TouhouBoss extends Monster {
             case FLY -> base + "_fly_" + (((animTick / 6) % 4) + 1);
             case IDLE -> base + "_" + spriteNum;
         };
-    }
-
-    @Override
-    public boolean canDamageGate() {
-        return gp.gameState == GameState.WORKSHOP;
-    }
-
-    @Override
-    public void attack() {
-        if (!canDamageGate() || attackCooldown > 0 || gp.gate == null || !gp.gate.isAlive()) {
-            return;
-        }
-        gp.gate.takeDamage(WORKSHOP_GATE_DAMAGE);
-        attackCooldown = attackInterval;
-        attackAnimation = 12;
-        SoundEffect.play("claw");
-    }
-
-    @Override
-    protected void dropLoot() {
-        dropBossLoot();
     }
 
     @Override

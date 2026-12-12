@@ -31,7 +31,7 @@ import java.awt.image.BufferedImage;
  * <p>Lớp con như {@link PointFMonster} hay {@link BulletHellBoss} override {@link #setAction()} để
  * bổ sung hành vi đánh xa hoặc bắn đạn vòng theo từng phase.
  */
-public abstract class Monster extends Entity {
+public class Monster extends Entity {
 
     private String dialogue;
     private int dialogueTicks;
@@ -83,10 +83,6 @@ public abstract class Monster extends Entity {
         }
     }
 
-    protected void dropLoot() {
-        /* subclasses override */
-    }
-
     /** Đảm bảo Boss luôn rơi tối đa 1 vật phẩm (Lõi Boss) trong vùng sân đi lại được. */
     protected final void dropBossLoot() {
         int dropX = Math.clamp(x, 175, Viewport.WIDTH - 55);
@@ -107,7 +103,7 @@ public abstract class Monster extends Entity {
         direction = "left";
     }
 
-    protected Monster(GamePanel gp, MonsterType type, int x, int y) {
+    public Monster(GamePanel gp, MonsterType type, int x, int y) {
         this(gp, x, y);
         this.type = type;
         this.spriteName = type.getSpritePrefix();
@@ -137,6 +133,19 @@ public abstract class Monster extends Entity {
      * Binh chủng đang bay xuống override thành false — nhờ vậy không nơi nào phải instanceof.
      */
     public boolean canBeTargeted() { return alive; }
+
+    /** Mặc định không phải boss; {@code Boss} override thành true. */
+    public boolean isBoss() { return false; }
+
+    /**
+     * Rơi nguyên liệu theo bảng của {@link MonsterType}. Loại quái mới chỉ cần thêm một hằng enum,
+     * không cần lớp con rỗng chỉ để khai bảng rơi.
+     */
+    protected void dropLoot() {
+        if (type != null) {
+            gp.items.spawnAll(type.lootTable().roll(), x, y);
+        }
+    }
 
     public boolean shieldsShots() {
         return false;

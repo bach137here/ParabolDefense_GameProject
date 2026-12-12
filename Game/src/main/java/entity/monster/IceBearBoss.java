@@ -12,7 +12,7 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 
 /** Ice Bear: a patient axe fighter with a telegraphed, steer-free snowball charge. */
-public final class IceBearBoss extends Monster {
+public final class IceBearBoss extends Boss {
     private enum Action { WALK, AXE_WINDUP, AXE_SWING, ROLL_WINDUP, ROLL, ICE_CAST, RECOVER }
     private enum Spell { SHOCKWAVE, FISSURE, HAIL }
     private Spell spell = Spell.SHOCKWAVE;
@@ -54,11 +54,6 @@ public final class IceBearBoss extends Monster {
     @Override
     public void attack() {
         performAttack(gp.gate, 1.0);
-    }
-
-    @Override
-    protected void dropLoot() {
-        dropBossLoot();
     }
 
     @Override

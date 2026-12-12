@@ -41,7 +41,7 @@ import java.util.Set;
  * <p>Toàn bộ 14 asset pixel-art, hình ảnh vòng đồng hồ xoay, lớp khiên, tia Laser và thanh máu Raid Boss
  * ({@link #drawSuperBossHud(Graphics2D)}) đã được dựng sẵn.
  */
-public class ChronosOverlordBoss extends Monster {
+public class ChronosOverlordBoss extends Boss {
 
     public enum SkillState {
         IDLE_DRIFT("Chờ Thời Khắc"),
@@ -136,7 +136,6 @@ public class ChronosOverlordBoss extends Monster {
     protected double[] sweepAngles = new double[0];
     private boolean sweepHitGate = false;
     private final Set<Defense> sweepHitDefenses = new HashSet<>();
-    private static final int WORKSHOP_GATE_DAMAGE = 2;
 
     protected int meleeWindupTicks = 0;
     protected int meleeActiveTicks = 0;
@@ -306,31 +305,10 @@ public class ChronosOverlordBoss extends Monster {
         return activeEffects;
     }
 
-    @Override
-    public boolean canDamageGate() {
-        return gp.gameState == GameState.WORKSHOP;
-    }
-
-    @Override
-    public void attack() {
-        if (!canDamageGate() || attackCooldown > 0 || gp.gate == null || !gp.gate.isAlive()) {
-            return;
-        }
-        gp.gate.takeDamage(WORKSHOP_GATE_DAMAGE);
-        attackCooldown = attackInterval;
-        attackAnimation = 12;
-        SoundEffect.play("claw");
-    }
-
     private static double distanceToRect(double px, double py, Rectangle rect) {
         double nx = Math.clamp(px, rect.x, rect.x + rect.width);
         double ny = Math.clamp(py, rect.y, rect.y + rect.height);
         return Math.hypot(px - nx, py - ny);
-    }
-
-    @Override
-    protected void dropLoot() {
-        dropBossLoot();
     }
 
     @Override
@@ -1194,8 +1172,8 @@ public class ChronosOverlordBoss extends Monster {
             activePylons.add(pylon);
             gp.waveManager.spawnMinion(pylon);
         }
-        gp.waveManager.spawnMinion(new DeadlineGhost(gp, Math.max(240, x - 36), Math.max(120, y)));
-        gp.waveManager.spawnMinion(new DeadlineGhost(gp, Math.max(240, x - 36), Math.min(420, y + 96)));
+        gp.waveManager.spawnMinion(new Monster(gp, MonsterType.DEADLINE_GHOST, Math.max(240, x - 36), Math.max(120, y)));
+        gp.waveManager.spawnMinion(new Monster(gp, MonsterType.DEADLINE_GHOST, Math.max(240, x - 36), Math.min(420, y + 96)));
         if (isOverdrive()) {
             gp.waveManager.spawnMinion(new PointFMonster(gp, Math.max(260, x - 56), Math.clamp(y + 42, 130, 400)));
         }
@@ -1520,7 +1498,8 @@ public class ChronosOverlordBoss extends Monster {
      * Vẽ thanh máu Raid Boss + trạng thái Khiên Tam Lõi & banner tên kỹ năng ở đầu màn hình.
      * Gọi hàm này trong {@code GamePanel.paintComponent} tương tự {@code TouhouBoss.drawBossHud}.
      */
-    public void drawSuperBossHud(Graphics2D g2) {
+    @Override
+    public void drawBossHud(Graphics2D g2) {
         if (!alive) return;
         Graphics2D hud = (Graphics2D) g2.create();
         hud.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
