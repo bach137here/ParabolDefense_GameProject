@@ -1,5 +1,7 @@
 package game;
 
+
+import view.Viewport;
 import entity.workshop_items.UpgradeBench;
 import item.weapon.Weapons;
 import ui.GameMenu;
@@ -200,7 +202,7 @@ public final class TutorialManager {
                 if (gear.mastery(Weapons.PISTOL) < 1) {
                     gear.practice(Weapons.PISTOL);
                 }
-                gp.waveManager.ensureMinimumCoins(gear.upgradeCost(Weapons.PISTOL));
+                gp.wallet.ensureMinimum(gear.upgradeCost(Weapons.PISTOL));
             }
         }
     }
@@ -220,7 +222,7 @@ public final class TutorialManager {
         if (step == Step.WORKSHOP_FOOD) {
             exitBlockedTicks = 0;
             advanceTo(Step.RETURN_TO_COURTYARD);
-            gp.waveManager.addCoins(COMPLETION_BONUS_COINS);
+            gp.wallet.add(COMPLETION_BONUS_COINS);
             showToast("Hoàn tất hướng dẫn Xưởng! +" + COMPLETION_BONUS_COINS + " xu", 160);
         }
     }
@@ -402,7 +404,7 @@ public final class TutorialManager {
 
         if (isActive()) {
             int cardW = 294;
-            int cardX = gp.screenWidth - cardW - 12;
+            int cardX = Viewport.WIDTH - cardW - 12;
             int cardY = 66;
             String title = stepTitle();
             String[] lines = stepLines();
@@ -437,7 +439,7 @@ public final class TutorialManager {
         }
 
         if (toastTicks > 0 && !toastText.isEmpty()) {
-            drawLabelPill(g, toastText, gp.screenWidth / 2, 96, toastAlert);
+            drawLabelPill(g, toastText, Viewport.WIDTH / 2, 96, toastAlert);
         }
 
         g.dispose();
@@ -583,7 +585,7 @@ public final class TutorialManager {
         int tw = ui.UIFont.stringWidth(g, text, Font.BOLD, 13);
         int boxW = tw + 20;
         int boxH = 24;
-        int boxX = Math.clamp(cx - boxW / 2, 8, gp.screenWidth - boxW - 8);
+        int boxX = Math.clamp(cx - boxW / 2, 8, Viewport.WIDTH - boxW - 8);
         int boxY = baseline - 17;
         GameMenu.tooltipBox(g, boxX, boxY, boxW, boxH, alert);
         g.setColor(alert ? ALERT_RED : CARD_ACCENT);

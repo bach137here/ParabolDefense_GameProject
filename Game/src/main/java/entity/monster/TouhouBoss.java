@@ -1,5 +1,7 @@
 package entity.monster;
 
+
+import view.Viewport;
 import entity.DanmakuProjectile;
 import entity.Projectile;
 import entity.defense.BattleMecha;
@@ -1350,7 +1352,7 @@ public class TouhouBoss extends Monster {
         hud.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
         int barW = 540;
-        int barX = (gp.screenWidth - barW) / 2;
+        int barX = (Viewport.WIDTH - barW) / 2;
         int barY = 54;
         double ratio = Math.clamp((double) hp / maxHp, 0.0, 1.0);
         Color frameBg = new Color(0x17272A);
@@ -1401,7 +1403,7 @@ public class TouhouBoss extends Monster {
         int badgeY = barY + 34;
         if (activeBuff != SpellBuff.NONE) {
             int bw = ui.UIFont.stringWidth(hud, activeBuff.label, Font.BOLD, 11) + 22;
-            int bx = (gp.screenWidth - bw) / 2;
+            int bx = (Viewport.WIDTH - bw) / 2;
             ui.GameMenu.pixelBox(hud, bx, badgeY, bw, 20, activeBuff.color, frameBg);
             hud.setColor(activeBuff.color);
             ui.UIFont.draw(hud, activeBuff.label, bx + 11, badgeY + 13, Font.BOLD, 11);
@@ -1412,7 +1414,7 @@ public class TouhouBoss extends Monster {
         if (recoveryTicks > 0) {
             String recText = "KHOẢNG NGHỈ • PHẢN CÔNG (+15% DMG)";
             int rw = ui.UIFont.stringWidth(hud, recText, Font.BOLD, 11) + 22;
-            int rx = (gp.screenWidth - rw) / 2;
+            int rx = (Viewport.WIDTH - rw) / 2;
             Color recColor = new Color(92, 245, 215);
             ui.GameMenu.pixelBox(hud, rx, badgeY, rw, 20, recColor, frameBg);
             hud.setColor(recColor);
@@ -1426,7 +1428,7 @@ public class TouhouBoss extends Monster {
             float alpha = Math.min(1.0f, spellBannerTicks / 30.0f);
             hud.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
             int bannerW = ui.UIFont.stringWidth(hud, currentPhase.spellCardName, Font.BOLD, 18) + 40;
-            int bx = (gp.screenWidth - bannerW) / 2;
+            int bx = (Viewport.WIDTH - bannerW) / 2;
             int by = 104;
             ui.GameMenu.pixelBox(hud, bx, by, bannerW, 34, currentPhase.accentColor, frameBg);
             hud.setColor(currentPhase.accentColor);

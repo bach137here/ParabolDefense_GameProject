@@ -1,5 +1,7 @@
 package entity;
 
+
+import view.Viewport;
 import entity.defense.Defense;
 import entity.monster.Specialist;
 import item.weapon.Weapon;
@@ -81,7 +83,7 @@ public class Projectile extends Entity {
         int hitboxSize = weapon.projectileHitboxSize(level);
         overcharged = weapon == item.weapon.Weapons.ELECTRIC && gp.ultimate.active(weapon);
         if (overcharged) { renderSize *= 3; hitboxSize *= 3; }
-        solidArea = new Rectangle((gp.tileSize - hitboxSize) / 2, (gp.tileSize - hitboxSize) / 2,
+        solidArea = new Rectangle((Viewport.TILE - hitboxSize) / 2, (Viewport.TILE - hitboxSize) / 2,
                 hitboxSize, hitboxSize);
         piercing = weapon.projectilePiercing(level);
     }
@@ -150,8 +152,8 @@ public class Projectile extends Entity {
         super.update();
         life++;
         if (collisionOn || life >= maxLife
-                || x < -gp.tileSize || x > gp.screenWidth
-                || y < -gp.tileSize || y > gp.screenHeight) {
+                || x < -Viewport.TILE || x > Viewport.WIDTH
+                || y < -Viewport.TILE || y > Viewport.HEIGHT) {
             alive = false;
             return;
         }
@@ -299,8 +301,8 @@ public class Projectile extends Entity {
         }
         String key = animated ? (spriteKey + spriteNum) : spriteKey;
         BufferedImage image = gp.assets.getImage(key);
-        int drawX = x + (gp.tileSize - renderSize) / 2;
-        int drawY = y + (gp.tileSize - renderSize) / 3;
+        int drawX = x + (Viewport.TILE - renderSize) / 2;
+        int drawY = y + (Viewport.TILE - renderSize) / 3;
         g2.drawImage(image, drawX, drawY, renderSize, renderSize, null);
         if (team==Team.ENEMY_SIDE && (spriteKey.startsWith("projectile/player") || spriteKey.contains("electric")
                 || spriteKey.contains("turret"))) {

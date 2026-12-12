@@ -1,6 +1,8 @@
 package entity.defense;
 
 
+
+import view.Viewport;
 import game.GamePanel;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
@@ -40,7 +42,7 @@ public class SpikeBarricade extends Defense{
         String imageKey = ((double) hp / maxHp > 0.5) ? "defense/barricade_1" : "defense/barricade_2";
         // Vẽ hình ảnh của SpikeBarricade
         BufferedImage image = gp.assets.getImage(imageKey);
-        g2.drawImage(image, x, y, gp.tileSize, gp.tileSize, null);
+        g2.drawImage(image, x, y, Viewport.TILE, Viewport.TILE, null);
 
         // Vẽ thanh máu
         drawHpBar(g2);

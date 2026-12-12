@@ -127,7 +127,7 @@ public final class IceBearBossCheck {
         assert !bear.alive && bear.x == deadX : "Dead boss stops acting";
 
         gp = new GamePanel();
-        assert gp.waveManager.getCoins() == 1200;
+        assert gp.wallet.coins() == 1200;
         int[] icePerWave = new int[11];
         for (int tick = 0; tick < 40000 && !gp.waveManager.isCompleted(); tick++) {
             gp.waveManager.update();

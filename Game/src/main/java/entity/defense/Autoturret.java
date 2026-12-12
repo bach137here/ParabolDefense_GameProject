@@ -1,5 +1,7 @@
 package entity.defense;
 
+
+import view.Viewport;
 import entity.Projectile;
 import entity.monster.Monster;
 import game.GamePanel;
@@ -130,8 +132,8 @@ public class Autoturret extends Defense {
 
         if (shootCooldown == 0) {
             // Đạn có hitbox đặt ở giữa ô 48x48 nên xuất phát sao cho tâm đạn trùng tâm tháp
-            int spawnX = (int) Math.round(myX - gp.tileSize / 2.0);
-            int spawnY = (int) Math.round(myY - gp.tileSize / 2.0);
+            int spawnX = (int) Math.round(myX - Viewport.TILE / 2.0);
+            int spawnY = (int) Math.round(myY - Viewport.TILE / 2.0);
             Projectile bullet = new Projectile(
                     gp,
                     spawnX,

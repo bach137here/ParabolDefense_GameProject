@@ -1,5 +1,7 @@
 package entity.monster;
 
+
+import view.Viewport;
 import entity.DanmakuProjectile;
 import entity.Projectile;
 import game.GamePanel;
@@ -152,7 +154,7 @@ public class ChronoMinionNode extends Monster {
         if (++summonTimer >= 200) {
             summonTimer = 0;
             if (gp.waveManager.getMonsters().size() < 16) {
-                int spawnX = Math.clamp(x - 24, 220, gp.screenWidth - 96);
+                int spawnX = Math.clamp(x - 24, 220, Viewport.WIDTH - 96);
                 int spawnY = Math.clamp(y, 120, 420);
                 gp.waveManager.spawnMinion(new DeadlineGhost(gp, spawnX, spawnY));
             }

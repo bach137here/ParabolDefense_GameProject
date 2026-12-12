@@ -1,5 +1,7 @@
 package entity.defense;
 
+
+import view.Viewport;
 import entity.Projectile;
 import game.GamePanel;
 import game.SoundEffect;
@@ -62,8 +64,8 @@ public final class MachineGunEmplacement extends Defense {
             double angle = centerAngle + (i - (count - 1) / 2.0) * spread;
             double dirX = Math.cos(angle);
             double dirY = Math.sin(angle);
-            int spawnX = (int) Math.round(getCenterX() + dirX * 20 - gp.tileSize / 2.0);
-            int spawnY = (int) Math.round(getCenterY() + dirY * 20 - gp.tileSize / 2.0);
+            int spawnX = (int) Math.round(getCenterX() + dirX * 20 - Viewport.TILE / 2.0);
+            int spawnY = (int) Math.round(getCenterY() + dirY * 20 - Viewport.TILE / 2.0);
             Projectile shot = new Projectile(gp, spawnX, spawnY, dirX, dirY,
                     Projectile.Team.PLAYER_SIDE, "projectile/player_bullet_", true, 11,
                     Weapons.MACHINE.volleyDamage(shotDamage, i, count));
@@ -102,7 +104,7 @@ public final class MachineGunEmplacement extends Defense {
     public void draw(Graphics2D g) {
         Graphics2D turret = (Graphics2D) g.create();
         int cx = (int) getCenterX();
-        int ground = y + gp.tileSize - 6;
+        int ground = y + Viewport.TILE - 6;
         Graphics2D base = (Graphics2D) turret.create();
         base.translate(cx, ground);
         Graphics2D shadow = (Graphics2D) base.create();

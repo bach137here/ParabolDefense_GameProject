@@ -1,12 +1,14 @@
 package ui;
 
+
+import view.Viewport;
 import game.GamePanel;
 import game.GameState;
 import java.awt.Rectangle;
 
 public final class ResultMenuCheck {
     private static void click(GamePanel gp, int index, boolean result) {
-        Rectangle r = GameMenu.row(gp.screenWidth, gp.screenHeight, index, result);
+        Rectangle r = GameMenu.row(Viewport.WIDTH, Viewport.HEIGHT, index, result);
         gp.mouseH.mouseX = (int) r.getCenterX();
         gp.mouseH.mouseY = (int) r.getCenterY();
         gp.mouseH.leftClicked = true;
@@ -14,10 +16,10 @@ public final class ResultMenuCheck {
     }
 
     private static void verifyPauseLayoutAndClicks(GamePanel gp) {
-        Rectangle panel = GameMenu.pausePanel(gp.screenWidth, gp.screenHeight);
+        Rectangle panel = GameMenu.pausePanel(Viewport.WIDTH, Viewport.HEIGHT);
         Rectangle prev = null;
         for (int i = 0; i < GameMenu.PAUSE_COUNT; i++) {
-            Rectangle r = GameMenu.row(gp.screenWidth, gp.screenHeight, i, false);
+            Rectangle r = GameMenu.row(Viewport.WIDTH, Viewport.HEIGHT, i, false);
             int leftPad = r.x - panel.x;
             int rightPad = (panel.x + panel.width) - (r.x + r.width);
             assert leftPad == rightPad && leftPad >= 20 : "Pause row " + i + " must be centered horizontally inside panel";
@@ -34,8 +36,8 @@ public final class ResultMenuCheck {
         gp.startGameplay();
         gp.gameState = GameState.PAUSED;
         // Hover over Pause row 2 must move selection highlight to index 2
-        Rectangle row0 = GameMenu.row(gp.screenWidth, gp.screenHeight, 0, false);
-        Rectangle row2 = GameMenu.row(gp.screenWidth, gp.screenHeight, 2, false);
+        Rectangle row0 = GameMenu.row(Viewport.WIDTH, Viewport.HEIGHT, 0, false);
+        Rectangle row2 = GameMenu.row(Viewport.WIDTH, Viewport.HEIGHT, 2, false);
         gp.mouseH.mouseX = (int) row0.getCenterX();
         gp.mouseH.mouseY = (int) row0.getCenterY();
         gp.update();

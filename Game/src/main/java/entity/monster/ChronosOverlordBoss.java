@@ -1,5 +1,7 @@
 package entity.monster;
 
+
+import view.Viewport;
 import entity.DanmakuProjectile;
 import entity.Entity;
 import entity.Projectile;
@@ -1524,7 +1526,7 @@ public class ChronosOverlordBoss extends Monster {
         hud.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
         int barW = 580;
-        int barX = (gp.screenWidth - barW) / 2;
+        int barX = (Viewport.WIDTH - barW) / 2;
         int barY = 54;
         double ratio = Math.clamp((double) hp / maxHp, 0.0, 1.0);
         Color frameBg = new Color(0x17272A);
@@ -1565,7 +1567,7 @@ public class ChronosOverlordBoss extends Monster {
         int badgeY = barY + 36;
         if (activeBuff != ChronoBuff.NONE) {
             int bw = ui.UIFont.stringWidth(hud, activeBuff.label, Font.BOLD, 11) + 22;
-            int bx = (gp.screenWidth - bw) / 2;
+            int bx = (Viewport.WIDTH - bw) / 2;
             ui.GameMenu.pixelBox(hud, bx, badgeY, bw, 20, activeBuff.color, frameBg);
             hud.setColor(activeBuff.color);
             ui.UIFont.draw(hud, activeBuff.label, bx + 11, badgeY + 13, Font.BOLD, 11);
@@ -1576,7 +1578,7 @@ public class ChronosOverlordBoss extends Monster {
         if (recoveryTicks > 0) {
             String recText = "HỒI NHỊP ĐỒNG HỒ • SƠ HỞ (+15% DMG)";
             int rw = ui.UIFont.stringWidth(hud, recText, Font.BOLD, 11) + 22;
-            int rx = (gp.screenWidth - rw) / 2;
+            int rx = (Viewport.WIDTH - rw) / 2;
             Color recColor = new Color(92, 245, 215);
             ui.GameMenu.pixelBox(hud, rx, badgeY, rw, 20, recColor, frameBg);
             hud.setColor(recColor);
@@ -1589,7 +1591,7 @@ public class ChronosOverlordBoss extends Monster {
             float alpha = Math.min(1.0f, skillBannerTicks / 25.0f);
             hud.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
             int bw = ui.UIFont.stringWidth(hud, activeSkillBanner, Font.BOLD, 17) + 40;
-            int bx = (gp.screenWidth - bw) / 2;
+            int bx = (Viewport.WIDTH - bw) / 2;
             int by = 104;
             Color gold = new Color(249, 201, 118);
             ui.GameMenu.pixelBox(hud, bx, by, bw, 32, gold, frameBg);

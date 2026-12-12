@@ -1,5 +1,7 @@
 package ui;
 
+
+import view.Viewport;
 import game.AssetManager;
 import game.GamePanel;
 import game.SoundEffect;
@@ -83,7 +85,7 @@ public final class TitleScreen {
         if (index < 0 || index >= StoryRegistry.catalog().size()) {
             return new Rectangle();
         }
-        return GameMenu.chapterRow(gp.screenWidth, gp.screenHeight, index);
+        return GameMenu.chapterRow(Viewport.WIDTH, Viewport.HEIGHT, index);
     }
 
     public boolean isOptionsOpen() {
@@ -150,8 +152,8 @@ public final class TitleScreen {
         }
 
         if (guideOpen) {
-            boolean closeClicked = clicked && (GameMenu.guideCloseButton(gp.screenWidth, gp.screenHeight).contains(mx, my)
-                    || !GameMenu.guidePanel(gp.screenWidth, gp.screenHeight).contains(mx, my));
+            boolean closeClicked = clicked && (GameMenu.guideCloseButton(Viewport.WIDTH, Viewport.HEIGHT).contains(mx, my)
+                    || !GameMenu.guidePanel(Viewport.WIDTH, Viewport.HEIGHT).contains(mx, my));
             if (gp.keyH.escapePressed || gp.keyH.restartPressed || gp.keyH.attackTapped
                     || gp.keyH.interactPressed || closeClicked) {
                 guideOpen = false;
@@ -164,8 +166,8 @@ public final class TitleScreen {
 
         if (chapterSelectOpen) {
             List<StoryRegistry.ChapterMeta> chapters = StoryRegistry.catalog();
-            boolean closeClicked = clicked && (GameMenu.chapterCloseButton(gp.screenWidth, gp.screenHeight).contains(mx, my)
-                    || !GameMenu.chapterPanel(gp.screenWidth, gp.screenHeight).contains(mx, my));
+            boolean closeClicked = clicked && (GameMenu.chapterCloseButton(Viewport.WIDTH, Viewport.HEIGHT).contains(mx, my)
+                    || !GameMenu.chapterPanel(Viewport.WIDTH, Viewport.HEIGHT).contains(mx, my));
             if (gp.keyH.escapePressed || closeClicked) {
                 chapterSelectOpen = false;
                 SoundEffect.play("ui_click");
@@ -274,9 +276,9 @@ public final class TitleScreen {
         if (guideOpen) {
             drawGuideModal(g);
         } else if (chapterSelectOpen) {
-            boolean closeHovered = GameMenu.chapterCloseButton(gp.screenWidth, gp.screenHeight)
+            boolean closeHovered = GameMenu.chapterCloseButton(Viewport.WIDTH, Viewport.HEIGHT)
                     .contains(gp.mouseH.mouseX, gp.mouseH.mouseY);
-            GameMenu.chapterSelect(g, gp.screenWidth, gp.screenHeight,
+            GameMenu.chapterSelect(g, Viewport.WIDTH, Viewport.HEIGHT,
                     StoryRegistry.catalog(), gp.getStoryProgress(), chapterSelectedIndex, closeHovered);
         } else if (optionsOpen) {
             drawOptionsModal(g);
@@ -285,8 +287,8 @@ public final class TitleScreen {
     }
 
     private BufferedImage getStaticBackdrop() {
-        int w = gp.screenWidth;
-        int h = gp.screenHeight;
+        int w = Viewport.WIDTH;
+        int h = Viewport.HEIGHT;
         if (staticBackdrop != null && cachedBackdropW == w && cachedBackdropH == h) {
             return staticBackdrop;
         }
@@ -308,8 +310,8 @@ public final class TitleScreen {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
 
-        int w = gp.screenWidth;
-        int h = gp.screenHeight;
+        int w = Viewport.WIDTH;
+        int h = Viewport.HEIGHT;
 
         // Nền đa vũ trụ đứng yên hoàn toàn
         BufferedImage portalBg = gp.assets.getImage("ui/title_bg_portal");
@@ -522,7 +524,7 @@ public final class TitleScreen {
 
     private Rectangle getOptionsPanelBounds() {
         int halfW = 230, halfH = 120;
-        return new Rectangle(gp.screenWidth / 2 - halfW, gp.screenHeight / 2 - halfH,
+        return new Rectangle(Viewport.WIDTH / 2 - halfW, Viewport.HEIGHT / 2 - halfH,
                 halfW * 2, halfH * 2);
     }
 
@@ -534,13 +536,13 @@ public final class TitleScreen {
     private Rectangle getOptionsCloseButtonBounds() {
         Rectangle panel = getOptionsPanelBounds();
         int bw = 180, bh = 42;
-        return new Rectangle(gp.screenWidth / 2 - bw / 2, panel.y + 168, bw, bh);
+        return new Rectangle(Viewport.WIDTH / 2 - bw / 2, panel.y + 168, bw, bh);
     }
 
     public void drawOptionsModal(Graphics2D source) {
         Graphics2D g = (Graphics2D) source.create();
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        fill(g, 0, 0, gp.screenWidth, gp.screenHeight, new Color(5, 13, 16, 165));
+        fill(g, 0, 0, Viewport.WIDTH, Viewport.HEIGHT, new Color(5, 13, 16, 165));
 
         Rectangle panel = getOptionsPanelBounds();
         popupFrame(g, panel.x, panel.y, panel.width, panel.height);
@@ -594,8 +596,8 @@ public final class TitleScreen {
     }
 
     private void drawGuideModal(Graphics2D source) {
-        boolean closeHovered = GameMenu.guideCloseButton(gp.screenWidth, gp.screenHeight)
+        boolean closeHovered = GameMenu.guideCloseButton(Viewport.WIDTH, Viewport.HEIGHT)
                 .contains(gp.mouseH.mouseX, gp.mouseH.mouseY);
-        GameMenu.guide(source, gp.screenWidth, gp.screenHeight, closeHovered);
+        GameMenu.guide(source, Viewport.WIDTH, Viewport.HEIGHT, closeHovered);
     }
 }

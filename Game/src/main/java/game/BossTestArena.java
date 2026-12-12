@@ -1,5 +1,7 @@
 package game;
 
+
+import view.Viewport;
 import entity.defense.BattleMecha;
 import entity.defense.Defense;
 import entity.monster.BulletHellBoss;
@@ -43,7 +45,7 @@ public final class BossTestArena {
         }
 
         public Monster create(GamePanel gp) {
-            int spawnX = gp.screenWidth + 48;
+            int spawnX = Viewport.WIDTH + 48;
             return switch (this) {
                 case TOUHOU_3P -> new TouhouBoss(gp, spawnX, 210, false);
                 case TOUHOU_EX -> new TouhouBoss(gp, spawnX, 210, true);
@@ -74,7 +76,7 @@ public final class BossTestArena {
     /** Khởi tạo sẵn đấu trường Sandbox với Mecha đang được lái và Boss được chọn. */
     static GamePanel prepareArena(BossPreset initialPreset) {
         GamePanel gp = new GamePanel();
-        gp.setSize(gp.screenWidth, gp.screenHeight);
+        gp.setSize(Viewport.WIDTH, Viewport.HEIGHT);
         gp.startGameplay();
         gp.waveManager.setSandboxMode(true);
         gp.player.inventory.clear();
@@ -104,7 +106,7 @@ public final class BossTestArena {
         if (gp.player.pilotedMecha() != null && !gp.player.pilotedMecha().alive) {
             gp.player.leaveMecha();
         }
-        gp.waveManager.ensureMinimumCoins(2000);
+        gp.wallet.ensureMinimum(2000);
 
         BattleMecha mecha = null;
         for (Defense defense : gp.defenses) {

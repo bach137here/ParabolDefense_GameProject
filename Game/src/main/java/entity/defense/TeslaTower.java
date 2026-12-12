@@ -1,5 +1,7 @@
 package entity.defense;
 
+
+import view.Viewport;
 import game.GamePanel;
 import game.SoundEffect;
 import java.awt.image.BufferedImage;
@@ -68,7 +70,7 @@ public class TeslaTower extends Defense {
         if(flashTimer >0 && !activeArcs.isEmpty()) {
             Graphics2D arcG = (Graphics2D) g2.create();
             int  startX =(int) Math.round(getCenterX());
-            int startY = spriteTop + Math.round(spriteSize * 10 / (float) gp.tileSize);
+            int startY = spriteTop + Math.round(spriteSize * 10 / (float) Viewport.TILE);
             for(int[] target : activeArcs) {
                 int midX = (startX + target[0]) / 2 + ((flashTimer % 2 == 0) ? 5 : -5); // Tạo hiệu ứng nhấp nháy
                 int midY = (startY + target[1]) / 2 + ((flashTimer % 2 == 0) ? 5 : -5);

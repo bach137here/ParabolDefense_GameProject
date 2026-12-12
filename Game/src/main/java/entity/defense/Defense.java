@@ -1,5 +1,7 @@
 package entity.defense;
 
+
+import view.Viewport;
 import entity.Entity;
 import game.GamePanel;
 import item.ItemType;
@@ -148,14 +150,14 @@ public abstract class Defense extends Entity {
     }
 
     protected int towerSpriteY(int size) {
-        int ground = (gp.tileSize * 4) / 5;
-        return y + ground - Math.round(ground * size / (float) gp.tileSize);
+        int ground = (Viewport.TILE * 4) / 5;
+        return y + ground - Math.round(ground * size / (float) Viewport.TILE);
     }
 
     protected void drawTowerSprite(Graphics2D g2, BufferedImage image, int size, boolean facingLeft) {
         Graphics2D sprite = (Graphics2D) g2.create();
         sprite.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-        int left = x + (gp.tileSize - size) / 2;
+        int left = x + (Viewport.TILE - size) / 2;
         sprite.drawImage(image, facingLeft ? left + size : left, towerSpriteY(size),
                 facingLeft ? -size : size, size, null);
         sprite.dispose();
@@ -169,7 +171,7 @@ public abstract class Defense extends Entity {
     protected void drawHpBar(Graphics2D g2, int spriteTop) {
         int barWidth = 40;
         int barHeight = 5;
-        int barX = x + (gp.tileSize - barWidth) / 2;
+        int barX = x + (Viewport.TILE - barWidth) / 2;
         int barY = spriteTop - barHeight - 4;
 
         boolean showHealth = hp < maxHp || this instanceof Autoturret || this instanceof SniperTower

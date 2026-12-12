@@ -1,5 +1,7 @@
 package entity;
 
+
+import view.Viewport;
 import entity.monster.Monster;
 import game.GamePanel;
 import java.awt.*;
@@ -47,7 +49,7 @@ public final class Ally extends Entity {
 
     private void updateIndependentPosition() {
         Monster target = gp.support.nearest(getCenterX(), getCenterY(),
-                Math.hypot(gp.screenWidth, gp.screenHeight));
+                Math.hypot(Viewport.WIDTH, Viewport.HEIGHT));
         if (target == null || Math.hypot(target.getCenterX() - getCenterX(),
                 target.getCenterY() - getCenterY()) <= 70) {
             stopMoving();

@@ -1,5 +1,7 @@
 package entity.monster;
 
+
+import view.Viewport;
 import entity.Entity;
 import entity.Projectile;
 import entity.defense.Defense;
@@ -128,13 +130,13 @@ public class BulletHellBoss extends Monster {
         boolean phase2 = isPhaseTwo();
         patrolAngle += phase2 ? 0.035 : 0.025;
         double centerX = STANDOFF_X + 100;
-        double centerY = gp.screenHeight / 2.0;
+        double centerY = Viewport.HEIGHT / 2.0;
         double radiusX = phase2 ? 82 : 62;
         double radiusY = phase2 ? 104 : 78;
         double targetX = Math.clamp(centerX + Math.cos(patrolAngle) * radiusX,
-                gp.tileSize, gp.screenWidth - gp.tileSize);
+                Viewport.TILE, Viewport.WIDTH - Viewport.TILE);
         double targetY = Math.clamp(centerY + Math.sin(patrolAngle) * radiusY,
-                gp.tileSize, gp.screenHeight - gp.tileSize);
+                Viewport.TILE, Viewport.HEIGHT - Viewport.TILE);
         moveTowards(targetX, targetY);
     }
 
@@ -147,8 +149,8 @@ public class BulletHellBoss extends Monster {
 
         double centerX = getCenterX();
         double centerY = getCenterY();
-        int spawnX = (int) Math.round(centerX - gp.tileSize / 2.0);
-        int spawnY = (int) Math.round(centerY - gp.tileSize / 2.0);
+        int spawnX = (int) Math.round(centerX - Viewport.TILE / 2.0);
+        int spawnY = (int) Math.round(centerY - Viewport.TILE / 2.0);
 
         for (int i = 0; i < bulletCount; i++) {
             double angle = spiralAngle + (2.0 * Math.PI * i / bulletCount);
@@ -173,10 +175,10 @@ public class BulletHellBoss extends Monster {
     }
 
     private void summonShieldGuards(int count) {
-        int spawnX = Math.max(gp.tileSize, x - gp.tileSize - 8);
+        int spawnX = Math.max(Viewport.TILE, x - Viewport.TILE - 8);
         for (int i = 0; i < count; i++) {
             int spawnY = Math.clamp(y + drawSize / 2 + (i * 2 - count + 1) * 24,
-                    gp.tileSize, gp.screenHeight - gp.tileSize);
+                    Viewport.TILE, Viewport.HEIGHT - Viewport.TILE);
             gp.waveManager.spawnMinion(new Specialist(gp, Specialist.Role.SHIELD, spawnX, spawnY));
         }
     }

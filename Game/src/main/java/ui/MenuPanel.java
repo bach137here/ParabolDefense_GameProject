@@ -1,5 +1,7 @@
 package ui;
 
+
+import view.Viewport;
 import game.GamePanel;
 import java.awt.*;
 import java.util.Locale;
@@ -106,8 +108,8 @@ final class MenuPanel {
 
     static Graphics2D open(Graphics2D source, GamePanel game, int width, int height, String title, boolean footer) {
         Graphics2D g = (Graphics2D) source.create();
-        fill(g, 0, 0, game.screenWidth, game.screenHeight, new Color(5, 13, 16, 165));
-        g.translate((game.screenWidth - width) / 2, (game.screenHeight - height) / 2);
+        fill(g, 0, 0, Viewport.WIDTH, Viewport.HEIGHT, new Color(5, 13, 16, 165));
+        g.translate((Viewport.WIDTH - width) / 2, (Viewport.HEIGHT - height) / 2);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
         popupFrame(g, 0, 0, width, height);

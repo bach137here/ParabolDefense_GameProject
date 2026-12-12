@@ -1,5 +1,7 @@
 package entity.defense;
 
+
+import view.Viewport;
 import entity.DanmakuProjectile;
 import entity.Player;
 import entity.Projectile;
@@ -656,7 +658,7 @@ public class BattleMecha extends Defense {
         grazeFlashFrames = 10;
         energy = Math.min(maxEnergy, energy + 8);
         cannonCooldown = Math.max(0, cannonCooldown - 10);
-        gp.waveManager.addCoins(15);
+        gp.wallet.add(15);
     }
 
     @Override
@@ -729,8 +731,8 @@ public class BattleMecha extends Defense {
         BufferedImage turretImg = gp.assets.getImage("defense/mecha_turret");
 
         int airOffset = getAirborneVisualOffsetY();
-        int drawX = x + (gp.tileSize - DRAW_SIZE) / 2;
-        int drawY = y + (gp.tileSize - DRAW_SIZE) / 2 + airOffset;
+        int drawX = x + (Viewport.TILE - DRAW_SIZE) / 2;
+        int drawY = y + (Viewport.TILE - DRAW_SIZE) / 2 + airOffset;
         int cx = (int) Math.round(getCenterX());
         int cy = (int) Math.round(getCenterY()) + airOffset;
 

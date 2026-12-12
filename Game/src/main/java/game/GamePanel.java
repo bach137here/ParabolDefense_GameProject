@@ -1,5 +1,9 @@
 package game;
 
+
+
+import world.Wallet;
+import view.Viewport;
 import entity.Bomb;
 import entity.Entity;
 import entity.ParabolGate;
@@ -60,13 +64,6 @@ import javax.swing.SwingUtilities;
 public class GamePanel extends JPanel implements Runnable {
 
     private static final long serialVersionUID = 1L;
-
-    public final int originalTileSize = 16;
-    public final int scale = 3;
-    public final int tileSize = originalTileSize * scale;
-
-    public final int screenWidth = GameMap.WIDTH;
-    public final int screenHeight = GameMap.HEIGHT;
 
     public KeyHandler keyH = new KeyHandler();
     public MouseHandler mouseH = new MouseHandler(this);
@@ -197,6 +194,8 @@ public class GamePanel extends JPanel implements Runnable {
 
     public final BattleSupport support = new BattleSupport(this);
     public final Ultimate ultimate = new Ultimate(this);
+    /** Ví tiền và điểm số của lượt chơi hiện tại. */
+    public final Wallet wallet = new Wallet();
     public WaveManager waveManager = new WaveManager(this);
     public ItemManager items = new ItemManager(this);
     public CraftingManager crafting = new CraftingManager(this);
@@ -238,7 +237,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     public GamePanel() {
         this.setPreferredSize(
-            new Dimension(screenWidth, screenHeight)
+            new Dimension(Viewport.WIDTH, Viewport.HEIGHT)
         );
 
         this.setBackground(Color.BLACK);
@@ -342,6 +341,7 @@ public class GamePanel extends JPanel implements Runnable {
         defenses.clear();
         cancelDefensePlacement();
         waveManager = new WaveManager(this);
+        wallet.reset();
         if (demoShowMode) {
             waveManager.setDemoShowMode(true);
             applyDemoLoadout();
@@ -364,6 +364,7 @@ public class GamePanel extends JPanel implements Runnable {
         resetWorldState();
         if (endlessMode) {
             waveManager = WaveManager.endless(this);
+            wallet.reset();
             player.inventory.clear();
             player.inventory.setBonusSlots(0);
             player.inventory.add(ItemType.PAPER, 3);
@@ -425,6 +426,7 @@ public class GamePanel extends JPanel implements Runnable {
             activeStorySession = new StorySession(chapter, storyProgress.getCarriedFlags());
         }
         waveManager = new WaveManager(this, chapter);
+        wallet.reset();
         applyPendingStoryEffects();
         List<StoryBeat> initialDialogue = waveManager.consumePendingDialogue();
         if (!initialDialogue.isEmpty()) {
@@ -443,7 +445,7 @@ public class GamePanel extends JPanel implements Runnable {
             return;
         }
         if (activeStorySession.tryMarkEffectApplied("log_data")) {
-            waveManager.addBonusScore(150);
+            wallet.add(150);
             giveStoryItem(ItemType.PAPER, 2);
         }
         if (activeStorySession.tryMarkEffectApplied("ask_origin")) {
@@ -452,7 +454,7 @@ public class GamePanel extends JPanel implements Runnable {
         }
         if (activeStorySession.tryMarkEffectApplied("overclock_core")) {
             gate.hp = Math.max(20, gate.hp - 15);
-            waveManager.addBonusScore(200);
+            wallet.add(200);
             giveStoryItem(ItemType.CIRCUIT, 1);
             giveStoryItem(ItemType.ENERGY_CAN, 1);
         }
@@ -466,7 +468,7 @@ public class GamePanel extends JPanel implements Runnable {
             giveStoryItem(ItemType.GRADE_A, 1);
         }
         if (activeStorySession.tryMarkEffectApplied("tempted_escape")) {
-            waveManager.addBonusScore(120);
+            wallet.add(120);
             giveStoryItem(ItemType.ENERGY_CAN, 2);
         }
         if (activeStorySession.tryMarkEffectApplied("close_rift")) {
@@ -477,11 +479,11 @@ public class GamePanel extends JPanel implements Runnable {
         if (activeStorySession.tryMarkEffectApplied("hold_rift")) {
             gate.hp = Math.max(25, gate.hp - 20);
             player.hp = player.maxHp;
-            waveManager.addBonusScore(250);
+            wallet.add(250);
             giveStoryItem(ItemType.CIRCUIT, 2);
         }
         if (activeStorySession.tryMarkEffectApplied("ch2_resonance_tune")) {
-            waveManager.addBonusScore(200);
+            wallet.add(200);
             giveStoryItem(ItemType.CIRCUIT, 2);
             giveStoryItem(ItemType.GRADE_A, 1);
         }
@@ -497,14 +499,14 @@ public class GamePanel extends JPanel implements Runnable {
             giveStoryItem(ItemType.CALCULUS_HEART, 1);
         }
         if (activeStorySession.tryMarkEffectApplied("ch2_reject_comparison")) {
-            waveManager.addBonusScore(250);
+            wallet.add(250);
             giveStoryItem(ItemType.CIRCUIT, 2);
             giveStoryItem(ItemType.GRADE_A, 1);
         }
         if (activeStorySession.tryMarkEffectApplied("ch2_break_seal")) {
             gate.hp = Math.max(25, gate.hp - 15);
             player.hp = player.maxHp;
-            waveManager.addBonusScore(300);
+            wallet.add(300);
             giveStoryItem(ItemType.CALCULUS_HEART, 2);
         }
         if (activeStorySession.tryMarkEffectApplied("ch2_stabilize_anchor")) {
@@ -514,7 +516,7 @@ public class GamePanel extends JPanel implements Runnable {
             giveStoryItem(ItemType.CIRCUIT, 1);
         }
         if (activeStorySession.tryMarkEffectApplied("ch3_rush_pylons")) {
-            waveManager.addBonusScore(250);
+            wallet.add(250);
             giveStoryItem(ItemType.CIRCUIT, 2);
             giveStoryItem(ItemType.ENERGY_CAN, 2);
         }
@@ -525,7 +527,7 @@ public class GamePanel extends JPanel implements Runnable {
             giveStoryItem(ItemType.PAPER, 2);
         }
         if (activeStorySession.tryMarkEffectApplied("ch3_overload_mecha")) {
-            waveManager.addBonusScore(350);
+            wallet.add(350);
             giveStoryItem(ItemType.CALCULUS_HEART, 2);
             gate.hp = Math.max(30, gate.hp - 20);
         }
@@ -538,7 +540,7 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     private void giveQuickStoryItem(ItemType type, int amount) {
-        int dropX = Math.clamp(player.x + 24, 180, screenWidth - 64);
+        int dropX = Math.clamp(player.x + 24, 180, Viewport.WIDTH - 64);
         int dropY = Math.clamp(player.y, 180, 350);
         for (int i = 0; i < amount; i++) {
             if (!player.equipment.addQuickItem(type, 1)) {
@@ -548,7 +550,7 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     private void giveStoryItem(ItemType type, int amount) {
-        int dropX = Math.clamp(player.x + 24, 180, screenWidth - 64);
+        int dropX = Math.clamp(player.x + 24, 180, Viewport.WIDTH - 64);
         int dropY = Math.clamp(player.y, 180, 350);
         for (int i = 0; i < amount; i++) {
             if (!player.inventory.add(type, 1)) {
@@ -779,8 +781,8 @@ public class GamePanel extends JPanel implements Runnable {
         }
         if (gameState == GameState.PAUSED && pauseGuideOpen) {
             boolean clickedOutside = mouseH.leftClicked
-                    && (GameMenu.guideCloseButton(screenWidth, screenHeight).contains(mouseH.mouseX, mouseH.mouseY)
-                    || !GameMenu.guidePanel(screenWidth, screenHeight).contains(mouseH.mouseX, mouseH.mouseY));
+                    && (GameMenu.guideCloseButton(Viewport.WIDTH, Viewport.HEIGHT).contains(mouseH.mouseX, mouseH.mouseY)
+                    || !GameMenu.guidePanel(Viewport.WIDTH, Viewport.HEIGHT).contains(mouseH.mouseX, mouseH.mouseY));
             if (keyH.escapePressed || keyH.restartPressed || keyH.attackTapped || keyH.interactPressed || clickedOutside) {
                 pauseGuideOpen = false;
                 SoundEffect.play("ui_click");
@@ -1033,7 +1035,7 @@ public class GamePanel extends JPanel implements Runnable {
 
         boolean isResult = gameState == GameState.GAME_OVER;
         for (int i = 0; i < optionCount; i++) {
-            if (GameMenu.row(screenWidth, screenHeight, i, isResult).contains(mx, my)) {
+            if (GameMenu.row(Viewport.WIDTH, Viewport.HEIGHT, i, isResult).contains(mx, my)) {
                 if (mouseH.leftClicked) {
                     menuSelectedIndex = i;
                     activateMenuOption();
@@ -1162,28 +1164,28 @@ public class GamePanel extends JPanel implements Runnable {
         }
         if (keyH.demoTouhouPressed) {
             waveManager.disableNormalSpawns();
-            waveManager.spawnMinion(new TouhouBoss(this, screenWidth + 48, 210, true));
+            waveManager.spawnMinion(new TouhouBoss(this, Viewport.WIDTH + 48, 210, true));
         }
         if (keyH.demoChronosPressed) {
             waveManager.disableNormalSpawns();
-            waveManager.spawnMinion(new ChronosOverlordBoss(this, screenWidth + 48, 195));
+            waveManager.spawnMinion(new ChronosOverlordBoss(this, Viewport.WIDTH + 48, 195));
         }
     }
 
     private void summonBattleMecha() {
         int[] front = computePreviewTileOrigin();
-        int baseX = (int) Math.floor(player.getCenterX() / tileSize) * tileSize;
-        int baseY = (int) Math.floor(player.getCenterY() / tileSize) * tileSize;
+        int baseX = (int) Math.floor(player.getCenterX() / Viewport.TILE) * Viewport.TILE;
+        int baseY = (int) Math.floor(player.getCenterY() / Viewport.TILE) * Viewport.TILE;
         int[][] candidates = {
                 front,
-                {baseX + tileSize, baseY},
-                {baseX - tileSize, baseY},
-                {baseX, baseY + tileSize},
-                {baseX, baseY - tileSize},
-                {baseX + tileSize, baseY + tileSize},
-                {baseX + tileSize, baseY - tileSize},
-                {baseX - tileSize, baseY + tileSize},
-                {baseX - tileSize, baseY - tileSize},
+                {baseX + Viewport.TILE, baseY},
+                {baseX - Viewport.TILE, baseY},
+                {baseX, baseY + Viewport.TILE},
+                {baseX, baseY - Viewport.TILE},
+                {baseX + Viewport.TILE, baseY + Viewport.TILE},
+                {baseX + Viewport.TILE, baseY - Viewport.TILE},
+                {baseX - Viewport.TILE, baseY + Viewport.TILE},
+                {baseX - Viewport.TILE, baseY - Viewport.TILE},
                 {baseX, baseY},
                 {320, 240}
         };
@@ -1300,10 +1302,10 @@ public class GamePanel extends JPanel implements Runnable {
 
     /** Tính tọa độ ô lưới (48x48) ngay phía trước hướng nhìn của Player. */
     private int[] computePreviewTileOrigin() {
-        double targetCenterX = player.getCenterX() + player.facingX * tileSize;
-        double targetCenterY = player.getCenterY() + player.facingY * tileSize;
-        int gridX = (int) Math.floor(targetCenterX / tileSize) * tileSize;
-        int gridY = (int) Math.floor(targetCenterY / tileSize) * tileSize;
+        double targetCenterX = player.getCenterX() + player.facingX * Viewport.TILE;
+        double targetCenterY = player.getCenterY() + player.facingY * Viewport.TILE;
+        int gridX = (int) Math.floor(targetCenterX / Viewport.TILE) * Viewport.TILE;
+        int gridY = (int) Math.floor(targetCenterY / Viewport.TILE) * Viewport.TILE;
         return new int[]{gridX, gridY};
     }
 
@@ -1507,7 +1509,7 @@ public class GamePanel extends JPanel implements Runnable {
         prevMenuMouseY = my;
 
         for (int i = 0; i < options.size(); i++) {
-            if (GameMenu.defenseRow(screenWidth, screenHeight, options.size(), i).contains(mx, my)) {
+            if (GameMenu.defenseRow(Viewport.WIDTH, Viewport.HEIGHT, options.size(), i).contains(mx, my)) {
                 if (mouseH.leftClicked) {
                     if (defenseIndex != i) confirmRemoval = false;
                     defenseIndex = i;
@@ -1521,7 +1523,7 @@ public class GamePanel extends JPanel implements Runnable {
             }
         }
         if (mouseH.leftClicked) {
-            if (!GameMenu.defensePanel(screenWidth, screenHeight, options.size()).contains(mx, my)) {
+            if (!GameMenu.defensePanel(Viewport.WIDTH, Viewport.HEIGHT, options.size()).contains(mx, my)) {
                 managedDefense = null;
                 SoundEffect.play("ui_click");
                 return;
@@ -1560,7 +1562,7 @@ public class GamePanel extends JPanel implements Runnable {
                 case DISMANTLE -> confirmRemoval ? "Nhấn E lần nữa để tháo dỡ" : "Tháo dỡ";
             });
         }
-        GameMenu.defenseMenu(source, screenWidth, screenHeight,
+        GameMenu.defenseMenu(source, Viewport.WIDTH, Viewport.HEIGHT,
                 managedDefense.getDisplayName(), managedDefense.getStatusText(), labels, defenseIndex);
     }
 
@@ -1646,22 +1648,22 @@ public class GamePanel extends JPanel implements Runnable {
                 restartText = "Chơi lại Chương " + activeStoryChapter.number();
             }
             scoreText = "WAVE " + waveManager.getWaveNumber() + "/" + waveManager.getTotalWaves()
-                    + "  ·  HẠ " + waveManager.getMonstersDefeated() + " QUÁI"
-                    + "  ·  KIẾM " + waveManager.getTotalCoinsEarned() + " XU";
+                    + "  ·  HẠ " + wallet.defeated() + " QUÁI"
+                    + "  ·  KIẾM " + wallet.totalEarned() + " XU";
         } else if (waveManager.isEndlessMode()) {
             text = "KẾT THÚC VÔ TẬN!";
             scoreText = "ĐẠT ĐỢT " + waveManager.getWaveNumber()
-                    + "  ·  HẠ " + waveManager.getMonstersDefeated() + " QUÁI"
-                    + "  ·  KIẾM " + waveManager.getTotalCoinsEarned() + " XU";
+                    + "  ·  HẠ " + wallet.defeated() + " QUÁI"
+                    + "  ·  KIẾM " + wallet.totalEarned() + " XU";
             restartText = "Chơi lại Endless";
         } else {
             text = victory ? "CHIẾN THẮNG!" : "THẤT BẠI!";
             scoreText = "ĐỢT " + waveManager.getWaveNumber()
-                    + "  ·  HẠ " + waveManager.getMonstersDefeated() + " QUÁI"
-                    + "  ·  KIẾM " + waveManager.getTotalCoinsEarned() + " XU";
+                    + "  ·  HẠ " + wallet.defeated() + " QUÁI"
+                    + "  ·  KIẾM " + wallet.totalEarned() + " XU";
             restartText = "Chơi lại";
         }
-        GameMenu.result(g2, screenWidth, screenHeight, menuSelectedIndex,
+        GameMenu.result(g2, Viewport.WIDTH, Viewport.HEIGHT, menuSelectedIndex,
                 victory, text, scoreText, restartText);
     }
 
@@ -1672,7 +1674,7 @@ public class GamePanel extends JPanel implements Runnable {
                 : "SHOW DEMO  ·  F3: TẮT  ·  P: DỪNG SPAWN";
         g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
         int width = g2.getFontMetrics().stringWidth(label);
-        int x = screenWidth - width - 28;
+        int x = Viewport.WIDTH - width - 28;
         g2.setColor(new Color(20, 32, 43, 220));
         g2.fillRoundRect(x - 10, 10, width + 20, 28, 8, 8);
         g2.setColor(new Color(126, 231, 203));
@@ -1750,10 +1752,10 @@ public class GamePanel extends JPanel implements Runnable {
 
             // Khung ô lưới xanh/đỏ
             pG.setColor(valid ? new Color(60, 220, 110, 80) : new Color(235, 65, 65, 85));
-            pG.fillRect(pos[0], pos[1], tileSize, tileSize);
+            pG.fillRect(pos[0], pos[1], Viewport.TILE, Viewport.TILE);
             pG.setColor(valid ? new Color(80, 245, 130) : new Color(255, 85, 85));
             pG.setStroke(new BasicStroke(2f));
-            pG.drawRect(pos[0], pos[1], tileSize, tileSize);
+            pG.drawRect(pos[0], pos[1], Viewport.TILE, Viewport.TILE);
 
             // Vẽ hình công trình bán trong suốt tại ô preview
             pG.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.7f));
@@ -1773,8 +1775,8 @@ public class GamePanel extends JPanel implements Runnable {
                 + "  ·  [Space / E] Xác nhận   [X] Hủy"
                 + (valid ? "" : "  (Vị trí không hợp lệ)");
         int msgW = UIFont.stringWidth(hintG, msg, Font.BOLD, 13);
-        int bx = (screenWidth - msgW) / 2 - 14;
-        int by = screenHeight - 38;
+        int bx = (Viewport.WIDTH - msgW) / 2 - 14;
+        int by = Viewport.HEIGHT - 38;
         GameMenu.tooltipBox(hintG, bx, by, msgW + 28, 28, !valid);
         hintG.setColor(valid ? new Color(249, 201, 118) : new Color(255, 158, 139));
         UIFont.draw(hintG, msg, bx + 14, by + 19, Font.BOLD, 13);
@@ -1819,7 +1821,7 @@ public class GamePanel extends JPanel implements Runnable {
         int w2 = UIFont.stringWidth(uiG, line2, Font.BOLD, 12);
         int boxW = Math.max(w1, w2) + 22;
         int boxH = 42;
-        int boxX = Math.max(8, Math.min(screenWidth - boxW - 8, (int) target.getCenterX() - boxW / 2));
+        int boxX = Math.max(8, Math.min(Viewport.WIDTH - boxW - 8, (int) target.getCenterX() - boxW / 2));
         int boxY = Math.max(66, target.y - boxH - 14);
 
         GameMenu.tooltipBox(uiG, boxX, boxY, boxW, boxH, false);
@@ -1836,12 +1838,12 @@ public class GamePanel extends JPanel implements Runnable {
         super.paintComponent(g);
 
         Graphics2D g2 = (Graphics2D) g.create();
-        double scale = Math.min(getWidth() / (double) screenWidth, getHeight() / (double) screenHeight);
-        double offsetX = (getWidth() - screenWidth * scale) / 2;
-        double offsetY = (getHeight() - screenHeight * scale) / 2;
+        double scale = Viewport.scaleFor(getWidth(), getHeight());
+        double offsetX = Viewport.offsetX(getWidth(), getHeight());
+        double offsetY = Viewport.offsetY(getWidth(), getHeight());
         g2.translate(offsetX, offsetY);
         g2.scale(scale, scale);
-        g2.clipRect(0, 0, screenWidth, screenHeight);
+        g2.clipRect(0, 0, Viewport.WIDTH, Viewport.HEIGHT);
 
         if (gameState == GameState.TITLE) {
             titleScreen.draw(g2);
@@ -1957,12 +1959,12 @@ public class GamePanel extends JPanel implements Runnable {
 
         if (!bossTestLocked) {
             if (gameState == GameState.PAUSED) {
-                GameMenu.pause(g2, screenWidth, screenHeight, menuSelectedIndex);
+                GameMenu.pause(g2, Viewport.WIDTH, Viewport.HEIGHT, menuSelectedIndex);
                 if (titleScreen.isOptionsOpen()) titleScreen.drawOptionsModal(g2);
                 else if (pauseGuideOpen) {
-                    boolean closeHovered = GameMenu.guideCloseButton(screenWidth, screenHeight)
+                    boolean closeHovered = GameMenu.guideCloseButton(Viewport.WIDTH, Viewport.HEIGHT)
                             .contains(mouseH.mouseX, mouseH.mouseY);
-                    GameMenu.guide(g2, screenWidth, screenHeight, closeHovered);
+                    GameMenu.guide(g2, Viewport.WIDTH, Viewport.HEIGHT, closeHovered);
                 }
             } else if (gameState == GameState.GAME_OVER) {
                 drawGameOverScreen(g2);

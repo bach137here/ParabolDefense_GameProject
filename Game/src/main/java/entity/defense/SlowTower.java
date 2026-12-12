@@ -1,5 +1,7 @@
 package entity.defense;
 
+
+import view.Viewport;
 import entity.Projectile;
 import entity.monster.Monster;
 import game.GamePanel;
@@ -78,8 +80,8 @@ public class SlowTower extends Defense {
             return;
         }
 
-        int spawnX = (int) Math.round(getCenterX() - gp.tileSize / 2.0);
-        int spawnY = (int) Math.round(getCenterY() - gp.tileSize / 2.0);
+        int spawnX = (int) Math.round(getCenterX() - Viewport.TILE / 2.0);
+        int spawnY = (int) Math.round(getCenterY() - Viewport.TILE / 2.0);
         gp.projectiles.add(new Projectile(
                 gp, spawnX, spawnY, vx / dist, vy / dist,
                 Projectile.Team.PLAYER_SIDE, "projectile/ice_shot_", true,

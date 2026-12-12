@@ -123,13 +123,13 @@ public final class BaseStations {
             if (gp.tutorial != null) gp.tutorial.onFoodCounterInteracted();
             return;
         }
-        if (gp.waveManager.spendAtArmory(BUN_BO_PRICE, false)) {
+        if (gp.waveManager.purchase(BUN_BO_PRICE, false)) {
             gp.player.equipment.addQuickItem(ItemType.BUN_BO, 1);
             mealMessage = "Đã mua bún bò!";
             mealAlert = false;
             SoundEffect.play("buy");
         } else {
-            mealMessage = gp.waveManager.getCoins() < BUN_BO_PRICE
+            mealMessage = gp.wallet.coins() < BUN_BO_PRICE
                     ? "Cần " + BUN_BO_PRICE + " xu" : "Giữ xu mua kiếm để phá khiên";
             mealAlert = true;
             SoundEffect.play("ui_error");
@@ -192,8 +192,8 @@ public final class BaseStations {
                 feedback = "Thanh vũ khí đã đầy";
                 return;
             }
-            if (!gp.waveManager.spendAtArmory(weapon.price, weapon.melee())) {
-                feedback = gp.waveManager.getCoins() < weapon.price ? "Thiếu xu" : "Giữ xu mua kiếm để phá khiên";
+            if (!gp.waveManager.purchase(weapon.price, weapon.melee())) {
+                feedback = gp.wallet.coins() < weapon.price ? "Thiếu xu" : "Giữ xu mua kiếm để phá khiên";
                 return;
             }
             gear.acquire(weapon);
@@ -207,7 +207,7 @@ public final class BaseStations {
             int cost = gear.upgradeCost(weapon);
             if (hits < need) {
                 feedback = "Chưa đủ đòn trúng (" + hits + "/" + need + ")";
-            } else if (gp.waveManager.getCoins() < cost) {
+            } else if (gp.wallet.coins() < cost) {
                 feedback = "Thiếu xu (cần " + cost + " xu)";
             } else if (gear.upgrade(weapon, gp)) {
                 feedback = "Đã nâng cấp lên cấp " + gear.level(weapon);

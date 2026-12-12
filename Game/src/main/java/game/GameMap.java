@@ -1,5 +1,7 @@
 package game;
 
+
+import view.Viewport;
 import javax.imageio.ImageIO;
 import java.awt.Graphics2D;
 import java.awt.Polygon;
@@ -14,8 +16,8 @@ import java.io.UncheckedIOException;
 import java.util.Arrays;
 
 final class GameMap {
-    static final int WIDTH = 1024;
-    static final int HEIGHT = 572;
+    static final int WIDTH = Viewport.WIDTH;
+    static final int HEIGHT = Viewport.HEIGHT;
 
     private static final int ROAD_EDGE = 102;
     private static final int PREFIX_STRIDE = WIDTH + 1;

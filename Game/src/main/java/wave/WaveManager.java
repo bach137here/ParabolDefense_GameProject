@@ -1,5 +1,7 @@
 package wave;
 
+
+import view.Viewport;
 import entity.monster.BulletHellBoss;
 import entity.monster.CalculusBookBoss;
 import entity.monster.ChronosOverlordBoss;
@@ -54,9 +56,6 @@ public class WaveManager {
     private int waveDelay = 0;
     private int customBreakSeconds = 0;
     private boolean waveWarningPlayed = false;
-    private int coins = 1200;
-    private int totalCoinsEarned = 0;
-    private int monstersDefeated = 0;
 
     private boolean bulletHellBossSpawned = false;
     private boolean completed = false;
@@ -223,8 +222,7 @@ public class WaveManager {
         // Loại bỏ quái đã chết trong 1 lượt duyệt O(N) và cộng xu theo độ khó của loại quái
         monsters.removeIf(monster -> {
             if (!monster.alive) {
-                addCoins(monster.getCoinReward());
-                monstersDefeated++;
+                gp.wallet.recordKill(monster.getCoinReward());
                 return true;
             }
             return false;
@@ -295,7 +293,7 @@ public class WaveManager {
         if (needBulletHell && !bulletHellBossSpawned) {
 
             if (spawnTimer >= interval) {
-                int spawnX = gp.screenWidth + 48;
+                int spawnX = Viewport.WIDTH + 48;
                 String chapterId = storyChapter != null ? storyChapter.id() : "";
                 Monster boss;
                 if (stage != null) {
@@ -408,7 +406,7 @@ public class WaveManager {
     }
 
     private void spawnDemoBoss() {
-        int x = gp.screenWidth + 48;
+        int x = Viewport.WIDTH + 48;
         Monster boss = switch (demoBossIndex++ % 6) {
             case 0 -> new IceBearBoss(gp, x, 280);
             case 1 -> new BulletHellBoss(gp, x, 280);
@@ -428,10 +426,10 @@ public class WaveManager {
         int topBottomX = 530 + random.nextInt(80);
 
         SpawnPoint[] points = {
-                new SpawnPoint(gp.screenWidth + 48, rightY),      // Cạnh phải (chủ đạo)
-                new SpawnPoint(gp.screenWidth + 48, rightY),      // Tăng tỉ lệ xuất hiện từ bên phải
+                new SpawnPoint(Viewport.WIDTH + 48, rightY),      // Cạnh phải (chủ đạo)
+                new SpawnPoint(Viewport.WIDTH + 48, rightY),      // Tăng tỉ lệ xuất hiện từ bên phải
                 new SpawnPoint(topBottomX, -48),                  // Hành lang trên
-                new SpawnPoint(topBottomX, gp.screenHeight + 48)  // Hành lang dưới
+                new SpawnPoint(topBottomX, Viewport.HEIGHT + 48)  // Hành lang dưới
         };
 
         return points[random.nextInt(points.length)];
@@ -451,7 +449,7 @@ public class WaveManager {
             if (!roles.isEmpty() && spawnedCount % specCadence == 1) {
                 var role = roles.get((spawnedCount / specCadence) % roles.size());
                 if (role == Specialist.Role.SHIELD && !hasMeleeAccess()
-                        && coins < item.weapon.Weapons.SABRE.price) {
+                        && gp.wallet.coins() < item.weapon.Weapons.SABRE.price) {
                     role = Specialist.Role.SAPPER;
                 }
                 int x = point.getX(), y = point.getY();
@@ -470,7 +468,7 @@ public class WaveManager {
             var role = roles[(spawnedCount / specCadence + wave - 2) % unlocked];
             // A shield must always have an obtainable melee counter.
             if (role == Specialist.Role.SHIELD && !hasMeleeAccess()
-                    && coins < item.weapon.Weapons.SABRE.price) {
+                    && gp.wallet.coins() < item.weapon.Weapons.SABRE.price) {
                 role = Specialist.Role.SAPPER;
             }
             int x = point.getX(), y = point.getY();
@@ -593,7 +591,7 @@ public class WaveManager {
     }
 
     private void spawnBoss() {
-        IceBearBoss bear = new IceBearBoss(gp, gp.screenWidth + 40, 280);
+        IceBearBoss bear = new IceBearBoss(gp, Viewport.WIDTH + 40, 280);
         int waveNum = currentWave.getWaveNumber();
         if (endlessMode) {
             if (waveNum >= 16) {
@@ -613,7 +611,7 @@ public class WaveManager {
         if (stage != null && storyChapter != null && "chapter1".equals(storyChapter.id())
                 && stage.stageNumber() == 8
                 && gp.getStorySession() != null && gp.getStorySession().hasFlag("overclock_core")) {
-            Specialist escort = new Specialist(gp, Specialist.Role.ROCKET, gp.screenWidth + 36, 236);
+            Specialist escort = new Specialist(gp, Specialist.Role.ROCKET, Viewport.WIDTH + 36, 236);
             addMonster(escort);
         }
     }
@@ -727,48 +725,22 @@ public class WaveManager {
         return gp.player.equipment.ownsMelee() || gp.items.hasDroppedMeleeWeapon();
     }
 
-    public boolean spendAtArmory(int price, boolean buyingMelee) {
-        if (!buyingMelee && !hasMeleeAccess() && coins - price < item.weapon.Weapons.SABRE.price) {
-            for (Monster monster : monsters) {
-                if (monster.alive && monster instanceof Specialist specialist && specialist.shieldsShots()) return false;
-            }
+    /**
+     * Mua một món ở Xưởng. Số dư nằm ở {@code world.Wallet}; luật giữ tiền nằm ở đây vì nó phụ thuộc
+     * trạng thái trên sân: khi còn quái có khiên mà người chơi chưa có vũ khí cận chiến, phải chừa
+     * đủ xu để mua Kiếm phá khiên.
+     */
+    public boolean purchase(int price, boolean buyingMelee) {
+        boolean mustKeepReserve = !buyingMelee && !hasMeleeAccess() && hasShieldedEnemy();
+        return gp.wallet.spendForShop(price, mustKeepReserve, item.weapon.Weapons.SABRE.price);
+    }
+
+    /** Cho biết trên sân có quái đang sống mà đỡ được đạn hay không. */
+    private boolean hasShieldedEnemy() {
+        for (Monster monster : monsters) {
+            if (monster.alive && monster instanceof Specialist specialist && specialist.shieldsShots()) return true;
         }
-        return spendCoins(price);
-    }
-
-    public void addCoins(int amount) {
-        if (amount > 0) {
-            coins += amount;
-            totalCoinsEarned += amount;
-        }
-    }
-
-    public void addBonusScore(int amount) {
-        addCoins(amount);
-    }
-
-    public void ensureMinimumCoins(int minimum) {
-        if (minimum > coins) {
-            coins = minimum;
-        }
-    }
-
-    public boolean spendCoins(int cost) {
-        if (cost < 0 || coins < cost) return false;
-        coins -= cost;
-        return true;
-    }
-
-    public int getCoins() {
-        return coins;
-    }
-
-    public int getTotalCoinsEarned() {
-        return totalCoinsEarned;
-    }
-
-    public int getMonstersDefeated() {
-        return monstersDefeated;
+        return false;
     }
 
     public boolean isCompleted() {

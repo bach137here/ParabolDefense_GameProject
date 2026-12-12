@@ -1,5 +1,7 @@
 package entity.monster;
 
+
+import view.Viewport;
 import entity.Entity;
 import entity.defense.Defense;
 import game.GamePanel;
@@ -59,7 +61,7 @@ public final class Specialist extends Monster {
             }
             Entity target=gp.isInCourtyard() && distance(gp.player)<340 ? gp.player : gp.gate;
             stopAndFace(target.getCenterX(),target.getCenterY());
-            if (distance(target)<=gp.screenWidth && timer==0) {
+            if (distance(target)<=Viewport.WIDTH && timer==0) {
                 gp.waveManager.launch(new FieldAttack(FieldAttack.Kind.CORN,
                         getCenterX(),getCenterY(),target.getCenterX(),target.getCenterY()));
                 timer=150;

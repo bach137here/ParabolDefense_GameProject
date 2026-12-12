@@ -1,5 +1,7 @@
 package entity;
 
+
+import view.Viewport;
 import entity.defense.BattleMecha;
 import entity.defense.Defense;
 import game.GamePanel;
@@ -78,8 +80,8 @@ public class DanmakuProjectile extends Projectile {
     ) {
         super(
                 gp,
-                (int) Math.round(centerX - gp.tileSize / 2.0),
-                (int) Math.round(centerY - gp.tileSize / 2.0),
+                (int) Math.round(centerX - Viewport.TILE / 2.0),
+                (int) Math.round(centerY - Viewport.TILE / 2.0),
                 Math.cos(angleRad),
                 Math.sin(angleRad),
                 team,
@@ -88,8 +90,8 @@ public class DanmakuProjectile extends Projectile {
                 Math.max(1, (int) Math.round(speed)),
                 damage
         );
-        this.exactX = centerX - gp.tileSize / 2.0;
-        this.exactY = centerY - gp.tileSize / 2.0;
+        this.exactX = centerX - Viewport.TILE / 2.0;
+        this.exactY = centerY - Viewport.TILE / 2.0;
         this.exactSpeed = speed;
         this.maxLife = 300; // Đạn Touhou tồn tại lâu hơn (5 giây) để bay hết màn hình
         this.hitsGate = false;
@@ -125,7 +127,7 @@ public class DanmakuProjectile extends Projectile {
 
     public DanmakuProjectile setCoreHitboxSize(int size) {
         this.coreHitboxSize = Math.max(4, size);
-        int offset = (gp.tileSize - this.coreHitboxSize) / 2;
+        int offset = (Viewport.TILE - this.coreHitboxSize) / 2;
         this.solidArea = new Rectangle(offset, offset, this.coreHitboxSize, this.coreHitboxSize);
         return this;
     }
@@ -312,8 +314,8 @@ public class DanmakuProjectile extends Projectile {
         String key = animated ? (spriteKey + spriteNum) : spriteKey;
         BufferedImage image = gp.assets.getImage(key);
 
-        int drawX = x + (gp.tileSize - renderSize) / 2;
-        int drawY = y + (gp.tileSize - renderSize) / 2;
+        int drawX = x + (Viewport.TILE - renderSize) / 2;
+        int drawY = y + (Viewport.TILE - renderSize) / 2;
 
         if (!rotateWithVelocity) {
             g2.drawImage(image, drawX, drawY, renderSize, renderSize, null);

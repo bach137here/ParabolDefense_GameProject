@@ -1,5 +1,7 @@
 package ui;
 
+
+import view.Viewport;
 import entity.monster.BulletHellBoss;
 import entity.monster.CalculusBookBoss;
 import entity.monster.ChronosOverlordBoss;
@@ -219,8 +221,8 @@ public class DebugSpawnWindow extends JFrame {
         speedSpinner = new JSpinner(new SpinnerNumberModel(3, 0, 20, 1));
         attackSpinner = new JSpinner(new SpinnerNumberModel(1, 0, 1000, 1));
         locationCombo = new JComboBox<>(SpawnLocation.values());
-        customXSpinner = new JSpinner(new SpinnerNumberModel(gp.screenWidth + 48, -200, gp.screenWidth + 300, 10));
-        customYSpinner = new JSpinner(new SpinnerNumberModel(260, -200, gp.screenHeight + 200, 10));
+        customXSpinner = new JSpinner(new SpinnerNumberModel(Viewport.WIDTH + 48, -200, Viewport.WIDTH + 300, 10));
+        customYSpinner = new JSpinner(new SpinnerNumberModel(260, -200, Viewport.HEIGHT + 200, 10));
         disableNormalSpawnsCheck = new JCheckBox("Tắt tự động spawn quái theo Wave");
 
         weaponCombo = new JComboBox<>(Weapons.CATALOG.stream().map(WeaponPreset::new).toArray(WeaponPreset[]::new));
@@ -363,7 +365,7 @@ public class DebugSpawnWindow extends JFrame {
         maxAllWeaponsBtn.addActionListener(e -> triggerMaxAllWeapons());
         spawnItemBtn.addActionListener(e -> triggerItemSpawn());
         addCoinsBtn.addActionListener(e -> {
-            gp.enqueueDebugAction(() -> gp.waveManager.addCoins(1000));
+            gp.enqueueDebugAction(() -> gp.wallet.add(1000));
             setStatus("Đã cộng +1000 Xu.");
         });
 
@@ -475,8 +477,8 @@ public class DebugSpawnWindow extends JFrame {
 
         gp.enqueueDebugAction(() -> {
             if (mode == ItemSpawnMode.DROP_ON_GROUND) {
-                int dropX = Math.clamp(gp.player.x + 28, 32, gp.screenWidth - 48);
-                int dropY = Math.clamp(gp.player.y, 32, gp.screenHeight - 48);
+                int dropX = Math.clamp(gp.player.x + 28, 32, Viewport.WIDTH - 48);
+                int dropY = Math.clamp(gp.player.y, 32, Viewport.HEIGHT - 48);
                 for (int i = 0; i < count; i++) {
                     gp.items.spawn(preset.type(), dropX, dropY);
                 }
@@ -516,17 +518,17 @@ public class DebugSpawnWindow extends JFrame {
         if (location == null) location = SpawnLocation.RANDOM;
         int spread = (index % 5) * 18 - 36;
         return switch (location) {
-            case RIGHT -> new int[]{gp.screenWidth + 48, Math.clamp(260 + spread, 180, 380)};
+            case RIGHT -> new int[]{Viewport.WIDTH + 48, Math.clamp(260 + spread, 180, 380)};
             case TOP -> new int[]{560 + spread, -48};
-            case BOTTOM -> new int[]{560 + spread, gp.screenHeight + 48};
+            case BOTTOM -> new int[]{560 + spread, Viewport.HEIGHT + 48};
             case CUSTOM -> new int[]{customX, customY};
             case RANDOM -> {
                 ThreadLocalRandom rng = ThreadLocalRandom.current();
                 int dir = rng.nextInt(4);
                 yield switch (dir) {
-                    case 0, 1 -> new int[]{gp.screenWidth + 48, 210 + rng.nextInt(130)};
+                    case 0, 1 -> new int[]{Viewport.WIDTH + 48, 210 + rng.nextInt(130)};
                     case 2 -> new int[]{530 + rng.nextInt(80), -48};
-                    default -> new int[]{530 + rng.nextInt(80), gp.screenHeight + 48};
+                    default -> new int[]{530 + rng.nextInt(80), Viewport.HEIGHT + 48};
                 };
             }
         };

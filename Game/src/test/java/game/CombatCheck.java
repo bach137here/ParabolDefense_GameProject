@@ -1,5 +1,7 @@
 package game;
 
+
+import view.Viewport;
 import entity.Ally;
 import entity.defense.ArtilleryTower;
 import entity.Projectile;
@@ -60,8 +62,8 @@ public class CombatCheck {
     }
 
     static void capture(GamePanel gp, File out) throws Exception {
-        gp.setSize(gp.screenWidth,gp.screenHeight);
-        var frame=new BufferedImage(gp.screenWidth,gp.screenHeight,BufferedImage.TYPE_INT_RGB);
+        gp.setSize(Viewport.WIDTH,Viewport.HEIGHT);
+        var frame=new BufferedImage(Viewport.WIDTH,Viewport.HEIGHT,BufferedImage.TYPE_INT_RGB);
         var g=frame.createGraphics(); gp.paintComponent(g); g.dispose();
         ImageIO.write(frame,"png",out);
     }
@@ -88,29 +90,29 @@ public class CombatCheck {
         press(gp,68);press(gp,69);assert gear.weapon()==Weapons.SABRE && gear.slot(3)==Weapons.SABRE;
         assert gear.masteryRequired(Weapons.PISTOL) == 1 && gear.upgradeCost(Weapons.PISTOL) == 250;
         assert gear.masteryRequired(Weapons.SABRE) == 10 && gear.upgradeCost(Weapons.SABRE) == 350;
-        int coins = gp.waveManager.getCoins();
+        int coins = gp.wallet.coins();
         gp.player.inventory.clear();
         gp.player.inventory.add(ItemType.CONCRETE,5);
         // Without enough hits, even having CONCRETE and plenty of coins must NOT upgrade Sabre
-        press(gp,69);assert gear.level(Weapons.SABRE)==1 && gp.waveManager.getCoins()==coins
+        press(gp,69);assert gear.level(Weapons.SABRE)==1 && gp.wallet.coins()==coins
                 && gp.player.inventory.count(ItemType.CONCRETE)==5;
         // Landing 10 hits + enough coins upgrades Sabre Lv.1 -> Lv.2 and deducts 350 coins
         for(int i=0;i<gear.masteryRequired(Weapons.SABRE);i++) gear.practice(Weapons.SABRE);
         int costLv2 = gear.upgradeCost(Weapons.SABRE);
         press(gp,69);
-        assert gear.level(Weapons.SABRE)==2 && gp.waveManager.getCoins()==coins-costLv2
+        assert gear.level(Weapons.SABRE)==2 && gp.wallet.coins()==coins-costLv2
                 && gear.mastery(Weapons.SABRE)==0 && gear.masteryRequired(Weapons.SABRE)==20
                 && gear.upgradeCost(Weapons.SABRE)==700;
         // Landing 20 hits + enough coins upgrades Sabre Lv.2 -> Lv.3 and deducts 700 coins
-        int coinsAfterLv2 = gp.waveManager.getCoins();
+        int coinsAfterLv2 = gp.wallet.coins();
         for(int i=0;i<gear.masteryRequired(Weapons.SABRE);i++) gear.practice(Weapons.SABRE);
         int costLv3 = gear.upgradeCost(Weapons.SABRE);
         press(gp,69);
-        assert gear.level(Weapons.SABRE)==3 && gp.waveManager.getCoins()==coinsAfterLv2-costLv3
+        assert gear.level(Weapons.SABRE)==3 && gp.wallet.coins()==coinsAfterLv2-costLv3
                 && gear.level(Weapons.PISTOL)==1 && gp.player.inventory.count(ItemType.CONCRETE)==5;
         // Landing 30 hits with insufficient coins must NOT upgrade Lv.3 -> Lv.4
         for(int i=0;i<gear.masteryRequired(Weapons.SABRE);i++) gear.practice(Weapons.SABRE);
-        gp.waveManager.spendCoins(gp.waveManager.getCoins());
+        gp.wallet.spend(gp.wallet.coins());
         press(gp,69);
         assert gear.level(Weapons.SABRE)==3 && gear.mastery(Weapons.SABRE)==30
                 : "Upgrading must require coins even when hit mastery is full";
@@ -189,7 +191,7 @@ public class CombatCheck {
         gp.player.x=385; gp.player.y=220;
         gp.player.inventory.clear();gp.player.inventory.add(ItemType.CONCRETE,7);gp.player.inventory.add(ItemType.PAPER,3);
         press(gp,69);assert gp.crafting.isOpen() && !gp.items.isInventoryOpen();
-        var frame = new BufferedImage(gp.screenWidth, gp.screenHeight, BufferedImage.TYPE_INT_ARGB);
+        var frame = new BufferedImage(Viewport.WIDTH, Viewport.HEIGHT, BufferedImage.TYPE_INT_ARGB);
         var graphics = frame.createGraphics(); gp.paintComponent(graphics); graphics.dispose();
         int gate=gp.gate.maxHp; press(gp,69);
         assert gp.gate.maxHp==gate;
@@ -476,13 +478,13 @@ public class CombatCheck {
         var gp = game();
         gp.player.equipment.acquire(Weapons.ELECTRIC);
         gp.player.shootCooldown = Weapons.ELECTRIC.cooldown / 2;
-        var image = new BufferedImage(gp.screenWidth, gp.screenHeight, BufferedImage.TYPE_INT_ARGB);
+        var image = new BufferedImage(Viewport.WIDTH, Viewport.HEIGHT, BufferedImage.TYPE_INT_ARGB);
         var graphics = image.createGraphics();
         gp.player.draw(graphics);
         graphics.dispose();
 
-        int drawY = gp.player.y + gp.tileSize - 64;
-        int reloadBarX = gp.player.x + (gp.tileSize - 64) / 2 + (64 - 40) / 2;
+        int drawY = gp.player.y + Viewport.TILE - 64;
+        int reloadBarX = gp.player.x + (Viewport.TILE - 64) / 2 + (64 - 40) / 2;
         int reloadBarY = drawY - 14 + 7;
         assert image.getRGB(reloadBarX, reloadBarY + 1) == new java.awt.Color(91, 225, 255).getRGB()
                 : "Laser reload progress should render below the health bar";
@@ -490,11 +492,11 @@ public class CombatCheck {
 
     static void shotsFireWithoutCharge() {
         var gp=game();
-        BufferedImage idlePose = new BufferedImage(gp.screenWidth, gp.screenHeight, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage idlePose = new BufferedImage(Viewport.WIDTH, Viewport.HEIGHT, BufferedImage.TYPE_INT_ARGB);
         var graphics = idlePose.createGraphics();
         gp.player.draw(graphics);
         graphics.dispose();
-        assert (idlePose.getRGB(gp.player.x + gp.tileSize + 16, gp.player.y + gp.tileSize / 3) >>> 24) != 0
+        assert (idlePose.getRGB(gp.player.x + Viewport.TILE + 16, gp.player.y + Viewport.TILE / 3) >>> 24) != 0
                 : "Pistol should be raised and visible before firing";
         gp.keyH.attackTapped=true;
         gp.keyH.shootPressed=true;
@@ -502,9 +504,9 @@ public class CombatCheck {
         gp.keyH.attackTapped=false;
         assert gp.projectiles.size()==1;
         var shot = gp.projectiles.getFirst();
-        int handX = gp.player.x + (gp.tileSize - 64) / 2 + 32
+        int handX = gp.player.x + (Viewport.TILE - 64) / 2 + 32
                 + (int) Math.round(gp.player.facingX * 18);
-        int handY = gp.player.y + gp.tileSize - 64 + 32
+        int handY = gp.player.y + Viewport.TILE - 64 + 32
                 + (int) Math.round(gp.player.facingY * 18);
         int muzzleX = (int) Math.round(handX + gp.player.facingX * 23);
         int muzzleY = (int) Math.round(handY + gp.player.facingY * 23);
@@ -736,13 +738,13 @@ public class CombatCheck {
 
     static void buyAndEatBunBo() {
         var gp = game();
-        while (gp.waveManager.getCoins() < BaseStations.BUN_BO_PRICE * 3) {
+        while (gp.wallet.coins() < BaseStations.BUN_BO_PRICE * 3) {
             var ghost = new DeadlineGhost(gp, 900, 300);
             gp.waveManager.spawnMinion(ghost);
             ghost.takeDamage(ghost.maxHp);
             gp.waveManager.update();
         }
-        int coinsBeforePurchase = gp.waveManager.getCoins();
+        int coinsBeforePurchase = gp.wallet.coins();
         gp.gameState = GameState.WORKSHOP;
         gp.player.x = BaseStations.foodCounter().x;
         gp.player.y = BaseStations.foodCounter().y - 48;
@@ -750,14 +752,14 @@ public class CombatCheck {
 
         // Mua bat 1 -> chiem o trong dau tien (slot 3: 0=Pistol, 1=Bao cat, 2=Sung tu dong)
         press(gp, java.awt.event.KeyEvent.VK_E);
-        assert gp.waveManager.getCoins() == coinsBeforePurchase - BaseStations.BUN_BO_PRICE
+        assert gp.wallet.coins() == coinsBeforePurchase - BaseStations.BUN_BO_PRICE
                 && gp.stations.mealsAvailable() == 1;
         assert gp.player.equipment.quickItem(3) == ItemType.BUN_BO
                 && gp.player.equipment.quickItemCount(3) == 1;
 
         // Mua bat 2 -> khong cong don, chiem o rieng tiep theo (slot 4)
         press(gp, java.awt.event.KeyEvent.VK_E);
-        assert gp.waveManager.getCoins() == coinsBeforePurchase - BaseStations.BUN_BO_PRICE * 2
+        assert gp.wallet.coins() == coinsBeforePurchase - BaseStations.BUN_BO_PRICE * 2
                 && gp.stations.mealsAvailable() == 2;
         assert gp.player.equipment.quickItem(3) == ItemType.BUN_BO
                 && gp.player.equipment.quickItem(4) == ItemType.BUN_BO
@@ -767,9 +769,9 @@ public class CombatCheck {
         // Lap not o trong cuoi cung: khi ca 6 o da day -> khong tru xu va khong them bun bo
         assert gp.player.equipment.addQuickItem(ItemType.TESLA_TOWER, 1)
                 : "ô thứ 6 phải còn trống trước khi kiểm tra thanh đồ đầy";
-        int coinsWhenFull = gp.waveManager.getCoins();
+        int coinsWhenFull = gp.wallet.coins();
         press(gp, java.awt.event.KeyEvent.VK_E);
-        assert gp.waveManager.getCoins() == coinsWhenFull && gp.stations.mealsAvailable() == 2
+        assert gp.wallet.coins() == coinsWhenFull && gp.stations.mealsAvailable() == 2
                 : "Full hotbar must reject buying another non-stackable bun bo";
 
         // Mang ra san chon o bun bo (index 3), nha SPACE giua chung khong mat bat
@@ -908,7 +910,7 @@ public class CombatCheck {
         press(gp, java.awt.event.KeyEvent.VK_S); // select Move
         press(gp, java.awt.event.KeyEvent.VK_E);
         assert gp.isPlacingDefense() : "Second option on machine gun menu must start relocation";
-        gp.player.y += gp.tileSize;
+        gp.player.y += Viewport.TILE;
         press(gp, java.awt.event.KeyEvent.VK_E);
         assert !gp.isPlacingDefense() && gp.defenses.contains(gun)
                 && (gun.x != originX || gun.y != originY)
@@ -928,9 +930,9 @@ public class CombatCheck {
         assert gp.player.equipment.level(Weapons.MACHINE) == 2 : "Deployed machine gun upgrades at weapon bench";
         assert gun.getWeaponLevel() == 2 : "Upgrading at weapon bench must sync deployed gun level";
         assert gun.hp == damagedHp : "Upgrading at weapon bench must not repair deployed gun HP";
-        int coinsAfterUpgrade = gp.waveManager.getCoins();
+        int coinsAfterUpgrade = gp.wallet.coins();
         press(gp, java.awt.event.KeyEvent.VK_E); // pressing E again without mastery must NOT buy a 2nd gun
-        assert gp.waveManager.getCoins() == coinsAfterUpgrade
+        assert gp.wallet.coins() == coinsAfterUpgrade
                 && gp.player.equipment.level(Weapons.MACHINE) == 2
                 && gp.defenses.stream().filter(entity.defense.MachineGunEmplacement.class::isInstance).count() == 1
                 : "Only 1 machine gun may exist at a time";
@@ -1009,7 +1011,7 @@ public class CombatCheck {
         int x = corn.x, y = corn.y;
         for (int i = 0; i < 120; i++) corn.update();
         assert corn.x == x && corn.y == y : "Corn should stop advancing once it enters the map";
-        var canvas = new BufferedImage(gp.screenWidth, gp.screenHeight, BufferedImage.TYPE_INT_ARGB);
+        var canvas = new BufferedImage(Viewport.WIDTH, Viewport.HEIGHT, BufferedImage.TYPE_INT_ARGB);
         var graphics = canvas.createGraphics();
         corn.draw(graphics);
         graphics.dispose();
@@ -1074,11 +1076,11 @@ public class CombatCheck {
             var spriteOnly = new BufferedImage(160, 160, BufferedImage.TYPE_INT_ARGB);
             graphics = spriteOnly.createGraphics();
             graphics.drawImage(gp.assets.getImage("monster/" + type.getSpritePrefix() + "_right_1"),
-                    64, 64, gp.tileSize, gp.tileSize, null);
+                    64, 64, Viewport.TILE, Viewport.TILE, null);
             graphics.dispose();
             int changedPixels = 0;
-            for (int y = 64; y < 64 + gp.tileSize; y++) {
-                for (int x = 64; x < 64 + gp.tileSize; x++) {
+            for (int y = 64; y < 64 + Viewport.TILE; y++) {
+                for (int x = 64; x < 64 + Viewport.TILE; x++) {
                     if (actual.getRGB(x, y) != spriteOnly.getRGB(x, y)) changedPixels++;
                 }
             }
@@ -1540,11 +1542,11 @@ public class CombatCheck {
 
         // 1) Bottom offscreen spawns must walk through bottom opening [512..749], never diagonally across bottom-left wall
         java.util.List<Monster> bottomMonsters = java.util.List.of(
-                new StandardMonster(gp, MonsterType.GIAI_TICH_2, 580, gp.screenHeight + 24),
-                new Specialist(gp, Specialist.Role.SHIELD, 580, gp.screenHeight + 24),
-                new Specialist(gp, Specialist.Role.SAPPER, 580, gp.screenHeight + 24),
-                new PointFMonster(gp, 580, gp.screenHeight + 24),
-                new IceBearBoss(gp, 580, gp.screenHeight + 24)
+                new StandardMonster(gp, MonsterType.GIAI_TICH_2, 580, Viewport.HEIGHT + 24),
+                new Specialist(gp, Specialist.Role.SHIELD, 580, Viewport.HEIGHT + 24),
+                new Specialist(gp, Specialist.Role.SAPPER, 580, Viewport.HEIGHT + 24),
+                new PointFMonster(gp, 580, Viewport.HEIGHT + 24),
+                new IceBearBoss(gp, 580, Viewport.HEIGHT + 24)
         );
         for (Monster m : bottomMonsters) {
             gp.waveManager.spawnMinion(m);
@@ -1716,7 +1718,7 @@ public class CombatCheck {
     }
 
     private static BufferedImage renderPlayerOnly(GamePanel gp) {
-        var img = new BufferedImage(gp.screenWidth, gp.screenHeight, BufferedImage.TYPE_INT_ARGB);
+        var img = new BufferedImage(Viewport.WIDTH, Viewport.HEIGHT, BufferedImage.TYPE_INT_ARGB);
         var g = img.createGraphics();
         gp.player.draw(g);
         g.dispose();
@@ -1844,7 +1846,7 @@ public class CombatCheck {
             gear.acquire(Weapons.HAMMER);
             // Upgrade Hammer to Lv.2 + give partial mastery hits so we verify exact state preservation
             for (int i = 0; i < gear.masteryRequired(Weapons.HAMMER); i++) gear.practice(Weapons.HAMMER);
-            gp.waveManager.addCoins(2000);
+            gp.wallet.add(2000);
             assert gear.upgrade(Weapons.HAMMER, gp) && gear.level(Weapons.HAMMER) == 2;
             gear.practice(Weapons.HAMMER);
             gear.practice(Weapons.HAMMER);
@@ -1876,9 +1878,9 @@ public class CombatCheck {
                 press(gp, KeyEvent.VK_E); // open Armory
                 press(gp, KeyEvent.VK_D); // Sabre
                 press(gp, KeyEvent.VK_D); // Hammer
-                int coinsBefore = gp.waveManager.getCoins();
+                int coinsBefore = gp.wallet.coins();
                 press(gp, KeyEvent.VK_E); // try to buy Hammer while it is on floor
-                assert gear.level(Weapons.HAMMER) == 0 && gp.waveManager.getCoins() == coinsBefore
+                assert gear.level(Weapons.HAMMER) == 0 && gp.wallet.coins() == coinsBefore
                         : "Armory must not sell a duplicate weapon while it is dropped on the floor";
                 press(gp, KeyEvent.VK_W); // close Armory
             }

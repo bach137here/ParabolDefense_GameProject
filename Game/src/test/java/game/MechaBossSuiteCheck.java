@@ -1,5 +1,7 @@
 package game;
 
+
+import view.Viewport;
 import entity.DanmakuProjectile;
 import entity.Projectile;
 import entity.defense.BattleMecha;
@@ -31,7 +33,7 @@ public final class MechaBossSuiteCheck {
 
     private static GamePanel newPlayingGame() {
         GamePanel gp = new GamePanel();
-        gp.setSize(gp.screenWidth, gp.screenHeight);
+        gp.setSize(Viewport.WIDTH, Viewport.HEIGHT);
         gp.player.setDefaultValue();
         gp.gameState = GameState.PLAYING;
         gp.player.x = 360;
@@ -350,13 +352,13 @@ public final class MechaBossSuiteCheck {
 
         // Test Graze reward when enemy danmaku passes near Mecha without hitting 10x10 core
         gp.projectiles.clear();
-        int beforeCoins = gp.waveManager.getCoins();
+        int beforeCoins = gp.wallet.coins();
         DanmakuProjectile near = new DanmakuProjectile(
                 gp, mecha.getCenterX(), mecha.getCenterY() - 18, 0.0, 1.0,
                 Projectile.Team.ENEMY_SIDE, "projectile/danmaku_orb_red", false, 2);
         gp.projectiles.add(near);
         gp.update();
-        assert gp.waveManager.getCoins() > beforeCoins : "Grazing danmaku near Mecha core should award bonus coins";
+        assert gp.wallet.coins() > beforeCoins : "Grazing danmaku near Mecha core should award bonus coins";
 
         // Transition Phase 1 -> Phase 2 triggers Bullet Clear of enemy danmaku & SpellBuff
         assert gp.projectiles.stream().anyMatch(p -> p instanceof DanmakuProjectile dp && dp.isEnemyDanmaku());
@@ -413,7 +415,7 @@ public final class MechaBossSuiteCheck {
                 : "EMP Bomb (F) must clear enemy danmaku within EMP radius";
 
         // Render TouhouBoss & HUD cleanly
-        BufferedImage img = new BufferedImage(gp.screenWidth, gp.screenHeight, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage img = new BufferedImage(Viewport.WIDTH, Viewport.HEIGHT, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = img.createGraphics();
         boss.draw(g);
         boss.drawBossHud(g);
@@ -557,7 +559,7 @@ public final class MechaBossSuiteCheck {
                 : "Chronos should trigger CHRONO_REWIND self-heal below 40% HP";
         assert chronos.hp > lowHp : "CHRONO_REWIND must regenerate Boss HP";
 
-        BufferedImage img = new BufferedImage(gp.screenWidth, gp.screenHeight, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage img = new BufferedImage(Viewport.WIDTH, Viewport.HEIGHT, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = img.createGraphics();
         chronos.draw(g);
         chronos.drawSuperBossHud(g);

@@ -1,5 +1,7 @@
 package entity.monster;
 
+
+import view.Viewport;
 import entity.Ally;
 import entity.Damageable;
 import entity.Projectile;
@@ -143,8 +145,8 @@ public class PointFMonster extends Monster {
 
         double dirX = vx / dist;
         double dirY = vy / dist;
-        int spawnX = (int) Math.round(myX - gp.tileSize / 2.0);
-        int spawnY = (int) Math.round(myY - gp.tileSize / 2.0);
+        int spawnX = (int) Math.round(myX - Viewport.TILE / 2.0);
+        int spawnY = (int) Math.round(myY - Viewport.TILE / 2.0);
 
         gp.projectiles.add(new Projectile(
                 gp,
