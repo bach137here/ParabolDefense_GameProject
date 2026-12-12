@@ -229,7 +229,7 @@ public class DanmakuProjectile extends Projectile {
 
             for(Monster monster : gp.waveManager.getMonsters()) {
                 if (!monster.alive || hitMonsters.contains(monster)) continue;
-                if (monster instanceof Specialist specialist && specialist.airborne()) continue;
+                if (!monster.canBeTargeted()) continue;
                 if (!gp.cChecker.isColliding(this, monster)) continue;
                 if (monster.shieldsShots()) {
                     alive = false;
@@ -344,7 +344,7 @@ public class DanmakuProjectile extends Projectile {
         double cx = getCenterX();
         double cy = getCenterY();
         for (Monster m : gp.waveManager.getMonsters()) {
-            if (!m.alive || (m instanceof Specialist sp && sp.airborne())) {
+            if (!m.canBeTargeted()) {
                 continue;
             }
             double dist = Math.hypot(m.getCenterX() - cx, m.getCenterY() - cy);

@@ -1,6 +1,8 @@
 package entity.defense;
 
 
+
+import entity.combat.TargetScan;
 import view.Viewport;
 import entity.Projectile;
 import entity.monster.Monster;
@@ -155,35 +157,14 @@ public class Autoturret extends Defense {
 
     /** Tìm quái hợp lệ trong tầm bắn theo chế độ ưu tiên hiện tại. */
     private Monster findTarget() {
-        Monster best = null;
-        double bestScore = Double.MAX_VALUE;
         double myX = getCenterX();
         double myY = getCenterY();
-
-        for (Monster monster : gp.waveManager.getMonsters()) {
-            if (!monster.isAlive()
-                    || (monster instanceof entity.monster.Specialist s && s.airborne())) {
-                continue;
-            }
-            double dist = Math.hypot(monster.getCenterX() - myX, monster.getCenterY() - myY);
-            if (dist > range) {
-                continue;
-            }
-
-            // Quy ước điểm nhỏ hơn = được ưu tiên hơn
-            double score = switch (targetPriority) {
-                case NEAREST_TO_GATE -> monster.getCenterX(); // Cổng ở bên trái nên X nhỏ hơn là nguy hiểm hơn
-                case CLOSEST -> dist;
-                case HIGHEST_HP -> -monster.hp * 1000.0 + dist;
-            };
-
-            if (best == null || score < bestScore) {
-                bestScore = score;
-                best = monster;
-            }
-        }
-
-        return best;
+        // Quy ước điểm nhỏ hơn = được ưu tiên hơn
+        return TargetScan.best(gp.waveManager.getMonsters(), myX, myY, range, monster -> switch (targetPriority) {
+            case NEAREST_TO_GATE -> monster.getCenterX(); // Cổng ở bên trái nên X nhỏ hơn là nguy hiểm hơn
+            case CLOSEST -> TargetScan.distanceTo(monster, myX, myY);
+            case HIGHEST_HP -> -monster.hp * 1000.0 + TargetScan.distanceTo(monster, myX, myY);
+        });
     }
 
     @Override

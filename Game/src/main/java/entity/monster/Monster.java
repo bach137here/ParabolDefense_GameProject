@@ -132,6 +132,12 @@ public abstract class Monster extends Entity {
         return type;
     }
 
+    /**
+     * Quái này có đang là mục tiêu hợp lệ hay không (còn sống và không miễn nhiễm).
+     * Binh chủng đang bay xuống override thành false — nhờ vậy không nơi nào phải instanceof.
+     */
+    public boolean canBeTargeted() { return alive; }
+
     public boolean shieldsShots() {
         return false;
     }

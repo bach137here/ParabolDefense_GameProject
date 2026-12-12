@@ -269,8 +269,7 @@ public class Player extends Entity {
         double endY = getCenterY();
         Line2D path = new Line2D.Double(startX, startY, endX, endY);
         for (Monster monster : gp.waveManager.getMonsters()) {
-            if (!monster.alive || dashHits.contains(monster)
-                    || monster instanceof Specialist specialist && specialist.airborne()) continue;
+            if (!monster.canBeTargeted() || dashHits.contains(monster)) continue;
             Rectangle hitbox = monster.getHitbox();
             hitbox.grow(solidArea.width / 2, solidArea.height / 2);
             if (path.intersects(hitbox) || hitbox.contains(startX, startY) || hitbox.contains(endX, endY)) {
@@ -518,7 +517,7 @@ public class Player extends Entity {
         impactRadius = 124 + 12 * Math.max(0, level-1);
         SoundEffect.play("hammer_impact");
         for (Monster monster : gp.waveManager.getMonsters()) {
-            if (monster.alive && !(monster instanceof Specialist specialist && specialist.airborne())
+            if (monster.canBeTargeted()
                     && Math.hypot(monster.getCenterX() - getCenterX(), monster.getCenterY() - getCenterY()) <= impactRadius) {
                 monster.takeDamage(hammerDamage, Weapons.HAMMER);
                 equipment.practice(Weapons.HAMMER);

@@ -214,7 +214,7 @@ public class Projectile extends Entity {
     private void hitMonster() {
         for (Monster monster : gp.waveManager.getMonsters()) {
             if (piercing && hitMonsters.contains(monster)) continue;
-            if (monster instanceof Specialist specialist && specialist.airborne()) continue;
+            if (!monster.canBeTargeted()) continue;
             if (!gp.cChecker.isColliding(this, monster)) continue;
 
             if (monster.shieldsShots()) {
@@ -241,8 +241,7 @@ public class Projectile extends Entity {
             Monster next = null;
             double radius = 155;
             for (Monster m : gp.waveManager.getMonsters()) {
-                if (!m.alive || hitMonsters.contains(m)
-                        || m instanceof Specialist s && s.airborne() || m.shieldsShots()) continue;
+                if (!m.canBeTargeted() || hitMonsters.contains(m) || m.shieldsShots()) continue;
                 double distance = Math.hypot(m.getCenterX()-last.getCenterX(),m.getCenterY()-last.getCenterY());
                 if (distance < radius) { radius=distance; next=m; }
             }

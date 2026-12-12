@@ -1,6 +1,8 @@
 package entity.defense;
 
 
+
+import entity.combat.TargetScan;
 import view.Viewport;
 import entity.Projectile;
 import entity.monster.Monster;
@@ -104,28 +106,13 @@ public class SlowTower extends Defense {
         drawHpBar(g2, towerSpriteY(spriteSize));
     }
 
+    /** Điểm cộng cho quái đã bị làm chậm: đủ lớn để mọi quái chưa chậm luôn được chọn trước. */
+    private static final double SLOWED_PENALTY = 1_000_000.0;
+
+    /** Ưu tiên quái chưa bị làm chậm, sau đó tới quái gần tháp nhất. */
     private Monster findTarget() {
-        Monster target = null;
-        double closestDistance = Double.MAX_VALUE;
-        boolean targetSlowed = true; // Ưu tiên nhắm vào quái chưa bị làm chậm
-
-        for (Monster monster : gp.waveManager.getMonsters()) {
-            if (!monster.isAlive()
-                    || (monster instanceof entity.monster.Specialist s && s.airborne())) {
-                continue;
-            }
-            double distance = Math.hypot(monster.getCenterX() - getCenterX(), monster.getCenterY() - getCenterY());
-            if (distance > range) {
-                continue;
-            }
-            boolean isSlowed = monster.isSlowed();
-            if (target == null || (!isSlowed && targetSlowed) || (isSlowed == targetSlowed && distance < closestDistance)) {
-                target = monster;
-                closestDistance = distance;
-                targetSlowed = isSlowed;
-            }
-        }
-
-        return target;
+        return TargetScan.best(gp.waveManager.getMonsters(), getCenterX(), getCenterY(), range,
+                monster -> (monster.isSlowed() ? SLOWED_PENALTY : 0.0)
+                        + TargetScan.distanceTo(monster, getCenterX(), getCenterY()));
     }
 }

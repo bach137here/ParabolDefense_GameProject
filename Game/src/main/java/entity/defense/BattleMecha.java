@@ -459,7 +459,7 @@ public class BattleMecha extends Defense {
         Monster best = null;
         double bestDist = Double.MAX_VALUE;
         for (Monster m : gp.waveManager.getMonsters()) {
-            if (!m.alive || (m instanceof entity.monster.Specialist sp && sp.airborne())) {
+            if (!m.canBeTargeted()) {
                 continue;
             }
             double dist = Math.hypot(m.getCenterX() - getCenterX(), m.getCenterY() - getCenterY());
@@ -608,7 +608,7 @@ public class BattleMecha extends Defense {
         double aimY = getCenterY() + sin * convergeDist;
 
         for (Monster m : gp.waveManager.getMonsters()) {
-            if (!m.alive || (m instanceof entity.monster.Specialist sp && sp.airborne())) {
+            if (!m.canBeTargeted()) {
                 continue;
             }
             if (Math.hypot(m.getCenterX() - gp.mouseH.mouseX, m.getCenterY() - gp.mouseH.mouseY) <= 56.0) {

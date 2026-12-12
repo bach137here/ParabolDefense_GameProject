@@ -59,7 +59,7 @@ public final class ElectricGun extends Weapon {
     public void onProjectileHit(GamePanel game, Monster target, int hitDamage) {
         for (Monster candidate : game.waveManager.getMonsters()) {
             if (!candidate.alive || candidate == target) continue;
-            if (candidate.shieldsShots() || candidate instanceof Specialist specialist && specialist.airborne()) continue;
+            if (candidate.shieldsShots() || !candidate.canBeTargeted()) continue;
 
             double dx = target.getCenterX() - candidate.getCenterX();
             double dy = target.getCenterY() - candidate.getCenterY();

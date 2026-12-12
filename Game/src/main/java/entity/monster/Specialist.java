@@ -30,6 +30,9 @@ public final class Specialist extends Monster {
     }
 
     @Override public boolean shieldsShots() { return role==Role.SHIELD; }
+
+    /** Binh chủng còn đang bay xuống thì chưa bị nhắm bắn. */
+    @Override public boolean canBeTargeted() { return alive && descent <= 0; }
     public boolean airborne() { return descent>0; }
     public Role role() { return role; }
 

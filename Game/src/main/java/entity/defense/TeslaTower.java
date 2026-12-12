@@ -1,6 +1,8 @@
 package entity.defense;
 
 
+
+import entity.combat.TargetScan;
 import view.Viewport;
 import game.GamePanel;
 import game.SoundEffect;
@@ -129,21 +131,6 @@ public class TeslaTower extends Defense {
     }
 
     public List<Monster> findTargetsInRange() {
-        List <Monster> targets = new ArrayList<>();
-
-        for(Monster monster : gp.waveManager.getMonsters()) {
-            if(!monster.isAlive()
-                    || (monster instanceof entity.monster.Specialist s && s.airborne())){
-                continue;
-            }
-            double distance = Math.hypot(monster.getCenterX() - getCenterX(), monster.getCenterY() - getCenterY());
-            if(distance <= range) {
-                targets.add(monster);
-            }
-        }
-
-        targets.sort(Comparator.comparingDouble(m -> Math.hypot(m.getCenterX() - getCenterX(), m.getCenterY() - getCenterY())));
-        return targets;
-
+        return TargetScan.inRadiusNearestFirst(gp.waveManager.getMonsters(), getCenterX(), getCenterY(), range);
     }
 }
