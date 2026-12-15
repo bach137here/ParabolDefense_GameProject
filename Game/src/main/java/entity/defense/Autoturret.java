@@ -86,6 +86,11 @@ public class Autoturret extends Defense {
     }
 
     @Override
+    protected boolean alwaysShowsHealthBar() {
+        return true;
+    }
+
+    @Override
     public String getDisplayName() {
         return "Tháp pháo";
     }

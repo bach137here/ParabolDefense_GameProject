@@ -38,6 +38,9 @@ public final class ArtilleryTower extends Defense {
     public int getRange() { return range; }
 
     @Override
+    protected boolean alwaysShowsHealthBar() { return true; }
+
+    @Override
     protected void onUpgrade() {
         maxHp += 2;
         range += 25;

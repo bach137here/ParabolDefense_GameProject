@@ -52,6 +52,11 @@ public abstract class Defense extends Entity {
         this.boundToPavement = false;
     }
 
+    @Override
+    protected boolean isDemoInvulnerable() {
+        return true;
+    }
+
     public int getCost() {
         return cost;
     }
@@ -162,6 +167,11 @@ public abstract class Defense extends Entity {
         sprite.dispose();
     }
 
+    /** True nếu công trình luôn hiện thanh máu kể cả khi còn đầy (các tháp chiến đấu). */
+    protected boolean alwaysShowsHealthBar() {
+        return false;
+    }
+
     /** Vẽ thanh máu căn giữa ngay phía trên đỉnh sprite công trình và huy hiệu cấp độ. */
     protected void drawHpBar(Graphics2D g2) {
         drawHpBar(g2, y);
@@ -173,8 +183,7 @@ public abstract class Defense extends Entity {
         int barX = x + (Viewport.TILE - barWidth) / 2;
         int barY = spriteTop - barHeight - 4;
 
-        boolean showHealth = hp < maxHp || this instanceof Autoturret || this instanceof SniperTower
-                || this instanceof ArtilleryTower;
+        boolean showHealth = hp < maxHp || alwaysShowsHealthBar();
         if (showHealth) {
             double ratio = Math.max(0.0, (double) hp / maxHp);
 

@@ -174,15 +174,6 @@ public final class TutorialManager {
         };
     }
 
-    /** Thông báo khi người chơi định vào Xưởng trong lúc Đợt 1 chưa kết thúc. */
-    public void notifyWorkshopEntryBlocked() {
-        showToast("Đẩy lùi hết Đợt 1 trước khi vào Xưởng!", 120, true);
-        if (exitBlockedSoundCooldown == 0) {
-            SoundEffect.play("ui_click");
-            exitBlockedSoundCooldown = 35;
-        }
-    }
-
     /** Gọi ngay khi người chơi bấm phím B để mở túi đồ. */
     public void onInventoryOpened() {
         if (step == Step.MOVE_AND_DASH) {

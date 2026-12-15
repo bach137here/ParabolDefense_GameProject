@@ -170,7 +170,6 @@ public class GamePanel extends JPanel implements Runnable {
     private final GameMap workshop = GameMap.workshop();
     private final UpgradeBench bench = new UpgradeBench(this);
     private GameState stateBeforePause = GameState.PLAYING;
-    private JFrame windowedFrame;
 
     public GameMap activeMap() {
         return gameState == GameState.WORKSHOP
@@ -271,13 +270,12 @@ public class GamePanel extends JPanel implements Runnable {
                 || gameState == GameState.WORKSHOP;
     }
 
-    // Vòng lặp chính của game (nhịp 60 FPS ổn định, ngủ đúng phần thời gian còn dư)
+    // Vòng lặp chính: cập nhật một khung rồi ngủ đúng phần thời gian còn lại.
     @Override
     public void run() {
-        long frameNanos = 1_000_000_000L / FPS;
-        long nextTick = System.nanoTime() + frameNanos;
-
         while (gameThread != null) {
+            long frameStart = System.nanoTime();
+
             GameState musicState;
             List<Monster> musicMonsters;
             synchronized (this) {
@@ -288,22 +286,14 @@ public class GamePanel extends JPanel implements Runnable {
             music.update(musicState, musicMonsters);
             repaint();
 
-            long remaining = nextTick - System.nanoTime();
-            if (remaining > 2_000_000L) {
+            long waitMillis = (1_000_000_000L / FPS - (System.nanoTime() - frameStart)) / 1_000_000L;
+            if (waitMillis > 0) {
                 try {
-                    Thread.sleep((remaining - 1_000_000L) / 1_000_000L);
+                    Thread.sleep(waitMillis);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     break;
                 }
-            }
-            while (System.nanoTime() < nextTick) {
-                Thread.onSpinWait();
-            }
-            nextTick += frameNanos;
-            long now = System.nanoTime();
-            if (now - nextTick > frameNanos * 4) {
-                nextTick = now + frameNanos;
             }
         }
         music.update(GameState.GAME_OVER, List.of());
@@ -650,19 +640,12 @@ public class GamePanel extends JPanel implements Runnable {
         return activeStorySession;
     }
 
-    /** Khóa lối vào Xưởng trong Đợt 1 cho đến khi dọn sạch đợt quái đầu tiên. */
-    public boolean isWorkshopEntryLocked() {
-        return !waveManager.isSandboxMode()
-                && waveManager.getWaveNumber() == 1
-                && !waveManager.isCurrentWaveCleared();
-    }
-
     public StoryCampaignProgress getStoryProgress() {
         return storyProgress;
     }
 
     private void enterWorkshop() {
-        if (bossTestLocked || isWorkshopEntryLocked()) return;
+        if (bossTestLocked) return;
         if (waveManager.getWaveNumber() == 1 && waveManager.isCurrentWaveCleared()) {
             tutorial.ensureStarterPistolUpgradeReady();
         }
@@ -684,32 +667,18 @@ public class GamePanel extends JPanel implements Runnable {
         tutorial.onReturnedToCourtyard();
     }
 
+    /** Bật/tắt toàn màn hình bằng API chuẩn của AWT thay vì tự thay đổi JFrame. */
     private void toggleDisplayMode() {
         if (bossTestLocked) return;
-        // Pause menu is updated by the game loop, while Swing components must
-        // only be reparented/disposed on the Event Dispatch Thread.
+        // Cửa sổ Swing chỉ được thay đổi trên Event Dispatch Thread.
         if (!SwingUtilities.isEventDispatchThread()) {
             SwingUtilities.invokeLater(this::toggleDisplayMode);
             return;
         }
         if (!(SwingUtilities.getWindowAncestor(this) instanceof JFrame frame)) return;
-        if (windowedFrame == null) {
-            var display = frame.getGraphicsConfiguration();
-            JFrame fullscreen = new JFrame(frame.getTitle(), display);
-            fullscreen.setDefaultCloseOperation(frame.getDefaultCloseOperation());
-            fullscreen.setUndecorated(true);
-            fullscreen.setBounds(display.getBounds());
-            windowedFrame = frame;
-            fullscreen.add(this);
-            fullscreen.setVisible(true);
-            frame.setVisible(false);
-        } else {
-            windowedFrame.add(this);
-            windowedFrame.setVisible(true);
-            windowedFrame.validate();
-            frame.dispose();
-            windowedFrame = null;
-        }
+        var device = frame.getGraphicsConfiguration().getDevice();
+        boolean enterFullscreen = device.getFullScreenWindow() == null;
+        device.setFullScreenWindow(enterFullscreen ? frame : null);
         clearTransientInputState();
         requestFocusInWindow();
     }
@@ -717,6 +686,31 @@ public class GamePanel extends JPanel implements Runnable {
     // Cập nhật trạng thái game
     public synchronized void update() {
         drainDebugActions();
+        handleSystemHotkeys();
+
+        if (handleBlockingScreens()) {
+            resetOneShotInput();
+            return;
+        }
+        boolean menuWasOpen = stations.isOpen() || crafting.isOpen() || items.isInventoryOpen();
+        if (handlePlayerHotkeys(menuWasOpen)) {
+            resetOneShotInput();
+            return;
+        }
+        if (isWorldRunning()) {
+            updateWorld(menuWasOpen);
+        }
+        resetOneShotInput();
+    }
+
+    /** Xoá phím/chuột một lần sau mỗi khung hình. */
+    private void resetOneShotInput() {
+        keyH.resetOneShotKeys();
+        mouseH.resetOneShotClicks();
+    }
+
+    /** Phím hệ thống: debug, cửa sổ spawn, chế độ demo và chế độ Boss Test. */
+    private void handleSystemHotkeys() {
         if (keyH.debugPressed && gameState != GameState.TITLE && gameState != GameState.INTRO) {
             toggleDebugMode();
             keyH.debugPressed = false;
@@ -749,30 +743,26 @@ public class GamePanel extends JPanel implements Runnable {
             gate.alive = true;
             gate.hp = gate.maxHp;
         }
+    }
+
+    /** Trả về true khi màn hình/modal hiện tại đã xử lý xong khung này. */
+    private boolean handleBlockingScreens() {
         if (gameState == GameState.TITLE) {
             titleScreen.update();
-            keyH.resetOneShotKeys();
-            mouseH.resetOneShotClicks();
-            return;
+            return true;
         }
         if (gameState == GameState.INTRO) {
             storyIntro.update();
-            keyH.resetOneShotKeys();
-            mouseH.resetOneShotClicks();
-            return;
+            return true;
         }
         if (isWorldRunning() && storyOverlay.isActive()) {
             storyOverlay.update();
-            keyH.resetOneShotKeys();
-            mouseH.resetOneShotClicks();
-            return;
+            return true;
         }
 
         if (managedDefense != null) {
             updateDefenseMenu();
-            keyH.resetOneShotKeys();
-            mouseH.resetOneShotClicks();
-            return;
+            return true;
         }
         if (gameState == GameState.PAUSED && pauseGuideOpen) {
             boolean clickedOutside = mouseH.leftClicked
@@ -782,15 +772,11 @@ public class GamePanel extends JPanel implements Runnable {
                 pauseGuideOpen = false;
                 SoundEffect.play("ui_click");
             }
-            keyH.resetOneShotKeys();
-            mouseH.resetOneShotClicks();
-            return;
+            return true;
         }
         if (gameState == GameState.PAUSED && titleScreen.isOptionsOpen()) {
             titleScreen.updateOptions();
-            keyH.resetOneShotKeys();
-            mouseH.resetOneShotClicks();
-            return;
+            return true;
         }
         if (keyH.escapePressed && (items.isInventoryOpen() || crafting.isOpen() || stations.isOpen() || isPlacingDefense())) {
             if (items.isInventoryOpen()) items.closeInventory();
@@ -798,9 +784,7 @@ public class GamePanel extends JPanel implements Runnable {
             else if (stations.isOpen()) stations.close();
             else cancelDefensePlacement();
             SoundEffect.play("ui_click");
-            keyH.resetOneShotKeys();
-            mouseH.resetOneShotClicks();
-            return;
+            return true;
         }
         if (keyH.inventoryPressed && isWorldRunning() && !bossTestLocked
                 && !stations.isOpen() && !crafting.isOpen() && !isPlacingDefense()
@@ -808,9 +792,7 @@ public class GamePanel extends JPanel implements Runnable {
             items.toggleInventory();
             if (items.isInventoryOpen()) tutorial.onInventoryOpened();
             SoundEffect.play("ui_click");
-            keyH.resetOneShotKeys();
-            mouseH.resetOneShotClicks();
-            return;
+            return true;
         }
         if (keyH.escapePressed && !bossTestLocked) {
             if (gameState == GameState.PAUSED) {
@@ -831,16 +813,17 @@ public class GamePanel extends JPanel implements Runnable {
             } else if (gameState == GameState.GAME_OVER) {
                 openTitleScreen();
             }
-            keyH.resetOneShotKeys();
-            mouseH.resetOneShotClicks();
-            return;
+            return true;
         }
         if (gameState == GameState.PAUSED || gameState == GameState.GAME_OVER) {
             updateGameMenu();
-            keyH.resetOneShotKeys();
-            mouseH.resetOneShotClicks();
-            return;
+            return true;
         }
+        return false;
+    }
+
+    /** Phím thao tác trên sân/Xưởng; trả về true khi vừa mở menu quản lý công trình. */
+    private boolean handlePlayerHotkeys(boolean menuWasOpen) {
         if (player.pilotedMecha() != null && keyH.interactPressed) {
             player.pilotedMecha().dismount();
             keyH.interactPressed = false;
@@ -849,7 +832,6 @@ public class GamePanel extends JPanel implements Runnable {
             player.leaveMachineGun();
             keyH.interactPressed = false;
         }
-        boolean menuWasOpen = stations.isOpen() || crafting.isOpen() || items.isInventoryOpen();
         boolean dismissedMenu = menuWasOpen && keyH.anyKeyPressed && !menuConsumesKey();
         if (dismissedMenu) {
             if (stations.isOpen()) stations.close();
@@ -890,9 +872,7 @@ public class GamePanel extends JPanel implements Runnable {
                     managedDefense = nearbyGun;
                     confirmRemoval = false;
                     defenseIndex = 0;
-                    keyH.resetOneShotKeys();
-                    mouseH.resetOneShotClicks();
-                    return;
+                    return true;
                 }
             } else if (!bossTestLocked && gameState == GameState.WORKSHOP && bench.nearPlayer()) {
                 crafting.open();
@@ -902,9 +882,7 @@ public class GamePanel extends JPanel implements Runnable {
                     managedDefense = target;
                     confirmRemoval = false;
                     defenseIndex = 0;
-                    keyH.resetOneShotKeys();
-                    mouseH.resetOneShotClicks();
-                    return;
+                    return true;
                 }
                 useSelectedQuickbarItem();
             }
@@ -914,102 +892,93 @@ public class GamePanel extends JPanel implements Runnable {
         if (gameState == GameState.PLAYING && isInCourtyard() && !menuWasOpen && !waveManager.isStoryMode()) {
             handleDemoSummonHotkeys();
         }
+        return false;
+    }
 
-        if (isWorldRunning()) {
-
-            // Cập nhật người chơi và kiểm tra chuyển khu vực (Sân <-> Xưởng)
-            GameMap map = activeMap();
-            Rectangle startingHitbox = new Rectangle(player.solidArea);
-            startingHitbox.translate(player.x, player.y);
-            boolean inMenu = menuWasOpen || stations.isOpen() || crafting.isOpen() || items.isInventoryOpen();
-            ultimate.update(!inMenu && isInCourtyard() && !isPlacingDefense() && controlledMecha() == null);
-            player.update(inMenu);
-            int horizontalStep = (int) Math.round(player.dx * player.speed);
-            if (!inMenu && !bossTestLocked && player.pilotedMecha() == null) {
-                int workshopEntryBarrierX = Math.max(gate.getInteractZone().x + 6, 102) - player.solidArea.x;
-                if (map == courtyard && isWorkshopEntryLocked()
-                        && (map.reachesExit(startingHitbox, horizontalStep) || player.x < workshopEntryBarrierX)) {
-                    tutorial.notifyWorkshopEntryBlocked();
-                    player.x = Math.max(player.x, workshopEntryBarrierX);
-                    player.collisionOn = false;
-                } else if (map.reachesExit(startingHitbox, horizontalStep)) {
-                    if (map == courtyard) {
-                        enterWorkshop();
-                    } else if (tutorial.isWorkshopExitLocked()) {
-                        tutorial.notifyExitBlocked();
-                        player.x = Math.min(player.x, 860 - player.solidArea.x);
-                    } else {
-                        leaveWorkshop();
-                    }
-                    player.collisionOn = false;
-                }
+    /** Cập nhật thế giới: di chuyển, quái, đạn, công trình và điều kiện kết thúc. */
+    private void updateWorld(boolean menuWasOpen) {
+        // Cập nhật người chơi và kiểm tra chuyển khu vực (Sân <-> Xưởng)
+        GameMap map = activeMap();
+        Rectangle startingHitbox = new Rectangle(player.solidArea);
+        startingHitbox.translate(player.x, player.y);
+        boolean inMenu = menuWasOpen || stations.isOpen() || crafting.isOpen() || items.isInventoryOpen();
+        ultimate.update(!inMenu && isInCourtyard() && !isPlacingDefense() && controlledMecha() == null);
+        player.update(inMenu);
+        int horizontalStep = (int) Math.round(player.dx * player.speed);
+        if (!inMenu && !bossTestLocked && player.pilotedMecha() == null
+                && map.reachesExit(startingHitbox, horizontalStep)) {
+            if (map == courtyard) {
+                enterWorkshop();
+            } else if (tutorial.isWorkshopExitLocked()) {
+                tutorial.notifyExitBlocked();
+                player.x = Math.min(player.x, 860 - player.solidArea.x);
+            } else {
+                leaveWorkshop();
             }
-
-            // Cập nhật cổng
-            gate.update();
-            stations.updateFood();
-
-            // Kích hoạt Dash đầu frame trước khi quái / đạn cập nhật va chạm
-            BattleMecha activeMecha = controlledMecha();
-            if (activeMecha != null) {
-                activeMecha.tryConsumeEarlyDash();
-            }
-
-            // Cập nhật hệ thống quái, vật phẩm và túi đồ
-            boolean inventoryWasOpen = items.isInventoryOpen();
-            waveManager.update();
-            List<StoryBeat> pendingCutscene = waveManager.consumePendingCutscene();
-            if (!pendingCutscene.isEmpty()) {
-                playStoryCutscene(pendingCutscene);
-                if (gameState == GameState.INTRO) {
-                    return;
-                }
-            }
-            List<StoryBeat> visibleDialogue = StoryBeat.filterVisible(
-                    waveManager.consumePendingDialogue(), activeStorySession);
-            if (!visibleDialogue.isEmpty()) {
-                closeActiveGameplayModals();
-                clearTransientInputState();
-                player.cancelAttackCharge();
-                storyOverlay.show(visibleDialogue, activeStorySession);
-            }
-            items.update();
-            if (gameState == GameState.WORKSHOP) crafting.update();
-
-            // Cập nhật các công trình phòng thủ và xử lý đặt/sửa/nâng cấp
-            updateDefenses();
-            world.tickBombs();
-            support.update();
-            if (!bossTestLocked && isInCourtyard() && !items.isInventoryOpen() && !inventoryWasOpen && !crafting.isOpen()) {
-                handlePlacementInput();
-
-            }
-
-            // Cập nhật đạn và kiểm tra va chạm
-            world.tickProjectiles();
-            tutorial.update();
-            ultimate.finishFrame();
-
-            // Kiểm tra điều kiện kết thúc
-            if (!bossTestLocked && (!gate.alive || !player.alive || waveManager.isCompleted())) {
-                cancelDefensePlacement();
-                boolean victory = waveManager.isCompleted() && gate.alive && player.alive;
-                if (activeStoryChapter != null && victory && !storyEpilogueShown) {
-                    storyEpilogueShown = true;
-                    SoundEffect.play("victory");
-                    storyProgress.absorb(activeStorySession);
-                    storyProgress.markCompleted(activeStoryChapter.id());
-                    clearTransientInputState();
-                    storyIntro.openEpilogue(activeStoryChapter, activeStorySession);
-                    gameState = GameState.INTRO;
-                } else {
-                    endBattle(victory);
-                }
-            }
+            player.collisionOn = false;
         }
 
-        keyH.resetOneShotKeys();
-        mouseH.resetOneShotClicks();
+        // Cập nhật cổng
+        gate.update();
+        stations.updateFood();
+
+        // Kích hoạt Dash đầu frame trước khi quái / đạn cập nhật va chạm
+        BattleMecha activeMecha = controlledMecha();
+        if (activeMecha != null) {
+            activeMecha.tryConsumeEarlyDash();
+        }
+
+        // Cập nhật hệ thống quái, vật phẩm và túi đồ
+        boolean inventoryWasOpen = items.isInventoryOpen();
+        waveManager.update();
+        List<StoryBeat> pendingCutscene = waveManager.consumePendingCutscene();
+        if (!pendingCutscene.isEmpty()) {
+            playStoryCutscene(pendingCutscene);
+            if (gameState == GameState.INTRO) {
+                return;
+            }
+        }
+        List<StoryBeat> visibleDialogue = StoryBeat.filterVisible(
+                waveManager.consumePendingDialogue(), activeStorySession);
+        if (!visibleDialogue.isEmpty()) {
+            closeActiveGameplayModals();
+            clearTransientInputState();
+            player.cancelAttackCharge();
+            storyOverlay.show(visibleDialogue, activeStorySession);
+        }
+        items.update();
+        if (gameState == GameState.WORKSHOP) crafting.update();
+
+        // Cập nhật các công trình phòng thủ và xử lý đặt/sửa/nâng cấp
+        updateDefenses();
+        world.tickBombs();
+        support.update();
+        if (!bossTestLocked && isInCourtyard() && !items.isInventoryOpen() && !inventoryWasOpen && !crafting.isOpen()) {
+            handlePlacementInput();
+
+        }
+
+        // Cập nhật đạn và kiểm tra va chạm
+        world.tickProjectiles();
+        tutorial.update();
+        ultimate.finishFrame();
+
+        // Kiểm tra điều kiện kết thúc
+        if (!bossTestLocked && (!gate.alive || !player.alive || waveManager.isCompleted())) {
+            cancelDefensePlacement();
+            boolean victory = waveManager.isCompleted() && gate.alive && player.alive;
+            if (activeStoryChapter != null && victory && !storyEpilogueShown) {
+                storyEpilogueShown = true;
+                SoundEffect.play("victory");
+                storyProgress.absorb(activeStorySession);
+                storyProgress.markCompleted(activeStoryChapter.id());
+                clearTransientInputState();
+                storyIntro.openEpilogue(activeStoryChapter, activeStorySession);
+                gameState = GameState.INTRO;
+            } else {
+                endBattle(victory);
+            }
+        }
     }
 
     private void updateGameMenu() {

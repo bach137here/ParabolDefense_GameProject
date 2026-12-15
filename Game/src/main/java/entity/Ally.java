@@ -26,6 +26,11 @@ public final class Ally extends Entity {
         speed = 3;
     }
 
+    @Override
+    protected boolean isDemoInvulnerable() {
+        return true;
+    }
+
     @Override public void update() {
         if (!alive) return;
         if (cooldown > 0) cooldown--;

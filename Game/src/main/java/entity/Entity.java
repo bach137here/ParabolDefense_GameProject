@@ -299,10 +299,14 @@ public abstract class Entity implements Damageable {
     /** Mỗi lớp con tự vẽ mình. */
     public abstract void draw(Graphics2D g2);
 
+    /** Chế độ Show Demo: công trình/đồng minh không nhận sát thương. Lớp con bật cờ này. */
+    protected boolean isDemoInvulnerable() {
+        return false;
+    }
+
     @Override
     public void takeDamage(int amount) {
-        if (gp != null && gp.demoShowMode
-                && (this instanceof Ally || this instanceof entity.defense.Defense)) return;
+        if (gp != null && gp.demoShowMode && isDemoInvulnerable()) return;
         if (isDodgeInvulnerable() || !alive || amount <= 0) return;
         hp -= amount;
         if (hp <= 0) {
