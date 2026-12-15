@@ -1,5 +1,7 @@
 package entity.monster;
 
+
+import view.Viewport;
 import entity.Entity;
 import entity.defense.Defense;
 import game.GamePanel;
@@ -28,6 +30,9 @@ public final class Specialist extends Monster {
     }
 
     @Override public boolean shieldsShots() { return role==Role.SHIELD; }
+
+    /** Binh chủng còn đang bay xuống thì chưa bị nhắm bắn. */
+    @Override public boolean canBeTargeted() { return alive && descent <= 0; }
     public boolean airborne() { return descent>0; }
     public Role role() { return role; }
 
@@ -59,7 +64,7 @@ public final class Specialist extends Monster {
             }
             Entity target=gp.isInCourtyard() && distance(gp.player)<340 ? gp.player : gp.gate;
             stopAndFace(target.getCenterX(),target.getCenterY());
-            if (distance(target)<=gp.screenWidth && timer==0) {
+            if (distance(target)<=Viewport.WIDTH && timer==0) {
                 gp.waveManager.launch(new FieldAttack(FieldAttack.Kind.CORN,
                         getCenterX(),getCenterY(),target.getCenterX(),target.getCenterY()));
                 timer=150;
@@ -113,7 +118,7 @@ public final class Specialist extends Monster {
             stopAndFace(target.getCenterX(),target.getCenterY());
             performAttack(target,3);return true;
         }
-        for (var d:gp.defenses) if (d.alive && (target==null || distance(d)<distance(target))) target=d;
+        for (var d:gp.world.defenses()) if (d.alive && (target==null || distance(d)<distance(target))) target=d;
         if (target==null) return false;
         moveTowards(target.getCenterX(),target.getCenterY());return true;
     }

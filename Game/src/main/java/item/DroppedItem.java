@@ -1,5 +1,7 @@
 package item;
 
+
+import view.Viewport;
 import entity.Entity;
 import game.GamePanel;
 import item.weapon.Weapon;
@@ -129,8 +131,8 @@ public class DroppedItem extends Entity {
             return;
         }
         int bob = (int) Math.round(2.0 * Math.sin(age * 0.12));
-        int drawX = x + (gp.tileSize - DRAW_SIZE) / 2;
-        int drawY = y + (gp.tileSize - DRAW_SIZE) / 2 + bob;
+        int drawX = x + (Viewport.TILE - DRAW_SIZE) / 2;
+        int drawY = y + (Viewport.TILE - DRAW_SIZE) / 2 + bob;
         String iconKey = weapon != null ? weapon.icon : type.iconName();
         g2.drawImage(gp.assets.getImage(iconKey), drawX, drawY,
                 DRAW_SIZE, DRAW_SIZE, null);

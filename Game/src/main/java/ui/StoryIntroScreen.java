@@ -1,5 +1,7 @@
 package ui;
 
+
+import view.Viewport;
 import entity.monster.IceBearBoss;
 import game.GamePanel;
 import game.SoundEffect;
@@ -408,17 +410,17 @@ public final class StoryIntroScreen {
         if (beat.sceneKey() != StoryBeat.SceneKey.MORNING_YARD
                 && beat.sceneKey() != StoryBeat.SceneKey.TRUE_DAWN) {
             g.setPaint(new GradientPaint(520, 0, new Color(10, 14, 18, 0),
-                    gp.screenWidth, 0, new Color(10, 14, 18, 175)));
-            g.fillRect(520, 54, gp.screenWidth - 520, 365);
+                    Viewport.WIDTH, 0, new Color(10, 14, 18, 175)));
+            g.fillRect(520, 54, Viewport.WIDTH - 520, 365);
         }
         g.dispose();
     }
 
     private void drawGateDuskScene(Graphics2D g) {
-        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, Viewport.WIDTH, Viewport.HEIGHT, null);
         g.setPaint(new GradientPaint(0, 54, new Color(16, 18, 28, 135),
                 0, 390, new Color(36, 16, 20, 180)));
-        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+        g.fillRect(0, 0, Viewport.WIDTH, Viewport.HEIGHT);
 
         g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
 
@@ -441,11 +443,11 @@ public final class StoryIntroScreen {
     }
 
     private void drawMonsterInvasionScene(Graphics2D g) {
-        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, Viewport.WIDTH, Viewport.HEIGHT, null);
         int pulse = (int) Math.round(25 * Math.sin(tick * 0.1));
         g.setPaint(new GradientPaint(0, 54, new Color(48, 12, 16, 155 + pulse),
-                gp.screenWidth, 380, new Color(18, 10, 14, 200)));
-        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+                Viewport.WIDTH, 380, new Color(18, 10, 14, 200)));
+        g.fillRect(0, 0, Viewport.WIDTH, Viewport.HEIGHT);
 
         g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
         int pFrame = (tick / 10) % 4 + 1;
@@ -468,8 +470,8 @@ public final class StoryIntroScreen {
     }
 
     private void drawWorkshopScene(Graphics2D g) {
-        g.drawImage(gp.assets.getImage("maps/workshop"), 0, 0, gp.screenWidth, gp.screenHeight, null);
-        fill(g, 0, 0, gp.screenWidth, gp.screenHeight, new Color(14, 22, 28, 165));
+        g.drawImage(gp.assets.getImage("maps/workshop"), 0, 0, Viewport.WIDTH, Viewport.HEIGHT, null);
+        fill(g, 0, 0, Viewport.WIDTH, Viewport.HEIGHT, new Color(14, 22, 28, 165));
 
         int pFrame = (tick / 14) % 4 + 1;
         int mFrame = (tick / 18) % 2 + 1;
@@ -519,10 +521,10 @@ public final class StoryIntroScreen {
     }
 
     private void drawChapter1IceBearScene(Graphics2D g) {
-        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, Viewport.WIDTH, Viewport.HEIGHT, null);
         g.setPaint(new GradientPaint(0, 54, new Color(16, 36, 56, 165),
-                gp.screenWidth, 380, new Color(10, 18, 30, 200)));
-        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+                Viewport.WIDTH, 380, new Color(10, 18, 30, 200)));
+        g.fillRect(0, 0, Viewport.WIDTH, Viewport.HEIGHT);
 
         g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
 
@@ -560,8 +562,8 @@ public final class StoryIntroScreen {
     }
 
     private void drawLabAccidentScene(Graphics2D g) {
-        g.drawImage(gp.assets.getImage("maps/workshop"), 0, 0, gp.screenWidth, gp.screenHeight, null);
-        fill(g, 0, 0, gp.screenWidth, gp.screenHeight, new Color(10, 12, 30, 170));
+        g.drawImage(gp.assets.getImage("maps/workshop"), 0, 0, Viewport.WIDTH, Viewport.HEIGHT, null);
+        fill(g, 0, 0, Viewport.WIDTH, Viewport.HEIGHT, new Color(10, 12, 30, 170));
 
         int riftCx = 430;
         int riftCy = 214;
@@ -592,10 +594,10 @@ public final class StoryIntroScreen {
     }
 
     private void drawRiftOpenScene(Graphics2D g) {
-        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, Viewport.WIDTH, Viewport.HEIGHT, null);
         g.setPaint(new GradientPaint(0, 54, new Color(20, 10, 40, 160),
-                gp.screenWidth, 380, new Color(10, 8, 24, 205)));
-        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+                Viewport.WIDTH, 380, new Color(10, 8, 24, 205)));
+        g.fillRect(0, 0, Viewport.WIDTH, Viewport.HEIGHT);
 
         g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
         int pFrame = (tick / 12) % 4 + 1;
@@ -631,8 +633,8 @@ public final class StoryIntroScreen {
     }
 
     private void drawChronosTeaserScene(Graphics2D g) {
-        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
-        fill(g, 0, 0, gp.screenWidth, gp.screenHeight, new Color(4, 6, 18, 215));
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, Viewport.WIDTH, Viewport.HEIGHT, null);
+        fill(g, 0, 0, Viewport.WIDTH, Viewport.HEIGHT, new Color(4, 6, 18, 215));
 
         for (int i = 0; i < 28; i++) {
             int sx = (i * 53 + tick / 2) % 650;
@@ -673,10 +675,10 @@ public final class StoryIntroScreen {
     }
 
     private void drawSanbakaFarewellScene(Graphics2D g) {
-        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, Viewport.WIDTH, Viewport.HEIGHT, null);
         g.setPaint(new GradientPaint(0, 54, new Color(255, 170, 110, 120),
-                gp.screenWidth, 380, new Color(90, 40, 90, 170)));
-        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+                Viewport.WIDTH, 380, new Color(90, 40, 90, 170)));
+        g.fillRect(0, 0, Viewport.WIDTH, Viewport.HEIGHT);
 
         g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
         int pFrame = (tick / 14) % 4 + 1;
@@ -706,10 +708,10 @@ public final class StoryIntroScreen {
     }
 
     private void drawMorningYardScene(Graphics2D g) {
-        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, Viewport.WIDTH, Viewport.HEIGHT, null);
         g.setPaint(new GradientPaint(0, 54, new Color(255, 226, 156, 82),
-                gp.screenWidth, 380, new Color(255, 192, 122, 48)));
-        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+                Viewport.WIDTH, 380, new Color(255, 192, 122, 48)));
+        g.fillRect(0, 0, Viewport.WIDTH, Viewport.HEIGHT);
 
         g.setColor(new Color(255, 245, 200, 34));
         for (int i = 0; i < 3; i++) {
@@ -740,10 +742,10 @@ public final class StoryIntroScreen {
     }
 
     private void drawFinalBossTeaserScene(Graphics2D g) {
-        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, Viewport.WIDTH, Viewport.HEIGHT, null);
         g.setPaint(new GradientPaint(0, 54, new Color(28, 8, 16, 185),
-                gp.screenWidth, 380, new Color(10, 10, 22, 210)));
-        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+                Viewport.WIDTH, 380, new Color(10, 10, 22, 210)));
+        g.fillRect(0, 0, Viewport.WIDTH, Viewport.HEIGHT);
 
         g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
 
@@ -781,10 +783,10 @@ public final class StoryIntroScreen {
     }
 
     private void drawDanmakuRealmScene(Graphics2D g) {
-        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, Viewport.WIDTH, Viewport.HEIGHT, null);
         g.setPaint(new GradientPaint(0, 54, new Color(34, 16, 68, 175),
-                gp.screenWidth, 380, new Color(14, 10, 34, 215)));
-        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+                Viewport.WIDTH, 380, new Color(14, 10, 34, 215)));
+        g.fillRect(0, 0, Viewport.WIDTH, Viewport.HEIGHT);
 
         g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
         int pFrame = (tick / 12) % 4 + 1;
@@ -816,10 +818,10 @@ public final class StoryIntroScreen {
     }
 
     private void drawDeepWitchArenaScene(Graphics2D g) {
-        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, Viewport.WIDTH, Viewport.HEIGHT, null);
         g.setPaint(new GradientPaint(0, 54, new Color(68, 12, 36, 185),
-                gp.screenWidth, 380, new Color(18, 8, 28, 220)));
-        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+                Viewport.WIDTH, 380, new Color(18, 8, 28, 220)));
+        g.fillRect(0, 0, Viewport.WIDTH, Viewport.HEIGHT);
 
         g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
         int pFrame = (tick / 10) % 4 + 1;
@@ -856,8 +858,8 @@ public final class StoryIntroScreen {
     }
 
     private void drawChronosAmbushScene(Graphics2D g) {
-        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
-        fill(g, 0, 0, gp.screenWidth, gp.screenHeight, new Color(8, 8, 22, 210));
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, Viewport.WIDTH, Viewport.HEIGHT, null);
+        fill(g, 0, 0, Viewport.WIDTH, Viewport.HEIGHT, new Color(8, 8, 22, 210));
 
         g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
         int pFrame = (tick / 10) % 4 + 1;
@@ -887,8 +889,8 @@ public final class StoryIntroScreen {
     }
 
     private void drawTimeCitadelScene(Graphics2D g) {
-        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
-        fill(g, 0, 0, gp.screenWidth, gp.screenHeight, new Color(6, 8, 24, 218));
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, Viewport.WIDTH, Viewport.HEIGHT, null);
+        fill(g, 0, 0, Viewport.WIDTH, Viewport.HEIGHT, new Color(6, 8, 24, 218));
 
         for (int i = 0; i < 30; i++) {
             int sx = (i * 59 + tick / 2) % 660;
@@ -933,8 +935,8 @@ public final class StoryIntroScreen {
     }
 
     private void drawMechaAwakeningScene(Graphics2D g) {
-        g.drawImage(gp.assets.getImage("maps/workshop"), 0, 0, gp.screenWidth, gp.screenHeight, null);
-        fill(g, 0, 0, gp.screenWidth, gp.screenHeight, new Color(10, 22, 32, 175));
+        g.drawImage(gp.assets.getImage("maps/workshop"), 0, 0, Viewport.WIDTH, Viewport.HEIGHT, null);
+        fill(g, 0, 0, Viewport.WIDTH, Viewport.HEIGHT, new Color(10, 22, 32, 175));
 
         g.setColor(new Color(80, 180, 220, 42));
         for (int gx = 32; gx < 650; gx += 36) {
@@ -972,10 +974,10 @@ public final class StoryIntroScreen {
     }
 
     private void drawChronosFinalBattleScene(Graphics2D g) {
-        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, Viewport.WIDTH, Viewport.HEIGHT, null);
         g.setPaint(new GradientPaint(0, 54, new Color(24, 12, 38, 195),
-                gp.screenWidth, 380, new Color(10, 6, 20, 225)));
-        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+                Viewport.WIDTH, 380, new Color(10, 6, 20, 225)));
+        g.fillRect(0, 0, Viewport.WIDTH, Viewport.HEIGHT);
 
         g.drawImage(gp.assets.getImage("gate/Gate_1"), -5, -40, 200, 630, null);
 
@@ -1015,10 +1017,10 @@ public final class StoryIntroScreen {
     }
 
     private void drawTrueDawnScene(Graphics2D g) {
-        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, gp.screenWidth, gp.screenHeight, null);
+        g.drawImage(gp.assets.getImage("maps/Yard"), 0, 0, Viewport.WIDTH, Viewport.HEIGHT, null);
         g.setPaint(new GradientPaint(0, 54, new Color(255, 230, 165, 92),
-                gp.screenWidth, 380, new Color(255, 200, 130, 52)));
-        g.fillRect(0, 0, gp.screenWidth, gp.screenHeight);
+                Viewport.WIDTH, 380, new Color(255, 200, 130, 52)));
+        g.fillRect(0, 0, Viewport.WIDTH, Viewport.HEIGHT);
 
         g.setColor(new Color(255, 248, 210, 42));
         for (int i = 0; i < 4; i++) {
@@ -1047,9 +1049,9 @@ public final class StoryIntroScreen {
     }
 
     private void drawTopHeader(Graphics2D g) {
-        fill(g, 0, 0, gp.screenWidth, 54, new Color(23, 39, 42, 244));
-        fill(g, 0, 51, gp.screenWidth, 2, EDGE);
-        fill(g, 0, 53, gp.screenWidth, 1, INK);
+        fill(g, 0, 0, Viewport.WIDTH, 54, new Color(23, 39, 42, 244));
+        fill(g, 0, 51, Viewport.WIDTH, 2, EDGE);
+        fill(g, 0, 53, Viewport.WIDTH, 1, INK);
 
         double mx = gp.mouseH.mouseX;
         double my = gp.mouseH.mouseY;

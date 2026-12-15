@@ -1,5 +1,7 @@
 package entity.monster;
 
+
+import view.Viewport;
 import entity.DanmakuProjectile;
 import entity.Projectile;
 import game.GamePanel;
@@ -137,7 +139,7 @@ public class ChronoMinionNode extends Monster {
                     .setWorkshopGateDamage(2)
                     .setCoreHitboxSize(8)
                     .setRenderSize(26);
-            gp.projectiles.add(proj);
+            gp.world.projectiles().add(proj);
         }
     }
 
@@ -152,9 +154,9 @@ public class ChronoMinionNode extends Monster {
         if (++summonTimer >= 200) {
             summonTimer = 0;
             if (gp.waveManager.getMonsters().size() < 16) {
-                int spawnX = Math.clamp(x - 24, 220, gp.screenWidth - 96);
+                int spawnX = Math.clamp(x - 24, 220, Viewport.WIDTH - 96);
                 int spawnY = Math.clamp(y, 120, 420);
-                gp.waveManager.spawnMinion(new DeadlineGhost(gp, spawnX, spawnY));
+                gp.waveManager.spawnMinion(new Monster(gp, MonsterType.DEADLINE_GHOST, spawnX, spawnY));
             }
         }
         if (++attackTimer >= 95) {
@@ -172,7 +174,7 @@ public class ChronoMinionNode extends Monster {
                         .setWorkshopGateDamage(2)
                         .setCoreHitboxSize(8)
                         .setRenderSize(26);
-                gp.projectiles.add(star);
+                gp.world.projectiles().add(star);
             }
         }
     }

@@ -1,5 +1,7 @@
 package entity.monster;
 
+
+import view.Viewport;
 import entity.Damageable;
 import entity.Ally;
 import entity.Entity;
@@ -29,7 +31,7 @@ import java.awt.image.BufferedImage;
  * <p>Lớp con như {@link PointFMonster} hay {@link BulletHellBoss} override {@link #setAction()} để
  * bổ sung hành vi đánh xa hoặc bắn đạn vòng theo từng phase.
  */
-public abstract class Monster extends Entity {
+public class Monster extends Entity {
 
     private String dialogue;
     private int dialogueTicks;
@@ -81,13 +83,9 @@ public abstract class Monster extends Entity {
         }
     }
 
-    protected void dropLoot() {
-        /* subclasses override */
-    }
-
     /** Đảm bảo Boss luôn rơi tối đa 1 vật phẩm (Lõi Boss) trong vùng sân đi lại được. */
     protected final void dropBossLoot() {
-        int dropX = Math.clamp(x, 175, gp.screenWidth - 55);
+        int dropX = Math.clamp(x, 175, Viewport.WIDTH - 55);
         int dropY = Math.clamp(y, 205, 350);
         gp.items.spawnAll(item.LootTable.BOSS.roll(), dropX, dropY);
     }
@@ -96,7 +94,7 @@ public abstract class Monster extends Entity {
         super(gp);
         this.x = x;
         this.y = y;
-        this.drawSize = gp.tileSize;
+        this.drawSize = Viewport.TILE;
 
         maxHp = 3;
         hp = maxHp;
@@ -105,7 +103,7 @@ public abstract class Monster extends Entity {
         direction = "left";
     }
 
-    protected Monster(GamePanel gp, MonsterType type, int x, int y) {
+    public Monster(GamePanel gp, MonsterType type, int x, int y) {
         this(gp, x, y);
         this.type = type;
         this.spriteName = type.getSpritePrefix();
@@ -119,7 +117,7 @@ public abstract class Monster extends Entity {
         this.drawSize = type.getDrawSize();
 
         // Scale hitbox tương xứng nếu quái to hơn 1 tile (ví dụ Boss 96x96)
-        if (drawSize > gp.tileSize) {
+        if (drawSize > Viewport.TILE) {
             int padX = drawSize / 6;
             int padY = drawSize / 4;
             this.solidArea = new Rectangle(padX, padY, drawSize - padX * 2, drawSize - padY - 8);
@@ -128,6 +126,22 @@ public abstract class Monster extends Entity {
 
     public MonsterType getType() {
         return type;
+    }
+
+    /**
+     * Quái này có đang là mục tiêu hợp lệ hay không (còn sống và không miễn nhiễm).
+     * Binh chủng đang bay xuống override thành false — nhờ vậy không nơi nào phải instanceof.
+     */
+    public boolean canBeTargeted() { return alive; }
+
+    /** Quái thường mang loại {@code BOSS} cũng tính là boss; lớp {@link Boss} override thành true. */
+    public boolean isBoss() { return type == MonsterType.BOSS; }
+
+    /** Rơi nguyên liệu theo bảng của {@link MonsterType}. */
+    protected void dropLoot() {
+        if (type != null) {
+            gp.items.spawnAll(type.lootTable().roll(), x, y);
+        }
     }
 
     public boolean shieldsShots() {
@@ -299,7 +313,7 @@ public abstract class Monster extends Entity {
         }
         double cx = getCenterX();
         double cy = getCenterY();
-        if (x + solidArea.x + solidArea.width > gp.screenWidth) {
+        if (x + solidArea.x + solidArea.width > Viewport.WIDTH) {
             moveTowards(Math.min(cx - 48, 760), Math.clamp(cy, 200, 355));
         } else if (y + solidArea.y < 150) {
             moveTowards(Math.clamp(cx, 540, 645), 280);
@@ -397,7 +411,7 @@ public abstract class Monster extends Entity {
         double myX = getCenterX();
         double myY = getCenterY();
 
-        for (Defense defense : gp.defenses) {
+        for (Defense defense : gp.world.defenses()) {
             if (!defense.isAlive() || !defense.blocksMonsters()) {
                 continue;
             }
@@ -548,8 +562,8 @@ public abstract class Monster extends Entity {
     }
 
     private boolean dialogueVisible() {
-        return getCenterX() >= 0 && getCenterX() < gp.screenWidth
-                && getCenterY() >= 0 && getCenterY() < gp.screenHeight;
+        return getCenterX() >= 0 && getCenterX() < Viewport.WIDTH
+                && getCenterY() >= 0 && getCenterY() < Viewport.HEIGHT;
     }
 
     public void drawDialogue(Graphics2D graphics) {
@@ -571,8 +585,8 @@ public abstract class Monster extends Entity {
             width += 20;
             int height = rows.size() * 18 + 8;
             int cx = (int) getCenterX();
-            int left = Math.clamp(cx - width / 2, 4, gp.screenWidth - width - 4);
-            int top = Math.clamp(y - height - 22, 47, Math.max(47, gp.screenHeight - height - 8));
+            int left = Math.clamp(cx - width / 2, 4, Viewport.WIDTH - width - 4);
+            int top = Math.clamp(y - height - 22, 47, Math.max(47, Viewport.HEIGHT - height - 8));
             ui.GameMenu.pixelSpeechBubble(g, left, top, width, height, cx);
             g.setColor(new Color(37, 34, 38));
             int baseline = top + 18;
@@ -606,7 +620,7 @@ public abstract class Monster extends Entity {
 
     private void drawHealthBar(Graphics2D g2) {
         int width = drawSize;
-        int height = (drawSize > gp.tileSize) ? 7 : 5;
+        int height = (drawSize > Viewport.TILE) ? 7 : 5;
         double ratio = Math.max(0.0, (double) hp / maxHp);
 
         g2.setColor(new Color(20, 20, 28, 210));

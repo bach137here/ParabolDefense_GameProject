@@ -1,5 +1,7 @@
 package ui;
 
+
+import view.Viewport;
 import entity.defense.BattleMecha;
 import entity.defense.MachineGunEmplacement;
 import game.GamePanel;
@@ -21,8 +23,8 @@ public class HUD {
 
     public void draw(Graphics2D g) {
         UIFont.enableTextAntialiasing(g);
-        int width = gp.screenWidth * 2 / 5;
-        int left = (gp.screenWidth - width) / 2;
+        int width = Viewport.WIDTH * 2 / 5;
+        int left = (Viewport.WIDTH - width) / 2;
         double hp = Math.clamp((double) gp.gate.hp / gp.gate.maxHp, 0, 1);
         drawHudFrame(g, left - 4, 9, width + 8, 35, MenuPanel.EDGE);
         int barX = left + 2;
@@ -42,7 +44,7 @@ public class HUD {
             MenuPanel.fill(g, barX, barY + barH - 3, fillW, 3, new Color(16, 24, 28, 95));
         }
         String gate = "CỔNG PARABOL   " + gp.gate.hp + " / " + gp.gate.maxHp;
-        int labelX = (gp.screenWidth - UIFont.stringWidth(g, gate, Font.BOLD, 17)) / 2;
+        int labelX = (Viewport.WIDTH - UIFont.stringWidth(g, gate, Font.BOLD, 17)) / 2;
         g.setColor(MenuPanel.INK);
         UIFont.draw(g, gate, labelX + 1, 33, Font.BOLD, 17);
         g.setColor(MenuPanel.TEXT);
@@ -59,14 +61,14 @@ public class HUD {
                             + " bắt đầu sau: " + countdown + " giây"
                     : "Đợt kế tiếp trong " + countdown + " giây";
             int timerWidth = UIFont.stringWidth(g, timer, Font.BOLD, 14);
-            int timerX = (gp.screenWidth - timerWidth) / 2;
+            int timerX = (Viewport.WIDTH - timerWidth) / 2;
             MenuPanel.smallFrame(g, timerX - 10, 48, timerWidth + 20, 23, MenuPanel.EDGE, MenuPanel.BG);
             g.setColor(MenuPanel.TEXT);
             UIFont.draw(g, timer, timerX, 64, Font.BOLD, 14);
             drawWaveWarningPopup(g, countdown, remainingBreakFrames);
         } else if (breakBanner != null) {
             int bannerW = UIFont.stringWidth(g, breakBanner, Font.BOLD, 14);
-            int bannerX = (gp.screenWidth - bannerW) / 2;
+            int bannerX = (Viewport.WIDTH - bannerW) / 2;
             MenuPanel.smallFrame(g, bannerX - 12, 48, bannerW + 24, 23, MenuPanel.GOLD, MenuPanel.BG);
             g.setColor(MenuPanel.GOLD);
             UIFont.draw(g, breakBanner, bannerX, 64, Font.BOLD, 14);
@@ -94,13 +96,13 @@ public class HUD {
                             + (equipment.selectionLocked() || gp.ultimate.active(active) ? "" : "  ·  [Q] Thả")
                     : "Tay không";
             int labelWidth = UIFont.stringWidth(g, label, Font.BOLD, 14);
-            int weaponLabelX = (gp.screenWidth - labelWidth) / 2;
-            MenuPanel.smallFrame(g, weaponLabelX - 10, gp.screenHeight - 84, labelWidth + 20, 22,
+            int weaponLabelX = (Viewport.WIDTH - labelWidth) / 2;
+            MenuPanel.smallFrame(g, weaponLabelX - 10, Viewport.HEIGHT - 84, labelWidth + 20, 22,
                     MenuPanel.EDGE, MenuPanel.BG);
             g.setColor(MenuPanel.LIGHT);
-            UIFont.draw(g, label, weaponLabelX, gp.screenHeight - 68, Font.BOLD, 14);
+            UIFont.draw(g, label, weaponLabelX, Viewport.HEIGHT - 68, Font.BOLD, 14);
             int slotWidth = 49, gap = 5, totalWidth = Equipment.HOTBAR_SLOTS * slotWidth + (Equipment.HOTBAR_SLOTS - 1) * gap;
-            int startX = (gp.screenWidth - totalWidth) / 2, sy = gp.screenHeight - 57;
+            int startX = (Viewport.WIDTH - totalWidth) / 2, sy = Viewport.HEIGHT - 57;
             for (int i = 0; i < Equipment.HOTBAR_SLOTS; i++) {
                 int sx = startX + i * (slotWidth + gap);
                 boolean activeSlot = i == equipment.activeSlot();
@@ -183,7 +185,7 @@ public class HUD {
                 : endlessMode
                 ? "VÔ TẬN · ĐỢT " + gp.waveManager.getWaveNumber()
                 : "ĐỢT " + gp.waveManager.getWaveNumber();
-        String coinsText = String.valueOf(gp.waveManager.getCoins());
+        String coinsText = String.valueOf(gp.wallet.coins());
 
         Font waveFont = UIFont.bold(endlessMode ? 13 : 14);
         Font coinFont = UIFont.bold(14);
@@ -294,8 +296,8 @@ public class HUD {
         int bodyW = UIFont.stringWidth(g, body, Font.BOLD, 27);
         int boxW = Math.max(540, Math.max(headerW, bodyW) + 84);
         int boxH = 112;
-        int boxX = (gp.screenWidth - boxW) / 2;
-        int boxY = (gp.screenHeight - boxH) / 2 - 14;
+        int boxX = (Viewport.WIDTH - boxW) / 2;
+        int boxY = (Viewport.HEIGHT - boxH) / 2 - 14;
 
         Color borderColor = brightBeat ? new Color(255, 118, 96) : new Color(249, 201, 118);
         MenuPanel.cut(g, boxX, boxY + 4, boxW, boxH, 0, MenuPanel.INK);
@@ -321,7 +323,7 @@ public class HUD {
         if (weapon == null) return;
         int charge = gp.ultimate.charge(weapon);
         boolean ready = charge >= game.Ultimate.REQUIRED;
-        int size = 46, x = gp.screenWidth - size - 12, y = 10;
+        int size = 46, x = Viewport.WIDTH - size - 12, y = 10;
         Graphics2D g = (Graphics2D) source.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         Ellipse2D ring = new Ellipse2D.Double(x + 4, y + 4, size - 8, size - 8);
@@ -365,8 +367,8 @@ public class HUD {
         int gap = 8;
         int count = 5;
         int totalW = count * slotW + (count - 1) * gap;
-        int startX = (gp.screenWidth - totalW) / 2;
-        int y = gp.screenHeight - 58;
+        int startX = (Viewport.WIDTH - totalW) / 2;
+        int y = Viewport.HEIGHT - 58;
 
         String[] keys = {"Chuột P", "V", "R", "F", "E"};
         String[] labels = {"Pháo nặng", "Khiên", "Tên lửa", "EMP", "Rời Mecha"};

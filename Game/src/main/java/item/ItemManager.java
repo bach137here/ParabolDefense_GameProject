@@ -1,5 +1,7 @@
 package item;
 
+
+import view.Viewport;
 import game.GamePanel;
 import game.GameState;
 import game.SoundEffect;
@@ -35,8 +37,8 @@ public class ItemManager {
     public void dropAll(ItemType type) {
         int count = gp.player.inventory.count(type);
         if (count == 0 || !gp.player.inventory.remove(type, count)) return;
-        int x = Math.clamp(gp.player.x + (int)Math.round(22 * gp.player.facingX), 0, gp.screenWidth - gp.tileSize);
-        int y = Math.clamp(gp.player.y + (int)Math.round(22 * gp.player.facingY), 0, gp.screenHeight - gp.tileSize);
+        int x = Math.clamp(gp.player.x + (int)Math.round(22 * gp.player.facingX), 0, Viewport.WIDTH - Viewport.TILE);
+        int y = Math.clamp(gp.player.y + (int)Math.round(22 * gp.player.facingY), 0, Viewport.HEIGHT - Viewport.TILE);
         for (int i = 0; i < count; i++) droppedItems.add(new DroppedItem(gp, type, x, y, true));
         SoundEffect.play("place");
     }
@@ -48,8 +50,8 @@ public class ItemManager {
 
     public void dropOne(ItemType type) {
         if (gp.player.inventory.remove(type, 1)) {
-            int x = Math.clamp(gp.player.x + (int)Math.round(22 * gp.player.facingX), 0, gp.screenWidth - gp.tileSize);
-            int y = Math.clamp(gp.player.y + (int)Math.round(22 * gp.player.facingY), 0, gp.screenHeight - gp.tileSize);
+            int x = Math.clamp(gp.player.x + (int)Math.round(22 * gp.player.facingX), 0, Viewport.WIDTH - Viewport.TILE);
+            int y = Math.clamp(gp.player.y + (int)Math.round(22 * gp.player.facingY), 0, Viewport.HEIGHT - Viewport.TILE);
             droppedItems.add(new DroppedItem(gp, type, x, y, true));
             SoundEffect.play("place");
         }
@@ -69,8 +71,8 @@ public class ItemManager {
             Equipment.DroppedWeapon dropped = gp.player.equipment.dropWeaponAt(slot);
             if (dropped == null) return false;
             gp.player.clearWeaponActions();
-            int x = Math.clamp(gp.player.x + (int) Math.round(22 * gp.player.facingX), 0, gp.screenWidth - gp.tileSize);
-            int y = Math.clamp(gp.player.y + (int) Math.round(22 * gp.player.facingY), 0, gp.screenHeight - gp.tileSize);
+            int x = Math.clamp(gp.player.x + (int) Math.round(22 * gp.player.facingX), 0, Viewport.WIDTH - Viewport.TILE);
+            int y = Math.clamp(gp.player.y + (int) Math.round(22 * gp.player.facingY), 0, Viewport.HEIGHT - Viewport.TILE);
             droppedItems.add(new DroppedItem(gp, dropped.weapon(), dropped.level(), dropped.mastery(), x, y));
             SoundEffect.play("place");
             return true;
@@ -81,8 +83,8 @@ public class ItemManager {
             gp.cancelDefensePlacement();
         }
         if (!gp.player.equipment.removeQuickItemAt(slot, 1)) return false;
-        int x = Math.clamp(gp.player.x + (int) Math.round(22 * gp.player.facingX), 0, gp.screenWidth - gp.tileSize);
-        int y = Math.clamp(gp.player.y + (int) Math.round(22 * gp.player.facingY), 0, gp.screenHeight - gp.tileSize);
+        int x = Math.clamp(gp.player.x + (int) Math.round(22 * gp.player.facingX), 0, Viewport.WIDTH - Viewport.TILE);
+        int y = Math.clamp(gp.player.y + (int) Math.round(22 * gp.player.facingY), 0, Viewport.HEIGHT - Viewport.TILE);
         droppedItems.add(new DroppedItem(gp, type, x, y, true));
         SoundEffect.play("place");
         return true;
@@ -169,8 +171,8 @@ public class ItemManager {
             String warning = "Túi đồ đầy! Mở túi và nhấn Q để vứt tất cả món đang chọn.";
             g2.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 18));
             int width = g2.getFontMetrics().stringWidth(warning);
-            int x = (gp.screenWidth - width) / 2;
-            int y = gp.screenHeight - 110;
+            int x = (Viewport.WIDTH - width) / 2;
+            int y = Viewport.HEIGHT - 110;
             g2.setColor(new java.awt.Color(18, 24, 33, 230));
             g2.fillRoundRect(x - 14, y - 23, width + 28, 34, 10, 10);
             g2.setColor(new java.awt.Color(255, 210, 120));

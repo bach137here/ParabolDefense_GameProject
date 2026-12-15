@@ -14,7 +14,7 @@ public final class ArmoryScreen {
                              int selected, String feedback) {
         Graphics2D g = MenuPanel.open(source, gp, 744, 384, "Bàn vũ khí");
         Equipment gear = gp.player.equipment;
-        String coinsText = String.valueOf(gp.waveManager.getCoins());
+        String coinsText = String.valueOf(gp.wallet.coins());
         int coinBoxW = Math.max(88, 42 + UIFont.stringWidth(g, coinsText, java.awt.Font.BOLD, 16) + 14);
         int coinBoxX = 744 - 24 - coinBoxW;
         cutSmall(g, coinBoxX, 20, coinBoxW, 28, INK);
@@ -46,11 +46,11 @@ public final class ArmoryScreen {
         if (droppedOnFloor) {
             text(g, "Nhặt lại trên sàn để sử dụng hoặc nâng cấp", 23, 265, 15, true, MUTED);
         } else if (level == 0) {
-            cost(g, gp, "items/coin", gp.waveManager.getCoins(), weapon.price, 23);
+            cost(g, gp, "items/coin", gp.wallet.coins(), weapon.price, 23);
         } else if (!maxed) {
             int hits = gear.mastery(weapon), need = gear.masteryRequired(weapon);
             int upgradeCost = gear.upgradeCost(weapon);
-            int coins = gp.waveManager.getCoins();
+            int coins = gp.wallet.coins();
             text(g, "Đòn trúng  " + hits + " / " + need, 23, 265, 15, true, hits >= need ? GOLD : MUTED);
             fill(g, 23, 272, 160, 4, DIVIDER);
             fill(g, 23, 272, Math.min(160, 160 * hits / need), 4, GOLD);

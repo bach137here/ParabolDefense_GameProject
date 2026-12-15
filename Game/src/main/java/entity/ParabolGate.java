@@ -1,5 +1,7 @@
 package entity;
 
+
+import view.Viewport;
 import game.GamePanel;
 import game.SoundEffect;
 
@@ -47,7 +49,7 @@ public class ParabolGate extends Entity {
                 new Rectangle(fenceLeft, 0, fenceRight - fenceLeft, openingTop),
                 rearPillar,
                 frontPillar,
-                new Rectangle(fenceLeft, openingBottom, fenceRight - fenceLeft, gp.screenHeight - openingBottom)
+                new Rectangle(fenceLeft, openingBottom, fenceRight - fenceLeft, Viewport.HEIGHT - openingBottom)
         );
         this.interactZone = new Rectangle(fenceRight, openingTop, 96, openingBottom - openingTop);
     }

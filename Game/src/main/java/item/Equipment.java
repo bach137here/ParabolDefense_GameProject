@@ -341,7 +341,7 @@ public final class Equipment {
         if (currentLevel == 0 || currentLevel >= MAX_WEAPON_LEVEL) return false;
         if (mastery(weapon) < masteryRequired(weapon)) return false;
         int cost = upgradeCost(weapon);
-        if (!game.waveManager.spendAtArmory(cost, weapon.melee())) return false;
+        if (!game.waveManager.purchase(cost, weapon.melee())) return false;
         practice.remove(weapon);
         int nextLevel = currentLevel + 1;
         levels.put(weapon, nextLevel);

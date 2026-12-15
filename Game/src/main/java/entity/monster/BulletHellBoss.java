@@ -1,17 +1,17 @@
 package entity.monster;
 
+
+import view.Viewport;
 import entity.Entity;
 import entity.Projectile;
 import entity.defense.Defense;
 import game.GamePanel;
-import game.GameState;
 import game.SoundEffect;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
-import java.awt.Rectangle;
 
 /**
  * Trùm Thi Cuối Kỳ ({@link MonsterType#BOSS}) - kích thước 96x96, sở hữu cơ chế 2 Phase:
@@ -22,7 +22,7 @@ import java.awt.Rectangle;
  *         triệu hồi một đợt {@link DeadlineGhost} hộ vệ.</li>
  * </ul>
  */
-public class BulletHellBoss extends Monster {
+public class BulletHellBoss extends Boss {
 
     private static final int STANDOFF_X = 360;
     private static final int PHASE1_RING_INTERVAL = 55;
@@ -49,29 +49,6 @@ public class BulletHellBoss extends Monster {
     @Override
     public boolean shieldsShots() {
         return shieldTicks > 0;
-    }
-
-    protected static final int WORKSHOP_GATE_DAMAGE = 2;
-
-    @Override
-    public boolean canDamageGate() {
-        return gp.gameState == GameState.WORKSHOP;
-    }
-
-    @Override
-    public void attack() {
-        if (!canDamageGate() || attackCooldown > 0 || gp.gate == null || !gp.gate.isAlive()) {
-            return;
-        }
-        gp.gate.takeDamage(WORKSHOP_GATE_DAMAGE);
-        attackCooldown = attackInterval;
-        attackAnimation = 12;
-        SoundEffect.play("claw");
-    }
-
-    @Override
-    protected void dropLoot() {
-        dropBossLoot();
     }
 
     @Override
@@ -128,13 +105,13 @@ public class BulletHellBoss extends Monster {
         boolean phase2 = isPhaseTwo();
         patrolAngle += phase2 ? 0.035 : 0.025;
         double centerX = STANDOFF_X + 100;
-        double centerY = gp.screenHeight / 2.0;
+        double centerY = Viewport.HEIGHT / 2.0;
         double radiusX = phase2 ? 82 : 62;
         double radiusY = phase2 ? 104 : 78;
         double targetX = Math.clamp(centerX + Math.cos(patrolAngle) * radiusX,
-                gp.tileSize, gp.screenWidth - gp.tileSize);
+                Viewport.TILE, Viewport.WIDTH - Viewport.TILE);
         double targetY = Math.clamp(centerY + Math.sin(patrolAngle) * radiusY,
-                gp.tileSize, gp.screenHeight - gp.tileSize);
+                Viewport.TILE, Viewport.HEIGHT - Viewport.TILE);
         moveTowards(targetX, targetY);
     }
 
@@ -147,14 +124,14 @@ public class BulletHellBoss extends Monster {
 
         double centerX = getCenterX();
         double centerY = getCenterY();
-        int spawnX = (int) Math.round(centerX - gp.tileSize / 2.0);
-        int spawnY = (int) Math.round(centerY - gp.tileSize / 2.0);
+        int spawnX = (int) Math.round(centerX - Viewport.TILE / 2.0);
+        int spawnY = (int) Math.round(centerY - Viewport.TILE / 2.0);
 
         for (int i = 0; i < bulletCount; i++) {
             double angle = spiralAngle + (2.0 * Math.PI * i / bulletCount);
             double dirX = Math.cos(angle);
             double dirY = Math.sin(angle);
-            gp.projectiles.add(new Projectile(
+            gp.world.projectiles().add(new Projectile(
                     gp,
                     spawnX,
                     spawnY,
@@ -173,10 +150,10 @@ public class BulletHellBoss extends Monster {
     }
 
     private void summonShieldGuards(int count) {
-        int spawnX = Math.max(gp.tileSize, x - gp.tileSize - 8);
+        int spawnX = Math.max(Viewport.TILE, x - Viewport.TILE - 8);
         for (int i = 0; i < count; i++) {
             int spawnY = Math.clamp(y + drawSize / 2 + (i * 2 - count + 1) * 24,
-                    gp.tileSize, gp.screenHeight - gp.tileSize);
+                    Viewport.TILE, Viewport.HEIGHT - Viewport.TILE);
             gp.waveManager.spawnMinion(new Specialist(gp, Specialist.Role.SHIELD, spawnX, spawnY));
         }
     }
@@ -184,8 +161,8 @@ public class BulletHellBoss extends Monster {
     /** Triệu hồi 2 hồn ma Deadline hộ vệ khi bước vào Phase 2. */
     private void summonEscortGhosts() {
         int spawnX = Math.max(180, x - 36);
-        gp.waveManager.spawnMinion(new DeadlineGhost(gp, spawnX, Math.max(120, y - 24)));
-        gp.waveManager.spawnMinion(new DeadlineGhost(gp, spawnX, Math.min(440, y + drawSize - 24)));
+        gp.waveManager.spawnMinion(new Monster(gp, MonsterType.DEADLINE_GHOST, spawnX, Math.max(120, y - 24)));
+        gp.waveManager.spawnMinion(new Monster(gp, MonsterType.DEADLINE_GHOST, spawnX, Math.min(440, y + drawSize - 24)));
     }
 
     @Override

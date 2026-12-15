@@ -1,11 +1,12 @@
 package entity.monster;
 
+
+import view.Viewport;
 import entity.DanmakuProjectile;
 import entity.Projectile;
 import entity.defense.BattleMecha;
 import entity.defense.Defense;
 import game.GamePanel;
-import game.GameState;
 import game.SoundEffect;
 
 import java.awt.AlphaComposite;
@@ -34,7 +35,7 @@ import java.util.Set;
  * <p>Mọi asset (3 bộ sprite phase x 2 frame, vòng ma pháp xoay, 4 familiar, 4 loại đạn danmaku)
  * và thanh máu Touhou trên đỉnh màn hình ({@link #drawBossHud(Graphics2D)}) đã được vẽ sẵn.
  */
-public class TouhouBoss extends Monster {
+public class TouhouBoss extends Boss {
 
     public enum Phase {
         PHASE_1(1, "Từ Phù: Mưa Mảnh Thép", new Color(85, 210, 255)),
@@ -246,27 +247,6 @@ public class TouhouBoss extends Monster {
     }
 
     @Override
-    public boolean canDamageGate() {
-        return gp.gameState == GameState.WORKSHOP;
-    }
-
-    @Override
-    public void attack() {
-        if (!canDamageGate() || attackCooldown > 0 || gp.gate == null || !gp.gate.isAlive()) {
-            return;
-        }
-        gp.gate.takeDamage(WORKSHOP_GATE_DAMAGE);
-        attackCooldown = attackInterval;
-        attackAnimation = 12;
-        SoundEffect.play("claw");
-    }
-
-    @Override
-    protected void dropLoot() {
-        dropBossLoot();
-    }
-
-    @Override
     public void knockbackFrom(double sourceX, double sourceY, int distance) {
         // Boss Touhou miễn nhiễm đẩy lùi để giữ quỹ đạo bay và lưới đạn ổn định
     }
@@ -432,7 +412,7 @@ public class TouhouBoss extends Monster {
         return new double[]{gp.gate.getCenterX(), gp.gate.getCenterY()};
     }
 
-    /** Helper tạo đạn Danmaku phe Boss và đưa vào danh sách chung gp.projectiles. */
+    /** Helper tạo đạn Danmaku phe Boss và đưa vào danh sách chung gp.world.projectiles(). */
     protected DanmakuProjectile spawnDanmaku(
             double cx,
             double cy,
@@ -454,7 +434,7 @@ public class TouhouBoss extends Monster {
                 .setWorkshopGateDamage(WORKSHOP_GATE_DAMAGE)
                 .setCoreHitboxSize(6)
                 .setRenderSize(30);
-        gp.projectiles.add(proj);
+        gp.world.projectiles().add(proj);
         return proj;
     }
 
@@ -822,7 +802,7 @@ public class TouhouBoss extends Monster {
             }
         }
         // Đánh các công trình phòng thủ trong bán kính vụ nổ thiên thạch sắt
-        for (Defense defense : gp.defenses) {
+        for (Defense defense : gp.world.defenses()) {
             if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())) continue;
             if (Math.hypot(defense.getCenterX() - meteor.x, defense.getCenterY() - meteor.y) <= meteor.radius) {
                 defense.takeDamage(3);
@@ -900,7 +880,7 @@ public class TouhouBoss extends Monster {
                     }
                 }
             }
-            for (Defense defense : gp.defenses) {
+            for (Defense defense : gp.world.defenses()) {
                 if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())
                         || laserHitDefenses.contains(defense)) {
                     continue;
@@ -1116,7 +1096,7 @@ public class TouhouBoss extends Monster {
 
     /** Bullet Clear: chỉ xóa đạn của Boss khi chuyển Phase, giữ nguyên đạn Mecha/Player. */
     protected void clearEnemyDanmaku() {
-        gp.projectiles.removeIf(p -> p instanceof DanmakuProjectile dp && dp.isEnemyDanmaku());
+        gp.world.projectiles().removeIf(p -> p instanceof DanmakuProjectile dp && dp.isEnemyDanmaku());
     }
 
     /** Tính tọa độ tâm (x, y) của Familiar thứ {@code index} (0..3) quay quanh Boss. */
@@ -1350,7 +1330,7 @@ public class TouhouBoss extends Monster {
         hud.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
         int barW = 540;
-        int barX = (gp.screenWidth - barW) / 2;
+        int barX = (Viewport.WIDTH - barW) / 2;
         int barY = 54;
         double ratio = Math.clamp((double) hp / maxHp, 0.0, 1.0);
         Color frameBg = new Color(0x17272A);
@@ -1401,7 +1381,7 @@ public class TouhouBoss extends Monster {
         int badgeY = barY + 34;
         if (activeBuff != SpellBuff.NONE) {
             int bw = ui.UIFont.stringWidth(hud, activeBuff.label, Font.BOLD, 11) + 22;
-            int bx = (gp.screenWidth - bw) / 2;
+            int bx = (Viewport.WIDTH - bw) / 2;
             ui.GameMenu.pixelBox(hud, bx, badgeY, bw, 20, activeBuff.color, frameBg);
             hud.setColor(activeBuff.color);
             ui.UIFont.draw(hud, activeBuff.label, bx + 11, badgeY + 13, Font.BOLD, 11);
@@ -1412,7 +1392,7 @@ public class TouhouBoss extends Monster {
         if (recoveryTicks > 0) {
             String recText = "KHOẢNG NGHỈ • PHẢN CÔNG (+15% DMG)";
             int rw = ui.UIFont.stringWidth(hud, recText, Font.BOLD, 11) + 22;
-            int rx = (gp.screenWidth - rw) / 2;
+            int rx = (Viewport.WIDTH - rw) / 2;
             Color recColor = new Color(92, 245, 215);
             ui.GameMenu.pixelBox(hud, rx, badgeY, rw, 20, recColor, frameBg);
             hud.setColor(recColor);
@@ -1426,7 +1406,7 @@ public class TouhouBoss extends Monster {
             float alpha = Math.min(1.0f, spellBannerTicks / 30.0f);
             hud.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
             int bannerW = ui.UIFont.stringWidth(hud, currentPhase.spellCardName, Font.BOLD, 18) + 40;
-            int bx = (gp.screenWidth - bannerW) / 2;
+            int bx = (Viewport.WIDTH - bannerW) / 2;
             int by = 104;
             ui.GameMenu.pixelBox(hud, bx, by, bannerW, 34, currentPhase.accentColor, frameBg);
             hud.setColor(currentPhase.accentColor);

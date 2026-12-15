@@ -1,5 +1,7 @@
 package entity;
 
+
+import view.Viewport;
 import game.GamePanel;
 import game.KeyHandler;
 import game.SoundEffect;
@@ -12,7 +14,6 @@ import item.weapon.Sabre;
 import entity.defense.BattleMecha;
 import entity.defense.MachineGunEmplacement;
 import entity.monster.Monster;
-import entity.monster.Specialist;
 import item.Inventory;
 import item.ItemType;
 import java.awt.AlphaComposite;
@@ -267,8 +268,7 @@ public class Player extends Entity {
         double endY = getCenterY();
         Line2D path = new Line2D.Double(startX, startY, endX, endY);
         for (Monster monster : gp.waveManager.getMonsters()) {
-            if (!monster.alive || dashHits.contains(monster)
-                    || monster instanceof Specialist specialist && specialist.airborne()) continue;
+            if (!monster.canBeTargeted() || dashHits.contains(monster)) continue;
             Rectangle hitbox = monster.getHitbox();
             hitbox.grow(solidArea.width / 2, solidArea.height / 2);
             if (path.intersects(hitbox) || hitbox.contains(startX, startY) || hitbox.contains(endX, endY)) {
@@ -369,6 +369,12 @@ public class Player extends Entity {
 
     public MachineGunEmplacement mannedMachineGun() { return mannedGun; }
 
+    /** Đang ngồi súng máy thì vẽ ngay trên khẩu súng, không theo đường chân của người chơi. */
+    @Override
+    public int getRenderBaselineY() {
+        return mannedGun != null ? mannedGun.getRenderBaselineY() - 1 : super.getRenderBaselineY();
+    }
+
     public BattleMecha pilotedMecha() { return pilotedMecha; }
 
     public void mountMecha(BattleMecha mecha) {
@@ -399,7 +405,7 @@ public class Player extends Entity {
                 Math.atan2(facingY, facingX) / (Math.PI / 4)), 8);
         direction = List.of("right", "down_right", "down", "down_left", "left", "up_left", "up", "up_right")
                 .get(directionIndex);
-        positionBehindMachineGun(gun, gp.tileSize / 2.0 + 14);
+        positionBehindMachineGun(gun, Viewport.TILE / 2.0 + 14);
         moving = false;
         cancelAttackCharge();
     }
@@ -407,7 +413,7 @@ public class Player extends Entity {
     public void leaveMachineGun() {
         if (mannedGun == null) return;
         MachineGunEmplacement gun = mannedGun;
-        positionBehindMachineGun(gun, gp.tileSize / 2.0 + 32);
+        positionBehindMachineGun(gun, Viewport.TILE / 2.0 + 32);
         mannedGun = null;
     }
 
@@ -510,13 +516,13 @@ public class Player extends Entity {
     private void landHammer() {
         if (!gp.isInCourtyard()) return;
         impactFrames = WAVE_FRAMES;
-        impactX = x + gp.tileSize / 2;
-        impactY = y + gp.tileSize - 7;
+        impactX = x + Viewport.TILE / 2;
+        impactY = y + Viewport.TILE - 7;
         int level = equipment.level(Weapons.HAMMER);
         impactRadius = 124 + 12 * Math.max(0, level-1);
         SoundEffect.play("hammer_impact");
         for (Monster monster : gp.waveManager.getMonsters()) {
-            if (monster.alive && !(monster instanceof Specialist specialist && specialist.airborne())
+            if (monster.canBeTargeted()
                     && Math.hypot(monster.getCenterX() - getCenterX(), monster.getCenterY() - getCenterY()) <= impactRadius) {
                 monster.takeDamage(hammerDamage, Weapons.HAMMER);
                 equipment.practice(Weapons.HAMMER);
@@ -538,14 +544,14 @@ public class Player extends Entity {
         int spawnX = x;
         int spawnY = y;
         if (!weapon.melee()) {
-            int handX = x + (gp.tileSize - DRAW_SIZE) / 2 + DRAW_SIZE / 2
+            int handX = x + (Viewport.TILE - DRAW_SIZE) / 2 + DRAW_SIZE / 2
                     + (int) Math.round(facingX * WEAPON_HAND_OFFSET);
-            int handY = y + gp.tileSize - DRAW_SIZE + DRAW_SIZE / 2
+            int handY = y + Viewport.TILE - DRAW_SIZE + DRAW_SIZE / 2
                     + (int) Math.round(facingY * WEAPON_HAND_OFFSET);
             int muzzleX = (int) Math.round(handX + facingX * WEAPON_MUZZLE_OFFSET);
             int muzzleY = (int) Math.round(handY + facingY * WEAPON_MUZZLE_OFFSET);
-            spawnX = muzzleX - gp.tileSize / 2;
-            spawnY = muzzleY - gp.tileSize / 2;
+            spawnX = muzzleX - Viewport.TILE / 2;
+            spawnY = muzzleY - Viewport.TILE / 2;
         }
         for (int i = 0; i < count; i++) {
             double angle = centerAngle + (i - (count - 1) / 2.0) * spread;
@@ -553,7 +559,7 @@ public class Player extends Entity {
                     Projectile.Team.PLAYER_SIDE, weapon.projectileSprite(), true,
                     weapon.projectileSpeed(level), weapon.volleyDamage(damage, i, count));
             shot.setSourceWeapon(weapon, level);
-            gp.projectiles.addLast(shot);
+            gp.world.projectiles().addLast(shot);
         }
         recoil = 6;
         muzzleFlashFrames = 4;
@@ -568,8 +574,8 @@ public class Player extends Entity {
         if (frames == null) return;
 
         boolean inCourtyard = gp.isInCourtyard();
-        int drawX = x + (gp.tileSize - DRAW_SIZE) / 2;
-        int groundY = y + gp.tileSize - DRAW_SIZE;
+        int drawX = x + (Viewport.TILE - DRAW_SIZE) / 2;
+        int groundY = y + Viewport.TILE - DRAW_SIZE;
         boolean sitting = gp.controlledMachineGun() != null;
         int jumpHeight = inCourtyard && hammerAirFrames > 0
                 ? (int) (34 * Math.sin(Math.PI * (LEAP_FRAMES - hammerAirFrames) / LEAP_FRAMES)) : 0;
@@ -605,7 +611,7 @@ public class Player extends Entity {
         if (inCourtyard && (hammerAirFrames > 0 || impactFrames > 0)) {
             g2.setColor(new java.awt.Color(12, 14, 18, 90));
             int shadowSize = 42 + jumpHeight / 3;
-            g2.fillOval(x + (gp.tileSize - shadowSize) / 2, y + gp.tileSize - 13, shadowSize, 13);
+            g2.fillOval(x + (Viewport.TILE - shadowSize) / 2, y + Viewport.TILE - 13, shadowSize, 13);
         }
         if (inCourtyard) drawHammerImpact(g2);
         Graphics2D playerG = (Graphics2D) g2.create();

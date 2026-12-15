@@ -1,7 +1,8 @@
 package entity;
 
+
+import view.Viewport;
 import entity.defense.Defense;
-import entity.monster.Specialist;
 import item.weapon.Weapon;
 import entity.monster.Monster;
 import game.GamePanel;
@@ -20,7 +21,7 @@ import java.util.Set;
  *
  * <p>Cải tiến:
  * <ul>
- *     <li>Đạn phe {@code ENEMY_SIDE} kiểm tra va chạm với {@code gp.defenses} trước, giúp bao cát và công trình thực sự che chắn cho cổng.</li>
+ *     <li>Đạn phe {@code ENEMY_SIDE} kiểm tra va chạm với {@code gp.world.defenses()} trước, giúp bao cát và công trình thực sự che chắn cho cổng.</li>
  *     <li>Hỗ trợ gắn thêm hiệu ứng làm chậm ({@code slowFactor}, {@code slowDuration}) cho các tháp mở rộng như {@code SlowTower}.</li>
  * </ul>
  */
@@ -81,7 +82,7 @@ public class Projectile extends Entity {
         int hitboxSize = weapon.projectileHitboxSize(level);
         overcharged = weapon == item.weapon.Weapons.ELECTRIC && gp.ultimate.active(weapon);
         if (overcharged) { renderSize *= 3; hitboxSize *= 3; }
-        solidArea = new Rectangle((gp.tileSize - hitboxSize) / 2, (gp.tileSize - hitboxSize) / 2,
+        solidArea = new Rectangle((Viewport.TILE - hitboxSize) / 2, (Viewport.TILE - hitboxSize) / 2,
                 hitboxSize, hitboxSize);
         piercing = weapon.projectilePiercing(level);
     }
@@ -150,8 +151,8 @@ public class Projectile extends Entity {
         super.update();
         life++;
         if (collisionOn || life >= maxLife
-                || x < -gp.tileSize || x > gp.screenWidth
-                || y < -gp.tileSize || y > gp.screenHeight) {
+                || x < -Viewport.TILE || x > Viewport.WIDTH
+                || y < -Viewport.TILE || y > Viewport.HEIGHT) {
             alive = false;
             return;
         }
@@ -168,7 +169,7 @@ public class Projectile extends Entity {
         }
 
         // Đạn địch ưu tiên bị chặn bởi công trình phòng thủ trước khi chạm người chơi/cổng
-        for (Defense defense : gp.defenses) {
+        for (Defense defense : gp.world.defenses()) {
             if (defense instanceof entity.defense.BattleMecha mecha && mecha.isPiloted() && mecha.isDodgeActive()) {
                 if (gp.cChecker.isColliding(this, mecha)) {
                     mecha.onPerfectSkillDodge();
@@ -212,7 +213,7 @@ public class Projectile extends Entity {
     private void hitMonster() {
         for (Monster monster : gp.waveManager.getMonsters()) {
             if (piercing && hitMonsters.contains(monster)) continue;
-            if (monster instanceof Specialist specialist && specialist.airborne()) continue;
+            if (!monster.canBeTargeted()) continue;
             if (!gp.cChecker.isColliding(this, monster)) continue;
 
             if (monster.shieldsShots()) {
@@ -239,8 +240,7 @@ public class Projectile extends Entity {
             Monster next = null;
             double radius = 155;
             for (Monster m : gp.waveManager.getMonsters()) {
-                if (!m.alive || hitMonsters.contains(m)
-                        || m instanceof Specialist s && s.airborne() || m.shieldsShots()) continue;
+                if (!m.canBeTargeted() || hitMonsters.contains(m) || m.shieldsShots()) continue;
                 double distance = Math.hypot(m.getCenterX()-last.getCenterX(),m.getCenterY()-last.getCenterY());
                 if (distance < radius) { radius=distance; next=m; }
             }
@@ -299,8 +299,8 @@ public class Projectile extends Entity {
         }
         String key = animated ? (spriteKey + spriteNum) : spriteKey;
         BufferedImage image = gp.assets.getImage(key);
-        int drawX = x + (gp.tileSize - renderSize) / 2;
-        int drawY = y + (gp.tileSize - renderSize) / 3;
+        int drawX = x + (Viewport.TILE - renderSize) / 2;
+        int drawY = y + (Viewport.TILE - renderSize) / 3;
         g2.drawImage(image, drawX, drawY, renderSize, renderSize, null);
         if (team==Team.ENEMY_SIDE && (spriteKey.startsWith("projectile/player") || spriteKey.contains("electric")
                 || spriteKey.contains("turret"))) {

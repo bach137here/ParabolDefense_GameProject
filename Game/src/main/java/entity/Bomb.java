@@ -1,7 +1,6 @@
 package entity;
 
 import entity.monster.Monster;
-import entity.monster.Specialist;
 import game.GamePanel;
 import game.SoundEffect;
 
@@ -37,8 +36,7 @@ public final class Bomb extends Entity {
         pulse = (pulse + 1) % 60;
         Rectangle trigger = getHitbox();
         for (Monster monster : gp.waveManager.getMonsters()) {
-            if (monster.alive && !(monster instanceof Specialist s && s.airborne())
-                    && trigger.intersects(monster.getHitbox())) {
+            if (monster.canBeTargeted() && trigger.intersects(monster.getHitbox())) {
                 explode();
                 break;
             }
@@ -53,8 +51,7 @@ public final class Bomb extends Entity {
         double centerX = getCenterX();
         double centerY = getCenterY();
         for (Monster monster : gp.waveManager.getMonsters()) {
-            if (!monster.isAlive()) continue;
-            if (monster instanceof Specialist specialist && specialist.airborne()) continue;
+            if (!monster.canBeTargeted()) continue;
             if (Math.hypot(monster.getCenterX() - centerX, monster.getCenterY() - centerY) <= BLAST_RADIUS) {
                 monster.takeDamage(DAMAGE);
             }

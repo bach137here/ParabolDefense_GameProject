@@ -1,5 +1,7 @@
 package ui;
 
+
+import view.Viewport;
 import game.GamePanel;
 import game.GameState;
 import java.awt.Rectangle;
@@ -26,7 +28,7 @@ public final class TitleAndIntroCheck {
     }
 
     private static void click(GamePanel gp, int logicalX, int logicalY) {
-        gp.setSize(gp.screenWidth, gp.screenHeight);
+        gp.setSize(Viewport.WIDTH, Viewport.HEIGHT);
         MouseEvent press = new MouseEvent(gp, MouseEvent.MOUSE_PRESSED, 0, 0,
                 logicalX, logicalY, 1, false, MouseEvent.BUTTON1);
         MouseEvent release = new MouseEvent(gp, MouseEvent.MOUSE_RELEASED, 0, 0,
@@ -37,8 +39,8 @@ public final class TitleAndIntroCheck {
     }
 
     private static void renderPng(GamePanel gp, File out) throws Exception {
-        gp.setSize(gp.screenWidth, gp.screenHeight);
-        BufferedImage frame = new BufferedImage(gp.screenWidth, gp.screenHeight, BufferedImage.TYPE_INT_RGB);
+        gp.setSize(Viewport.WIDTH, Viewport.HEIGHT);
+        BufferedImage frame = new BufferedImage(Viewport.WIDTH, Viewport.HEIGHT, BufferedImage.TYPE_INT_RGB);
         var g = frame.createGraphics();
         gp.paintComponent(g);
         g.dispose();
@@ -261,7 +263,7 @@ public final class TitleAndIntroCheck {
                 : "ask_origin opening choice should grant Calculus Heart at Wave 1";
         assert gp.getStoryOverlay().isActive() : "Wave 1 multi-beat overlay should open";
         assert gp.getStoryOverlay().getBeatCount() == 2;
-        assert gp.projectiles.isEmpty();
+        assert gp.world.projectiles().isEmpty();
 
         // World stays paused during Wave 1 multi-beat dialogue
         for (int t = 0; t < 20; t++) {

@@ -1,5 +1,7 @@
 package ui;
 
+
+import view.Viewport;
 import entity.monster.IceBearBoss;
 import game.AssetManager;
 import game.GamePanel;
@@ -336,7 +338,7 @@ public final class StoryDialogueOverlay {
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        fill(g, 0, 0, gp.screenWidth, gp.screenHeight, new Color(10, 14, 18, 125));
+        fill(g, 0, 0, Viewport.WIDTH, Viewport.HEIGHT, new Color(10, 14, 18, 125));
 
         Rectangle box = computeDialogueBounds(beat, DIALOGUE_X, DIALOGUE_W, DIALOGUE_BOTTOM);
 

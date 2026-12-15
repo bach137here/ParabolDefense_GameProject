@@ -1,5 +1,7 @@
 package entity.defense;
 
+
+import view.Viewport;
 import game.GamePanel;
 import item.ItemType;
 
@@ -66,7 +68,7 @@ public class Sandbag extends Defense {
         BufferedImage image = gp.assets.getImage(imageKey);
 
         // Vẽ từ góc trên-trái (x, y) để hình trùng khít với solidArea
-        g2.drawImage(image, x, y, gp.tileSize, gp.tileSize, null);
+        g2.drawImage(image, x, y, Viewport.TILE, Viewport.TILE, null);
         drawHpBar(g2);
     }
 

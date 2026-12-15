@@ -1,10 +1,13 @@
 package entity.defense;
 
+
+
+import entity.combat.TargetScan;
+import view.Viewport;
 import game.GamePanel;
 import game.SoundEffect;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 import item.ItemType;
@@ -68,7 +71,7 @@ public class TeslaTower extends Defense {
         if(flashTimer >0 && !activeArcs.isEmpty()) {
             Graphics2D arcG = (Graphics2D) g2.create();
             int  startX =(int) Math.round(getCenterX());
-            int startY = spriteTop + Math.round(spriteSize * 10 / (float) gp.tileSize);
+            int startY = spriteTop + Math.round(spriteSize * 10 / (float) Viewport.TILE);
             for(int[] target : activeArcs) {
                 int midX = (startX + target[0]) / 2 + ((flashTimer % 2 == 0) ? 5 : -5); // Tạo hiệu ứng nhấp nháy
                 int midY = (startY + target[1]) / 2 + ((flashTimer % 2 == 0) ? 5 : -5);
@@ -127,21 +130,6 @@ public class TeslaTower extends Defense {
     }
 
     public List<Monster> findTargetsInRange() {
-        List <Monster> targets = new ArrayList<>();
-
-        for(Monster monster : gp.waveManager.getMonsters()) {
-            if(!monster.isAlive()
-                    || (monster instanceof entity.monster.Specialist s && s.airborne())){
-                continue;
-            }
-            double distance = Math.hypot(monster.getCenterX() - getCenterX(), monster.getCenterY() - getCenterY());
-            if(distance <= range) {
-                targets.add(monster);
-            }
-        }
-
-        targets.sort(Comparator.comparingDouble(m -> Math.hypot(m.getCenterX() - getCenterX(), m.getCenterY() - getCenterY())));
-        return targets;
-
+        return TargetScan.inRadiusNearestFirst(gp.waveManager.getMonsters(), getCenterX(), getCenterY(), range);
     }
 }

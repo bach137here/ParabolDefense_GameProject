@@ -1,5 +1,7 @@
 package game;
 
+
+import view.Viewport;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
@@ -44,15 +46,8 @@ public class MouseHandler implements MouseListener, MouseMotionListener {
     private void updateLogicalPosition(MouseEvent e) {
         int panelW = Math.max(1, gp.getWidth());
         int panelH = Math.max(1, gp.getHeight());
-        double scale = Math.min(panelW / (double) gp.screenWidth, panelH / (double) gp.screenHeight);
-        if (scale <= 0) {
-            scale = 1.0;
-        }
-        double offsetX = (panelW - gp.screenWidth * scale) / 2.0;
-        double offsetY = (panelH - gp.screenHeight * scale) / 2.0;
-
-        mouseX = Math.clamp((e.getX() - offsetX) / scale, 0.0, gp.screenWidth);
-        mouseY = Math.clamp((e.getY() - offsetY) / scale, 0.0, gp.screenHeight);
+        mouseX = Viewport.toLogicalX(e.getX(), panelW, panelH);
+        mouseY = Viewport.toLogicalY(e.getY(), panelW, panelH);
     }
 
     @Override

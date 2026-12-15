@@ -1,5 +1,9 @@
 package entity.defense;
 
+
+
+import entity.combat.TargetScan;
+import view.Viewport;
 import entity.Projectile;
 import entity.monster.Monster;
 import game.GamePanel;
@@ -130,8 +134,8 @@ public class Autoturret extends Defense {
 
         if (shootCooldown == 0) {
             // Đạn có hitbox đặt ở giữa ô 48x48 nên xuất phát sao cho tâm đạn trùng tâm tháp
-            int spawnX = (int) Math.round(myX - gp.tileSize / 2.0);
-            int spawnY = (int) Math.round(myY - gp.tileSize / 2.0);
+            int spawnX = (int) Math.round(myX - Viewport.TILE / 2.0);
+            int spawnY = (int) Math.round(myY - Viewport.TILE / 2.0);
             Projectile bullet = new Projectile(
                     gp,
                     spawnX,
@@ -144,7 +148,7 @@ public class Autoturret extends Defense {
                     9,
                     attackPower + gp.player.equipment.count(item.EquipmentType.AUTO_CARD)
             );
-            gp.projectiles.add(bullet);
+            gp.world.projectiles().add(bullet);
             SoundEffect.play("turret_shoot");
             shootCooldown = fireInterval;
             fireFlashTimer = 8;
@@ -153,35 +157,14 @@ public class Autoturret extends Defense {
 
     /** Tìm quái hợp lệ trong tầm bắn theo chế độ ưu tiên hiện tại. */
     private Monster findTarget() {
-        Monster best = null;
-        double bestScore = Double.MAX_VALUE;
         double myX = getCenterX();
         double myY = getCenterY();
-
-        for (Monster monster : gp.waveManager.getMonsters()) {
-            if (!monster.isAlive()
-                    || (monster instanceof entity.monster.Specialist s && s.airborne())) {
-                continue;
-            }
-            double dist = Math.hypot(monster.getCenterX() - myX, monster.getCenterY() - myY);
-            if (dist > range) {
-                continue;
-            }
-
-            // Quy ước điểm nhỏ hơn = được ưu tiên hơn
-            double score = switch (targetPriority) {
-                case NEAREST_TO_GATE -> monster.getCenterX(); // Cổng ở bên trái nên X nhỏ hơn là nguy hiểm hơn
-                case CLOSEST -> dist;
-                case HIGHEST_HP -> -monster.hp * 1000.0 + dist;
-            };
-
-            if (best == null || score < bestScore) {
-                bestScore = score;
-                best = monster;
-            }
-        }
-
-        return best;
+        // Quy ước điểm nhỏ hơn = được ưu tiên hơn
+        return TargetScan.best(gp.waveManager.getMonsters(), myX, myY, range, monster -> switch (targetPriority) {
+            case NEAREST_TO_GATE -> monster.getCenterX(); // Cổng ở bên trái nên X nhỏ hơn là nguy hiểm hơn
+            case CLOSEST -> TargetScan.distanceTo(monster, myX, myY);
+            case HIGHEST_HP -> -monster.hp * 1000.0 + TargetScan.distanceTo(monster, myX, myY);
+        });
     }
 
     @Override

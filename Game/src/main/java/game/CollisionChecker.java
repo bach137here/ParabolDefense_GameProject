@@ -53,8 +53,8 @@ public class CollisionChecker {
         if (rw <= 0 || rh <= 0) {
             return false;
         }
-        for (int i = 0; i < gp.defenses.size(); i++) {
-            Defense defense = gp.defenses.get(i);
+        for (int i = 0; i < gp.world.defenses().size(); i++) {
+            Defense defense = gp.world.defenses().get(i);
             if (defense.isAlive() && defense.blocksMonsters()
                     && rectsIntersect(
                             defense.x + defense.solidArea.x, defense.y + defense.solidArea.y,

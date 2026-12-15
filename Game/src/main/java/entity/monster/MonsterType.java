@@ -23,6 +23,11 @@ public enum MonsterType {
     POINT_F("pointf", Role.RANGED, 9, 2, 2, 90, 1.0, 140, 48),
     BOSS("boss", Role.BOSS, 60, 1, 4, 75, 1.5, 500, 96);
 
+    /** Bảng rơi ứng với vai trò: nhóm công thành rơi bảng nặng hơn. */
+    public item.LootTable lootTable() {
+        return getRole() == Role.SIEGE ? item.LootTable.POINT_F : item.LootTable.GHOST;
+    }
+
     /** Vai trò chiến thuật của quái trong đợt tấn công. */
     public enum Role {
         RUNNER, STANDARD, RANGED, SIEGE, BOSS

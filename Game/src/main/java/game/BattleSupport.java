@@ -2,7 +2,6 @@ package game;
 
 import entity.Ally;
 import entity.monster.Monster;
-import entity.monster.Specialist;
 import item.EquipmentType;
 import java.awt.*;
 import java.util.ArrayList;
@@ -47,7 +46,7 @@ public final class BattleSupport {
     }
 
     private boolean owns(EquipmentType type) { return gp.player.equipment.count(type) > 0; }
-    private static boolean grounded(Monster m) { return m.alive && !(m instanceof Specialist s && s.airborne()); }
+    private static boolean grounded(Monster m) { return m.canBeTargeted(); }
     public Monster nearest(double x,double y,double range) {
         Monster result = null;
         for (Monster m : gp.waveManager.getMonsters()) {

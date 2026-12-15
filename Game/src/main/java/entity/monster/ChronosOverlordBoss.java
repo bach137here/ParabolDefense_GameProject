@@ -1,12 +1,13 @@
 package entity.monster;
 
+
+import view.Viewport;
 import entity.DanmakuProjectile;
 import entity.Entity;
 import entity.Projectile;
 import entity.defense.BattleMecha;
 import entity.defense.Defense;
 import game.GamePanel;
-import game.GameState;
 import game.SoundEffect;
 
 import java.awt.AlphaComposite;
@@ -39,7 +40,7 @@ import java.util.Set;
  * <p>Toàn bộ 14 asset pixel-art, hình ảnh vòng đồng hồ xoay, lớp khiên, tia Laser và thanh máu Raid Boss
  * ({@link #drawSuperBossHud(Graphics2D)}) đã được dựng sẵn.
  */
-public class ChronosOverlordBoss extends Monster {
+public class ChronosOverlordBoss extends Boss {
 
     public enum SkillState {
         IDLE_DRIFT("Chờ Thời Khắc"),
@@ -134,7 +135,6 @@ public class ChronosOverlordBoss extends Monster {
     protected double[] sweepAngles = new double[0];
     private boolean sweepHitGate = false;
     private final Set<Defense> sweepHitDefenses = new HashSet<>();
-    private static final int WORKSHOP_GATE_DAMAGE = 2;
 
     protected int meleeWindupTicks = 0;
     protected int meleeActiveTicks = 0;
@@ -304,31 +304,10 @@ public class ChronosOverlordBoss extends Monster {
         return activeEffects;
     }
 
-    @Override
-    public boolean canDamageGate() {
-        return gp.gameState == GameState.WORKSHOP;
-    }
-
-    @Override
-    public void attack() {
-        if (!canDamageGate() || attackCooldown > 0 || gp.gate == null || !gp.gate.isAlive()) {
-            return;
-        }
-        gp.gate.takeDamage(WORKSHOP_GATE_DAMAGE);
-        attackCooldown = attackInterval;
-        attackAnimation = 12;
-        SoundEffect.play("claw");
-    }
-
     private static double distanceToRect(double px, double py, Rectangle rect) {
         double nx = Math.clamp(px, rect.x, rect.x + rect.width);
         double ny = Math.clamp(py, rect.y, rect.y + rect.height);
         return Math.hypot(px - nx, py - ny);
-    }
-
-    @Override
-    protected void dropLoot() {
-        dropBossLoot();
     }
 
     @Override
@@ -568,7 +547,7 @@ public class ChronosOverlordBoss extends Monster {
                 .setWorkshopGateDamage(WORKSHOP_GATE_DAMAGE)
                 .setCoreHitboxSize(8)
                 .setRenderSize(28);
-        gp.projectiles.add(proj);
+        gp.world.projectiles().add(proj);
         return proj;
     }
 
@@ -880,7 +859,7 @@ public class ChronosOverlordBoss extends Monster {
                         }
                     }
                 }
-                for (Defense defense : gp.defenses) {
+                for (Defense defense : gp.world.defenses()) {
                     if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())
                             || sweepHitDefenses.contains(defense)) {
                         continue;
@@ -966,7 +945,7 @@ public class ChronosOverlordBoss extends Monster {
                         }
                     }
                 }
-                for (Defense defense : gp.defenses) {
+                for (Defense defense : gp.world.defenses()) {
                     if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())) continue;
                     double dDist = Math.hypot(defense.getCenterX() - cx, defense.getCenterY() - cy);
                     double dAng = Math.atan2(defense.getCenterY() - cy, defense.getCenterX() - cx);
@@ -1053,7 +1032,7 @@ public class ChronosOverlordBoss extends Monster {
                         }
                     }
                 }
-                for (Defense defense : gp.defenses) {
+                for (Defense defense : gp.world.defenses()) {
                     if (!defense.alive || (defense instanceof BattleMecha m && m.isPiloted())) continue;
                     if (Math.hypot(defense.getCenterX() - cx, defense.getCenterY() - cy) <= SLAM_RADIUS) {
                         defense.takeDamage(4);
@@ -1087,7 +1066,7 @@ public class ChronosOverlordBoss extends Monster {
         }
         double cx = getCenterX();
         double cy = getCenterY();
-        for (Projectile p : gp.projectiles) {
+        for (Projectile p : gp.world.projectiles()) {
             if (!p.alive || p.getTeam() != Projectile.Team.PLAYER_SIDE) continue;
             boolean dangerous = p.attackPower >= 4 || p.speed >= 7
                     || (p instanceof DanmakuProjectile dp && dp.isPiercing());
@@ -1192,8 +1171,8 @@ public class ChronosOverlordBoss extends Monster {
             activePylons.add(pylon);
             gp.waveManager.spawnMinion(pylon);
         }
-        gp.waveManager.spawnMinion(new DeadlineGhost(gp, Math.max(240, x - 36), Math.max(120, y)));
-        gp.waveManager.spawnMinion(new DeadlineGhost(gp, Math.max(240, x - 36), Math.min(420, y + 96)));
+        gp.waveManager.spawnMinion(new Monster(gp, MonsterType.DEADLINE_GHOST, Math.max(240, x - 36), Math.max(120, y)));
+        gp.waveManager.spawnMinion(new Monster(gp, MonsterType.DEADLINE_GHOST, Math.max(240, x - 36), Math.min(420, y + 96)));
         if (isOverdrive()) {
             gp.waveManager.spawnMinion(new PointFMonster(gp, Math.max(260, x - 56), Math.clamp(y + 42, 130, 400)));
         }
@@ -1203,7 +1182,7 @@ public class ChronosOverlordBoss extends Monster {
 
     /** Tiện ích tìm tọa độ tâm mục tiêu hiện tại: ưu tiên BattleMecha đang lái -> Player -> Cổng Parabol. */
     protected double[] getTargetCenter() {
-        for (var defense : gp.defenses) {
+        for (var defense : gp.world.defenses()) {
             if (defense instanceof BattleMecha mecha && mecha.isPiloted()) {
                 return new double[]{mecha.getCenterX(), mecha.getCenterY()};
             }
@@ -1518,13 +1497,14 @@ public class ChronosOverlordBoss extends Monster {
      * Vẽ thanh máu Raid Boss + trạng thái Khiên Tam Lõi & banner tên kỹ năng ở đầu màn hình.
      * Gọi hàm này trong {@code GamePanel.paintComponent} tương tự {@code TouhouBoss.drawBossHud}.
      */
-    public void drawSuperBossHud(Graphics2D g2) {
+    @Override
+    public void drawBossHud(Graphics2D g2) {
         if (!alive) return;
         Graphics2D hud = (Graphics2D) g2.create();
         hud.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
         int barW = 580;
-        int barX = (gp.screenWidth - barW) / 2;
+        int barX = (Viewport.WIDTH - barW) / 2;
         int barY = 54;
         double ratio = Math.clamp((double) hp / maxHp, 0.0, 1.0);
         Color frameBg = new Color(0x17272A);
@@ -1565,7 +1545,7 @@ public class ChronosOverlordBoss extends Monster {
         int badgeY = barY + 36;
         if (activeBuff != ChronoBuff.NONE) {
             int bw = ui.UIFont.stringWidth(hud, activeBuff.label, Font.BOLD, 11) + 22;
-            int bx = (gp.screenWidth - bw) / 2;
+            int bx = (Viewport.WIDTH - bw) / 2;
             ui.GameMenu.pixelBox(hud, bx, badgeY, bw, 20, activeBuff.color, frameBg);
             hud.setColor(activeBuff.color);
             ui.UIFont.draw(hud, activeBuff.label, bx + 11, badgeY + 13, Font.BOLD, 11);
@@ -1576,7 +1556,7 @@ public class ChronosOverlordBoss extends Monster {
         if (recoveryTicks > 0) {
             String recText = "HỒI NHỊP ĐỒNG HỒ • SƠ HỞ (+15% DMG)";
             int rw = ui.UIFont.stringWidth(hud, recText, Font.BOLD, 11) + 22;
-            int rx = (gp.screenWidth - rw) / 2;
+            int rx = (Viewport.WIDTH - rw) / 2;
             Color recColor = new Color(92, 245, 215);
             ui.GameMenu.pixelBox(hud, rx, badgeY, rw, 20, recColor, frameBg);
             hud.setColor(recColor);
@@ -1589,7 +1569,7 @@ public class ChronosOverlordBoss extends Monster {
             float alpha = Math.min(1.0f, skillBannerTicks / 25.0f);
             hud.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
             int bw = ui.UIFont.stringWidth(hud, activeSkillBanner, Font.BOLD, 17) + 40;
-            int bx = (gp.screenWidth - bw) / 2;
+            int bx = (Viewport.WIDTH - bw) / 2;
             int by = 104;
             Color gold = new Color(249, 201, 118);
             ui.GameMenu.pixelBox(hud, bx, by, bw, 32, gold, frameBg);

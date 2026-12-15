@@ -73,14 +73,21 @@ mvn clean compile exec:java
 
 ### Chạy kiểm tra
 
-Các bài kiểm tra trong `Game/src/test/java/` là các chương trình độc lập dùng `assert` của Java (không dùng JUnit, nên `mvn test` chỉ biên dịch mã kiểm tra). Để biên dịch và chạy một bộ kiểm tra kèm đầy đủ thư viện phụ thuộc qua Maven:
+Các bài kiểm tra trong `Game/src/test/java/` là chương trình độc lập dùng `assert` của Java (không dùng JUnit). Cách nhanh nhất là chạy script có sẵn — nó biên dịch `src/main` + `src/test` rồi chạy **tất cả** lớp kiểm tra, không cần Maven:
+
+```bash
+scripts/verify.sh              # chạy hết
+scripts/verify.sh CombatCheck  # chỉ chạy lớp có tên khớp
+```
+
+Muốn chạy một lớp bằng Maven như trước:
 
 ```bash
 cd Game
 mvn test-compile exec:exec "-Dexec.classpathScope=test" "-Dexec.executable=java" "-Dexec.args=-ea -Djava.awt.headless=true -cp %classpath game.AudioCheck"
 ```
 
-Thay `game.AudioCheck` bằng các lớp kiểm tra khác trong dự án: `game.CombatCheck`, `game.MechaBossSuiteCheck`, `entity.monster.IceBearBossCheck`, `ui.ResultMenuCheck`, `ui.TitleAndIntroCheck`.
+Bộ kiểm tra hiện có: `game.CombatCheck` (chạy hết 41 bài và báo cáo mọi lỗi kèm số dòng), `game.MechaBossSuiteCheck`, `entity.monster.IceBearBossCheck`, `ui.ResultMenuCheck`, `ui.TitleAndIntroCheck`, `game.AudioCheck`, `game.ShowDemoCheck`.
 
 ## 🎮 Điều khiển
 
@@ -105,18 +112,22 @@ Khi tạm dừng, chọn **Hướng dẫn chơi** để xem lại hướng dẫn
 ```text
 Game/src/main/java/
 ├── entity/              # Thực thể trong thế giới game
+│   ├── combat/          # Cơ chế chiến đấu dùng chung (TargetScan)
 │   ├── defense/         # Công trình phòng thủ và Mecha
-│   ├── monster/         # Quái thường và Boss
+│   ├── monster/         # Quái thường và Boss (Boss = lớp cơ sở của mọi boss)
 │   └── workshop_items/  # Vật thể tương tác trong Xưởng (Bàn chế tạo)
-├── game/                # GamePanel, vòng lặp, trạng thái, input, âm thanh và bản đồ
+├── game/                # Vòng lặp, trạng thái, input, âm thanh, bản đồ
 ├── item/                # Túi đồ, trang bị, công thức chế tạo và vật phẩm
 │   └── weapon/          # Lớp cơ sở Weapon và các loại vũ khí
 ├── story/               # Dữ liệu và tiến trình cốt truyện
 ├── ui/                  # Màn hình tiêu đề, HUD, menu và hội thoại
-└── wave/                # Tạo và điều phối các đợt quái
+├── view/                # Hình học màn hình (Viewport)
+├── wave/                # Tạo và điều phối các đợt quái
+└── world/               # Trạng thái thế giới (World) và ví tiền (Wallet)
 
 Game/src/main/resources/  # Hình ảnh, âm thanh và dữ liệu JSON
 Game/src/test/java/       # Các chương trình kiểm tra tự động của dự án
+scripts/verify.sh         # Biên dịch + chạy toàn bộ kiểm tra, không cần Maven
 ```
 
 ## 🧩 Thiết kế hướng đối tượng
@@ -127,7 +138,11 @@ Dự án áp dụng các nguyên lý lập trình hướng đối tượng xuyê
 - **Kế thừa:** `Player`, `Projectile`, `Monster` và `Defense` kế thừa từ `Entity`; các loại quái và công trình cụ thể mở rộng từ `Monster` và `Defense`.
 - **Đa hình:** các loại vũ khí kế thừa `Weapon` cung cấp cách tính sát thương, đạn và hành vi riêng thông qua các phương thức được override; những thực thể có thể nhận sát thương tuân theo hợp đồng `Damageable`.
 - **Đóng gói:** `Inventory` và `Equipment` quản lý việc thêm, tiêu thụ và nâng cấp vật phẩm thông qua các phương thức của chính chúng, thay vì để nơi sử dụng tự quản lý dữ liệu nội bộ.
-- **Composition:** `GamePanel` phối hợp các thành phần như `WaveManager`, `ItemManager`, `TutorialManager`, `HUD` và các màn hình giao diện để vận hành một phiên chơi.
+- **Composition:** `GamePanel` phối hợp các module `world.World` (công trình, bom, đạn, thứ tự vẽ), `world.Wallet` (xu và điểm), `wave.WaveManager`, `item.ItemManager`, `game.TutorialManager`, `ui.HUD` để vận hành một phiên chơi.
+- **Template method:** `entity.monster.Boss` giữ vòng đời trận boss dùng chung (luật sát thương Cổng, rơi lõi, seam vẽ HUD); boss cụ thể chỉ khai kỹ năng của mình.
+- **Đa hình thay cho `instanceof`:** `Monster.canBeTargeted()` cho biết một con quái có đang là mục tiêu hợp lệ; `Specialist` override để loại binh chủng đang bay xuống. Trước đây luật này bị chép ở 16 nơi.
+
+Xem `docs/ARCHITECTURE.md` để biết bản đồ module và lý do đằng sau từng seam, `docs/adr/` cho các quyết định kiến trúc, `GLOSSARY.md` cho từ vựng dùng thống nhất.
 
 ## 📂 Một số lớp đáng chú ý
 
